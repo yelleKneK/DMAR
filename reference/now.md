@@ -90,7 +90,7 @@ Ken Kelley <kkelley@nd.edu>
 ``` r
 # Print the current date and time.
 now()
-#> December 21, 2026 (4:44 PM)
+#> December 21, 2026 (10:31 PM)
 
 # Time how long a piece of work takes. The pattern is the same
 # whether the work is a bootstrap, a simulation, or a numeric
@@ -106,7 +106,7 @@ d <- descriptives(holzinger_swineford[, c(
 )])
 end <- now()
 end - start
-#> Time difference of 0.00281477 secs
+#> Time difference of 0.002159595 secs
 
 # A deliberate wait shows the same pattern on a longer interval. The
 # pause is a twentieth of a second, long enough to register in the
@@ -115,7 +115,7 @@ start <- now()
 Sys.sleep(0.05)
 end <- now()
 end - start
-#> Time difference of 0.05075502 secs
+#> Time difference of 0.05059862 secs
 
 # Date only.
 now(time = FALSE)
@@ -128,6 +128,6 @@ now(tidy = TRUE)
 #>     term value
 #> 1    day    21
 #> 2   year  2026
-#> 3   hour     4
-#> 4 minute    44
+#> 3   hour    10
+#> 4 minute    31
 ```

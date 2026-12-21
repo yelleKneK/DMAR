@@ -8,7 +8,7 @@
 ## Citation
 
 Source:
-[`inst/CITATION`](https://github.com/yelleKneK/DMAR/blob/main/inst/CITATION)
+[`inst/CITATION`](https://github.com/yelleKneK/DMAR/blob/v1.2.0/inst/CITATION)
 
 Kelley K (2026). *DMAR: Design, Measurement, and Analysis in R*.
 [doi:10.5281/zenodo.22960335](https://doi.org/10.5281/zenodo.22960335).
