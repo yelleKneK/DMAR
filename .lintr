@@ -1,0 +1,11 @@
+linters: linters_with_defaults(
+    infix_spaces_linter(exclude_operators = c("*", "/")),
+    spaces_left_parentheses_linter = NULL,
+    object_name_linter(regexes = c(house = paste0(
+      "^[.]?([a-z0-9]+|[A-Z][a-z0-9]*|[A-Z0-9]+)",
+      "(_([a-z0-9]+|[A-Z][a-z0-9]*|[A-Z0-9]+))*$"
+    ))),
+    numeric_leading_zero_linter(),
+    undesirable_function_linter(fun = c(sapply = "use vapply()"))
+  )
+encoding: "UTF-8"
