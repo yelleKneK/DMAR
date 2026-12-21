@@ -21,7 +21,7 @@ direction of expected_R2, which gives the forward expectation
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -89,35 +89,41 @@ direction of <code><a href="expected_R2.html">expected_R2</a></code>, which give
 
 <dt id="arg-method">method<a class="anchor" aria-label="anchor" href="#arg-method"></a></dt>
 <dd><p>Which estimator to compute: <code>"olkin_pratt"</code> (default) for
-the (essentially) unbiased Olkin-Pratt (1958) estimator, or
+the (essentially) unbiased Olkin–Pratt (1958) estimator, or
 <code>"ezekiel"</code> for the Ezekiel (1930) adjusted \(R^2\) (the value
 <code><a href="https://rdrr.io/r/stats/summary.lm.html" class="external-link">summary.lm</a></code> reports as <code>adj.r.squared</code>).</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A 1-row <code>data.frame</code> (class <code>dmar_tbl</code>) with columns
+    <p>A 1-row <code>data.frame</code> (class <code><a href="dmar_tbl.html">dmar_tbl</a></code>) with columns
   <code>term</code> and <code>value</code>. The <code>term</code> is
   <code>"unbiased_population_R2"</code> when <code>method = "olkin_pratt"</code> and
-  <code>"adjusted_population_R2"</code> when <code>method = "ezekiel"</code>; <code>value</code>
+  <code>"adjusted_population_R2"</code> when <code>method = "ezekiel"</code>;
+  <code>value</code>
   is the corresponding estimate of \(\rho^2\).</p>
+<p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The sample \(R^2\) overestimates \(\rho^2\); the bias is larger for
 smaller samples and for more predictors. Two corrections are offered.</p>
 <p>The Ezekiel (1930) adjusted estimator is
-$$\hat\rho^2_{\mathrm{Ezekiel}} = 1 - \frac{N - 1}{N - p - 1}\,(1 - R^2).$$
+$$\hat\rho^2_{\mathrm{Ezekiel}} = 1 - \frac{N - 1}{N - p - 1}\,(1 -
+R^2).$$
 It reduces the bias but is not unbiased; it is exactly the quantity
 <code>summary(lm(...))$adj.r.squared</code> reports.</p>
 <p>The Olkin and Pratt (1958) estimator is (essentially) unbiased:
 $$\hat\rho^2_{\mathrm{OP}} = 1 - \frac{N - 3}{N - p - 1}\,(1 - R^2)\;
        {}_2F_1\!\left(1, 1; \frac{N - p + 1}{2}; 1 - R^2\right),$$
 where \({}_2F_1\) is the Gaussian hypergeometric function (the same
-function <code><a href="expected_R2.html">expected_R2</a></code> uses for the forward direction; see Stuart,
+function <code><a href="expected_R2.html">expected_R2</a></code> uses for the forward direction; see
+Stuart,
 Ord, &amp; Arnold, 1999, section 28). Both estimators can fall below 0 for very
 small \(R^2\); that is expected behavior for a bias-corrected estimator and
-is not truncated here (matching <code>adj.r.squared</code>, which is also allowed to
+is not truncated here (matching <code>adj.r.squared</code>, which is also allowed
+to
 be negative).</p>
     </div>
     <div class="section level2">
@@ -143,7 +149,25 @@ be negative).</p>
     <div class="dont-index"><p><code><a href="expected_R2.html">expected_R2</a></code> for the forward expectation
   \(E[R^2 \mid \rho^2]\), and <code><a href="ci_R2.html">ci_R2</a></code>, <code><a href="var_R2.html">var_R2</a></code>,
   <code><a href="ss_aipe_R2.html">ss_aipe_R2</a></code> for interval, variance, and planning tools on the
-  same effect size.</p></div>
+  same effect size.</p>
+<p>Other effect size estimates:
+<code><a href="cles.html">cles()</a></code>,
+<code><a href="cliff_delta.html">cliff_delta()</a></code>,
+<code><a href="cohen_f.html">cohen_f()</a></code>,
+<code><a href="cohen_h.html">cohen_h()</a></code>,
+<code><a href="correction_for_attenuation.html">correction_for_attenuation()</a></code>,
+<code><a href="eta_squared.html">eta_squared()</a></code>,
+<code><a href="eta_squared_generalized.html">eta_squared_generalized()</a></code>,
+<code><a href="expected_partial_r.html">expected_partial_r()</a></code>,
+<code><a href="expected_r.html">expected_r()</a></code>,
+<code><a href="expected_smd.html">expected_smd()</a></code>,
+<code><a href="nnt_from_smd.html">nnt_from_smd()</a></code>,
+<code><a href="omega_squared.html">omega_squared()</a></code>,
+<code><a href="probability_of_superiority_paired.html">probability_of_superiority_paired()</a></code>,
+<code><a href="proportion_of_superiority.html">proportion_of_superiority()</a></code>,
+<code><a href="responder_analysis.html">responder_analysis()</a></code>,
+<code><a href="smd_trimmed.html">smd_trimmed()</a></code>,
+<code><a href="vargha_delaney_A.html">vargha_delaney_A()</a></code></p></div>
     </div>
     <div class="section level2">
     <h2 id="author">Author<a class="anchor" aria-label="anchor" href="#author"></a></h2>
@@ -153,32 +177,32 @@ be negative).</p>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># An observed R^2 = .50 with N = 50 and p = 5 predictors overstates rho^2.</span></span></span>
-<span class="r-in"><span><span class="co"># The Olkin-Pratt (essentially unbiased) estimate is the default:</span></span></span>
-<span class="r-in"><span><span class="fu">unbiased_R2</span><span class="op">(</span>R2 <span class="op">=</span> <span class="fl">.50</span>, N <span class="op">=</span> <span class="fl">50</span>, p <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># The Olkin--Pratt (essentially unbiased) estimate is the default:</span></span></span>
+<span class="r-in"><span><span class="fu">unbiased_R2</span><span class="op">(</span>R2 <span class="op">=</span> <span class="fl">0.50</span>, N <span class="op">=</span> <span class="fl">50</span>, p <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                   value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  unbiased_population_R2 0.454</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># The Ezekiel adjusted R^2 (what summary(lm) reports) over-shrinks slightly,</span></span></span>
-<span class="r-in"><span><span class="co"># so it typically sits a little below the Olkin-Pratt value:</span></span></span>
-<span class="r-in"><span><span class="fu">unbiased_R2</span><span class="op">(</span>R2 <span class="op">=</span> <span class="fl">.50</span>, N <span class="op">=</span> <span class="fl">50</span>, p <span class="op">=</span> <span class="fl">5</span>, method <span class="op">=</span> <span class="st">"ezekiel"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># so it typically sits a little below the Olkin--Pratt value:</span></span></span>
+<span class="r-in"><span><span class="fu">unbiased_R2</span><span class="op">(</span>R2 <span class="op">=</span> <span class="fl">0.50</span>, N <span class="op">=</span> <span class="fl">50</span>, p <span class="op">=</span> <span class="fl">5</span>, method <span class="op">=</span> <span class="st">"ezekiel"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                   value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  adjusted_population_R2 0.443</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># The Ezekiel option reproduces summary(lm)$adj.r.squared exactly.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">113</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">d</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">50</span> <span class="op">*</span> <span class="fl">6</span><span class="op">)</span>, <span class="fl">50</span>, <span class="fl">6</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">50</span><span class="op">*</span><span class="fl">6</span><span class="op">)</span>, <span class="fl">50</span>, <span class="fl">6</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">V1</span> <span class="op">~</span> <span class="va">.</span>, data <span class="op">=</span> <span class="va">d</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">s</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">unbiased_R2</span><span class="op">(</span>R2 <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">r.squared</span>, N <span class="op">=</span> <span class="fl">50</span>, p <span class="op">=</span> <span class="fl">5</span>, method <span class="op">=</span> <span class="st">"ezekiel"</span><span class="op">)</span><span class="op">$</span><span class="va">value</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] -0.09483852</span>
 <span class="r-in"><span><span class="va">s</span><span class="op">$</span><span class="va">adj.r.squared</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] -0.09483852</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># The bias (and so the correction) shrinks as N grows for fixed R^2 and p.</span></span></span>
-<span class="r-in"><span><span class="fu">unbiased_R2</span><span class="op">(</span><span class="fl">.50</span>, <span class="fl">50</span>, <span class="fl">5</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">unbiased_R2</span><span class="op">(</span><span class="fl">0.50</span>, <span class="fl">50</span>, <span class="fl">5</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                   value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  unbiased_population_R2 0.454</span>
-<span class="r-in"><span><span class="fu">unbiased_R2</span><span class="op">(</span><span class="fl">.50</span>, <span class="fl">500</span>, <span class="fl">5</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">unbiased_R2</span><span class="op">(</span><span class="fl">0.50</span>, <span class="fl">500</span>, <span class="fl">5</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                   value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  unbiased_population_R2 0.496</span>
 <span class="r-in"><span></span></span>

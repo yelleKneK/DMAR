@@ -11,7 +11,7 @@ broom ecosystem."><meta property="og:image" content="https://yelleknek.github.io
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -61,7 +61,8 @@ broom ecosystem."><meta property="og:image" content="https://yelleknek.github.io
 
 
 <dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
-<dd><p>A <code>dmar_fa_confirmatory</code> object returned by <code><a href="fa_confirmatory.html">fa_confirmatory</a></code>.</p></dd>
+<dd><p>A <code>dmar_fa_confirmatory</code> object returned by
+<code><a href="fa_confirmatory.html">fa_confirmatory</a></code>.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -85,7 +86,8 @@ broom ecosystem."><meta property="og:image" content="https://yelleknek.github.io
   <code>"standard"</code>); and <code>rmsea_ci_level</code>, the level of the RMSEA
   interval (<code>rmsea_conf_level</code>, 0.90 by default, where the
   <code>conf_level</code> column of <code>tidy()</code> is the level of the
-  parameter intervals). After two-stage estimation <code>logLik</code> is the complete data
+  parameter intervals). After two-stage estimation <code>logLik</code> is the
+  complete data
   normal log likelihood at the EM estimates and <code>AIC</code> and
   <code>BIC</code> are the two-stage criteria of Lai (2021), comparable only
   with two-stage fits of the same variables, not with a FIML or listwise
@@ -106,6 +108,26 @@ broom ecosystem."><meta property="og:image" content="https://yelleknek.github.io
     <p>Ken Kelley <a href="mailto:kkelley@nd.edu">kkelley@nd.edu</a></p>
     </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">factors</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  verbal <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"t6_paragraph_comprehension"</span>, <span class="st">"t7_sentence"</span>, <span class="st">"t9_word_meaning"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  deduction <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="st">"t20_deduction"</span>, <span class="st">"t22_problem_reasoning"</span>,</span></span>
+<span class="r-in"><span>    <span class="st">"t23_series_completion"</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="fa_confirmatory.html">fa_confirmatory</a></span><span class="op">(</span><span class="va">holzinger_swineford</span>, <span class="va">factors</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">generics</span><span class="fu">::</span><span class="fu"><a href="https://generics.r-lib.org/reference/glance.html" class="external-link">glance</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   chi_square df    p_value       cfi       tli      rmsea rmsea_low rmsea_high</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1   13.76907  8 0.08798665 0.9928478 0.9865897 0.04894684         0 0.09151619</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         srmr     AIC      BIC    logLik estimator missing     test fit_indices</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 0.02341405 11767.5 11837.93 -5864.748        ML    fiml standard      robust</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   rmsea_ci_level h1_diagnostic wald_calibration_note</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1            0.9          &lt;NA&gt;                  &lt;NA&gt;</span>
+<span class="r-in"><span></span></span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

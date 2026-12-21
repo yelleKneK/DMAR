@@ -42,44 +42,52 @@ meta_es(
 - method:
 
   Between-study variance estimator: `"reml"` (restricted maximum
-  likelihood, the default), `"pm"` (Paule-Mandel), `"dl"`
-  (DerSimonian-Laird), or `"fe"` (a fixed effect / common effect
+  likelihood, the default), `"pm"` (Paule–Mandel), `"dl"`
+  (DerSimonian–Laird), or `"fe"` (a fixed effect / common effect
   analysis, which assumes tau-squared is zero and reports no prediction
   interval).
 
 - hartung_knapp:
 
-  Logical: apply the Hartung-Knapp-Sidik-Jonkman small-sample adjustment
+  Logical: apply the Hartung–Knapp–Sidik–Jonkman small-sample adjustment
   (the pooled standard error rescaled from the weighted residuals, with
   a *t* reference on \\k - 1\\ degrees of freedom)? Default `TRUE`. The
   adjusted standard error is not bounded below by the conventional one,
   so the interval can be narrower than the normal interval; see *The
-  Hartung-Knapp adjustment* and *When q is small* in Details. Identical
+  Hartung–Knapp adjustment* and *When q is small* in Details. Identical
   effect sizes give a zero adjusted standard error and a warning; see
-  *Identical effect sizes*. Ignored for `method = "fe"`.
+  *Identical effect sizes*. Ignored for `method = "fe"`. Use
+  `"modified"` to floor the variance multiplier at one, keeping the t
+  reference distribution.
 
 - conf_level:
 
-  Confidence level for all intervals. Defaults to 0.95.
+  Nominal confidence level for all intervals. Defaults to 0.95. A
+  numeric level must be greater than 0 and less than 1.
 
 ## Value
 
-A `data.frame` (class `dmar_meta`, a `dmar_tbl`) with rows `estimate`,
-`se`, `test_statistic` (the estimate divided by `se`), `p_value`,
-`ci_lower` / `ci_upper`, `prediction_lower` / `prediction_upper`, `tau2`
-with `tau2_ci_lower` / `tau2_ci_upper`, `tau`, `I2` with limits, `H2`,
-`Q` / `Q_df` / `Q_p`, and `n_studies` (the number of studies, \\k\\).
-The estimator and adjustment are recorded in the `"method"` and
-`"hartung_knapp"` attributes. The reference distribution of
-`test_statistic` and `p_value` depends on the adjustment, and the
-attributes `test_distribution` and `test_df` record it: `"t"` on \\k -
-1\\ degrees of freedom under the Hartung-Knapp adjustment, `"normal"`
-(with `test_df` `NA`) without it, as the line under the printed table
-says. The attributes `hartung_knapp_q` (the weighted residual mean
-square \\q\\) and `se_conventional` are recorded whenever the adjustment
-is applied. When the effect sizes are identical and the Hartung-Knapp
-adjustment is applied, `se` is zero, the limits equal the estimate, and
-the function warns (see *Identical effect sizes* in Details).
+A `data.frame` (class `dmar_meta`, a
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with rows `estimate`, `se`, `test_statistic` (the estimate divided by
+`se`), `p_value`, `ci_lower` / `ci_upper`, `prediction_lower` /
+`prediction_upper`, `tau2` with `tau2_ci_lower` / `tau2_ci_upper`,
+`tau`, `I2` with limits, `H2`, `Q` / `Q_df` / `Q_p`, and `n_studies`
+(the number of studies, \\k\\). The estimator and adjustment are
+recorded in the `"method"` and `"hartung_knapp"` attributes. The
+reference distribution of `test_statistic` and `p_value` depends on the
+adjustment, and the attributes `test_distribution` and `test_df` record
+it: `"t"` on \\k - 1\\ degrees of freedom under the Hartung–Knapp
+adjustment, `"normal"` (with `test_df` `NA`) without it, as the line
+under the printed table says. The attributes `hartung_knapp_q` (the
+weighted residual mean square \\q\\) and `se_conventional` are recorded
+whenever the adjustment is applied. When the effect sizes are identical
+and the Hartung–Knapp adjustment is applied, `se` is zero, the limits
+equal the estimate, and the function warns (see *Identical effect sizes*
+in Details).
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -92,7 +100,7 @@ prediction interval follows Higgins, Thompson, and Spiegelhalter (2009),
 using *t* with \\k - 2\\ degrees of freedom, and requires at least three
 studies.
 
-**The Hartung-Knapp adjustment.** With weights \\w_i = 1/(v_i +
+**The Hartung–Knapp adjustment.** With weights \\w_i = 1/(v_i +
 \hat{\tau}^2)\\ and pooled estimate \\\hat{\mu}\\, the adjusted standard
 error is the conventional one, \\(\sum w_i)^{-1/2}\\, multiplied by
 \\\sqrt{q}\\, where \$\$q = \frac{1}{k - 1} \sum\_{i=1}^{k} w_i (y_i -
@@ -228,7 +236,7 @@ data(teacher_expectancy)
 d <- teacher_expectancy$d
 n_e <- teacher_expectancy$n_experimental
 n_c <- teacher_expectancy$n_control
-v <- (n_e + n_c) / (n_e * n_c) + d^2 / (2 * (n_e + n_c))
+v <- (n_e + n_c)/(n_e*n_c) + (d^2)/(2*(n_e + n_c))
 meta_es(d, v)
 #>  term             value 
 #>  estimate         0.055 
@@ -288,13 +296,17 @@ meta_es(d, v, method = "fe")
 # sizes that agree closely give a weighted residual mean square q far
 # below 1, so the adjusted standard error is a small fraction of the
 # conventional one; both intervals are worth reporting.
-close <- meta_es(c(.30, .32, .29, .31, .33), c(.04, .05, .03, .06, .04))
+close <- meta_es(c(0.30, 0.32, 0.29, 0.31, 0.33), c(
+  0.04, 0.05, 0.03, 0.06,
+  0.04
+))
 attr(close, "hartung_knapp_q")
 #> [1] 0.006860532
 attr(close, "se_conventional")
 #> [1] 0.09128709
-meta_es(c(.30, .32, .29, .31, .33), c(.04, .05, .03, .06, .04),
-        hartung_knapp = FALSE)
+meta_es(c(0.30, 0.32, 0.29, 0.31, 0.33), c(0.04, 0.05, 0.03, 0.06, 0.04),
+  hartung_knapp = FALSE
+)
 #>  term             value 
 #>  estimate         0.308 
 #>  se               0.091 

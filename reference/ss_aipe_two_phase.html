@@ -25,7 +25,7 @@ same goal needs without the proxy, so the saving is in view."><meta property="og
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -110,7 +110,8 @@ were unlimited.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence level (default <code>0.95</code>).</p></dd>
+<dd><p>Nominal confidence level (default <code>0.95</code>).
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-assurance">assurance<a class="anchor" aria-label="anchor" href="#arg-assurance"></a></dt>
@@ -129,7 +130,7 @@ freedom of the variance estimate (see Details).</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A <code>data.frame</code> (classes <code>dmar_ss_aipe</code> and
-  <code>dmar_tbl</code>) with rows</p>
+  <code><a href="dmar_tbl.html">dmar_tbl</a></code>) with rows</p>
 <dl><dt>necessary_n_labeled</dt>
 <dd><p>the planned number of labeled units.</p></dd>
 
@@ -156,12 +157,16 @@ freedom of the variance estimate (see Details).</p></dd>
 <dd><p>the inputs, present only when an assurance
     was supplied.</p></dd>
 
-</dl></div>
+
+</dl><p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
+    </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p><strong>The interval planned for.</strong> The regression estimator of double
 sampling (Tamhane, 1978, Section 2.1, p. 420; the design is that of
-Neyman, 1938, who formed strata from the inexpensive variable) that <code><a href="ci_two_phase.html">ci_two_phase</a></code>
+Neyman, 1938, who formed strata from the inexpensive variable) that
+<code><a href="ci_two_phase.html">ci_two_phase</a></code>
 reports has, to first order, variance
 \(\sigma_Y^2(1 - \rho^2)/n + \rho^2\sigma_Y^2/M\), and its interval
 uses the <em>t</em> distribution on \(n - 2\) degrees of freedom. With
@@ -263,6 +268,7 @@ most about \(1 + 1/\{4(n - 2)\}\), and can add a unit to
 <code><a href="ss_aipe_composite_sem.html">ss_aipe_composite_sem()</a></code>,
 <code><a href="ss_aipe_crossed.html">ss_aipe_crossed()</a></code>,
 <code><a href="ss_aipe_crossed_sensitivity.html">ss_aipe_crossed_sensitivity()</a></code>,
+<code><a href="ss_aipe_cv_sensitivity.html">ss_aipe_cv_sensitivity()</a></code>,
 <code><a href="ss_aipe_equivalence_r.html">ss_aipe_equivalence_r()</a></code>,
 <code><a href="ss_aipe_equivalence_r_sensitivity.html">ss_aipe_equivalence_r_sensitivity()</a></code>,
 <code><a href="ss_aipe_equivalence_smd.html">ss_aipe_equivalence_smd()</a></code>,
@@ -282,6 +288,7 @@ most about \(1 + 1/\{4(n - 2)\}\), and can add a unit to
 <code><a href="ss_aipe_r.html">ss_aipe_r()</a></code>,
 <code><a href="ss_aipe_r_sensitivity.html">ss_aipe_r_sensitivity()</a></code>,
 <code><a href="ss_aipe_reliability_sensitivity.html">ss_aipe_reliability_sensitivity()</a></code>,
+<code><a href="ss_aipe_rmsea_sensitivity.html">ss_aipe_rmsea_sensitivity()</a></code>,
 <code><a href="ss_aipe_semipartial_r.html">ss_aipe_semipartial_r()</a></code>,
 <code><a href="ss_aipe_semipartial_r_sensitivity.html">ss_aipe_semipartial_r_sensitivity()</a></code>,
 <code><a href="ss_aipe_two_phase_cost.html">ss_aipe_two_phase_cost()</a></code>,
@@ -297,9 +304,11 @@ most about \(1 + 1/\{4(n - 2)\}\), and can add a unit to
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Planning values from a pilot: a target standard deviation of 0.43 and</span></span></span>
 <span class="r-in"><span><span class="co"># a correlation of 0.55 with the proxy, which is available on a pool of</span></span></span>
 <span class="r-in"><span><span class="co"># 20,000 units. A 90% interval no wider than 0.10:</span></span></span>
-<span class="r-in"><span><span class="fu">ss_aipe_two_phase</span><span class="op">(</span>true_sd_Y <span class="op">=</span> <span class="fl">0.43</span>, true_cor <span class="op">=</span> <span class="fl">0.55</span>, width <span class="op">=</span> <span class="fl">0.10</span>,</span></span>
-<span class="r-in"><span>                  n_pool <span class="op">=</span> <span class="fl">20000</span>,</span></span>
-<span class="r-in"><span>                  conf_level <span class="op">=</span> <span class="fl">0.90</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ss_aipe_two_phase</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  true_sd_Y <span class="op">=</span> <span class="fl">0.43</span>, true_cor <span class="op">=</span> <span class="fl">0.55</span>, width <span class="op">=</span> <span class="fl">0.10</span>,</span></span>
+<span class="r-in"><span>  n_pool <span class="op">=</span> <span class="fl">20000</span>,</span></span>
+<span class="r-in"><span>  conf_level <span class="op">=</span> <span class="fl">0.90</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                    value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  necessary_n_labeled     142  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  necessary_n_target_only 202  </span>
@@ -316,9 +325,11 @@ most about \(1 + 1/\{4(n - 2)\}\), and can add a unit to
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># The same goal with 80% assurance that the realized interval is no</span></span></span>
 <span class="r-in"><span><span class="co"># wider than 0.10:</span></span></span>
-<span class="r-in"><span><span class="fu">ss_aipe_two_phase</span><span class="op">(</span>true_sd_Y <span class="op">=</span> <span class="fl">0.43</span>, true_cor <span class="op">=</span> <span class="fl">0.55</span>, width <span class="op">=</span> <span class="fl">0.10</span>,</span></span>
-<span class="r-in"><span>                  n_pool <span class="op">=</span> <span class="fl">20000</span>,</span></span>
-<span class="r-in"><span>                  conf_level <span class="op">=</span> <span class="fl">0.90</span>, assurance <span class="op">=</span> <span class="fl">0.80</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ss_aipe_two_phase</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  true_sd_Y <span class="op">=</span> <span class="fl">0.43</span>, true_cor <span class="op">=</span> <span class="fl">0.55</span>, width <span class="op">=</span> <span class="fl">0.10</span>,</span></span>
+<span class="r-in"><span>  n_pool <span class="op">=</span> <span class="fl">20000</span>,</span></span>
+<span class="r-in"><span>  conf_level <span class="op">=</span> <span class="fl">0.90</span>, assurance <span class="op">=</span> <span class="fl">0.80</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                    value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  necessary_n_labeled     156  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  necessary_n_target_only 218  </span>
@@ -336,9 +347,11 @@ most about \(1 + 1/\{4(n - 2)\}\), and can add a unit to
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 90%</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># A smaller pool raises the floor and the number of labeled units.</span></span></span>
-<span class="r-in"><span><span class="fu">ss_aipe_two_phase</span><span class="op">(</span>true_sd_Y <span class="op">=</span> <span class="fl">0.43</span>, true_cor <span class="op">=</span> <span class="fl">0.55</span>, width <span class="op">=</span> <span class="fl">0.10</span>,</span></span>
-<span class="r-in"><span>                  n_pool <span class="op">=</span> <span class="fl">1000</span>,</span></span>
-<span class="r-in"><span>                  conf_level <span class="op">=</span> <span class="fl">0.90</span>, assurance <span class="op">=</span> <span class="fl">0.80</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ss_aipe_two_phase</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  true_sd_Y <span class="op">=</span> <span class="fl">0.43</span>, true_cor <span class="op">=</span> <span class="fl">0.55</span>, width <span class="op">=</span> <span class="fl">0.10</span>,</span></span>
+<span class="r-in"><span>  n_pool <span class="op">=</span> <span class="fl">1000</span>,</span></span>
+<span class="r-in"><span>  conf_level <span class="op">=</span> <span class="fl">0.90</span>, assurance <span class="op">=</span> <span class="fl">0.80</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                    value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  necessary_n_labeled     165  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  necessary_n_target_only 218  </span>

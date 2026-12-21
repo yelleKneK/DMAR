@@ -62,7 +62,7 @@ simulate_longitudinal_polynomial(
   several populations, pass a *list* of equal-length coefficient
   vectors, one per population; the populations then differ in their mean
   trajectories but share the variance components below (the
-  Raudenbush-Liu two-group setup).
+  Raudenbush–Liu two-group setup).
 
 - time_range:
 
@@ -235,9 +235,9 @@ polynomial coefficients on \\t^k\\, which is the most transparent metric
 for specifying a trajectory. The derivative-scaled change coefficient
 used by
 [`ss_power_pcm`](https://yelleknek.github.io/DMAR/reference/ss_power_pcm.md)
-and the Raudenbush-Liu power formulas is \\P!\\ times the leading
+and the Raudenbush–Liu power formulas is \\P!\\ times the leading
 (highest-order) coefficient supplied here, so a quadratic with
-`fixed_coefficients = c(b0, b1, b2)` corresponds to a Raudenbush-Liu
+`fixed_coefficients = c(b0, b1, b2)` corresponds to a Raudenbush–Liu
 quadratic change coefficient of \\2! \\ b_2 = 2 b_2\\.
 
 **Reliability varies by occasion.** At a measurement time \\t\\ the
@@ -289,7 +289,7 @@ and with the size of the timing variability. The two time columns let a
 user quantify that bias by fitting the same model on `time` versus
 `target_time`.
 
-**Why the closed-form Raudenbush-Liu planner does not cover all of
+**Why the closed-form Raudenbush–Liu planner does not cover all of
 this.** The power formulas in Raudenbush and Liu (2001), carried by
 [`ss_power_pcm`](https://yelleknek.github.io/DMAR/reference/ss_power_pcm.md),
 are exact under three assumptions this simulator can relax: every
@@ -348,15 +348,16 @@ Ken Kelley <kkelley@nd.edu>
 ## Examples
 
 ``` r
-# 1. One population of linear growers with a random intercept and a random slope,
+# 1. One population of linear growers with a random intercept and a random
+# slope,
 #    measured yearly for four years (five occasions), with the level-one
 #    error set directly.
 set.seed(113)
 d <- simulate_longitudinal_polynomial(
   n_per_group        = 50,
   target_times       = 0:4,
-  fixed_coefficients = c(10, 1.5),          # intercept 10, slope 1.5 per year
-  random_variances   = c(4, 0.25),          # var(intercept) = 4, var(slope) = .25
+  fixed_coefficients = c(10, 1.5), # intercept 10, slope 1.5 per year
+  random_variances   = c(4, 0.25), # var(intercept) = 4, var(slope) = .25
   error_variance     = 1
 )
 head(d)
@@ -368,8 +369,10 @@ head(d)
 #> 5  1          1        5           4    4  17.895953 17.911464
 #> 6  2          1        1           0    0   7.249557  8.428662
 
-# 2. Two populations that differ only in their slope (a treatment that changes
-#    the rate of growth). Pass a list of coefficient vectors, one per population.
+# 2. Two populations that differ only in their slope (a treatment that
+# changes
+#    the rate of growth). Pass a list of coefficient vectors, one per
+#    population.
 set.seed(113)
 two <- simulate_longitudinal_polynomial(
   n_per_group        = c(40, 40),
@@ -404,7 +407,7 @@ rel <- simulate_longitudinal_polynomial(
 )
 attr(rel, "error_variance")
 #> [1] 1.303557
-round(attr(rel, "reliability_by_occasion"), 3)   # not constant across waves
+round(attr(rel, "reliability_by_occasion"), 3) # not constant across waves
 #> occasion_1 occasion_2 occasion_3 occasion_4 occasion_5 
 #>      0.754      0.765      0.793      0.827      0.860 
 
@@ -446,7 +449,7 @@ ages <- simulate_longitudinal_polynomial(
 )
 attr(ages, "schedule")
 #> [1] "unit_specific"
-table(table(ages$id))   # units per occasion count
+table(table(ages$id)) # units per occasion count
 #> 
 #> 5 6 7 8 9 
 #> 4 1 2 4 1 

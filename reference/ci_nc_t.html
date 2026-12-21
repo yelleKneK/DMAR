@@ -29,7 +29,7 @@ it computes."><meta property="og:image" content="https://yelleknek.github.io/DMA
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -96,7 +96,8 @@ it computes.</p>
 
 
 <dl><dt id="arg-ncp">ncp<a class="anchor" aria-label="anchor" href="#arg-ncp"></a></dt>
-<dd><p>The observed <em>t</em>-value, which is the estimate of the noncentrality parameter the interval is formed for</p></dd>
+<dd><p>The observed <em>t</em>-value, which is the estimate of the
+noncentrality parameter the interval is formed for</p></dd>
 
 
 <dt id="arg-df">df<a class="anchor" aria-label="anchor" href="#arg-df"></a></dt>
@@ -104,26 +105,35 @@ it computes.</p>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>The level of confidence for a symmetric confidence interval. A level above .999999998, whose tail
-areas are below 1e-9, is refused (see "Small tail areas" in Details)</p></dd>
+<dd><p>Nominal confidence level (default <code>0.95</code>) for a
+symmetric confidence interval. The level must be greater than 0 and at most
+<code>0.999999998</code>. The upper endpoint is included; each tail area
+must be at least <code>1e-9</code> (see "Small tail areas" in Details).</p></dd>
 
 
 <dt id="arg-alpha-lower">alpha_lower<a class="anchor" aria-label="anchor" href="#arg-alpha-lower"></a></dt>
-<dd><p>The proportion of values beyond the lower limit of the confidence interval (cannot be used with
-<code>conf_level</code>): 0, for an interval with no lower limit, or at least 1e-9 (see "Small tail areas" in Details)</p></dd>
+<dd><p>The proportion of values beyond the lower limit of the
+confidence interval (cannot be used with
+<code>conf_level</code>): 0, for an interval with no lower limit, or at least
+1e-9 (see "Small tail areas" in Details)</p></dd>
 
 
 <dt id="arg-alpha-upper">alpha_upper<a class="anchor" aria-label="anchor" href="#arg-alpha-upper"></a></dt>
-<dd><p>The proportion of values beyond the upper limit of the confidence interval (cannot be used with
-<code>conf_level</code>): 0, for an interval with no upper limit, or at least 1e-9</p></dd>
+<dd><p>The proportion of values beyond the upper limit of the
+confidence interval (cannot be used with
+<code>conf_level</code>): 0, for an interval with no upper limit, or at least
+1e-9</p></dd>
 
 
 <dt id="arg-tol">tol<a class="anchor" aria-label="anchor" href="#arg-tol"></a></dt>
-<dd><p>The convergence tolerance passed to <code><a href="https://rdrr.io/r/stats/uniroot.html" class="external-link">uniroot</a></code> when locating each limit</p></dd>
+<dd><p>A finite positive convergence tolerance passed to
+<code><a href="https://rdrr.io/r/stats/uniroot.html" class="external-link">uniroot</a></code> when locating each limit</p></dd>
 
 
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
-<dd><p>If <code>TRUE</code> (the default), the returned data frame additionally reports the achieved tail probabilities at each limit; if <code>FALSE</code>, only <code>term</code> and <code>value</code> are returned</p></dd>
+<dd><p>Logical. The default, <code>TRUE</code>, returns and prints the
+tail probabilities alongside the values. Use <code>FALSE</code> to omit
+those probabilities from the returned table.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -132,26 +142,45 @@ areas are below 1e-9, is refused (see "Small tail areas" in Details)</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A <code>data.frame</code> with one row per confidence limit and the columns:</p>
+    <p>A fitted <code><a href="dmar_tbl.html">dmar_tbl</a></code> with one row per confidence limit and no
+point estimate. The nominal <code>conf_level</code> and requested
+<code>alpha_lower</code> and <code>alpha_upper</code> are numeric columns. The
+<code>result_id</code> identifies the calculation. The <code>noncentral_reference</code>
+attribute
+records the distribution, observed statistic and degrees of freedom.
+<code>tidy()</code> retains both limit rows. <code>glance()</code> places their
+endpoints side by side. The scientific columns are:</p>
 <dl><dt>term</dt>
 <dd><p>Either <code>"ci_lower"</code> or <code>"ci_upper"</code>.</p></dd>
 
 <dt>value</dt>
-<dd><p>The noncentrality parameter at that limit. <code>-Inf</code> when <code>alpha_lower = 0</code>; <code>Inf</code> when <code>alpha_upper = 0</code>.</p></dd>
+<dd><p>The noncentrality parameter at that limit. <code>-Inf</code> when
+<code>alpha_lower = 0</code>; <code>Inf</code> when <code>alpha_upper = 0</code>.</p></dd>
 
 <dt>prob_less</dt>
-<dd><p>(<code>verbose = TRUE</code>) The probability \(P(T \le \mathrm{ncp})\) that a <em>t</em>-statistic from the noncentral <em>t</em>-distribution centered at the row's limit falls at or below the observed <code>ncp</code>. By construction this equals <code>alpha_upper</code> on the <code>ci_upper</code> row and \(1 - \mathtt{alpha\_lower}\) on the <code>ci_lower</code> row.</p></dd>
+<dd><p>(<code>verbose = TRUE</code>) The probability \(P(T \le
+\mathrm{ncp})\) that a <em>t</em>-statistic from the noncentral
+<em>t</em>-distribution centered at the row's limit falls at or below the
+observed <code>ncp</code>. By construction this equals <code>alpha_upper</code> on the
+<code>ci_upper</code> row and \(1 - \mathtt{alpha\_lower}\) on the
+<code>ci_lower</code> row.</p></dd>
 
 <dt>prob_greater</dt>
-<dd><p>(<code>verbose = TRUE</code>) The complementary probability \(P(T \ge \mathrm{ncp})\). By construction this equals <code>alpha_lower</code> on the <code>ci_lower</code> row and \(1 - \mathtt{alpha\_upper}\) on the <code>ci_upper</code> row.</p></dd>
+<dd><p>(<code>verbose = TRUE</code>) The complementary probability
+\(P(T \ge \mathrm{ncp})\). By construction this equals <code>alpha_lower</code>
+on the <code>ci_lower</code> row and \(1 - \mathtt{alpha\_upper}\) on the
+<code>ci_upper</code> row.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Each confidence limit is the noncentrality parameter of a noncentral
-<em>t</em>-distribution with <code>df</code> degrees of freedom whose appropriate tail
-at the observed <code>ncp</code> contains the requested probability:</p><ul><li><p>the lower limit satisfies \(P(T \ge \mathrm{ncp}) = \mathtt{alpha\_lower}\);</p></li>
-<li><p>the upper limit satisfies \(P(T \le \mathrm{ncp}) = \mathtt{alpha\_upper}\).</p></li>
+<em>t</em>-distribution with <code>df</code> degrees of freedom whose appropriate
+tail
+at the observed <code>ncp</code> contains the requested probability:</p><ul><li><p>the lower limit satisfies \(P(T \ge \mathrm{ncp}) =
+  \mathtt{alpha\_lower}\);</p></li>
+<li><p>the upper limit satisfies \(P(T \le \mathrm{ncp}) =
+  \mathtt{alpha\_upper}\).</p></li>
 </ul><p>Each tail probability is continuous and strictly monotone in the
 noncentrality parameter, so each limit is the unique root of a
 one-dimensional equation. The roots are located with
@@ -223,7 +252,8 @@ confidence (<code><a href="ci_smd.html">ci_smd</a></code>) is such an interval: 
 \(\delta = 13\), this 99 percent interval fell below \(\delta\) in
 .52 percent and above it in .48 percent (.50 percent each by design).</p>
 <p>This function is especially useful for forming confidence intervals around
-standardized mean differences (Cohen's <em>d</em>, Glass's <em>g</em>, Hedges' <em>g</em>),
+standardized mean differences (Cohen's <em>d</em>, Glass's <em>g</em>, Hedges'
+<em>g</em>),
 standardized regression coefficients, and coefficients of variation.</p>
     </div>
     <div class="section level2">
@@ -232,9 +262,14 @@ standardized regression coefficients, and coefficients of variation.</p>
   calculation of confidence intervals that are based on central and
   noncentral distributions. <em>Educational and Psychological
   Measurement, 61</em>(4), 532–574. <a href="https://doi.org/10.1177/0013164401614002" class="external-link">doi:10.1177/0013164401614002</a></p>
-<p>Kelley, K. (2005). The effects of nonnormal distributions on confidence intervals around the standardized mean difference: Bootstrap and parametric confidence intervals, <em>Educational and Psychological Measurement, 65</em>, 51–69.
+<p>Kelley, K. (2005). The effects of nonnormal distributions on confidence
+intervals around the standardized mean difference: Bootstrap and parametric
+confidence intervals, <em>Educational and Psychological Measurement, 65</em>,
+51–69.
   <a href="https://doi.org/10.1177/0013164404264850" class="external-link">doi:10.1177/0013164404264850</a></p>
-<p>Kelley, K. (2007). Confidence intervals for standardized effect sizes: Theory, application, and implementation. <em>Journal of Statistical Software, 20</em>(8), 1–24.
+<p>Kelley, K. (2007). Confidence intervals for standardized effect sizes:
+Theory, application, and implementation. <em>Journal of Statistical
+Software, 20</em>(8), 1–24.
   <a href="https://doi.org/10.18637/jss.v020.i08" class="external-link">doi:10.18637/jss.v020.i08</a></p>
 <p>Steiger, J. H., &amp; Fouladi, R. T. (1997). Noncentrality interval
   estimation and the evaluation of statistical models. In L. L. Harlow,
@@ -243,7 +278,10 @@ standardized regression coefficients, and coefficients of variation.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">stats::pt()</a></code>, <code><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">stats::qt()</a></code>, <code><a href="https://rdrr.io/r/stats/uniroot.html" class="external-link">uniroot</a></code>, <code><a href="ci_smd.html">ci_smd</a></code>, <code><a href="ci_smd_c.html">ci_smd_c</a></code>, <code><a href="ci_nc_F.html">ci_nc_F</a></code>, <code><a href="ci_nc_chisq.html">ci_nc_chisq</a></code></p>
+    <div class="dont-index"><p><code><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">stats::pt()</a></code>,
+<code><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">stats::qt()</a></code>, <code><a href="https://rdrr.io/r/stats/uniroot.html" class="external-link">uniroot</a></code>,
+<code><a href="ci_smd.html">ci_smd</a></code>, <code><a href="ci_smd_c.html">ci_smd_c</a></code>, <code><a href="ci_nc_F.html">ci_nc_F</a></code>,
+<code><a href="ci_nc_chisq.html">ci_nc_chisq</a></code></p>
 <p>Other noncentral distribution confidence intervals:
 <code><a href="ci_nc_F.html">ci_nc_F()</a></code>,
 <code><a href="ci_nc_chisq.html">ci_nc_chisq()</a></code></p></div>
@@ -258,24 +296,36 @@ standardized regression coefficients, and coefficients of variation.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Suppose observed t-value based on 'df'=126 is 2.83. Finding the lower</span></span></span>
 <span class="r-in"><span><span class="co"># and upper critical values for the population noncentrality parameter</span></span></span>
 <span class="r-in"><span><span class="co"># with a symmetric confidence interval with 95\% confidence is given as:</span></span></span>
-<span class="r-in"><span><span class="fu">ci_nc_t</span><span class="op">(</span>ncp <span class="op">=</span> <span class="fl">2.83</span>, df <span class="op">=</span> <span class="fl">126</span>, conf_level <span class="op">=</span> <span class="fl">.95</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       term     value prob_less prob_greater</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 ci_lower 0.8337503     0.975        0.025</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 ci_upper 4.8153591     0.025        0.975</span>
+<span class="r-in"><span><span class="fu">ci_nc_t</span><span class="op">(</span>ncp <span class="op">=</span> <span class="fl">2.83</span>, df <span class="op">=</span> <span class="fl">126</span>, conf_level <span class="op">=</span> <span class="fl">0.95</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  term     value prob_less prob_greater</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower 0.834 0.975     0.025       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_upper 4.815 0.025     0.975       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 95%</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Modifying the above example so that a nonsymmetric 95% confidence interval</span></span></span>
 <span class="r-in"><span><span class="co"># can be formed:</span></span></span>
-<span class="r-in"><span><span class="fu">ci_nc_t</span><span class="op">(</span>ncp <span class="op">=</span> <span class="fl">2.83</span>, df <span class="op">=</span> <span class="fl">126</span>, alpha_lower <span class="op">=</span> <span class="fl">.01</span>, alpha_upper <span class="op">=</span> <span class="fl">.04</span>, conf_level <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       term    value prob_less prob_greater</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 ci_lower 0.461692      0.99         0.01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 ci_upper 4.602743      0.04         0.96</span>
+<span class="r-in"><span><span class="fu">ci_nc_t</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  ncp <span class="op">=</span> <span class="fl">2.83</span>, df <span class="op">=</span> <span class="fl">126</span>, alpha_lower <span class="op">=</span> <span class="fl">0.01</span>, alpha_upper <span class="op">=</span> <span class="fl">0.04</span>,</span></span>
+<span class="r-in"><span>  conf_level <span class="op">=</span> <span class="cn">NULL</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  term     value prob_less prob_greater</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower 0.462 0.990     0.010       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_upper 4.603 0.040     0.960       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 95% (unequal tail areas: 0.01 below the lower limit, 0.04 above the upper limit)</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Modifying the above example so that a single-sided 95% confidence interval</span></span></span>
 <span class="r-in"><span><span class="co"># can be formed:</span></span></span>
-<span class="r-in"><span><span class="fu">ci_nc_t</span><span class="op">(</span>ncp <span class="op">=</span> <span class="fl">2.83</span>, df <span class="op">=</span> <span class="fl">126</span>, alpha_lower <span class="op">=</span> <span class="fl">0</span>, alpha_upper <span class="op">=</span> <span class="fl">.05</span>, conf_level <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       term    value prob_less prob_greater</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 ci_lower     -Inf      1.00         0.00</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 ci_upper 4.495225      0.05         0.95</span>
+<span class="r-in"><span><span class="fu">ci_nc_t</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  ncp <span class="op">=</span> <span class="fl">2.83</span>, df <span class="op">=</span> <span class="fl">126</span>, alpha_lower <span class="op">=</span> <span class="fl">0</span>, alpha_upper <span class="op">=</span> <span class="fl">0.05</span>,</span></span>
+<span class="r-in"><span>  conf_level <span class="op">=</span> <span class="cn">NULL</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  term     value prob_less prob_greater</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower -Inf  1.000     0.000       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_upper 4.495 0.050     0.950       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 95% (one-sided: the upper limit is the 95% upper confidence bound, with tail area 0.05 above it and none below the lower limit)</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

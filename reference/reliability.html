@@ -23,7 +23,7 @@ recommendations of Kelley and Pornprasertmanit (2016)."><meta property="og:image
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -88,7 +88,10 @@ recommendations of Kelley and Pornprasertmanit (2016).</p>
 <span>  impute <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  imputations <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  wald_df <span class="op">=</span> <span class="cn">Inf</span>,</span>
-<span>  progress <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  progress <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  keys <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  weights <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  cluster <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -163,7 +166,8 @@ item value is missing and the complete data analysis when none is,
 since the complete-data intervals of alpha and omega need that
 analysis (<code><a href="fa_confirmatory.html">fa_confirmatory</a></code> fits complete data by FIML
 too; a row with every item missing does not count, since both
-treatments drop it), and <code>"listwise"</code> for categorical omega. Supplying it with
+treatments drop it), and <code>"listwise"</code> for categorical omega. Supplying
+it with
 <code>type = "kr20"</code> is an error.</p></dd>
 
 
@@ -187,19 +191,23 @@ list of accepted values.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence level. Defaults to <code>0.95</code>.</p></dd>
+<dd><p>Nominal confidence level. Defaults to <code>0.95</code>.
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-b">B<a class="anchor" aria-label="anchor" href="#arg-b"></a></dt>
 <dd><p>Number of bootstrap replications when a bootstrap method is
 selected. The default, <code>NULL</code>, uses the family function's
 default: 10000, or 1000 for categorical omega under
-<code>missing = "mi"</code>. The family function checks <code>B</code> against the number
+<code>missing = "mi"</code>. The family function checks <code>B</code> against the
+number
 its interval method and level require (400 for <code>"percentile"</code>,
 2000 for <code>"bca"</code>, 100 for the two bootstrap standard error
 methods, at the default <code>conf_level</code>) and refuses a smaller one
 (class <code>dmar_count_invalid</code>); see
-<code><a href="dmar_bootstrap.html">dmar_bootstrap</a></code>.</p></dd>
+<code><a href="dmar_bootstrap.html">dmar_bootstrap</a></code>.
+Supplying a count for a method that draws no bootstrap samples gives a
+<code>dmar_argument_invalid</code> error.</p></dd>
 
 
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
@@ -290,6 +298,27 @@ callback that draws random numbers leaves the caller's stream as it
 found it. With <code>NULL</code> nothing is called. Ignored unless a
 bootstrap method is selected.</p></dd>
 
+
+<dt id="arg-keys-weights">keys, weights<a class="anchor" aria-label="anchor" href="#arg-keys-weights"></a></dt>
+<dd><p>Optional category keys and composite weights
+for <code>type = "omega_categorical"</code>. See
+<code><a href="reliability_omega_categorical.html">reliability_omega_categorical</a></code>.</p></dd>
+
+
+<dt id="arg-cluster">cluster<a class="anchor" aria-label="anchor" href="#arg-cluster"></a></dt>
+<dd><p>Optional vector of cluster identifiers, one per input
+row (for a supplied fit, in the row order of
+<code>lavaan::lavInspect(fit, "data")</code>). Choose a bootstrap interval
+to resample independent clusters with replacement, retaining all
+analyzed rows in each selected cluster. BCa estimates influence at
+the cluster level, including any explicit leave-one-cluster-out refits.
+The point estimand uses the pooled item scores with each observation
+contributing once. The bootstrap attribute records the number and
+sizes of clusters. This design assumes exchangeable independent
+clusters and does not model stratification or survey weights. See
+Field and Welsh (2007), <a href="https://doi.org/10.1111/j.1467-9868.2007.00593.x" class="external-link">doi:10.1111/j.1467-9868.2007.00593.x</a>
+.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -306,6 +335,8 @@ identifies which coefficient was computed, coefficients alpha and omega
 record <code>wald_df</code>, and a bootstrap call also
 carries the <code>bootstrap</code> attribute with its replication counts
 (see <code><a href="reliability_alpha.html">reliability_alpha</a></code>).</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -323,9 +354,9 @@ carries the <code>bootstrap</code> attribute with its replication counts
 <code>aux</code> are auxiliary variables, which never enter the composite,
 so their scale says nothing about the items' response format and they
 take no part.
-Auto-detection emits a single <code><a href="https://rdrr.io/r/base/message.html" class="external-link">message()</a></code> indicating which
-<code>type</code> was chosen, so the choice is stated rather than made
-silently. It
+The <code>analysis_notes</code> attribute records the automatically selected
+<code>type</code> and the reason for choosing it. The printed table shows
+that note. The rule
 never chooses <code>type = "H"</code>, which describes a different composite
 (the optimally weighted one) rather than a different set of
 assumptions about the summed one, and is computed only when asked for.</p>
@@ -335,7 +366,8 @@ list. When <code>ci_method</code> is left at its default (<code>NULL</code>), th
 family function's own default is used:</p><ul><li><p><code>reliability_alpha</code>: <code>"bonett"</code>, or <code>"ml"</code> when
         incomplete items are analyzed by full information maximum
         likelihood (the default of <code>missing</code> for them).</p></li>
-<li><p><code>reliability_alpha(estimator = "model_implied")</code>: <code>"mlr"</code> with raw
+<li><p><code>reliability_alpha(estimator = "model_implied")</code>: <code>"mlr"</code>
+  with raw
         data; <code>"ml"</code> with covariance input.</p></li>
 <li><p><code>reliability_kr20</code>: <code>"feldt"</code>.</p></li>
 <li><p><code>reliability_omega</code>: for
@@ -372,8 +404,32 @@ factor and the observed responses is non-linear, and
 probit-link single-factor model.</p>
     </div>
     <div class="section level2">
+    <h2 id="coverage-when-bootstrap-resamples-fail">Coverage When Bootstrap Resamples Fail<a class="anchor" aria-label="anchor" href="#coverage-when-bootstrap-resamples-fail"></a></h2>
+
+
+<p>Percentile limits use the empirical distribution of the retained estimates.
+A bootstrap standard error uses their spread, and a BCa interval adjusts
+the percentile positions. Each calculation uses only the methods offered
+for the statistic. When all resamples yield an estimate, all contribute.
+When a failed fit or undefined estimate is dropped, the calculation
+describes the resampling distribution conditional on obtaining a usable
+estimate. If failures occur preferentially for small or large estimates,
+increasing the number requested can reduce Monte Carlo error while leaving
+that selection in place. The nominal confidence level alone gives no
+coverage guarantee for the unconditional target in this case.</p>
+<p>For a method that drops failed resamples, more than half of the requested
+replications lost for an estimate withholds its interval. At exactly half,
+this rule permits an interval. Other requirements of the selected method
+can still withhold or change it, as described on its help page. Inspect the
+returned counts and warnings along with the limits.</p>
+    </div>
+    <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>Green, S. B., &amp; Yang, Y. (2009). Reliability of summed item scores
+    <p>Field, C. A., &amp; Welsh, A. H. (2007). Bootstrapping clustered data.
+<em>Journal of the Royal Statistical Society, Series B, 69</em>(3),
+369–390. <a href="https://doi.org/10.1111/j.1467-9868.2007.00593.x" class="external-link">doi:10.1111/j.1467-9868.2007.00593.x</a>
+.</p>
+<p>Green, S. B., &amp; Yang, Y. (2009). Reliability of summed item scores
   using structural equation modeling: An alternative to coefficient
   alpha. <em>Psychometrika, 74</em>, 155–167.
   <a href="https://doi.org/10.1007/s11336-008-9099-3" class="external-link">doi:10.1007/s11336-008-9099-3</a></p>
@@ -396,7 +452,11 @@ probit-link single-factor model.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="reliability_alpha.html">reliability_alpha</a></code>, <code><a href="reliability_kr20.html">reliability_kr20</a></code>,
+    <div class="dont-index"><p>For an explicitly partitioned score or item-level multiple
+prediction, use <code><a href="reliability_split_half.html">reliability_split_half</a></code>,
+<code><a href="reliability_alpha_stratified.html">reliability_alpha_stratified</a></code>, or
+<code><a href="reliability_lambda6.html">reliability_lambda6</a></code>.</p>
+<p><code><a href="reliability_alpha.html">reliability_alpha</a></code>, <code><a href="reliability_kr20.html">reliability_kr20</a></code>,
 <code><a href="reliability_omega.html">reliability_omega</a></code>,
 <code><a href="reliability_omega_categorical.html">reliability_omega_categorical</a></code>,
 <code><a href="ss_aipe_reliability.html">ss_aipe_reliability</a></code>, <code><a href="cfa_1.html">cfa_1</a></code>.</p>
@@ -422,57 +482,59 @@ probit-link single-factor model.</p>
 <span class="r-in"><span><span class="va">J</span> <span class="op">&lt;-</span> <span class="fl">6</span></span></span>
 <span class="r-in"><span><span class="va">loadings</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0.4</span>, <span class="fl">0.8</span>, length.out <span class="op">=</span> <span class="va">J</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">eta</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">200</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">errors</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">200</span> <span class="op">*</span> <span class="va">J</span><span class="op">)</span>, <span class="fl">200</span>, <span class="va">J</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html" class="external-link">%*%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">loadings</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">errors</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">200</span><span class="op">*</span><span class="va">J</span><span class="op">)</span>, <span class="fl">200</span>, <span class="va">J</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html" class="external-link">%*%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">loadings</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">items</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sweep.html" class="external-link">sweep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="va">eta</span>, <span class="va">J</span><span class="op">)</span>, <span class="fl">200</span>, <span class="va">J</span><span class="op">)</span>, <span class="fl">2</span>, <span class="va">loadings</span>, <span class="va">`*`</span><span class="op">)</span> <span class="op">+</span> <span class="va">errors</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">items</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"y"</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">J</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Auto-detection picks coefficient omega for continuous data.</span></span></span>
 <span class="r-in"><span><span class="fu">reliability</span><span class="op">(</span>data <span class="op">=</span> <span class="va">items</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Auto-detected type = "omega" (McDonald's coefficient omega from a single-factor CFA).</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Robust omega is reported without a confidence interval by default because its interval is bootstrap based. Request it with ci_method = "percentile" (or "bca"); B = 10000 replications is the default when you do.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  term       value</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  estimate   0.781</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  se         &lt;NA&gt; </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower   &lt;NA&gt; </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_upper   &lt;NA&gt; </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  conf_level 0.950</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  N          200  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  N_complete 200  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  n_items    6    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  term       value ci_method</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  estimate   0.781 none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  se         &lt;NA&gt;  none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower   &lt;NA&gt;  none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_upper   &lt;NA&gt;  none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  conf_level 0.950 none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  N          200   none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  N_complete 200   none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  n_items    6     none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Robust omega is reported without a confidence interval by default because its interval is bootstrap based. Request it with ci_method = "percentile" (or "bca"); B = 10000 replications is the default when you do.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Auto-detected type = "omega" (McDonald's coefficient omega from a single-factor CFA).</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Denominator: observed composite variance (robust omega)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Largest residual correlation under the single-factor model: -0.048 (y2 with y5)</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Explicit type.</span></span></span>
 <span class="r-in"><span><span class="fu">reliability</span><span class="op">(</span>data <span class="op">=</span> <span class="va">items</span>, type <span class="op">=</span> <span class="st">"alpha"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  term           value</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  estimate       0.767</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  se             0.026</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  se_transformed 0.110</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower       0.710</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_upper       0.812</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  conf_level     0.950</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  N              200  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  N_complete     200  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  n_items        6    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  term           value ci_method</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  estimate       0.767 bonett   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  se             0.026 bonett   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  se_transformed 0.110 bonett   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower       0.710 bonett   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_upper       0.812 bonett   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  conf_level     0.950 bonett   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  N              200   bonett   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  N_complete     200   bonett   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  n_items        6     bonett   </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># A covariance matrix and its sample size stand in for raw data, and</span></span></span>
 <span class="r-in"><span><span class="co"># auto-detection again picks coefficient omega. The point estimate is</span></span></span>
-<span class="r-in"><span><span class="co"># the same as from the raw data; the message explains why no interval</span></span></span>
+<span class="r-in"><span><span class="co"># the same as from the raw data. The printed note explains why no interval</span></span></span>
 <span class="r-in"><span><span class="co"># accompanies it, since the bootstrap behind robust omega resamples</span></span></span>
 <span class="r-in"><span><span class="co"># rows that a covariance matrix does not carry.</span></span></span>
 <span class="r-in"><span><span class="fu">reliability</span><span class="op">(</span>S <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cov</a></span><span class="op">(</span><span class="va">items</span><span class="op">)</span>, N <span class="op">=</span> <span class="fl">200</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Auto-detected type = "omega" (McDonald's coefficient omega from a single-factor CFA).</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Robust omega is reported without a confidence interval: its interval is bootstrap based, which requires raw data rather than a covariance matrix.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  term       value</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  estimate   0.781</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  se         &lt;NA&gt; </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower   &lt;NA&gt; </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_upper   &lt;NA&gt; </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  conf_level 0.950</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  N          200  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  N_complete 200  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  n_items    6    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  term       value ci_method</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  estimate   0.781 none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  se         &lt;NA&gt;  none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower   &lt;NA&gt;  none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_upper   &lt;NA&gt;  none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  conf_level 0.950 none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  N          200   none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  N_complete 200   none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  n_items    6     none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Robust omega is reported without a confidence interval: its interval is bootstrap based, which requires raw data rather than a covariance matrix.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Auto-detected type = "omega" (McDonald's coefficient omega from a single-factor CFA).</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Denominator: observed composite variance (robust omega)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Largest residual correlation under the single-factor model: -0.048 (y2 with y5)</span>

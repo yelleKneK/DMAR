@@ -1,15 +1,9 @@
 # Confidence Interval for a Single Proportion
 
-The Wilson (1927) score interval for a binomial proportion, the
-package's default for proportion inference. Unlike the textbook Wald
-interval, it stays inside \[0, 1\] and has positive width when the
-number of successes is 0 or *N*. For a 95% interval, its coverage
-averaged over a uniformly distributed true proportion is .954 at *N* =
-10 and .953 at *N* = 20, against .769 and .846 for the Wald interval;
-for some true proportions near 0 or 1 the Wilson coverage falls to about
-.84. For other intervals for a binomial proportion, see Brown, Cai, and
-DasGupta (2001). The Wald interval is available for instruction and
-comparison.
+Estimates the probability of success from the number of successes in a
+fixed number of independent trials with a common success probability.
+The default Wilson (1927) score interval stays inside \[0, 1\] and has
+positive width even when no trial succeeds or every trial succeeds.
 
 ## Usage
 
@@ -29,7 +23,7 @@ ci_proportion(successes, N, conf_level = 0.95, method = c("wilson", "wald"))
 
 - conf_level:
 
-  Confidence level. Defaults to 0.95.
+  Nominal confidence level, strictly between 0 and 1. Defaults to 0.95.
 
 - method:
 
@@ -37,9 +31,26 @@ ci_proportion(successes, N, conf_level = 0.95, method = c("wilson", "wald"))
 
 ## Value
 
-A `data.frame` (class `dmar_tbl`) with rows `ci_lower`, `proportion`,
-`ci_upper`, `successes`, and `N`, so the point estimate sits between its
-confidence limits.
+A `data.frame` (class
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with rows `ci_lower`, `proportion`, `ci_upper`, `successes`, and `N`, so
+the point estimate sits between its confidence limits.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
+
+## Details
+
+Both methods approximate the binomial sampling distribution. Coverage is
+the probability, over repeated samples at a fixed true success
+probability, that the procedure includes that probability. The integer
+success count makes coverage vary with the unknown probability. For a
+nominal 95% interval, coverage averaged over a uniformly distributed
+true probability is .954 at *N* = 10 and .953 at *N* = 20 for the Wilson
+interval, compared with .769 and .846 for the Wald interval. At some
+true probabilities near 0 or 1, Wilson coverage falls to about .84. The
+Wald interval has zero width at zero or all successes and is available
+for instruction and comparison. See Brown, Cai, and DasGupta (2001).
 
 ## References
 

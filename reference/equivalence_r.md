@@ -40,7 +40,9 @@ equivalence_r(
   Equivalence bounds on the correlation scale, both positive. The
   equivalence region is \\\[-\rho_L, +\rho_U\]\\, where \\\rho_L\\ is
   `cor_lower` and \\\rho_U\\ is `cor_upper`. If only `cor_upper` is
-  supplied, the bounds are symmetric.
+  supplied, the bounds are symmetric. Supplying only the lower distance
+  requests noninferiority. The upper-margin and equivalence entries are
+  then missing.
 
 - alpha_level:
 
@@ -57,6 +59,11 @@ that
 [`results_sentence`](https://yelleknek.github.io/DMAR/reference/dmar_output_helpers.md)
 pairs the interval with the test of equivalence rather than with
 `p_lower`, the first *p*-value row.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -112,6 +119,7 @@ Other hypothesis tests:
 [`compare_cov_structures()`](https://yelleknek.github.io/DMAR/reference/compare_cov_structures.md),
 [`contrast_test()`](https://yelleknek.github.io/DMAR/reference/contrast_test.md),
 [`correlations_test()`](https://yelleknek.github.io/DMAR/reference/correlations_test.md),
+[`dunn_test()`](https://yelleknek.github.io/DMAR/reference/dunn_test.md),
 [`equivalence_proportion_paired()`](https://yelleknek.github.io/DMAR/reference/equivalence_proportion_paired.md),
 [`equivalence_rmsea()`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md),
 [`equivalence_smd()`](https://yelleknek.github.io/DMAR/reference/equivalence_smd.md),
@@ -167,7 +175,8 @@ equivalence_r(r = 0.05, N = 200, cor_upper = 0.10)
 
 # 2. From raw data:
 set.seed(113)
-x <- rnorm(150); y <- 0.04 * x + rnorm(150)
+x <- rnorm(150)
+y <- 0.04*x + rnorm(150)
 equivalence_r(x = x, y = y, cor_upper = 0.15)
 #>  term         value 
 #>  r            -0.033

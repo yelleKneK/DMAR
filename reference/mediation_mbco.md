@@ -39,7 +39,7 @@ mediation_mbco(
   hypotheses = NULL,
   ci_method = c("profile_likelihood", "monte_carlo", "wald"),
   conf_level = 0.95,
-  B = 10000,
+  D = 10000L,
   optimizer = c("SLSQP", "CSOLNP", "NPSOL"),
   seed = NULL
 )
@@ -161,15 +161,16 @@ mediation_mbco(
 
 - conf_level:
 
-  Confidence level. Defaults to 0.95.
+  Nominal confidence level. Defaults to 0.95. A numeric level must be
+  greater than 0 and less than 1.
 
-- B:
+- D:
 
   Number of Monte Carlo draws when `ci_method = "monte_carlo"`, a single
   whole number (not read, and not checked, for the other intervals).
   Defaults to 10000, because a draw costs one evaluation of each effect
   and no refit. The fewest accepted is 400 at the default `conf_level`
-  (200 at 0.90, 2000 at 0.99); a smaller `B` is refused before the model
+  (200 at 0.90, 2000 at 0.99); a smaller `D` is refused before the model
   is fit (class `dmar_count_invalid`). See *Monte Carlo draws* under
   *Details* and
   [`dmar_bootstrap`](https://yelleknek.github.io/DMAR/reference/dmar_bootstrap.md).
@@ -190,17 +191,18 @@ mediation_mbco(
 
 ## Value
 
-A `data.frame` (classes `dmar_mediation_mbco`, `dmar_tbl`) with one row
-per effect and columns `pathway` (the traced pathway or defining
-expression), `term`, `estimate`, `se` (delta method), `ci_lower`,
-`ci_upper`, `lrt` (the MBCO likelihood ratio statistic), `df`,
-`p_value`, `delta_aic`, and `delta_bic`. A joint test row (a
+A `data.frame` (classes `dmar_mediation_mbco`,
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with one row per effect and columns `pathway` (the traced pathway or
+defining expression), `term`, `estimate`, `se` (delta method),
+`ci_lower`, `ci_upper`, `lrt` (the MBCO likelihood ratio statistic),
+`df`, `p_value`, `delta_aic`, and `delta_bic`. A joint test row (a
 several-constraint moderation or hypothesis test) reports the test
 columns with `df` equal to the number of constraints, none of which is
 redundant (see `hypotheses`); its `estimate`, `se`, and interval are
 `NA` because no single number summarizes several constraints.
 Attributes: `"conf_level"`, `"ci_method"`, with the Monte Carlo interval
-`"B"`, `"B_used"`, `"n_dropped"`, `"B_required"`, and
+`"D"`, `"D_used"`, `"n_dropped"`, `"D_required"`, and
 `"bootstrap_status"` (see *Monte Carlo draws* under Details),
 `"optimizer"`, `"x"`, `"y"`, `"N"`, `"deviance"`, `"aic"`, `"bic"`,
 `"n_par"` (full model fit information), `"groups"` (the group labels,
@@ -219,6 +221,9 @@ of the original metric), and `"mx_model"` (the fitted OpenMx full model,
 in the rescaled metric when there is a `"rescale"` attribute, an escape
 hatch for further OpenMx work). Use `tidy()` and `glance()` for
 broom-style views.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -384,7 +389,7 @@ solution the smallest of them is the constrained minimum, and the
 constrained searches from the starting configurations are run only when
 a branch fit is not, or when a constraint has no branches (a total
 effect, a difference between groups). Such a constraint is also searched
-from the full-model estimates moved onto its null set by Gauss-Newton
+from the full-model estimates moved onto its null set by Gauss–Newton
 steps.
 
 **Badly scaled variables.** When the observed variables differ in scale
@@ -471,44 +476,44 @@ estimate, as the skewed sampling distribution of a product of
 coefficients calls for, and the interval and the MBCO test tell the same
 story. Each bound is a constrained search of its own, which is what
 makes it the expensive choice. The Monte Carlo interval is the
-inexpensive alternative that also accommodates the skewness: `B`
+inexpensive alternative that also accommodates the skewness: `D`
 coefficient vectors are drawn from the joint normal approximation of the
 estimates, the effect is evaluated in each draw, and the limits are the
-empirical \\(\alpha/2, 1 - \alpha/2)\\ quantiles of those `B` values
+empirical \\(\alpha/2, 1 - \alpha/2)\\ quantiles of those `D` values
 (MacKinnon, Lockwood, & Williams, 2004). Ask for it when the profile
 searches are slow, when a profile bound fails to converge, or when
 comparing with a published analysis that reports one, as Tofighi and
 Kelley (2020) do for the memory data in the examples.
 
 **Monte Carlo draws.** The limits of each effect are quantiles of its
-`B` drawn values, so the Monte Carlo interval is run only when `B` puts
+`D` drawn values, so the Monte Carlo interval is run only when `D` puts
 at least 10 draws beyond each limit (400 at the 95 percent level). A
 draw in which an effect is undefined (a division by a draw near zero, or
 a function outside its domain) is dropped and counted, never replaced,
-and the interval is computed from the rest. The result records `B`
-(requested), `B_used` (the number the interval rests on), `n_dropped`,
-and `B_required` (the fewest replications a request may ask for; that
-count is held to `B`, not to `B_used`) as attributes, and the line under
+and the interval is computed from the rest. The result records `D`
+(requested), `D_used` (the number the interval rests on), `n_dropped`,
+and `D_required` (the fewest replications a request may ask for; that
+count is held to `D`, not to `D_used`) as attributes, and the line under
 the table states them, with `bootstrap_status` (`"complete"`,
 `"dropped"`, `"exploratory"`, `"insufficient_count"`, or
 `"insufficient_share"`). A call gives at most one such warning, whatever
 the number of effects. A warning of class
 `dmar_bootstrap_replications_dropped` states the counts when any
 replication was dropped, with a caution when the dropped replications
-are at least the 2.5 percent of `B` that lies beyond one limit at the 95
+are at least the 2.5 percent of `D` that lies beyond one limit at the 95
 percent level, because they could then decide by themselves where that
 limit falls. When more than half were dropped, the limits of that effect
 are `NA`, the estimate is returned, and the warning has class
 `dmar_bootstrap_insufficient`. The draws are counted effect by effect:
 an effect whose interval is withheld does not withhold the others,
-`B_used` is the fewest draws any effect's limits rest on, and
+`D_used` is the fewest draws any effect's limits rest on, and
 `bootstrap_status` is the least favorable status among the effects. When
 several effects are affected the one warning lists them (draws dropped,
 draws used, and whether the interval is reported), gives in full the
 account of the effect with the fewest usable draws, has the least
 favorable class among them, and carries the list as the data frame
 `effects`. `options(dmar.bootstrap_exploratory = TRUE)` lets a smaller
-`B` (2 or more) run for a first look or a demonstration; every such call
+`D` (2 or more) run for a first look or a demonstration; every such call
 gives a warning of class `dmar_bootstrap_exploratory` and the result is
 not one to report. See
 [`dmar_bootstrap`](https://yelleknek.github.io/DMAR/reference/dmar_bootstrap.md)
@@ -660,7 +665,7 @@ zero wherever the others are: `c("a*b", "b")` has the null set \\b =
 0\\, `c("a", "a*cp")` the null set \\a = 0\\, and `c("a*b", "a*b*cp")`
 the null set \\ab = 0\\, one restriction each. For every constraint of a
 joint test the function finds points of the null set of the others, by
-Gauss-Newton steps from fixed starting points that cover both signs and
+Gauss–Newton steps from fixed starting points that cover both signs and
 a range of magnitudes of the parameters (in coordinates scaled by the
 estimates, and again in coordinates scaled by the derivatives of the
 constraints, so that neither the units of the parameters nor the
@@ -802,20 +807,26 @@ Ken Kelley <kkelley@nd.edu>
 # imagery rehearsal instructions and 0 for repetition instructions.
 # Requires the OpenMx and lavaan packages to be installed.
 vars <- c("instruction", "imagery", "repetition", "recall")
-sds  <- c(0.50, 2.96, 2.84, 3.40)
-R_tk <- matrix(c(1.00,  .62, -.67,  .32,
-                  .62, 1.00, -.56,  .51,
-                 -.67, -.56, 1.00, -.28,
-                  .32,  .51, -.28, 1.00), 4, 4,
-               dimnames = list(vars, vars))
-S_tk <- outer(sds, sds) * R_tk
-M_tk <- c(instruction = 0.51, imagery = 5.66, repetition = 6.08,
-          recall = 12.07)
+sds <- c(0.50, 2.96, 2.84, 3.40)
+R_tk <- matrix(
+  c(
+    1.00, 0.62, -0.67, 0.32,
+    0.62, 1.00, -0.56, 0.51,
+    -0.67, -0.56, 1.00, -0.28,
+    0.32, 0.51, -0.28, 1.00
+  ), 4, 4,
+  dimnames = list(vars, vars)
+)
+S_tk <- outer(sds, sds)*R_tk
+M_tk <- c(
+  instruction = 0.51, imagery = 5.66, repetition = 6.08,
+  recall = 12.07
+)
 
 # Single-mediator model: instruction -> imagery -> recall. Every
 # reported effect costs its own constrained null model fit in OpenMx,
 # which is where the run time goes; the Monte Carlo interval itself
-# is inexpensive at any B. The indirect effect is about 2.1 words
+# is inexpensive at any D. The indirect effect is about 2.1 words
 # (the paper reports 2.121, SE = 0.276, 95% Monte Carlo CI
 # [1.600, 2.682]), and its likelihood ratio statistic of 71.31 is the
 # value discussed under Details.
@@ -823,9 +834,11 @@ single <- "
   imagery ~ b1*instruction
   recall  ~ b2*imagery + b3*instruction
 "
-mediation_mbco(single, S = S_tk, M = M_tk, N = 369,
-               x = "instruction", y = "recall",
-               ci_method = "monte_carlo", seed = 113)
+mediation_mbco(single,
+  S = S_tk, M = M_tk, N = 369,
+  x = "instruction", y = "recall",
+  ci_method = "monte_carlo", seed = 113
+)
 #> Mediation tests via model-based constrained optimization (MBCO)
 #>   Effects of instruction on recall; N = 369; optimizer: SLSQP
 #>   Full model: deviance = 4040.806567, AIC = 4058.806567, BIC = 4094.003737
@@ -838,10 +851,10 @@ mediation_mbco(single, S = S_tk, M = M_tk, N = 369,
 #>  instruction -> recall (all pathways) total_effect         2.176    0.335
 #>  instruction -> recall                direct_effect        0.042    0.388
 #>  instruction -> imagery -> recall     indirect_via_imagery 2.134    0.279
-#>  ci_lower ci_upper lrt    df p_value  delta_aic delta_bic
-#>  1.522    2.829    39.863 1  < 0.0001 37.863    33.952   
-#>  -0.703   0.812    0.012  1  0.9139   -1.988    -5.899   
-#>  1.594    2.701    71.306 1  < 0.0001 69.306    65.395   
+#>  ci_lower ci_upper lrt    df p_value  delta_aic delta_bic ci_method  
+#>  1.522    2.829    39.863 1  < 0.0001 37.863    33.952    monte_carlo
+#>  -0.703   0.812    0.012  1  0.9139   -1.988    -5.899    monte_carlo
+#>  1.594    2.701    71.306 1  < 0.0001 69.306    65.395    monte_carlo
 #> 
 #> Confidence level: 95%
 #> 

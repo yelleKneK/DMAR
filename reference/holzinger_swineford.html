@@ -21,7 +21,7 @@ and reliability research (see Details)."><meta property="og:image" content="http
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -249,7 +249,8 @@ were designed to span five hypothesized ability domains:</p><ul><li><p><strong>S
 reasonably stable across the two schools, supporting the
 substantive interpretation of a general factor together with group
 factors.</p>
-<p>The data have far outlived their original purpose. Jöreskog (1969)
+<p>The data have far outlived their original purpose. Jöreskog
+(1969)
 used a 9-test subset drawn from the Grant-White sample
 (<em>n</em> = 145) to introduce confirmatory maximum likelihood
 factor analysis; the same nine tests, for both schools and in
@@ -278,7 +279,8 @@ that reflect a corrected guessing-penalty adjustment).</p>
     <p>Holzinger, K. J., and Swineford, F. (1939). <em>A study in factor
 analysis: The stability of a bi-factor solution</em> (Supplementary
 Educational Monographs, No. 48). University of Chicago Press.</p>
-<p>Jöreskog, K. G. (1969). A general approach to confirmatory maximum
+<p>Jöreskog, K. G. (1969). A general approach to confirmatory
+maximum
 likelihood factor analysis. <em>Psychometrika, 34</em>, 183–202.</p>
 <p>Holzinger, K. J. (1944). A simple method of factor analysis.
 <em>Psychometrika, 9</em>, 257–262.</p>
@@ -340,11 +342,13 @@ likelihood factor analysis. <em>Psychometrika, 34</em>, 183–202.</p>
 <span class="r-in"><span><span class="va">joreskog_subset</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="va">holzinger_swineford</span>,</span></span>
 <span class="r-in"><span>  <span class="va">school</span> <span class="op">==</span> <span class="st">"Grant-White"</span>,</span></span>
-<span class="r-in"><span>  select <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">t1_visual_perception</span>, <span class="va">t2_cubes</span>, <span class="va">t4_lozenges</span>,</span></span>
-<span class="r-in"><span>             <span class="va">t6_paragraph_comprehension</span>, <span class="va">t7_sentence</span>,</span></span>
-<span class="r-in"><span>             <span class="va">t9_word_meaning</span>, <span class="va">t10_addition</span>,</span></span>
-<span class="r-in"><span>             <span class="va">t12_counting_groups_of_dots</span>,</span></span>
-<span class="r-in"><span>             <span class="va">t13_straight_and_curved_capitals</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  select <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="va">t1_visual_perception</span>, <span class="va">t2_cubes</span>, <span class="va">t4_lozenges</span>,</span></span>
+<span class="r-in"><span>    <span class="va">t6_paragraph_comprehension</span>, <span class="va">t7_sentence</span>,</span></span>
+<span class="r-in"><span>    <span class="va">t9_word_meaning</span>, <span class="va">t10_addition</span>,</span></span>
+<span class="r-in"><span>    <span class="va">t12_counting_groups_of_dots</span>,</span></span>
+<span class="r-in"><span>    <span class="va">t13_straight_and_curved_capitals</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">joreskog_subset</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 145   9</span>

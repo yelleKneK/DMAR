@@ -71,15 +71,19 @@ df_missing(
 
 ## Value
 
-A `data.frame` (class `dmar_tbl`) with one row per value of `fmi`, in
-input order, and the columns `term`, `df` (the degrees of freedom,
-bounded below by `floor`), `df_unbounded`, `fmi` (the value used), `N`,
-`k`, `df_complete`, and `at_floor` (`TRUE` where the bound applied). A
-column the method does not use is `NA`: `df_complete` under
-`"effective_n"`, `k` under `"complete_df"`, and `N` under
-`"complete_df"` unless a table supplied it. The attributes `method` and
-`floor` record the call, and the printed table, at the console or
-knitted, is followed by a line naming the rule and the floor.
+A `data.frame` (class
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with one row per value of `fmi`, in input order, and the columns `term`,
+`df` (the degrees of freedom, bounded below by `floor`), `df_unbounded`,
+`fmi` (the value used), `N`, `k`, `df_complete`, and `at_floor` (`TRUE`
+where the bound applied). A column the method does not use is `NA`:
+`df_complete` under `"effective_n"`, `k` under `"complete_df"`, and `N`
+under `"complete_df"` unless a table supplied it. The attributes
+`method` and `floor` record the call, and the printed table, at the
+console or knitted, is followed by a line naming the rule and the floor.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -175,9 +179,8 @@ moments: means, variances, and covariances. They have none for factor
 loadings or for reliability coefficients such as omega, whose complete
 data intervals are themselves asymptotic, so that no complete data
 degrees of freedom are defined for them. For those, DMAR's own
-calibration study (in the package's source repository,
-`methodology/missing_data`;
-[`fa_confirmatory`](https://yelleknek.github.io/DMAR/reference/fa_confirmatory.md)
+calibration study
+([`fa_confirmatory`](https://yelleknek.github.io/DMAR/reference/fa_confirmatory.md)
 describes its design) simulated one factor models fit by FIML and found
 that `method = "effective_n"` with `k = 1` brought the coverage of the
 loadings and of omega closer to .95 than the normal reference did: no
@@ -236,7 +239,9 @@ Other missing data:
 [`df_barnard_rubin()`](https://yelleknek.github.io/DMAR/reference/df_barnard_rubin.md),
 [`fraction_missing_information()`](https://yelleknek.github.io/DMAR/reference/fraction_missing_information.md),
 [`missing_coverage()`](https://yelleknek.github.io/DMAR/reference/missing_coverage.md),
-[`missing_patterns()`](https://yelleknek.github.io/DMAR/reference/missing_patterns.md)
+[`missing_patterns()`](https://yelleknek.github.io/DMAR/reference/missing_patterns.md),
+[`mlmr()`](https://yelleknek.github.io/DMAR/reference/mlmr.md),
+[`mlmr_mv()`](https://yelleknek.github.io/DMAR/reference/mlmr_mv.md)
 
 ## Author
 
@@ -266,7 +271,8 @@ df_missing(0.5, df_complete = 23, method = "complete_df")
 # complete data degrees of freedom, N - k = 23; near an FMI of 1 the
 # floor of 3 takes over.
 df_missing(c(slope = 0.5, intercept = 0.1, complete = 0, sparse = 0.95),
-           N = 25, k = 2)
+  N = 25, k = 2
+)
 #>  term      df     df_unbounded fmi   N  k df_complete at_floor
 #>  slope     10.500 10.500       0.500 25 2 <NA>        FALSE   
 #>  intercept 20.500 20.500       0.100 25 2 <NA>        FALSE   
@@ -285,8 +291,9 @@ df_missing(c(slope = 0.5, intercept = 0.1, complete = 0, sparse = 0.95),
 # it, so its rows go to df_missing() as they are; k = 3 counts the two
 # slopes and the intercept.
 fit <- mlmr(t26_flags ~ t1_visual_perception + t4_lozenges,
-            data = holzinger_swineford, ci_method = "wald",
-            effect_sizes = FALSE)
+  data = holzinger_swineford, ci_method = "wald",
+  effect_sizes = FALSE
+)
 fmi <- fraction_missing_information(fit)
 slopes <- fmi[fmi$op == "~", ]
 dfs <- df_missing(slopes, k = 3)
@@ -307,10 +314,12 @@ dfs
 est <- coef(fit)[-1]
 se <- sqrt(diag(vcov(fit)))[-1]
 crit <- qt(0.975, dfs$df)
-data.frame(term = names(est), df = dfs$df,
-           t_ci_lower = est - crit * se, t_ci_upper = est + crit * se,
-           normal_ci_lower = est - qnorm(0.975) * se,
-           normal_ci_upper = est + qnorm(0.975) * se, row.names = NULL)
+data.frame(
+  term = names(est), df = dfs$df,
+  t_ci_lower = est - crit*se, t_ci_upper = est + crit*se,
+  normal_ci_lower = est - qnorm(0.975)*se,
+  normal_ci_upper = est + qnorm(0.975)*se, row.names = NULL
+)
 #>                   term       df t_ci_lower t_ci_upper normal_ci_lower
 #> 1 t1_visual_perception 136.5211  0.1988930  0.5693348       0.2005348
 #> 2          t4_lozenges 118.0076  0.1735529  0.4819296       0.1751340

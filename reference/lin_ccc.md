@@ -1,13 +1,12 @@
 # Lin's Concordance Correlation Coefficient
 
-Computes Lin's (1989) concordance correlation coefficient (CCC) for a
-pair of vectors of paired observations, together with a confidence
-interval built on Lin's *z*-transformed standard error (Lin, 1989; see
-also the note in Lin, 2000). The CCC measures agreement (not merely
-correlation) between two methods of measurement: a CCC of 1 means
-perfect agreement (\\y_i = x_i\\ for all \\i\\), while Pearson's \\r\\
-would still be 1 for any straight-line relationship, even one with
-non-unit slope.
+Computes Lin's (1989) concordance correlation coefficient (CCC) for two
+measurements per independent individual, with an interval built on Lin's
+*z*-transformed standard error (Lin, 1989; see also the note in Lin,
+2000). The CCC measures agreement (not merely correlation) between two
+methods of measurement: a CCC of 1 means perfect agreement (\\y_i =
+x_i\\ for all \\i\\), while Pearson's \\r\\ would still be 1 for any
+straight-line relationship, even one with non-unit slope.
 
 ## Usage
 
@@ -24,7 +23,8 @@ lin_ccc(x, y, conf_level = 0.95, method = "lin")
 
 - conf_level:
 
-  Confidence level for the CI. Default `0.95`.
+  Nominal confidence level for the CI. Default `0.95`. A numeric level
+  must be greater than 0 and less than 1.
 
 - method:
 
@@ -36,6 +36,11 @@ lin_ccc(x, y, conf_level = 0.95, method = "lin")
 A `data.frame` with rows for the CCC point estimate, the lower and upper
 CI limits, and decomposition components (Pearson \\r\\, accuracy
 \\C_b\\, location-shift \\u\\, scale-shift \\v\\).
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -59,16 +64,24 @@ variance (Lin, 1989, as corrected in Lin, 2000) \$\$\mathrm{Var}(z)
 \sigma_y}\\. The CI is built on the *z*-scale and back-transformed via
 \\\tanh\\.
 
-This variance is derived under bivariate normality, and the interval
-inherits that assumption. Under normality its coverage is modestly below
-the nominal rate in small samples (roughly 0.92 to 0.94 at \\n\\ of 10
-to 20 for a nominal 0.95) and approaches the nominal rate as \\n\\ grows
-(about 0.94 at \\n = 50\\ for a moderate CCC). With clearly skewed data
-the situation is worse and more data do not repair it: with heavy-tailed
-or log-normal style measurements the interval can cover far below the
-nominal rate at any sample size (Carrasco, Jover, King, & Chinchilli,
-2007). With such data, transform toward symmetry before computing the
-CCC, or use a bootstrap interval on \\\hat\rho_c\\.
+The interval assumes independent, identically distributed
+bivariate-normal pairs with positive variances and a nonsingular
+covariance matrix. It is an asymptotic interval. Lin's finite-sample
+adjustment replaces the sample size by \\n - 2\\ in the variance.
+Coverage can depend on the two means, both variances, the correlation
+and the sample size. The calculation uses the sample moments with
+divisor \\n\\, including at zero covariance. At perfect concordance or
+perfect reversed concordance the transformed estimate is unbounded; the
+function warns and reports the full range. The normal-theory variance
+uses Gaussian fourth moments. A population with different fourth moments
+can have a different sampling variance even when the population
+concordance is the same. For example, consider \\X=L+e_x\\,
+\\Y=0.2+0.8L+e_y\\ with independent Gaussian errors of standard
+deviations 0.5 and 0.6, independent of \\L\\. When \\\log L\\ was normal
+with mean zero and standard deviation 0.75, the nominal 95% interval
+covered in about 73% of samples of 100 pairs and 69% of samples of 400
+pairs. With log standard deviation 0.35 the corresponding values were
+93% and 95% (3,000 samples per condition).
 
 ## References
 
@@ -122,8 +135,8 @@ lin_ccc(method_a, method_b)
 #> Confidence level: 95%
 
 # 2. Compare CCC with Pearson r when there is a systematic offset:
-lin_ccc(method_a, method_a + 5)$value[1:2]   # CCC < r
+lin_ccc(method_a, method_a + 5)$value[1:2] # CCC < r
 #> [1] 0.9492315 0.9224162
-cor(method_a, method_a + 5)                  # Pearson r = 1
+cor(method_a, method_a + 5) # Pearson r = 1
 #> [1] 1
 ```

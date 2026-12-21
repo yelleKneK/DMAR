@@ -19,7 +19,7 @@ confidence interval by transformation and back-transformation."><meta property="
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,7 +64,7 @@ confidence interval by transformation and back-transformation.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">var_partial_r</span><span class="op">(</span><span class="va">r</span>, <span class="va">N</span>, p <span class="op">=</span> <span class="fl">2</span>, fisher_z <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">var_partial_r</span><span class="op">(</span><span class="va">r</span>, <span class="va">N</span>, p <span class="op">=</span> <span class="fl">2L</span>, fisher_z <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -109,6 +109,8 @@ Fisher (1924) reduction.</p></dd>
     <p>A one-row <code>data.frame</code> with columns <code>term</code>
   (either <code>"var_partial_r"</code> or <code>"var_fisher_z_partial_r"</code>) and
   <code>value</code> (the requested variance).</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -128,7 +130,8 @@ article.</p>
 for a Pearson correlation, the transformation
 \(Z = \tfrac{1}{2}\log\{(1+r)/(1-r)\} = \mathrm{arctanh}(r)\) is
 approximately normal with variance \(1/(N - 3)\). Fisher (1924,
-p. 330) showed that the partial correlation based on \(N\) observations with
+p. 330) showed that the partial correlation based on \(N\) observations
+with
 \(p - 1\) variables partialed out is distributed as a simple
 correlation from a sample reduced in size by \(p - 1\); combined with
 the Fisher (1921) variance of \(Z\), the Fisher's
@@ -165,7 +168,18 @@ is the standard ingredient for constructing a confidence interval on
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="var_semipartial_r.html">var_semipartial_r</a></code>, <code><a href="var_R2.html">var_R2</a></code>,
-  <code><a href="convert_r_Z.html">convert_r_Z</a></code>, <code><a href="ci_correlation.html">ci_r</a></code></p></div>
+  <code><a href="convert_r_Z.html">convert_r_Z</a></code>, <code><a href="ci_correlation.html">ci_r</a></code></p>
+<p>Other variance utilities:
+<code><a href="var_alpha.html">var_alpha()</a></code>,
+<code><a href="var_cv.html">var_cv()</a></code>,
+<code><a href="var_ete.html">var_ete()</a></code>,
+<code><a href="var_icc.html">var_icc()</a></code>,
+<code><a href="var_indirect_effect.html">var_indirect_effect()</a></code>,
+<code><a href="var_omega_squared.html">var_omega_squared()</a></code>,
+<code><a href="var_r.html">var_r()</a></code>,
+<code><a href="var_semipartial_r.html">var_semipartial_r()</a></code>,
+<code><a href="var_smd.html">var_smd()</a></code>,
+<code><a href="var_smd_trimmed.html">var_smd_trimmed()</a></code></p></div>
     </div>
     <div class="section level2">
     <h2 id="author">Author<a class="anchor" aria-label="anchor" href="#author"></a></h2>

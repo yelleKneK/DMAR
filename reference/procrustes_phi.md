@@ -11,7 +11,7 @@ samples or with different methods), together with a permutation-based
 ## Usage
 
 ``` r
-procrustes_phi(loadings_1, loadings_2, n_resamples = 10000L, seed = NULL)
+procrustes_phi(loadings_1, loadings_2, R = 10000L, seed = NULL)
 ```
 
 ## Arguments
@@ -22,10 +22,11 @@ procrustes_phi(loadings_1, loadings_2, n_resamples = 10000L, seed = NULL)
   length. Either standardized or raw loadings work; the coefficient is
   scale-invariant.
 
-- n_resamples:
+- R:
 
-  A single whole number of at least 0: the number of permutations for
-  the significance test. Default `10000`. Set to 0 to skip the test.
+  Number of permutation replicates. Each replicate randomly rearranges
+  the second loading vector. The default is `10000L`. Supply a whole
+  number of at least 0. Set it to 0 to skip the test.
 
 - seed:
 
@@ -36,10 +37,15 @@ procrustes_phi(loadings_1, loadings_2, n_resamples = 10000L, seed = NULL)
 
 ## Value
 
-A `data.frame` (class `dmar_tbl`) in `term` / `value` layout with the
-row `tucker_phi`, the point estimate of \\\phi\\. When `n_resamples > 0`
-the table also carries `p_value_perm`, the two-sided permutation
-*p*-value, and `n_resamples`, the number of permutations requested.
+A `data.frame` (class
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)) in
+`term` / `value` layout with the row `tucker_phi`, the point estimate of
+\\\phi\\. When `R > 0` the table also carries `p_value_perm`, the
+two-sided permutation *p*-value, and `R`, the number of permutations
+requested.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -61,14 +67,14 @@ loadings as given: it does not reflect the sampling variability of
 loadings estimated from data, and the function reports no standard error
 or interval for \\\phi\\. The two-sided *p*-value is \\(r + 1) / (m +
 1)\\, where *r* counts the permuted \\\|\phi\|\\ values at least as
-large as the observed \\\|\phi\|\\ and *m* is `n_resamples`. A
-permutation whose coefficient equals the observed one counts as at least
-as extreme, as when it exchanges two items with the same loading; the
-comparison allows for the rounding of the arithmetic. Adding one to each
-part counts the observed arrangement, which is itself a legitimate
-permutation; without it a *p*-value of exactly zero could be reported, a
-value a sampled permutation test cannot support (Phipson & Smyth, 2010).
-The smallest reportable *p*-value is therefore \\1 / (m + 1)\\.
+large as the observed \\\|\phi\|\\ and *m* is `R`. A permutation whose
+coefficient equals the observed one counts as at least as extreme, as
+when it exchanges two items with the same loading; the comparison allows
+for the rounding of the arithmetic. Adding one to each part counts the
+observed arrangement, which is itself a legitimate permutation; without
+it a *p*-value of exactly zero could be reported, a value a sampled
+permutation test cannot support (Phipson & Smyth, 2010). The smallest
+reportable *p*-value is therefore \\1 / (m + 1)\\.
 
 **Interpretation.** Benchmark values for \\\phi\\ have been proposed in
 the literature (Lorenzo-Seva & ten Berge, 2006), but context always
@@ -110,23 +116,30 @@ Other multivariate and latent variable methods:
 [`common_method_marker()`](https://yelleknek.github.io/DMAR/reference/common_method_marker.md),
 [`common_method_single_factor()`](https://yelleknek.github.io/DMAR/reference/common_method_single_factor.md),
 [`compare_sem()`](https://yelleknek.github.io/DMAR/reference/compare_sem.md),
+[`cov_sem()`](https://yelleknek.github.io/DMAR/reference/cov_sem.md),
 [`dmacs()`](https://yelleknek.github.io/DMAR/reference/dmacs.md),
 [`ecvi()`](https://yelleknek.github.io/DMAR/reference/ecvi.md),
 [`equivalence_rmsea()`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md),
 [`fa_bifactor()`](https://yelleknek.github.io/DMAR/reference/fa_bifactor.md),
+[`fa_compare_loadings()`](https://yelleknek.github.io/DMAR/reference/fa_compare_loadings.md),
 [`fa_confirmatory()`](https://yelleknek.github.io/DMAR/reference/fa_confirmatory.md),
+[`fa_exploratory()`](https://yelleknek.github.io/DMAR/reference/fa_exploratory.md),
 [`fa_second_order()`](https://yelleknek.github.io/DMAR/reference/fa_second_order.md),
 [`factor_congruence()`](https://yelleknek.github.io/DMAR/reference/factor_congruence.md),
+[`factor_count()`](https://yelleknek.github.io/DMAR/reference/factor_count.md),
 [`factor_scores()`](https://yelleknek.github.io/DMAR/reference/factor_scores.md),
 [`htmt()`](https://yelleknek.github.io/DMAR/reference/htmt.md),
 [`irt_grm()`](https://yelleknek.github.io/DMAR/reference/irt_grm.md),
 [`irt_information()`](https://yelleknek.github.io/DMAR/reference/irt_information.md),
 [`measurement_alignment()`](https://yelleknek.github.io/DMAR/reference/measurement_alignment.md),
 [`measurement_invariance()`](https://yelleknek.github.io/DMAR/reference/measurement_invariance.md),
+[`parallel_analysis()`](https://yelleknek.github.io/DMAR/reference/parallel_analysis.md),
 [`sem_exact_fit_bootstrap()`](https://yelleknek.github.io/DMAR/reference/sem_exact_fit_bootstrap.md),
+[`sem_fiml_information()`](https://yelleknek.github.io/DMAR/reference/sem_fiml_information.md),
 [`sem_fit_measures()`](https://yelleknek.github.io/DMAR/reference/sem_fit_measures.md),
 [`sem_information_criteria()`](https://yelleknek.github.io/DMAR/reference/sem_information_criteria.md),
 [`sem_residual_fit()`](https://yelleknek.github.io/DMAR/reference/sem_residual_fit.md),
+[`sem_sam()`](https://yelleknek.github.io/DMAR/reference/sem_sam.md),
 [`simple_structure()`](https://yelleknek.github.io/DMAR/reference/simple_structure.md)
 
 ## Author
@@ -144,13 +157,13 @@ procrustes_phi(l1, l2)
 #>  term         value 
 #>  tucker_phi   0.999 
 #>  p_value_perm 0.0080
-#>  n_resamples  10000 
+#>  R            10000 
 
 # 2. Loadings on different factors should show low congruence:
 l3 <- c(0.10, 0.05, 0.20, 0.85, 0.78)
-procrustes_phi(l1, l3, n_resamples = 5000)
+procrustes_phi(l1, l3, R = 5000)
 #>  term         value 
 #>  tucker_phi   0.702 
 #>  p_value_perm 0.8244
-#>  n_resamples  5000  
+#>  R            5000  
 ```

@@ -21,7 +21,7 @@ result by a chi squared assurance correction (Kelley &amp;amp; Maxwell, 2003).">
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -83,7 +83,8 @@ result by a chi squared assurance correction (Kelley &amp; Maxwell, 2003).</p>
 
 
 <dl><dt id="arg-true-icc">true_icc<a class="anchor" aria-label="anchor" href="#arg-true-icc"></a></dt>
-<dd><p>Anticipated population ICC (\(\rho\) in the formulas) at the level matching
+<dd><p>Anticipated population ICC (\(\rho\) in the formulas) at
+the level matching
 <code>type</code>, in \([0, 1)\). This is the value the researcher
 expects the truth to be near, motivated by prior literature, a
 pilot, or substantive theory. Because the planning formula
@@ -117,18 +118,19 @@ is not currently offered.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Desired confidence level (default <code>0.95</code>).</p></dd>
+<dd><p>Nominal confidence level (default <code>0.95</code>).
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-type">type<a class="anchor" aria-label="anchor" href="#arg-type"></a></dt>
-<dd><p>Which Shrout-Fleiss (1979) ICC form is being planned. One
+<dd><p>Which Shrout–Fleiss (1979) ICC form is being planned. One
 of the single-rater forms <code>"ICC(1,1)"</code>, <code>"ICC(2,1)"</code>,
 <code>"ICC(3,1)"</code> (which share the planning variance) or the
 average-of-\(k\) forms <code>"ICC(1,k)"</code>, <code>"ICC(2,k)"</code>,
 <code>"ICC(3,k)"</code>; default <code>"ICC(1,1)"</code>. Both <code>true_icc</code> and
 <code>width</code> are interpreted on the scale of the requested form: for
 an average-of-\(k\) form the planning value is mapped to the
-single-rater scale through the inverse Spearman-Brown relation and
+single-rater scale through the inverse Spearman–Brown relation and
 each candidate confidence limit is mapped back, so the returned
 sample size targets the width of the interval on the
 average-of-\(k\) ICC itself (see Details).</p></dd>
@@ -146,9 +148,12 @@ by the standard chi squared correction.</p></dd>
   size (<em>number of subjects</em>), the expected back-transformed
   CI width, and the inputs echoed back: the rows are
   <code>necessary_N</code>, <code>expected_width</code>, <code>true_icc</code>,
-  <code>n_raters</code>, <code>width</code>, and <code>conf_level</code>. The Shrout-Fleiss form the
+  <code>n_raters</code>, <code>width</code>, and <code>conf_level</code>. The Shrout–Fleiss
+  form the
   plan targets is stored as the <code>"icc_type"</code> attribute so the
   <code>value</code> column stays numeric.</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -168,17 +173,18 @@ whose back-transformed CI width is below the target.</p>
 variance applies directly to the single-rater forms (<code>ICC(1,1)</code>,
 <code>ICC(2,1)</code>, <code>ICC(3,1)</code>). For the average-of-\(k\) forms
 the planning value \(\rho_k\) is first mapped to the single-rater
-scale through the inverse Spearman-Brown relation
+scale through the inverse Spearman–Brown relation
 \(\rho = \rho_k / [k - (k - 1)\rho_k]\), the interval is formed on
 the \(L\) scale as above, and each candidate limit is mapped back to
 the average-of-\(k\) scale (composing the inverse \(L\) transform
-with the Spearman-Brown formula reduces to
+with the Spearman–Brown formula reduces to
 \(\rho_k = 1 - e^{-2L}\)). The width criterion therefore applies to
 the confidence interval on the average-of-\(k\) ICC itself,
 following the convention used by <code><a href="var_icc.html">var_icc</a></code>. Because the
 two scales differ, an average-of-\(k\) plan generally recommends a
 different sample size than a single-rater plan at the same numeric
-<code>true_icc</code> and <code>width</code>; at <code>true_icc = 0.7</code>, <code>n_raters = 3</code>, and
+<code>true_icc</code> and <code>width</code>; at <code>true_icc = 0.7</code>, <code>n_raters =
+3</code>, and
 <code>width = 0.20</code>, planning for <code>ICC(1,1)</code> recommends
 \(N = 69\) subjects while planning for <code>ICC(1,k)</code> recommends
 \(N = 110\).</p>
@@ -230,6 +236,7 @@ until the empirical assurance reaches the target.</p>
 <code><a href="ss_aipe_composite_sem.html">ss_aipe_composite_sem()</a></code>,
 <code><a href="ss_aipe_crossed.html">ss_aipe_crossed()</a></code>,
 <code><a href="ss_aipe_crossed_sensitivity.html">ss_aipe_crossed_sensitivity()</a></code>,
+<code><a href="ss_aipe_cv_sensitivity.html">ss_aipe_cv_sensitivity()</a></code>,
 <code><a href="ss_aipe_equivalence_r.html">ss_aipe_equivalence_r()</a></code>,
 <code><a href="ss_aipe_equivalence_r_sensitivity.html">ss_aipe_equivalence_r_sensitivity()</a></code>,
 <code><a href="ss_aipe_equivalence_smd.html">ss_aipe_equivalence_smd()</a></code>,
@@ -248,6 +255,7 @@ until the empirical assurance reaches the target.</p>
 <code><a href="ss_aipe_r.html">ss_aipe_r()</a></code>,
 <code><a href="ss_aipe_r_sensitivity.html">ss_aipe_r_sensitivity()</a></code>,
 <code><a href="ss_aipe_reliability_sensitivity.html">ss_aipe_reliability_sensitivity()</a></code>,
+<code><a href="ss_aipe_rmsea_sensitivity.html">ss_aipe_rmsea_sensitivity()</a></code>,
 <code><a href="ss_aipe_semipartial_r.html">ss_aipe_semipartial_r()</a></code>,
 <code><a href="ss_aipe_semipartial_r_sensitivity.html">ss_aipe_semipartial_r_sensitivity()</a></code>,
 <code><a href="ss_aipe_two_phase.html">ss_aipe_two_phase()</a></code>,

@@ -35,14 +35,20 @@ icc(x, type = "ICC(2,1)", conf_level = 0.95)
 
 - conf_level:
 
-  Confidence level for the interval (default `0.95`).
+  Nominal confidence level for the interval (default `0.95`). A numeric
+  level must be greater than 0 and less than 1.
 
 ## Value
 
-A `data.frame` (class `dmar_tbl`) with one row per requested ICC type
-and columns `type`, `value` (point estimate), `ci_lower`, `ci_upper`,
-`F_value`, `df_1`, `df_2`, and `p_value` (for the implicit null \\H_0\\:
-\mathrm{ICC} = 0\\).
+A `data.frame` (class
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with one row per requested ICC type and columns `type`, `value` (point
+estimate), `ci_lower`, `ci_upper`, `F_value`, `df_1`, `df_2`, and
+`p_value` (for the implicit null \\H_0\\: \mathrm{ICC} = 0\\). `F_value`
+is `Inf` and `p_value` 0 when the error mean square is 0 (see Details).
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -69,6 +75,29 @@ The six variants follow Shrout and Fleiss's (1979) classification:
 Confidence intervals follow the *F*-distribution-based formulas of
 Shrout and Fleiss (1979, pp.\\ 425–426); the `ICC(2,1)` interval uses
 their asymmetric approximate-*df* formulation.
+
+Each sum of squares is formed from its own deviations (the residuals of
+the additive subjects-by-raters model for the residual, the deviations
+from each subject's mean for the within-subject term), so none is
+negative. When the ratings have no error variation, the error mean
+square of a coefficient is 0: the residual mean square of the two-way
+model when each rating is the sum of a subject effect and a rater
+effect, and the within-subject mean square as well when every rater
+gives each subject the same rating. A set of deviations is taken as 0
+when none is larger than 64 machine epsilons of the largest absolute
+rating, the size of the rounding error in forming them, which does not
+change with the units of the ratings. The coefficients that rest on that
+mean square are then reported at their limits as it goes to 0, with a
+warning of class `dmar_error_variance_zero` that names them: the *F*
+statistic is `Inf` and its *p*-value 0, the consistency coefficients
+(and, with identical ratings, the one-way coefficients) are 1 with the
+interval \[1, 1\], and the absolute-agreement coefficients `ICC(2,1)`
+and `ICC(2,k)` keep the penalty for differences among the raters' means,
+with Shrout and Fleiss's approximate degrees of freedom at their limit,
+\\k - 1\\. The intervals assume an error variance above 0, which such
+ratings cannot estimate, so the warning says so. Ratings with no
+variation among subjects (every row with the same mean) define no
+intraclass correlation and are refused.
 
 ## References
 
@@ -105,15 +134,19 @@ Ken Kelley <kkelley@nd.edu>
 ``` r
 # Shrout & Fleiss (1979), Table 1: 4 raters, 6 targets.
 shrout_fleiss <- matrix(
-  c(9, 2, 5, 8,
+  c(
+    9, 2, 5, 8,
     6, 1, 3, 2,
     8, 4, 6, 8,
     7, 1, 2, 6,
     10, 5, 6, 9,
-    6, 2, 4, 7),
+    6, 2, 4, 7
+  ),
   nrow = 6, byrow = TRUE,
-  dimnames = list(paste0("Target_", 1:6),
-                  paste0("Judge_",  1:4))
+  dimnames = list(
+    paste0("Target_", 1:6),
+    paste0("Judge_", 1:4)
+  )
 )
 
 icc(shrout_fleiss, type = "all")

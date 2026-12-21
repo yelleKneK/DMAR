@@ -54,10 +54,10 @@ ss_aipe_reliability(
   true_item_covariance = NULL,
   true_factor_loading = NULL,
   true_residual_var = NULL,
-  G_initial = 500,
-  G = 5000,
+  G_initial = 500L,
+  G = 5000L,
   start_N = NULL,
-  verbose = FALSE,
+  progress = FALSE,
   fmi = 0,
   seed = NULL
 )
@@ -102,8 +102,9 @@ ss_aipe_reliability(
 
 - conf_level:
 
-  Confidence level (i.e., \\1 - \alpha\\, where \\\alpha\\ is the Type I
-  error rate). Default `0.95`.
+  Nominal confidence level (i.e., \\1 - \alpha\\, where \\\alpha\\ is
+  the Type I error rate). Default `0.95`. A numeric level must be
+  greater than 0 and less than 1.
 
 - assurance:
 
@@ -163,21 +164,22 @@ ss_aipe_reliability(
 
 - G:
 
-  Number of Monte Carlo replications in each pass of the final assurance
+  The number of data sets generated in each pass of the final assurance
   verification (default 5000), the count the reported
   `assurance_attained` rests on: a single whole number of at least 1.
   Anything else given for either count is refused with an error of class
-  `dmar_count_invalid`. Neither is used without `assurance`.
+  `dmar_count_invalid`. Neither is used without `assurance`. An
+  explicitly supplied count requires an assurance probability.
 
 - start_N:
 
   Optional starting total sample size for the iterative assurance
   search.
 
-- verbose:
+- progress:
 
-  If `TRUE`, prints the current sample size and empirical assurance at
-  each step of the Monte Carlo search.
+  Logical. With `TRUE`, report the sample size and estimated assurance
+  during the Monte Carlo search. The default is `FALSE`.
 
 - fmi:
 
@@ -228,6 +230,11 @@ adds the remaining rows as columns, and the `fmi`,
 `necessary_N_complete`, and `no_interval` attributes when the plan has
 them (see
 [`dmar_tidiers`](https://yelleknek.github.io/DMAR/reference/dmar_tidiers.md)).
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -672,9 +679,11 @@ Ken Kelley <kkelley@nd.edu>
 # Expected confidence interval width (closed form, no Monte Carlo search)
 # for six parallel items that correlate .6: standardized items, so
 # true_residual_var is 1 - true_item_covariance.
-ss_aipe_reliability(model = "Parallel", type = "Normal Theory", width = .1,
-  n_items = 6, true_item_covariance = .6, true_residual_var = .4,
-  conf_level = .95, assurance = NULL)
+ss_aipe_reliability(
+  model = "Parallel", type = "Normal Theory", width = 0.1,
+  n_items = 6, true_item_covariance = 0.6, true_residual_var = 0.4,
+  conf_level = 0.95, assurance = NULL
+)
 #>  term        value
 #>  necessary_N 38   
 #> 
@@ -685,9 +694,11 @@ ss_aipe_reliability(model = "Parallel", type = "Normal Theory", width = .1,
 # to missing values (an FMI of .30 from a pilot study). The complete data
 # N minus 1 is divided by 1 minus .30, and the complete data answer prints
 # under the table.
-ss_aipe_reliability(model = "Parallel", type = "Normal Theory", width = .1,
-  n_items = 6, true_item_covariance = .6, true_residual_var = .4,
-  conf_level = .95, fmi = .30)
+ss_aipe_reliability(
+  model = "Parallel", type = "Normal Theory", width = 0.1,
+  n_items = 6, true_item_covariance = 0.6, true_residual_var = 0.4,
+  conf_level = 0.95, fmi = 0.30
+)
 #>  term        value
 #>  necessary_N 54   
 #> 
@@ -701,9 +712,11 @@ ss_aipe_reliability(model = "Parallel", type = "Normal Theory", width = .1,
 # leaves the random number stream of the session where it was.
 
 # Same population, now targeting an assurance.
-ss_aipe_reliability(model = "Parallel", type = "Normal Theory", width = .1,
-  n_items = 6, true_item_covariance = .6, true_residual_var = .4,
-  conf_level = .95, assurance = .85, G_initial = 20, G = 100, seed = 113)
+ss_aipe_reliability(
+  model = "Parallel", type = "Normal Theory", width = 0.1,
+  n_items = 6, true_item_covariance = 0.6, true_residual_var = 0.4,
+  conf_level = 0.95, assurance = 0.85, G_initial = 20, G = 100, seed = 113
+)
 #>  term               value
 #>  necessary_N        54   
 #>  width              0.100
@@ -716,10 +729,12 @@ ss_aipe_reliability(model = "Parallel", type = "Normal Theory", width = .1,
 # The assurance plan under the same FMI. The search runs at the complete
 # data size, the necessary N of the call above (kept as the attribute
 # necessary_N_complete), and maps it back.
-ss_aipe_reliability(model = "Parallel", type = "Normal Theory", width = .1,
-  n_items = 6, true_item_covariance = .6, true_residual_var = .4,
-  conf_level = .95, assurance = .85, G_initial = 20, G = 100, seed = 113,
-  fmi = .30)
+ss_aipe_reliability(
+  model = "Parallel", type = "Normal Theory", width = 0.1,
+  n_items = 6, true_item_covariance = 0.6, true_residual_var = 0.4,
+  conf_level = 0.95, assurance = 0.85, G_initial = 20, G = 100, seed = 113,
+  fmi = 0.30
+)
 #>  term               value
 #>  necessary_N        77   
 #>  width              0.100
@@ -737,11 +752,13 @@ ss_aipe_reliability(model = "Parallel", type = "Normal Theory", width = .1,
 # variances around 1 - .5 give item variances from .9 to 1.1 and
 # correlations near .5, and the plan is for alpha of these items as they
 # are, unequal variances and all.
-ss_aipe_reliability(model = "True Score", type = "Normal Theory",
-  width = .1, n_items = 5, true_item_covariance = .5,
-  true_residual_var = c(.4, .5, .6, .4, .6),
-  conf_level = .95, assurance = .85, G_initial = 20, G = 100,
-  seed = 113)
+ss_aipe_reliability(
+  model = "True Score", type = "Normal Theory",
+  width = 0.1, n_items = 5, true_item_covariance = 0.5,
+  true_residual_var = c(0.4, 0.5, 0.6, 0.4, 0.6),
+  conf_level = 0.95, assurance = 0.85, G_initial = 20, G = 100,
+  seed = 113
+)
 #>  term               value
 #>  necessary_N        137  
 #>  width              0.100
@@ -758,10 +775,12 @@ ss_aipe_reliability(model = "True Score", type = "Normal Theory",
 # "model_implied", ci_method = "ml"). Adding an assurance to this plan fits
 # a one factor model at every Monte Carlo iteration and is the slow case,
 # so the page stops at the closed form (see Details).
-ss_aipe_reliability(model = "Congeneric", type = "Factor Analytic", width = .15,
-  n_items = 4, true_factor_loading = c(.8, .7, .7, .8),
-  true_residual_var = c(.4, .5, .5, .4),
-  conf_level = .95, assurance = NULL)
+ss_aipe_reliability(
+  model = "Congeneric", type = "Factor Analytic", width = 0.15,
+  n_items = 4, true_factor_loading = c(0.8, 0.7, 0.7, 0.8),
+  true_residual_var = c(0.4, 0.5, 0.5, 0.4),
+  conf_level = 0.95, assurance = NULL
+)
 #>  term        value
 #>  necessary_N 52   
 #> 
@@ -774,10 +793,13 @@ pop_mat <- rbind(
   c(0.3813850, 1.0000000, 0.4020151, 0.3481553, 0.4264014),
   c(0.4216370, 0.4020151, 1.0000000, 0.3849002, 0.4714045),
   c(0.3651484, 0.3481553, 0.3849002, 1.0000000, 0.4082483),
-  c(0.4472136, 0.4264014, 0.4714045, 0.4082483, 1.0000000))
-ss_aipe_reliability(model = "True Score", type = "Normal Theory", width = .15,
-  true_cov_matrix = pop_mat, conf_level = .95, assurance = .85,
-  G_initial = 20, G = 100, seed = 113)
+  c(0.4472136, 0.4264014, 0.4714045, 0.4082483, 1.0000000)
+)
+ss_aipe_reliability(
+  model = "True Score", type = "Normal Theory", width = 0.15,
+  true_cov_matrix = pop_mat, conf_level = 0.95, assurance = 0.85,
+  G_initial = 20, G = 100, seed = 113
+)
 #>  term               value
 #>  necessary_N        113  
 #>  width              0.150

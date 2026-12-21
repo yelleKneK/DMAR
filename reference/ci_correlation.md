@@ -53,13 +53,14 @@ ci_R(
 
 - N:
 
-  Total sample size. For `ci_r()` it must be at least 4 (see Details).
+  Total sample size. For `ci_r()` it is the number of pairs, a whole
+  number of at least 4 (see Details).
 
 - conf_level:
 
-  Confidence interval coverage (i.e., 1 - Type I error rate); default is
-  .95. For `ci_r()` a level above .999999998, whose tail areas are below
-  1e-9, is refused
+  Nominal confidence level (default `0.95`). For `ci_r()` a level above
+  .999999998, whose tail areas are below 1e-9, is refused. A numeric
+  level must be greater than 0 and less than 1.
 
 - alpha_lower:
 
@@ -70,9 +71,9 @@ ci_R(
   The Type I error rate for the upper confidence interval limit. If the
   confidence level is omitted, supplied tail areas determine it. An
   explicitly supplied level must agree with their implied coverage. The
-  table records the coverage, `1 - alpha_lower - alpha_upper`, as its
-  level and, when the two tail areas differ, the areas themselves, which
-  the line beneath the printed table,
+  table records `1 - alpha_lower - alpha_upper` as the nominal level.
+  When the two tail areas differ, it also records both areas, which the
+  line beneath the printed table,
   [`results_sentence`](https://yelleknek.github.io/DMAR/reference/dmar_output_helpers.md),
   and the `alpha_lower` and `alpha_upper` columns of `tidy()` state;
   with a tail area of 0 the interval is a one-sided confidence bound.
@@ -112,10 +113,12 @@ ci_R(
 
 ## Value
 
-`ci_r()` returns a 3-row `data.frame` with columns `term` and `value`.
-The `term` values are `"ci_lower"` (the lower confidence limit on the
-population correlation \\\rho\\), `"r"` (the observed sample correlation
-coefficient), and `"ci_upper"` (the upper limit on \\\rho\\).
+For `ci_r()`, the `se_fisher_z` attribute gives the standard error on
+the Fisher-transformed scale, \\1/\sqrt{N-3}\\. `ci_r()` returns a 3-row
+`data.frame` with columns `term` and `value`. The `term` values are
+`"ci_lower"` (the lower confidence limit on the population correlation
+\\\rho\\), `"r"` (the observed sample correlation coefficient), and
+`"ci_upper"` (the upper limit on \\\rho\\).
 
 `ci_R()` returns a 3-row `data.frame` with columns `term`, `value`,
 `prob_less`, and `prob_greater`. The rows are ordered `"ci_lower"`,
@@ -128,6 +131,11 @@ confidence limits on the population multiple correlation coefficient
 [`ci_R2`](https://yelleknek.github.io/DMAR/reference/ci_R2.md) for the
 same sample, and its help page says what they hold (they are `NA` for
 the `"R"` estimate row).
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -154,16 +162,15 @@ obtained by inverting that distribution and then taking the square root
 [`ci_nc_F`](https://yelleknek.github.io/DMAR/reference/ci_nc_F.md)).
 Under random predictors the design matrix is itself a draw from a joint
 multivariate normal distribution and the unconditional sampling
-distribution of the sample \\R^2\\ is due to Fisher (1928); the
-bisection on the three-moment noncentral *F* approximation of Lee (1971,
-Section 5.1) that
-[`ci_R2`](https://yelleknek.github.io/DMAR/reference/ci_R2.md) uses for
-the random-predictor CI on \\\rho^2\\ is applied here and the limits are
-mapped to \\\rho\\. Gatsonis and Sampson (1989) document the comparison;
-in the behavioral, educational, and social sciences predictor variables
-are almost always random, so the default is `random_predictors = TRUE`.
-Pass `random_predictors = FALSE` for designs in which the predictor
-variables are fixed by design.
+distribution of the sample \\R^2\\ is due to Fisher (1928); the limits
+on \\\rho^2\\ that
+[`ci_R2`](https://yelleknek.github.io/DMAR/reference/ci_R2.md) finds
+from that exact distribution (Gurland, 1968) are mapped to \\\rho\\.
+Gatsonis and Sampson (1989) document the comparison; in the behavioral,
+educational, and social sciences predictor variables are almost always
+random, so the default is `random_predictors = TRUE`. Pass
+`random_predictors = FALSE` for designs in which the predictor variables
+are fixed by design.
 
 ## Note
 
@@ -181,13 +188,18 @@ estimation of the squared multiple correlation coefficient.
 Cohen, J. (1988). *Statistical power analysis for the behavioral
 sciences* (2nd ed.). Hillsdale, NJ: Lawrence Erlbaum.
 
-Gatsonis, C., & Sampson, A. R. (1989). Multiple correlation: Exact power
-and sample size calculations. *Psychological Bulletin, 106*(3), 516–524.
-
 Fisher, R. A. (1928). The general sampling distribution of the multiple
 correlation coefficient. *Proceedings of the Royal Society of London,
 Series A, 121*(788), 654–673.
 [doi:10.1098/rspa.1928.0224](https://doi.org/10.1098/rspa.1928.0224)
+
+Gatsonis, C., & Sampson, A. R. (1989). Multiple correlation: Exact power
+and sample size calculations. *Psychological Bulletin, 106*(3), 516–524.
+
+Gurland, J. (1968). A relatively simple form of the distribution of the
+multiple correlation coefficient. *Journal of the Royal Statistical
+Society, Series B, 30*(2), 276–283.
+[doi:10.1111/j.2517-6161.1968.tb00726.x](https://doi.org/10.1111/j.2517-6161.1968.tb00726.x)
 
 Hays, W. L. (1994). *Statistics* (5th ed.). Fort Worth, TX: Harcourt
 Brace College Publishers.
@@ -206,10 +218,6 @@ Kelley, K., & Maxwell, S. E. (2003). Sample size for multiple
 regression: Obtaining regression coefficients that are accurate, not
 simply significant. *Psychological Methods, 8*(3), 305–321.
 [doi:10.1037/1082-989X.8.3.305](https://doi.org/10.1037/1082-989X.8.3.305)
-
-Lee, Y. S. (1971). Some results on the sampling distribution of the
-multiple correlation coefficient. *Journal of the Royal Statistical
-Society, Series B, 33*(1), 117–130.
 
 Maxwell, S. E., Delaney, H. D., & Kelley, K. (2027). *Designing
 experiments and analyzing data: A model comparison perspective* (4th
@@ -276,7 +284,7 @@ Ken Kelley <kkelley@nd.edu>
 
 ``` r
 # Pearson correlation, from Hays. Suppose N = 100 and r = .35.
-ci_r(r = .35, N = 100, conf_level = .95)
+ci_r(r = 0.35, N = 100, conf_level = 0.95)
 #>  term     value
 #>  ci_lower 0.165
 #>  r        0.350
@@ -285,8 +293,10 @@ ci_r(r = .35, N = 100, conf_level = .95)
 #> Confidence level: 95%
 
 # Here is another way to enter the above example.
-ci_r(r = .35, N = 100, conf_level = NULL,
-     alpha_lower = .025, alpha_upper = .025)
+ci_r(
+  r = 0.35, N = 100, conf_level = NULL,
+  alpha_lower = 0.025, alpha_upper = 0.025
+)
 #>  term     value
 #>  ci_lower 0.165
 #>  r        0.350
@@ -295,14 +305,20 @@ ci_r(r = .35, N = 100, conf_level = NULL,
 #> Confidence level: 95%
 
 # Here are examples of one-sided confidence intervals.
-ci_r(r = .35, N = 100, conf_level = NULL, alpha_lower = 0, alpha_upper = .05)
+ci_r(
+  r = 0.35, N = 100, conf_level = NULL, alpha_lower = 0,
+  alpha_upper = 0.05
+)
 #>  term     value 
 #>  ci_lower -1.000
 #>  r        0.350 
 #>  ci_upper 0.487 
 #> 
 #> Confidence level: 95% (one-sided: the upper limit is the 95% upper confidence bound, with tail area 0.05 above it and none below the lower limit)
-ci_r(r = .35, N = 100, conf_level = NULL, alpha_lower = .05, alpha_upper = 0)
+ci_r(
+  r = 0.35, N = 100, conf_level = NULL, alpha_lower = 0.05,
+  alpha_upper = 0
+)
 #>  term     value
 #>  ci_lower 0.196
 #>  r        0.350
@@ -311,8 +327,10 @@ ci_r(r = .35, N = 100, conf_level = NULL, alpha_lower = .05, alpha_upper = 0)
 #> Confidence level: 95% (one-sided: the lower limit is the 95% lower confidence bound, with tail area 0.05 below it and none above the upper limit)
 
 # Multiple correlation from a five-predictor regression.
-ci_R(R = .7071, df_1 = 5, df_2 = 50, conf_level = .95,
-     random_predictors = TRUE)
+ci_R(
+  R = 0.7071, df_1 = 5, df_2 = 50, conf_level = 0.95,
+  random_predictors = TRUE
+)
 #>  term     value prob_less prob_greater
 #>  ci_lower 0.489 0.025     0.975       
 #>  R        0.707 <NA>      <NA>        

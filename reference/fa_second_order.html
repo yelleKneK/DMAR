@@ -16,7 +16,7 @@ explained common variance (ECV), coefficient H, and the maximal
 reliability, each with a delta method standard error and a confidence
 interval, and the percentage of uncontaminated correlations (PUC), which
 depends on the structure alone and so has neither; and the fit of the
-model. The Schmid-Leiman solution the estimates imply
+model. The Schmid–Leiman solution the estimates imply
 (Schmid &amp;amp; Leiman, 1957), the loadings of every item on the second-order
 factor and on what its first-order factor measures beyond it, is
 returned as an attribute."><meta property="og:description" content="Fits the second-order factor model, in which first-order factors account
@@ -36,7 +36,7 @@ explained common variance (ECV), coefficient H, and the maximal
 reliability, each with a delta method standard error and a confidence
 interval, and the percentage of uncontaminated correlations (PUC), which
 depends on the structure alone and so has neither; and the fit of the
-model. The Schmid-Leiman solution the estimates imply
+model. The Schmid–Leiman solution the estimates imply
 (Schmid &amp;amp; Leiman, 1957), the loadings of every item on the second-order
 factor and on what its first-order factor measures beyond it, is
 returned as an attribute."><meta property="og:image" content="https://yelleknek.github.io/DMAR/logo.svg"></head><body>
@@ -47,7 +47,7 @@ returned as an attribute."><meta property="og:image" content="https://yelleknek.
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -98,7 +98,7 @@ explained common variance (ECV), coefficient <em>H</em>, and the maximal
 reliability, each with a delta method standard error and a confidence
 interval, and the percentage of uncontaminated correlations (PUC), which
 depends on the structure alone and so has neither; and the fit of the
-model. The Schmid-Leiman solution the estimates imply
+model. The Schmid–Leiman solution the estimates imply
 (Schmid &amp; Leiman, 1957), the loadings of every item on the second-order
 factor and on what its first-order factor measures beyond it, is
 returned as an attribute.</p>
@@ -249,13 +249,14 @@ point estimates only.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence level of the intervals for the parameters
-and the indices. Defaults to 0.95. It does not reach the RMSEA
-interval, whose level is <code>rmsea_conf_level</code>.</p></dd>
+<dd><p>Nominal confidence level of the intervals for the
+parameters and the indices. Defaults to 0.95. It does not reach the RMSEA
+interval, whose level is <code>rmsea_conf_level</code>.
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-rmsea-conf-level">rmsea_conf_level<a class="anchor" aria-label="anchor" href="#arg-rmsea-conf-level"></a></dt>
-<dd><p>Confidence level of the RMSEA interval of the
+<dd><p>Nominal confidence level of the RMSEA interval of the
 fit rows, which the <code>rmsea_ci_level</code> row records. Defaults to
 0.90, the conventional level, whose limits decide the tests of close
 and not close fit at .05 (see <code><a href="sem_fit_measures.html">sem_fit_measures</a></code>);
@@ -325,7 +326,8 @@ loadings of a second-order model or for its indices. It follows
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>For <code>output = "verbose"</code> (default) and <code>"measurement"</code>, a
-<code>data.frame</code> (classes <code>dmar_fa_second_order</code>, <code>dmar_tbl</code>)
+<code>data.frame</code> (classes <code>dmar_fa_second_order</code>,
+<code><a href="dmar_tbl.html">dmar_tbl</a></code>)
 with columns <code>syntax</code>, <code>term</code>, <code>estimate</code>, <code>se</code>,
 <code>test_statistic</code>, <code>p_value</code>, <code>ci_lower</code>, and <code>ci_upper</code>.
 Its attributes record the model: <code>factors</code> and
@@ -338,7 +340,7 @@ negative error variances named by item (empty for a proper solution);
 <code>improper_second_order</code>, the standardized second-order loadings
 at one and the second-order correlations beyond one, named by their
 terms (empty for a proper solution); <code>schmid_leiman</code>, the
-Schmid-Leiman solution described above; and
+Schmid–Leiman solution described above; and
 <code>wald_df</code>. The verbose table also carries
 <code><a href="fa_confirmatory.html">fa_confirmatory()</a></code>'s <code>test</code>, <code>estimator</code>,
 <code>missing</code>, <code>fit_indices</code>, and <code>fit_rows</code>. The printed
@@ -349,6 +351,8 @@ indices describe. For <code>"summary"</code>, the <span class="pkg">lavaan</span
 <code>tidy()</code> gives the parameter and index rows and <code>glance()</code>
 one row of the fit rows and what produced them, as for
 <code><a href="fa_confirmatory.html">fa_confirmatory</a></code>.</p>
+<p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -451,7 +455,7 @@ completion, and word meaning; addition, counting groups of dots, and
 straight and curved capitals) give a chi square of 85.31 on 24 degrees
 of freedom under both models. Four or more first-order factors leave
 the second-order structure something to test.</p>
-<p><strong>The Schmid-Leiman solution.</strong> Substituting the second line of the
+<p><strong>The Schmid–Leiman solution.</strong> Substituting the second line of the
 model into the first gives
 $$x_i = \nu_i + \lambda_i \gamma_f g + \lambda_i u_f + e_i,$$
 a model in which every item loads on the second-order factor and on its
@@ -473,7 +477,7 @@ second-order model differs from a bifactor model with the same groups,
 whose general and group loadings are free (Yung, Thissen, &amp; McLeod,
 1999; Chen, West, &amp; Sousa, 2006).</p>
 <p><strong>The indices.</strong> The indices are those of
-<code><a href="fa_bifactor.html">fa_bifactor</a></code>, computed from the Schmid-Leiman loadings of
+<code><a href="fa_bifactor.html">fa_bifactor</a></code>, computed from the Schmid–Leiman loadings of
 the items of each second-order factor: in the unstandardized metric, the
 general loading \(\lambda_i \gamma_f\) and the group
 loading \(\lambda_i\), beside the error variance
@@ -509,7 +513,7 @@ and the rows are</p><dl><dt><code>omega_&lt;g&gt;</code></dt>
 
   <dt><code>ECV_&lt;g&gt;</code>, <code>ECV_&lt;f&gt;</code></dt>
 <dd><p>The explained common variance,
-    formed from the standardized Schmid-Leiman loadings as
+    formed from the standardized Schmid–Leiman loadings as
     <code><a href="fa_bifactor.html">fa_bifactor</a></code> forms it: for \(g\), its share of the
     common variance of its items; for \(f\), the share of the common
     variance of the items of \(f\) that is due to \(g\), which in
@@ -520,7 +524,7 @@ and the rows are</p><dl><dt><code>omega_&lt;g&gt;</code></dt>
   <dt><code>H_&lt;g&gt;</code>, <code>H_&lt;f&gt;</code></dt>
 <dd><p>Coefficient <em>H</em> in the form of
     Rodriguez, Reise, and Haviland (2016), the closed form of Hancock
-    and Mueller (2001) over the factor's Schmid-Leiman loadings with
+    and Mueller (2001) over the factor's Schmid–Leiman loadings with
     every other source of an item's variance counted as its error.</p></dd>
 
   <dt><code>maximal_reliability_&lt;g&gt;</code>,
@@ -613,7 +617,7 @@ converges, the error says so and names the standardized second-order
 loadings the first fit was taking toward one.</p>
 <p><strong>Improper solutions.</strong> As in <code><a href="fa_bifactor.html">fa_bifactor</a></code>, a negative
 error variance makes the maximal reliabilities undefined, and with them
-the <em>H</em> of a factor on which an item's standardized Schmid-Leiman
+the <em>H</em> of a factor on which an item's standardized Schmid–Leiman
 loading reaches one and an omega whose items' error variances sum below
 zero; those rows are <code>NA</code>, with a warning that names the items
 (beside the warning of class <code>dmar_heywood_warning</code> that
@@ -644,7 +648,7 @@ standard errors computed with the loading held at one (with
 at that point is computed without the optimizer and a bootstrap of it
 would not refit the samples); the fit rows are those of the model at its
 maximum, on its own degrees of freedom; and the factor's items have group
-loadings of zero in the Schmid-Leiman attribute. With <code>output =
+loadings of zero in the Schmid–Leiman attribute. With <code>output =
 "fit"</code>, <code>"summary"</code>, or <code>"standardized"</code> the object holds the
 loading at that point, and a warning says so; with <code>se =
 "bootstrap"</code> that object carries no standard errors, tests, or intervals
@@ -689,7 +693,8 @@ correlations of the second-order factors), the indices above, and
   <a href="https://doi.org/10.1207/s15327906mbr4102_5" class="external-link">doi:10.1207/s15327906mbr4102_5</a></p>
 <p>Hancock, G. R., &amp; Mueller, R. O. (2001). Rethinking construct
   reliability within latent variable systems. In R. Cudeck, S. du Toit,
-  &amp; D. Sörbom (Eds.), <em>Structural equation modeling: Present and
+  &amp; D. Sörbom (Eds.), <em>Structural equation modeling:
+  Present and
   future</em> (pp. 195–216). Scientific Software International.</p>
 <p>Kelley, K. (2007). Confidence intervals for standardized effect sizes:
   Theory, application, and implementation. <em>Journal of Statistical
@@ -724,23 +729,30 @@ correlations of the second-order factors), the indices above, and
 <code><a href="common_method_marker.html">common_method_marker()</a></code>,
 <code><a href="common_method_single_factor.html">common_method_single_factor()</a></code>,
 <code><a href="compare_sem.html">compare_sem()</a></code>,
+<code><a href="cov_sem.html">cov_sem()</a></code>,
 <code><a href="dmacs.html">dmacs()</a></code>,
 <code><a href="ecvi.html">ecvi()</a></code>,
 <code><a href="equivalence_rmsea.html">equivalence_rmsea()</a></code>,
 <code><a href="fa_bifactor.html">fa_bifactor()</a></code>,
+<code><a href="fa_compare_loadings.html">fa_compare_loadings()</a></code>,
 <code><a href="fa_confirmatory.html">fa_confirmatory()</a></code>,
+<code><a href="fa_exploratory.html">fa_exploratory()</a></code>,
 <code><a href="factor_congruence.html">factor_congruence()</a></code>,
+<code><a href="factor_count.html">factor_count()</a></code>,
 <code><a href="factor_scores.html">factor_scores()</a></code>,
 <code><a href="htmt.html">htmt()</a></code>,
 <code><a href="irt_grm.html">irt_grm()</a></code>,
 <code><a href="irt_information.html">irt_information()</a></code>,
 <code><a href="measurement_alignment.html">measurement_alignment()</a></code>,
 <code><a href="measurement_invariance.html">measurement_invariance()</a></code>,
+<code><a href="parallel_analysis.html">parallel_analysis()</a></code>,
 <code><a href="procrustes_phi.html">procrustes_phi()</a></code>,
 <code><a href="sem_exact_fit_bootstrap.html">sem_exact_fit_bootstrap()</a></code>,
+<code><a href="sem_fiml_information.html">sem_fiml_information()</a></code>,
 <code><a href="sem_fit_measures.html">sem_fit_measures()</a></code>,
 <code><a href="sem_information_criteria.html">sem_information_criteria()</a></code>,
 <code><a href="sem_residual_fit.html">sem_residual_fit()</a></code>,
+<code><a href="sem_sam.html">sem_sam()</a></code>,
 <code><a href="simple_structure.html">simple_structure()</a></code></p></div>
     </div>
     <div class="section level2">
@@ -753,84 +765,34 @@ correlations of the second-order factors), the indices above, and
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">holzinger_swineford</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">hs_factors</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>  spatial <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"t1_visual_perception"</span>, <span class="st">"t2_cubes"</span>, <span class="st">"t4_lozenges"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  verbal  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"t6_paragraph_comprehension"</span>, <span class="st">"t7_sentence"</span>,</span></span>
-<span class="r-in"><span>              <span class="st">"t9_word_meaning"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  speed   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"t10_addition"</span>, <span class="st">"t12_counting_groups_of_dots"</span>,</span></span>
-<span class="r-in"><span>              <span class="st">"t13_straight_and_curved_capitals"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  memory  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"t14_word_recognition"</span>, <span class="st">"t15_number_recognition"</span>,</span></span>
-<span class="r-in"><span>              <span class="st">"t17_object_number"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  verbal <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="st">"t6_paragraph_comprehension"</span>, <span class="st">"t7_sentence"</span>,</span></span>
+<span class="r-in"><span>    <span class="st">"t9_word_meaning"</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span>,</span></span>
+<span class="r-in"><span>  speed <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="st">"t10_addition"</span>, <span class="st">"t12_counting_groups_of_dots"</span>,</span></span>
+<span class="r-in"><span>    <span class="st">"t13_straight_and_curved_capitals"</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span>,</span></span>
+<span class="r-in"><span>  memory <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="st">"t14_word_recognition"</span>, <span class="st">"t15_number_recognition"</span>,</span></span>
+<span class="r-in"><span>    <span class="st">"t17_object_number"</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">hs_second</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>general <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"spatial"</span>, <span class="st">"verbal"</span>, <span class="st">"speed"</span>, <span class="st">"memory"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># One second-order factor over four first-order factors: the indices,</span></span></span>
-<span class="r-in"><span><span class="co"># each with a delta method interval.</span></span></span>
 <span class="r-in"><span><span class="va">so</span> <span class="op">&lt;-</span> <span class="fu">fa_second_order</span><span class="op">(</span><span class="va">holzinger_swineford</span>, <span class="va">hs_factors</span>, <span class="va">hs_second</span>,</span></span>
-<span class="r-in"><span>                      output <span class="op">=</span> <span class="st">"measurement"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">so</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Second-order model: general over spatial (3 items), verbal (3 items), speed (3 items), memory (3 items)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Every second-order factor's variance and every first-order factor's disturbance variance is fixed at 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  syntax term                        estimate se    test_statistic p_value </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         omega_general               0.768    0.024 31.802         &lt; 0.0001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         omega_H_general             0.445    0.066 6.789          &lt; 0.0001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         ECV_general                 0.358    0.041 8.751          &lt; 0.0001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         H_general                   0.722    0.033 22.004         &lt; 0.0001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         maximal_reliability_general 0.618    0.048 13.006         &lt; 0.0001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         PUC_general                 0.818    &lt;NA&gt;  &lt;NA&gt;           &lt;NA&gt;    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         omega_spatial               0.639    0.037 17.121         &lt; 0.0001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         omega_HS_spatial            0.212    0.094 2.248          0.0246  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         ECV_spatial                 0.667    0.145 4.596          &lt; 0.0001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         H_spatial                   0.302    0.112 2.694          0.0071  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         maximal_reliability_spatial 0.281    0.115 2.451          0.0142  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         omega_verbal                0.872    0.014 61.655         &lt; 0.0001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         omega_HS_verbal             0.621    0.067 9.277          &lt; 0.0001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         ECV_verbal                  0.287    0.077 3.711          0.0002  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         H_verbal                    0.760    0.041 18.567         &lt; 0.0001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         maximal_reliability_verbal  0.736    0.052 14.252         &lt; 0.0001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         omega_speed                 0.676    0.033 20.308         &lt; 0.0001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         omega_HS_speed              0.446    0.071 6.258          &lt; 0.0001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         ECV_speed                   0.341    0.106 3.227          0.0012  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         H_speed                     0.546    0.067 8.207          &lt; 0.0001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         maximal_reliability_speed   0.534    0.072 7.424          &lt; 0.0001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         omega_memory                0.623    0.044 14.238         &lt; 0.0001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         omega_HS_memory             0.499    0.063 7.906          &lt; 0.0001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         ECV_memory                  0.198    0.080 2.483          0.0130  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         H_memory                    0.549    0.052 10.623         &lt; 0.0001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         maximal_reliability_memory  0.545    0.054 10.133         &lt; 0.0001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower ci_upper</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.717    0.811   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.323    0.574   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.282    0.441   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.653    0.781   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.522    0.706   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  &lt;NA&gt;     &lt;NA&gt;    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.563    0.708   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.082    0.449   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.358    0.879   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.132    0.551   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.114    0.543   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.841    0.897   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.484    0.741   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.161    0.458   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.671    0.831   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.623    0.824   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.608    0.738   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.314    0.586   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.171    0.565   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.416    0.671   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.394    0.669   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.534    0.704   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.378    0.621   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.085    0.398   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.447    0.647   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.440    0.647   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 95%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> omega, omega_H, and omega_HS describe unit-weighted sums of the items as scored; ECV, H, and maximal_reliability are formed from the Schmid-Leiman loadings (attribute schmid_leiman) and do not depend on the metric of the items; PUC depends on the structure alone, so it has no interval</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> For a first-order factor, omega is the reliability of the total score of its items, omega_HS the share of that score's variance due to the factor's disturbance (what the second-order factor does not account for), ECV the second-order factor's share of the items' common variance, and H and maximal_reliability describe the disturbance</span>
+<span class="r-in"><span>  output <span class="op">=</span> <span class="st">"verbose"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># Measurement indices and their delta method intervals.</span></span></span>
+<span class="r-in"><span><span class="va">indices</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"omega_general"</span>, <span class="st">"omega_H_general"</span>, <span class="st">"ECV_general"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">so</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">indices</span>, <span class="va">so</span><span class="op">$</span><span class="va">term</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>                  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"term"</span>, <span class="st">"estimate"</span>, <span class="st">"ci_lower"</span>, <span class="st">"ci_upper"</span><span class="op">)</span><span class="op">]</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>               term  estimate  ci_lower  ci_upper</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 46   omega_general 0.7675237 0.7169292 0.8114535</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 47 omega_H_general 0.4449119 0.3227170 0.5741521</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 48     ECV_general 0.3576243 0.2820436 0.4410175</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># The Schmid-Leiman loadings the estimates imply.</span></span></span>
+<span class="r-in"><span><span class="co"># The Schmid--Leiman loadings the estimates imply.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">so</span>, <span class="st">"schmid_leiman"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                item  factor second_order general_loading</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1              t1_visual_perception spatial      general       0.6132207</span>
@@ -858,24 +820,6 @@ correlations of the second-order factors), the indices above, and
 <span class="r-out co"><span class="r-pr">#&gt;</span> 10     0.5872058  0.5699296</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 11     0.5232716  0.6584823</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 12     0.4899234  0.7006253</span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># The second-order model is the bifactor model of the same groups with</span></span></span>
-<span class="r-in"><span><span class="co"># the general loadings proportional to the group loadings; the</span></span></span>
-<span class="r-in"><span><span class="co"># likelihood ratio test of that constraint, on 12 - 4 = 8 degrees of</span></span></span>
-<span class="r-in"><span><span class="co"># freedom.</span></span></span>
-<span class="r-in"><span><span class="va">second_order_fit</span> <span class="op">&lt;-</span> <span class="fu">fa_second_order</span><span class="op">(</span><span class="va">holzinger_swineford</span>, <span class="va">hs_factors</span>,</span></span>
-<span class="r-in"><span>                                    <span class="va">hs_second</span>, output <span class="op">=</span> <span class="st">"fit"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">bifactor_fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="fa_bifactor.html">fa_bifactor</a></span><span class="op">(</span><span class="va">holzinger_swineford</span>, <span class="va">hs_factors</span>,</span></span>
-<span class="r-in"><span>                            output <span class="op">=</span> <span class="st">"fit"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="print_anova.html">print_anova</a></span><span class="op">(</span><span class="fu">lavaan</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lavaan/man/lavTestLRT.html" class="external-link">lavTestLRT</a></span><span class="op">(</span><span class="va">second_order_fit</span>, <span class="va">bifactor_fit</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Chi-Squared Difference Test</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                  Df      AIC      BIC     Chisq Chisq diff Df diff Pr(&gt;Chisq)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> bifactor_fit     42 25301.57 25479.52  95.64521         NA      NA       &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> second_order_fit 50 25330.44 25478.72 140.50574   44.86052       8   &lt; 0.0001</span>
-<span class="r-in"><span></span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

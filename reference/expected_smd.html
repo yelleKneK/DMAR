@@ -35,7 +35,7 @@ when unbiased = TRUE."><meta property="og:image" content="https://yelleknek.gith
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -120,7 +120,9 @@ omitted, defaults to <code>n_1</code> (balanced design).</p></dd>
 <li><p><code>j_correction</code>, the Hedges (1981) correction factor
       \(J(\mathit{df})\) used to compute the unbiased <em>g</em>, where
       \(\mathit{df} = n_1 + n_2 - 2\).</p></li>
-</ul></div>
+</ul><p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
+    </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p><code>expected_smd()</code> is especially useful at the <em>design stage</em> of
@@ -181,6 +183,8 @@ the same noncentral <em>t</em> model. <code><a href="smd.html">smd</a></code> wi
 <p>Other effect size estimates:
 <code><a href="cles.html">cles()</a></code>,
 <code><a href="cliff_delta.html">cliff_delta()</a></code>,
+<code><a href="cohen_f.html">cohen_f()</a></code>,
+<code><a href="cohen_h.html">cohen_h()</a></code>,
 <code><a href="correction_for_attenuation.html">correction_for_attenuation()</a></code>,
 <code><a href="eta_squared.html">eta_squared()</a></code>,
 <code><a href="eta_squared_generalized.html">eta_squared_generalized()</a></code>,
@@ -191,7 +195,9 @@ the same noncentral <em>t</em> model. <code><a href="smd.html">smd</a></code> wi
 <code><a href="probability_of_superiority_paired.html">probability_of_superiority_paired()</a></code>,
 <code><a href="proportion_of_superiority.html">proportion_of_superiority()</a></code>,
 <code><a href="responder_analysis.html">responder_analysis()</a></code>,
-<code><a href="smd_trimmed.html">smd_trimmed()</a></code></p></div>
+<code><a href="smd_trimmed.html">smd_trimmed()</a></code>,
+<code><a href="unbiased_R2.html">unbiased_R2()</a></code>,
+<code><a href="vargha_delaney_A.html">vargha_delaney_A()</a></code></p></div>
     </div>
     <div class="section level2">
     <h2 id="author">Author<a class="anchor" aria-label="anchor" href="#author"></a></h2>

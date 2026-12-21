@@ -4,7 +4,8 @@ model: each subject follows a degree-\(P\) polynomial in time whose
 coefficients vary randomly across subjects, and each measurement adds
 independent level-one error. The polynomial order is general (order 0 is a
 flat line, 1 a straight line, 2 a quadratic, and so on), one or several
-populations may differ in their mean trajectories, the level-one error can be set
+populations may differ in their mean trajectories, the level-one error can be
+set
 directly or pinned to a target measurement reliability, and the actual time
 of each assessment may jitter away from its nominal target. This is the
 Monte Carlo companion to ss_power_pcm, which plans power for
@@ -15,7 +16,8 @@ model: each subject follows a degree-\(P\) polynomial in time whose
 coefficients vary randomly across subjects, and each measurement adds
 independent level-one error. The polynomial order is general (order 0 is a
 flat line, 1 a straight line, 2 a quadratic, and so on), one or several
-populations may differ in their mean trajectories, the level-one error can be set
+populations may differ in their mean trajectories, the level-one error can be
+set
 directly or pinned to a target measurement reliability, and the actual time
 of each assessment may jitter away from its nominal target. This is the
 Monte Carlo companion to ss_power_pcm, which plans power for
@@ -29,7 +31,7 @@ fixed, error-free, equally reliable assessment times) and study what happens."><
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -68,7 +70,8 @@ model: each subject follows a degree-\(P\) polynomial in time whose
 coefficients vary randomly across subjects, and each measurement adds
 independent level-one error. The polynomial order is general (order 0 is a
 flat line, 1 a straight line, 2 a quadratic, and so on), one or several
-populations may differ in their mean trajectories, the level-one error can be set
+populations may differ in their mean trajectories, the level-one error can be
+set
 directly or pinned to a target measurement reliability, and the actual time
 of each assessment may jitter away from its nominal target. This is the
 Monte Carlo companion to <code><a href="ss_power_pcm.html">ss_power_pcm</a></code>, which plans power for
@@ -126,7 +129,7 @@ polynomial order \(P\) (length 1 is order 0, a flat line at <code>b0</code>).
 For several populations, pass a <em>list</em> of equal-length coefficient
 vectors, one per population; the populations then differ in their mean
 trajectories but share
-the variance components below (the Raudenbush-Liu two-group setup).</p></dd>
+the variance components below (the Raudenbush–Liu two-group setup).</p></dd>
 
 
 <dt id="arg-time-range">time_range<a class="anchor" aria-label="anchor" href="#arg-time-range"></a></dt>
@@ -199,7 +202,8 @@ correlation through <code>error_structure</code>. Specify exactly one of
 <dd><p>The correlation pattern of the level-one errors across
 occasions: <code>"independent"</code> (the default, uncorrelated errors),
 <code>"ar1"</code> (a first-order autoregressive decay \(\rho^{|j-k|}\), so
-errors at occasions closer in time are more alike), <code>"compound_symmetry"</code>
+errors at occasions closer in time are more alike),
+<code>"compound_symmetry"</code>
 (a constant correlation \(\rho\) between every pair of occasions), or
 <code>"toeplitz"</code> (a banded structure set by the lag-1 through
 lag-\((M-1)\) correlations). Ignored when <code>error_variance</code> is a full
@@ -239,8 +243,10 @@ number state is restored when the function returns.</p></dd>
 <dd><p>Factor uniquely identifying each subject.</p></dd>
 
     <dt><code>population</code></dt>
-<dd><p>Factor with <code>G</code> levels (<code>"1"</code>, ...) giving
-      each unit's population (its data generating parameter vector). With one parameter vector there is one level.</p></dd>
+<dd><p>Factor with <code>G</code> levels (<code>"1"</code>, ...)
+    giving
+      each unit's population (its data generating parameter vector). With one
+      parameter vector there is one level.</p></dd>
 
     <dt><code>occasion</code></dt>
 <dd><p>Integer occasion index, <code>1</code> to \(M\).</p></dd>
@@ -278,7 +284,8 @@ number state is restored when the function returns.</p></dd>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p><strong>The model.</strong> Subject \(i\) in population \(g\) has a random coefficient
+    <p><strong>The model.</strong> Subject \(i\) in population \(g\) has a random
+coefficient
 vector \(\pi_i = (\pi_{i0}, \dots, \pi_{iP})\) drawn from a multivariate
 normal with mean the population's <code>fixed_coefficients</code> \(\beta_g\) and
 covariance \(T\). The latent trajectory is the polynomial
@@ -290,19 +297,21 @@ model underlying Raudenbush and Liu (2001) and <code><a href="ss_power_pcm.html"
 <p><strong>Coefficient metric.</strong> The coefficients here are the ordinary (raw)
 polynomial coefficients on \(t^k\), which is the most transparent metric
 for specifying a trajectory. The derivative-scaled change coefficient used by
-<code><a href="ss_power_pcm.html">ss_power_pcm</a></code> and the Raudenbush-Liu power formulas is \(P!\)
+<code><a href="ss_power_pcm.html">ss_power_pcm</a></code> and the Raudenbush–Liu power formulas is \(P!\)
 times the leading (highest-order) coefficient supplied here, so a quadratic
 with <code>fixed_coefficients = c(b0, b1, b2)</code> corresponds to a
-Raudenbush-Liu quadratic change coefficient of \(2! \, b_2 = 2 b_2\).</p>
+Raudenbush–Liu quadratic change coefficient of \(2! \, b_2 = 2 b_2\).</p>
 <p><strong>Reliability varies by occasion.</strong> At a measurement time \(t\) the
 implied between-subject (true-score) variance is the quadratic form
 \(c(t)^\top T\, c(t)\) with \(c(t) = (1, t, t^2, \dots, t^P)^\top\), so
 the classical reliability of the observed score,
-$$\rho_{XX}(t) = \frac{c(t)^\top T\, c(t)}{c(t)^\top T\, c(t) + \sigma^2_e},$$
+$$\rho_{XX}(t) = \frac{c(t)^\top T\, c(t)}{c(t)^\top T\, c(t) +
+\sigma^2_e},$$
 generally <em>changes from occasion to occasion</em>: a growth measurement is
 not equally reliable everywhere, because the spread of true scores depends on
 where in time you measure relative to the centering of the polynomial and the
-random-effect structure. When <code>reliability</code> is supplied, \(\sigma^2_e\)
+random-effect structure. When <code>reliability</code> is supplied,
+\(\sigma^2_e\)
 is solved (by <code><a href="https://rdrr.io/r/stats/uniroot.html" class="external-link">uniroot</a></code>) so that the average of
 \(\rho_{XX}(t)\) over the nominal <code>target_times</code> equals the requested
 value; the occasion-by-occasion reliabilities are returned in the
@@ -337,7 +346,7 @@ data were in fact collected on jittered times biases estimates of the change
 coefficients, and the bias grows with the order of the trend and with the
 size of the timing variability. The two time columns let a user quantify that
 bias by fitting the same model on <code>time</code> versus <code>target_time</code>.</p>
-<p><strong>Why the closed-form Raudenbush-Liu planner does not cover all of
+<p><strong>Why the closed-form Raudenbush–Liu planner does not cover all of
 this.</strong> The power formulas in Raudenbush and Liu (2001), carried by
 <code><a href="ss_power_pcm.html">ss_power_pcm</a></code>, are exact under three assumptions this simulator
 can relax: every subject is measured at the <em>same</em>, equally spaced,
@@ -387,15 +396,16 @@ closed-form power and the fitted estimates can be trusted.</p>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># 1. One population of linear growers with a random intercept and a random slope,</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># 1. One population of linear growers with a random intercept and a random</span></span></span>
+<span class="r-in"><span><span class="co"># slope,</span></span></span>
 <span class="r-in"><span><span class="co">#    measured yearly for four years (five occasions), with the level-one</span></span></span>
 <span class="r-in"><span><span class="co">#    error set directly.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">113</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu">simulate_longitudinal_polynomial</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  n_per_group        <span class="op">=</span> <span class="fl">50</span>,</span></span>
 <span class="r-in"><span>  target_times       <span class="op">=</span> <span class="fl">0</span><span class="op">:</span><span class="fl">4</span>,</span></span>
-<span class="r-in"><span>  fixed_coefficients <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">1.5</span><span class="op">)</span>,          <span class="co"># intercept 10, slope 1.5 per year</span></span></span>
-<span class="r-in"><span>  random_variances   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">0.25</span><span class="op">)</span>,          <span class="co"># var(intercept) = 4, var(slope) = .25</span></span></span>
+<span class="r-in"><span>  fixed_coefficients <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">1.5</span><span class="op">)</span>, <span class="co"># intercept 10, slope 1.5 per year</span></span></span>
+<span class="r-in"><span>  random_variances   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">0.25</span><span class="op">)</span>, <span class="co"># var(intercept) = 4, var(slope) = .25</span></span></span>
 <span class="r-in"><span>  error_variance     <span class="op">=</span> <span class="fl">1</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span></span></span>
@@ -407,8 +417,10 @@ closed-form power and the fitted estimates can be trusted.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5  1          1        5           4    4  17.895953 17.911464</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6  2          1        1           0    0   7.249557  8.428662</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># 2. Two populations that differ only in their slope (a treatment that changes</span></span></span>
-<span class="r-in"><span><span class="co">#    the rate of growth). Pass a list of coefficient vectors, one per population.</span></span></span>
+<span class="r-in"><span><span class="co"># 2. Two populations that differ only in their slope (a treatment that</span></span></span>
+<span class="r-in"><span><span class="co"># changes</span></span></span>
+<span class="r-in"><span><span class="co">#    the rate of growth). Pass a list of coefficient vectors, one per</span></span></span>
+<span class="r-in"><span><span class="co">#    population.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">113</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">two</span> <span class="op">&lt;-</span> <span class="fu">simulate_longitudinal_polynomial</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  n_per_group        <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">40</span>, <span class="fl">40</span><span class="op">)</span>,</span></span>
@@ -443,7 +455,7 @@ closed-form power and the fitted estimates can be trusted.</p>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">rel</span>, <span class="st">"error_variance"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1.303557</span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">rel</span>, <span class="st">"reliability_by_occasion"</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span>   <span class="co"># not constant across waves</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">rel</span>, <span class="st">"reliability_by_occasion"</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span> <span class="co"># not constant across waves</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> occasion_1 occasion_2 occasion_3 occasion_4 occasion_5 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      0.754      0.765      0.793      0.827      0.860 </span>
 <span class="r-in"><span></span></span>
@@ -485,7 +497,7 @@ closed-form power and the fitted estimates can be trusted.</p>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">ages</span>, <span class="st">"schedule"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "unit_specific"</span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">ages</span><span class="op">$</span><span class="va">id</span><span class="op">)</span><span class="op">)</span>   <span class="co"># units per occasion count</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">ages</span><span class="op">$</span><span class="va">id</span><span class="op">)</span><span class="op">)</span> <span class="co"># units per occasion count</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5 6 7 8 9 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4 1 2 4 1 </span>

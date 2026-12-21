@@ -23,7 +23,7 @@ reports one. In a one-way design the two are the same number."><meta property="o
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -80,7 +80,8 @@ reports one. In a one-way design the two are the same number.</p>
 <span>  F_value <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  df_effect <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  df_error <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  N <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  N <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  ss_type <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -157,6 +158,15 @@ freedom, which is <code>df_effect + df_error</code> when the effect is the
 only one tested in its stratum. <code>N</code> must be at least
 <code>df_effect + df_error</code>.</p></dd>
 
+
+<dt id="arg-ss-type">ss_type<a class="anchor" aria-label="anchor" href="#arg-ss-type"></a></dt>
+<dd><p>Sums-of-squares type for fitted linear models. The default
+uses Type III in ordinary models with an intercept, with equal weights
+across factor levels and continuous covariates at zero as entered.
+Type I adjusts for preceding terms. Type II respects marginality.
+Type I applies to multi-stratum and intercept-free fits. Type II and
+III require a full-rank design with positive residual degrees of freedom.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -179,6 +189,8 @@ only one tested in its stratum. <code>N</code> must be at least
   column that is <code>NA</code> with the reason, which the line beneath the
   printed table states. <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy()</a></code> gives one row per
   effect and estimand (see <code><a href="dmar_tidiers.html">dmar_tidiers</a></code>).</p>
+<p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -193,8 +205,13 @@ confidence interval is computed by <code><a href="ci_omega_squared.html">ci_omeg
 freedom, error mean square \(\mathit{MS}_{\text{error}}\), corrected
 total sum of squares \(\mathit{SS}_{\text{total}}\), and <em>N</em>
 observations,
-$$\hat{\omega}^2_{\text{total}} = \frac{\mathit{SS}_{\text{effect}} - df_{\text{effect}} \mathit{MS}_{\text{error}}}{\mathit{SS}_{\text{total}} + \mathit{MS}_{\text{error}}},$$
-$$\hat{\omega}^2_{\text{partial}} = \frac{\mathit{SS}_{\text{effect}} - df_{\text{effect}} \mathit{MS}_{\text{error}}}{\mathit{SS}_{\text{effect}} + (N - df_{\text{effect}}) \mathit{MS}_{\text{error}}} = \frac{df_{\text{effect}} (F - 1)}{df_{\text{effect}} (F - 1) + N}$$
+$$\hat{\omega}^2_{\text{total}} = \frac{\mathit{SS}_{\text{effect}} -
+df_{\text{effect}} \mathit{MS}_{\text{error}}}{\mathit{SS}_{\text{total}} +
+\mathit{MS}_{\text{error}}},$$
+$$\hat{\omega}^2_{\text{partial}} = \frac{\mathit{SS}_{\text{effect}} -
+df_{\text{effect}} \mathit{MS}_{\text{error}}}{\mathit{SS}_{\text{effect}} +
+(N - df_{\text{effect}}) \mathit{MS}_{\text{error}}} =
+\frac{df_{\text{effect}} (F - 1)}{df_{\text{effect}} (F - 1) + N}$$
 (Olejnik &amp; Algina, 2000, p. 266 and Table 10, p. 268; Maxwell,
 Delaney, &amp; Kelley, 2027, Eqs. 3.97, 3.98, and 7.44 to 7.46). The total
 value estimates the effect's share of the total population variance,
@@ -247,10 +264,7 @@ random factors and designs with factors within subjects have
 11 and 12; Olejnik &amp; Algina, 2003), which this function does not
 compute. An interaction or a covariate of an <code>lm</code> fit is an
 effect like any other, with its own sum of squares and degrees of
-freedom. The sums of squares of a fitted model are the sequential (Type
-I) ones of <code><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova()</a></code>; see the Details of <code><a href="eta_squared.html">eta_squared</a></code>
-on the corrected total, on Types II and III, and on the coding of
-factors.</p>
+freedom. See <code><a href="eta_squared.html">eta_squared</a></code> for the fitted-model hypotheses.</p>
 <p><strong>Within-subjects designs.</strong> An effect of an <code>aovlist</code> fit is
 tested in its own error stratum, and its partial estimate is computed
 with the size of that stratum in place of <em>N</em>, the size with which
@@ -268,7 +282,8 @@ subjects are added and the quantity whose interval
 Computed with the number of observations <em>N</em>, the estimate of a
 within-subjects effect estimates \(\lambda/(\lambda + N)\), a smaller
 quantity, which the sample partial \(\eta^2\) does not estimate. That
-estimate is the partial \(\omega^2\) that Olejnik and Algina (2003, p. 443) compute
+estimate is the partial \(\omega^2\) that Olejnik and Algina (2003, p. 443)
+compute
 for a repeated measures factor, whose <em>N</em> is the total number of
 observations, and the <em>F</em> interface given the number of rows as
 <code>N</code> reproduces it. For the three IQ occasions of
@@ -289,7 +304,8 @@ with the stratum's 2 + 618 = 620, the estimate is .209.</p>
 <p>Hays, W. L. (1994). <em>Statistics</em> (5th ed.). Fort Worth, TX:
   Harcourt Brace College Publishers.</p>
 <p>Kelley, K. (2007). Confidence intervals for standardized effect
-  sizes: Theory, application, and implementation. <em>Journal of Statistical
+  sizes: Theory, application, and implementation. <em>Journal of
+  Statistical
   Software, 20</em>(8), 1–24. <a href="https://doi.org/10.18637/jss.v020.i08" class="external-link">doi:10.18637/jss.v020.i08</a></p>
 <p>Kelley, K., &amp; Preacher, K. J. (2012). On effect size.
   <em>Psychological Methods, 17</em>, 137–152. <a href="https://doi.org/10.1037/a0028086" class="external-link">doi:10.1037/a0028086</a></p>
@@ -328,6 +344,8 @@ with the stratum's 2 + 618 = 620, the estimate is .209.</p>
 <p>Other effect size estimates:
 <code><a href="cles.html">cles()</a></code>,
 <code><a href="cliff_delta.html">cliff_delta()</a></code>,
+<code><a href="cohen_f.html">cohen_f()</a></code>,
+<code><a href="cohen_h.html">cohen_h()</a></code>,
 <code><a href="correction_for_attenuation.html">correction_for_attenuation()</a></code>,
 <code><a href="eta_squared.html">eta_squared()</a></code>,
 <code><a href="eta_squared_generalized.html">eta_squared_generalized()</a></code>,
@@ -338,7 +356,9 @@ with the stratum's 2 + 618 = 620, the estimate is .209.</p>
 <code><a href="probability_of_superiority_paired.html">probability_of_superiority_paired()</a></code>,
 <code><a href="proportion_of_superiority.html">proportion_of_superiority()</a></code>,
 <code><a href="responder_analysis.html">responder_analysis()</a></code>,
-<code><a href="smd_trimmed.html">smd_trimmed()</a></code></p></div>
+<code><a href="smd_trimmed.html">smd_trimmed()</a></code>,
+<code><a href="unbiased_R2.html">unbiased_R2()</a></code>,
+<code><a href="vargha_delaney_A.html">vargha_delaney_A()</a></code></p></div>
     </div>
     <div class="section level2">
     <h2 id="author">Author<a class="anchor" aria-label="anchor" href="#author"></a></h2>
@@ -349,10 +369,14 @@ with the stratum's 2 + 618 = 620, the estimate is .209.</p>
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># 1. The sums of squares of a published two-way table: Kim (2016,</span></span></span>
 <span class="r-in"><span><span class="co">#    Table 3), light by material, 2 by 4 with 10 per cell (N = 80).</span></span></span>
-<span class="r-in"><span><span class="fu">omega_squared</span><span class="op">(</span>SS_effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>LIGHT <span class="op">=</span> <span class="fl">34.716</span>, MATERIAL <span class="op">=</span> <span class="fl">1996.998</span>,</span></span>
-<span class="r-in"><span>                            <span class="st">"LIGHT:MATERIAL"</span> <span class="op">=</span> <span class="fl">1570.389</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>              df_effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">3</span>, <span class="fl">3</span><span class="op">)</span>, SS_error <span class="op">=</span> <span class="fl">2261.612</span>,</span></span>
-<span class="r-in"><span>              df_error <span class="op">=</span> <span class="fl">72</span>, SS_total <span class="op">=</span> <span class="fl">5863.715</span>, N <span class="op">=</span> <span class="fl">80</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">omega_squared</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  SS_effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    LIGHT <span class="op">=</span> <span class="fl">34.716</span>, MATERIAL <span class="op">=</span> <span class="fl">1996.998</span>,</span></span>
+<span class="r-in"><span>    <span class="st">"LIGHT:MATERIAL"</span> <span class="op">=</span> <span class="fl">1570.389</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span>,</span></span>
+<span class="r-in"><span>  df_effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">3</span>, <span class="fl">3</span><span class="op">)</span>, SS_error <span class="op">=</span> <span class="fl">2261.612</span>,</span></span>
+<span class="r-in"><span>  df_error <span class="op">=</span> <span class="fl">72</span>, SS_total <span class="op">=</span> <span class="fl">5863.715</span>, N <span class="op">=</span> <span class="fl">80</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  effect         omega_squared_total omega_squared_partial F_value df_effect</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  LIGHT          0.001               0.001                 1.105   1        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  MATERIAL       0.323               0.431                 21.192  3        </span>
@@ -367,8 +391,10 @@ with the stratum's 2 + 618 = 620, the estimate is .209.</p>
 <span class="r-in"><span><span class="co">#    and Steiger (2004): a one-way ANOVA with five groups of 11 and an</span></span></span>
 <span class="r-in"><span><span class="co">#    observed F of 11.221 on 4 and 50 df. In a one-way design the</span></span></span>
 <span class="r-in"><span><span class="co">#    partial value is the total.</span></span></span>
-<span class="r-in"><span><span class="fu">omega_squared</span><span class="op">(</span>F_value <span class="op">=</span> <span class="fl">11.221</span>, df_effect <span class="op">=</span> <span class="fl">4</span>, df_error <span class="op">=</span> <span class="fl">50</span>, N <span class="op">=</span> <span class="fl">55</span>,</span></span>
-<span class="r-in"><span>              estimand <span class="op">=</span> <span class="st">"partial"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">omega_squared</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  F_value <span class="op">=</span> <span class="fl">11.221</span>, df_effect <span class="op">=</span> <span class="fl">4</span>, df_error <span class="op">=</span> <span class="fl">50</span>, N <span class="op">=</span> <span class="fl">55</span>,</span></span>
+<span class="r-in"><span>  estimand <span class="op">=</span> <span class="st">"partial"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  effect  omega_squared_partial F_value df_effect df_error N </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  overall 0.426                 11.221  4         50       55</span>
 <span class="r-in"><span></span></span>
@@ -380,6 +406,8 @@ with the stratum's 2 + 618 = 620, the estimate is .209.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  condition 0.119               0.119                 3.035   2         27      </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  N </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  30</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Sum of squares: Type III</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># 4. Two-factor ANOVA for the manipulated expectancy treatment and the</span></span></span>
 <span class="r-in"><span><span class="co">#    measured grade classification (pygmalion data, unequal cell</span></span></span>
@@ -388,20 +416,24 @@ with the stratum's 2 + 618 = 620, the estimate is .209.</p>
 <span class="r-in"><span><span class="va">fit_additive</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/aov.html" class="external-link">aov</a></span><span class="op">(</span><span class="va">iq_8</span> <span class="op">~</span> <span class="va">treatment</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">grade</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">pygmalion</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">omega_squared</span><span class="op">(</span><span class="va">fit_additive</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  effect        omega_squared_total omega_squared_partial F_value df_effect</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  treatment     0.017               0.017                 6.519   1        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  treatment     0.014               0.015                 5.658   1        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  factor(grade) 0.028               0.028                 2.787   5        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  df_error N  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  303      310</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  303      310</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Sum of squares: Type III</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># 5. The same partial values with their confidence intervals.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="ci_omega_squared.html">ci_omega_squared</a></span><span class="op">(</span><span class="va">fit_additive</span>, estimand <span class="op">=</span> <span class="st">"partial"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  effect        omega_squared_partial omega_squared_partial_ci_lower</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  treatment     0.017                 0.001                         </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  treatment     0.015                 0.000                         </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  factor(grade) 0.028                 0.001                         </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  omega_squared_partial_ci_upper F_value df_effect df_error N  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.062                          6.519   1         303      310</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.057                          5.658   1         303      310</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  0.082                          2.787   5         303      310</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Sum of squares: Type III</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 95%</span>
 <span class="r-in"><span></span></span>

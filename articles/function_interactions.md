@@ -64,7 +64,8 @@ model comparison treatment. Concretely:
 # SMD (Cohen's d):     var_smd        → ss_aipe_smd
 # Pearson r:           var_r          → ss_aipe_r
 # Partial r:           var_partial_r  → ss_aipe_partial_r
-# Semipartial r:       var_semipartial_r (under_null = FALSE) → ss_aipe_semipartial_r
+# Semipartial r:       var_semipartial_r (under_null = FALSE) →
+# ss_aipe_semipartial_r
 # Squared multi R:     var_R2         → ss_aipe_R2
 # Cliff's delta:       (max-variance bound) → ss_aipe_cliff_delta
 # omega²:              var_omega_squared → ss_aipe_omega_squared (noncentral F)
@@ -229,7 +230,7 @@ estimators:
 |----|----|
 | Probability of superiority | [`cles()`](https://yelleknek.github.io/DMAR/reference/cles.md) (under bivariate normality) |
 | Stochastic dominance | [`cliff_delta()`](https://yelleknek.github.io/DMAR/reference/cliff_delta.md) (ordinal, U-statistic) |
-|  | Vargha-Delaney $`A = (\delta + 1)/2`$, [`vargha_delaney_A()`](https://yelleknek.github.io/DMAR/reference/vargha_delaney_A.md) |
+|  | Vargha–Delaney $`A = (\delta + 1)/2`$, [`vargha_delaney_A()`](https://yelleknek.github.io/DMAR/reference/vargha_delaney_A.md) |
 | Paired data | [`probability_of_superiority_paired()`](https://yelleknek.github.io/DMAR/reference/probability_of_superiority_paired.md) |
 
 Each returns an analytic CI;
@@ -286,16 +287,15 @@ indirect effect $`ab`$:
 # AIPE planning:       ss_aipe_indirect_effect(true_std_reg_coef_a,
 #                                              true_std_reg_coef_b, width,
 #                                              method)
-#   - method = "closed_form": the delta method (Sobel, 1982) width
-#   - method = "monte_carlo": the Monte Carlo interval width, simulated
+#   - ci_method = "wald": the delta method (Sobel, 1982) width
+#   - ci_method = "monte_carlo": the product-quantile interval width, simulated
 #     at each candidate n (Tofighi & MacKinnon, 2011)
 ```
 
-The two methods correspond to the two main approaches in the mediation
-literature;
+The interval is selected with `ci_method`. Use `method = "simulation"`
+to estimate the mean width of either interval across simulated studies.
 [`var_indirect_effect()`](https://yelleknek.github.io/DMAR/reference/var_indirect_effect.md)
-makes the underlying SE formulas explicit so the user can see what the
-planner is solving against.
+gives the variance formulas.
 
 ## 7. Multivariate and Agreement Utilities
 
@@ -305,12 +305,12 @@ The agreement and multivariate utilities are:
   Lin’s (1989) concordance correlation, with the CI built on Lin’s
   *z*-transformed standard error.
 - [`loa()`](https://yelleknek.github.io/DMAR/reference/limits_of_agreement.md):
-  Bland-Altman 95% limits of agreement with the Carkeet
+  Bland–Altman 95% limits of agreement with the Carkeet
   2015. exact tolerance-factor CIs, by default for the limits considered
         as a pair (his recommended construction), with the per-limit
         noncentral *t* form as `method = "individual"`.
 - [`variance_components_mls()`](https://yelleknek.github.io/DMAR/reference/variance_components_mls.md):
-  Burdick-Graybill (1992) modified large-sample CIs on variance
+  Burdick–Graybill (1992) modified large-sample CIs on variance
   components, the quantities on which generalizability theory is built
   (Brennan, 2001).
 - [`ci_eigenvalue()`](https://yelleknek.github.io/DMAR/reference/ci_eigenvalue.md):
@@ -396,17 +396,20 @@ g1 <- rnorm(50, mean = 0, sd = 1)
 g2 <- rnorm(50, mean = 0.5, sd = 1)
 
 # 1. Point estimate (biased d and Hedges' g):
-smd(group_1 = g1, group_2 = g2)                                 # d
-smd(group_1 = g1, group_2 = g2, unbiased = TRUE)                 # g
+smd(group_1 = g1, group_2 = g2) # d
+smd(group_1 = g1, group_2 = g2, unbiased = TRUE) # g
 
 # 2. CI on the standardized mean difference (Cohen's d):
-ci_smd(ncp = t.test(g1, g2, var.equal = TRUE)$statistic,
-       n_1 = 50, n_2 = 50)
+ci_smd(
+  ncp = t.test(g1, g2, var.equal = TRUE)$statistic,
+  n_1 = 50, n_2 = 50
+)
 
 # 3. Alternative effect size scales:
-cles(smd = 0.5, n_1 = 50, n_2 = 50)            # probability of superiority
-proportion_of_superiority(smd = 0.5, n_1 = 50, n_2 = 50)  # proportion above ctrl mean
-nnt_from_smd(smd = 0.5, n_1 = 50, n_2 = 50)    # number-needed-to-treat
+cles(smd = 0.5, n_1 = 50, n_2 = 50) # probability of superiority
+proportion_of_superiority(smd = 0.5, n_1 = 50, n_2 = 50)
+# proportion above ctrl mean
+nnt_from_smd(smd = 0.5, n_1 = 50, n_2 = 50) # number-needed-to-treat
 
 # 4. Variance (for meta-analytic weighting):
 var_smd(true_smd = 0.5, n_1 = 50, n_2 = 50)
@@ -437,16 +440,19 @@ expected_partial_r(true_cor = 0.30, N = 80, p = 4)
 ``` r
 
 # 3-group one-way ANOVA, anticipated omega² = 0.10, target full width 0.10.
-ss_aipe_omega_squared(true_omega_squared = 0.10,
-                      df_effect = 2,
-                      width = 0.10)
+ss_aipe_omega_squared(
+  true_omega_squared = 0.10,
+  df_effect = 2,
+  width = 0.10
+)
 
 # Confirm: at that n, what does ci_omega_squared() actually return?
-N <- ss_aipe_omega_squared(0.10, df_effect = 2, width = 0.10
-                          )$value[1]
-F_val <- 1 + 0.10 * N / (2 * 0.90)
-ci_omega_squared(F_value = F_val, df_effect = 2,
-                  df_error = N - 3, N = N, estimand = "partial")
+N <- ss_aipe_omega_squared(0.10, df_effect = 2, width = 0.10)$value[1]
+F_val <- 1 + 0.10*N/(2*0.90)
+ci_omega_squared(
+  F_value = F_val, df_effect = 2,
+  df_error = N - 3, N = N, estimand = "partial"
+)
 ```
 
 ### D. Reporting an Indirect (Mediated) Effect
@@ -454,16 +460,22 @@ ci_omega_squared(F_value = F_val, df_effect = 2,
 ``` r
 
 # After fitting the X -> M and Y ~ X + M regressions:
-a_hat   <- 0.40; b_hat <- 0.40
-var_a_hat <- 0.02; var_b_hat <- 0.02
+a_hat <- 0.40
+b_hat <- 0.40
+var_a_hat <- 0.02
+var_b_hat <- 0.02
 
 # All four variance formulas in one call:
-var_indirect_effect(reg_coef_a = a_hat, reg_coef_b = b_hat,
-                    var_reg_coef_a = var_a_hat, var_reg_coef_b = var_b_hat)
+var_indirect_effect(
+  reg_coef_a = a_hat, reg_coef_b = b_hat,
+  var_reg_coef_a = var_a_hat, var_reg_coef_b = var_b_hat
+)
 
 # Plan an N for the next study:
-ss_aipe_indirect_effect(true_std_reg_coef_a = 0.40, true_std_reg_coef_b = 0.40,
-                        width = 0.20, method = "closed_form")
+ss_aipe_indirect_effect(
+  true_std_reg_coef_a = 0.40, true_std_reg_coef_b = 0.40,
+  width = 0.20, method = "analytic"
+)
 ```
 
 ### E. Two-Method Agreement Study
@@ -482,7 +494,7 @@ loa(method_a, method_b)
 
 # 3. Cohen's U3 / CLES interpretation if a method comparison can be
 # framed as a "difference":
-d_estimate <- mean(method_b - method_a) / sd(method_b - method_a)
+d_estimate <- mean(method_b - method_a)/sd(method_b - method_a)
 cles(smd = d_estimate)
 ```
 

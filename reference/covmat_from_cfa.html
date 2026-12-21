@@ -29,7 +29,7 @@ covariance matrix when they are estimates."><meta property="og:image" content="h
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -168,8 +168,10 @@ and the eigenvalues of the result for positive definiteness.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Unequal loadings</span></span></span>
-<span class="r-in"><span><span class="fu">covmat_from_cfa</span><span class="op">(</span>factor_loading <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">0.6</span>, <span class="fl">0.7</span>, <span class="fl">0.8</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>                residual_var   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.75</span>, <span class="fl">0.64</span>, <span class="fl">0.51</span>, <span class="fl">0.36</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">covmat_from_cfa</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  factor_loading <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">0.6</span>, <span class="fl">0.7</span>, <span class="fl">0.8</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  residual_var <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.75</span>, <span class="fl">0.64</span>, <span class="fl">0.51</span>, <span class="fl">0.36</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $model_implied_cov</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      [,1] [,2] [,3] [,4]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 1.00 0.30 0.35 0.40</span>
@@ -183,12 +185,15 @@ and the eigenvalues of the result for positive definiteness.</p>
 <span class="r-in"><span><span class="co"># four verbal tests of holzinger_swineford. The tests have no missing</span></span></span>
 <span class="r-in"><span><span class="co"># scores, so the model is fit to their covariance matrix, which gives</span></span></span>
 <span class="r-in"><span><span class="co"># the estimates the raw scores give.</span></span></span>
-<span class="r-in"><span><span class="va">items</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"t5_general_information"</span>, <span class="st">"t6_paragraph_comprehension"</span>,</span></span>
-<span class="r-in"><span>           <span class="st">"t7_sentence"</span>, <span class="st">"t9_word_meaning"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">items</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="st">"t5_general_information"</span>, <span class="st">"t6_paragraph_comprehension"</span>,</span></span>
+<span class="r-in"><span>  <span class="st">"t7_sentence"</span>, <span class="st">"t9_word_meaning"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="cfa_1.html">cfa_1</a></span><span class="op">(</span>S <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cov</a></span><span class="op">(</span><span class="va">holzinger_swineford</span><span class="op">[</span>, <span class="va">items</span><span class="op">]</span><span class="op">)</span>, N <span class="op">=</span> <span class="fl">301</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">covmat_from_cfa</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  factor_loading <span class="op">=</span> <span class="va">fit</span><span class="op">$</span><span class="va">estimate</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"=~"</span>, <span class="va">fit</span><span class="op">$</span><span class="va">syntax</span><span class="op">)</span><span class="op">]</span>,</span></span>
-<span class="r-in"><span>  residual_var <span class="op">=</span> <span class="va">fit</span><span class="op">$</span><span class="va">estimate</span><span class="op">[</span><span class="va">fit</span><span class="op">$</span><span class="va">syntax</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">items</span>, <span class="st">"~~"</span>, <span class="va">items</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  residual_var <span class="op">=</span> <span class="va">fit</span><span class="op">$</span><span class="va">estimate</span><span class="op">[</span><span class="va">fit</span><span class="op">$</span><span class="va">syntax</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">items</span>, <span class="st">"~~"</span>, <span class="va">items</span><span class="op">)</span><span class="op">]</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $model_implied_cov</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           [,1]     [,2]     [,3]     [,4]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 152.77322 29.55780 45.69592 67.70201</span>

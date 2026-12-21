@@ -17,7 +17,7 @@ gls."><meta property="og:image" content="https://yelleknek.github.io/DMAR/logo.s
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -109,10 +109,16 @@ normalized to their canonical uppercase labels.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A <code>data.frame</code> with one row per structure.
+    <p>A fitted <code><a href="dmar_tbl.html">dmar_tbl</a></code> with one row per structure.
   Columns: <code>structure</code>, <code>log_lik</code>, <code>AIC</code>, <code>BIC</code>,
   <code>n_par</code>, <code>LRT_vs_UN_chisq</code>, <code>LRT_vs_UN_df</code>,
-  <code>LRT_vs_UN_p</code>.</p>
+  <code>LRT_vs_UN_p</code>, <code>fit_error</code> and <code>result_id</code>.
+  For a failed fit, <code>fit_error</code> records the error returned by
+  <code><a href="https://rdrr.io/pkg/nlme/man/gls.html" class="external-link">nlme::gls()</a></code> and numeric fit statistics are missing. The
+  printed table identifies the failed structure and its cause. If UN
+  fails or was omitted, there are no reference likelihood-ratio tests.
+  <code>tidy()</code> retains the comparison rows and their diagnostics.
+  <code>glance()</code> reports the numbers requested, fitted and failed.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -177,6 +183,7 @@ AR(1)) should be compared by AIC or BIC rather than by an LRT.</p>
 <code><a href="ci_tukey_kramer.html">ci_tukey_kramer()</a></code>,
 <code><a href="contrast_test.html">contrast_test()</a></code>,
 <code><a href="correlations_test.html">correlations_test()</a></code>,
+<code><a href="dunn_test.html">dunn_test()</a></code>,
 <code><a href="equivalence_proportion_paired.html">equivalence_proportion_paired()</a></code>,
 <code><a href="equivalence_r.html">equivalence_r()</a></code>,
 <code><a href="equivalence_rmsea.html">equivalence_rmsea()</a></code>,
@@ -203,52 +210,59 @@ AR(1)) should be compared by AIC or BIC rather than by an LRT.</p>
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Four repeated measures on each of 30 subjects.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">113</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">30</span>; <span class="va">k</span> <span class="op">&lt;-</span> <span class="fl">4</span></span></span>
+<span class="r-in"><span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">30</span></span></span>
+<span class="r-in"><span><span class="va">k</span> <span class="op">&lt;-</span> <span class="fl">4</span></span></span>
 <span class="r-in"><span><span class="va">subj</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="va">n</span>, each <span class="op">=</span> <span class="va">k</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">tm</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="va">k</span>, times <span class="op">=</span> <span class="va">n</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">y</span>    <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/vector.html" class="external-link">as.vector</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span> <span class="op">*</span> <span class="va">k</span><span class="op">)</span>, <span class="va">n</span>, <span class="va">k</span><span class="op">)</span> <span class="op">+</span></span></span>
-<span class="r-in"><span>                     <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>, each <span class="op">=</span> <span class="va">k</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">tm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="va">k</span>, times <span class="op">=</span> <span class="va">n</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/vector.html" class="external-link">as.vector</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">*</span><span class="va">k</span><span class="op">)</span>, <span class="va">n</span>, <span class="va">k</span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>, each <span class="op">=</span> <span class="va">k</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span><span class="va">y</span>, <span class="va">subj</span>, <span class="va">tm</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># All eight structures at once. Read the table by comparing AIC and BIC</span></span></span>
 <span class="r-in"><span><span class="co"># across rows, and use the likelihood-ratio test only for the nested</span></span></span>
 <span class="r-in"><span><span class="co"># comparison it reports, each structure against UN.</span></span></span>
-<span class="r-in"><span><span class="fu">compare_cov_structures</span><span class="op">(</span><span class="va">d</span>, outcome <span class="op">=</span> <span class="st">"y"</span>, subject <span class="op">=</span> <span class="st">"subj"</span>,</span></span>
-<span class="r-in"><span>                       time <span class="op">=</span> <span class="st">"tm"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   structure   log_lik      AIC      BIC n_par LRT_vs_UN_chisq LRT_vs_UN_df</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1       IND -198.6529 407.3058 421.2432     5        9.753075            9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2        CS -198.6389 409.2777 426.0027     6        9.725060            8</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3       CSH -194.9519 407.9038 432.9913     9        2.351142            5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4       AR1 -198.5164 409.0328 425.7578     6        9.480155            8</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5      ARH1 -194.7986 407.5971 432.6846     9        2.044453            5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6      TOEP -198.4499 412.8998 435.1997     8        9.347092            6</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7     TOEPH -194.7293 411.4585 442.1210    11        1.905857            3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8        UN -193.7763 415.5527 454.5776    14              NA           NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   LRT_vs_UN_p</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1   0.3708427</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2   0.2848558</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3   0.7987270</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4   0.3034218</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5   0.8429605</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6   0.1549782</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7   0.5921744</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8          NA</span>
+<span class="r-in"><span><span class="fu">compare_cov_structures</span><span class="op">(</span><span class="va">d</span>,</span></span>
+<span class="r-in"><span>  outcome <span class="op">=</span> <span class="st">"y"</span>, subject <span class="op">=</span> <span class="st">"subj"</span>,</span></span>
+<span class="r-in"><span>  time <span class="op">=</span> <span class="st">"tm"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  structure log_lik  AIC     BIC     n_par LRT_vs_UN_chisq LRT_vs_UN_df</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  IND       -198.653 407.306 421.243 5     9.753           9           </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  CS        -198.639 409.278 426.003 6     9.725           8           </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  CSH       -194.952 407.904 432.991 9     2.351           5           </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  AR1       -198.516 409.033 425.758 6     9.480           8           </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ARH1      -194.799 407.597 432.685 9     2.044           5           </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  TOEP      -198.450 412.900 435.200 8     9.347           6           </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  TOEPH     -194.729 411.459 442.121 11    1.906           3           </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  UN        -193.776 415.553 454.578 14    &lt;NA&gt;            &lt;NA&gt;        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  LRT_vs_UN_p fit_error</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.3708      &lt;NA&gt;     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.2849      &lt;NA&gt;     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.7987      &lt;NA&gt;     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.3034      &lt;NA&gt;     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.8430      &lt;NA&gt;     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.1550      &lt;NA&gt;     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.5922      &lt;NA&gt;     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  &lt;NA&gt;        &lt;NA&gt;     </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># A subset, requested with lowercase aliases (matching is case</span></span></span>
 <span class="r-in"><span><span class="co"># insensitive).</span></span></span>
-<span class="r-in"><span><span class="fu">compare_cov_structures</span><span class="op">(</span><span class="va">d</span>, outcome <span class="op">=</span> <span class="st">"y"</span>, subject <span class="op">=</span> <span class="st">"subj"</span>,</span></span>
-<span class="r-in"><span>                       time <span class="op">=</span> <span class="st">"tm"</span>,</span></span>
-<span class="r-in"><span>                       structures <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"cs"</span>, <span class="st">"csh"</span>, <span class="st">"ar1"</span>, <span class="st">"arh1"</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   structure   log_lik      AIC      BIC n_par LRT_vs_UN_chisq LRT_vs_UN_df</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1        CS -198.6389 409.2777 426.0027     6              NA           NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2       CSH -194.9519 407.9038 432.9913     9              NA           NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3       AR1 -198.5164 409.0328 425.7578     6              NA           NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4      ARH1 -194.7986 407.5971 432.6846     9              NA           NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   LRT_vs_UN_p</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1          NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2          NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3          NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4          NA</span>
+<span class="r-in"><span><span class="fu">compare_cov_structures</span><span class="op">(</span><span class="va">d</span>,</span></span>
+<span class="r-in"><span>  outcome <span class="op">=</span> <span class="st">"y"</span>, subject <span class="op">=</span> <span class="st">"subj"</span>,</span></span>
+<span class="r-in"><span>  time <span class="op">=</span> <span class="st">"tm"</span>,</span></span>
+<span class="r-in"><span>  structures <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"cs"</span>, <span class="st">"csh"</span>, <span class="st">"ar1"</span>, <span class="st">"arh1"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  structure log_lik  AIC     BIC     n_par LRT_vs_UN_chisq LRT_vs_UN_df</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  CS        -198.639 409.278 426.003 6     &lt;NA&gt;            &lt;NA&gt;        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  CSH       -194.952 407.904 432.991 9     &lt;NA&gt;            &lt;NA&gt;        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  AR1       -198.516 409.033 425.758 6     &lt;NA&gt;            &lt;NA&gt;        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ARH1      -194.799 407.597 432.685 9     &lt;NA&gt;            &lt;NA&gt;        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  LRT_vs_UN_p fit_error</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  &lt;NA&gt;        &lt;NA&gt;     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  &lt;NA&gt;        &lt;NA&gt;     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  &lt;NA&gt;        &lt;NA&gt;     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  &lt;NA&gt;        &lt;NA&gt;     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Likelihood-ratio tests require the UN reference, which was not requested.</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

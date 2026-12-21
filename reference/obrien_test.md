@@ -21,7 +21,7 @@ obrien_test(x, group = NULL, data = NULL, na_action = stats::na.omit)
 - x:
 
   Either a numeric vector of observations (in which case `group` must
-  also be supplied), or a one-sided formula of the form `y ~ group`, in
+  also be supplied), or a two-sided formula of the form `y ~ group`, in
   which case `data` is consulted for the variables.
 
 - group:
@@ -44,6 +44,11 @@ obrien_test(x, group = NULL, data = NULL, na_action = stats::na.omit)
 A one-row `data.frame` with columns `statistic` (the *F*-value from the
 ANOVA on the transformed scores), `df_1`, `df_2`, `p_value`, `n_groups`,
 `N` (the total sample size), and `method`.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -94,6 +99,7 @@ Other hypothesis tests:
 [`compare_cov_structures()`](https://yelleknek.github.io/DMAR/reference/compare_cov_structures.md),
 [`contrast_test()`](https://yelleknek.github.io/DMAR/reference/contrast_test.md),
 [`correlations_test()`](https://yelleknek.github.io/DMAR/reference/correlations_test.md),
+[`dunn_test()`](https://yelleknek.github.io/DMAR/reference/dunn_test.md),
 [`equivalence_proportion_paired()`](https://yelleknek.github.io/DMAR/reference/equivalence_proportion_paired.md),
 [`equivalence_r()`](https://yelleknek.github.io/DMAR/reference/equivalence_r.md),
 [`equivalence_rmsea()`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md),

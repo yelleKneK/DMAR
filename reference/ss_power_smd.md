@@ -74,6 +74,11 @@ believed to be true in the population, never a sample estimate. The
   `alpha_level`, and `tails` (the supplied group sizes are the
   `specified_n_1` / `specified_n_2` rows).
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
 
 The two-sample *t*-statistic with pooled standard deviation follows a

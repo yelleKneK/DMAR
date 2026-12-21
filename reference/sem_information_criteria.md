@@ -109,9 +109,12 @@ sem_information_criteria(
 - information_expected:
 
   For IBIC from summary input, the expected (Fisher) information matrix
-  \\I_E(\hat{\theta})\\ at the estimates, in the free parameters. The
-  inverse of a robust (sandwich) covariance matrix of the estimates is
-  not an information matrix and is no substitute.
+  \\I_E(\hat{\theta})\\ at the estimates, in the free parameters. For a
+  Gaussian model with a fully observed anchor and a specified response
+  design, see
+  [`sem_fiml_information`](https://yelleknek.github.io/DMAR/reference/sem_fiml_information.md).
+  The inverse of a robust covariance matrix of the estimates is not an
+  information matrix and is no substitute.
 
 - information_scale:
 
@@ -136,24 +139,29 @@ sem_information_criteria(
 
 ## Value
 
-A `dmar_tbl` (class `dmar_sem_information`) with columns `term` and
-`value` and, always in this order, the rows `AIC`, `BIC`, `SABIC`,
-`HBIC`, `IBIC`, and `SPBIC` (`NA` for a criterion not requested),
-`log_likelihood`, `npar`, and `N`. The `sem_information` attribute
-records the source; for a fitted model the likelihood, the missing data
-method, the exogenous observed variables it conditions on, the mean
-structure, the number of groups, and, when IBIC or SPBIC is computed,
-the identification of each latent variable; the scale and provenance of
-the information matrices; the log determinant of the whole sample
-expected information for IBIC; for SPBIC the estimates, the prior means
-and the rule that set them, *Q*, the penalty dimension and its rule, the
-penalty, and whether the boundary branch applied; for a two-stage fit
-whose first stage read cases observed on an auxiliary variable alone,
-`two_stage_rows`, the cases read and lavaan's count of them in each
-group, how many such cases there are, whether the fit was computed again
-with all of them (`corrected`), and whether its estimates depend on the
-counts, so that they were computed again too (`reestimated`); and the
-lines of the printed footer.
+A [`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+(class `dmar_sem_information`) with columns `term` and `value` and,
+always in this order, the rows `AIC`, `BIC`, `SABIC`, `HBIC`, `IBIC`,
+and `SPBIC` (`NA` for a criterion not requested), `log_likelihood`,
+`npar`, and `N`. The `sem_information` attribute records the source; for
+a fitted model the likelihood, the missing data method, the exogenous
+observed variables it conditions on, the mean structure, the number of
+groups, and, when IBIC or SPBIC is computed, the identification of each
+latent variable; the scale and provenance of the information matrices;
+the log determinant of the whole sample expected information for IBIC;
+for SPBIC the estimates, the prior means and the rule that set them,
+*Q*, the penalty dimension and its rule, the penalty, and whether the
+boundary branch applied; for a two-stage fit whose first stage read
+cases observed on an auxiliary variable alone, `two_stage_rows`, the
+cases read and lavaan's count of them in each group, how many such cases
+there are, whether the fit was computed again with all of them
+(`corrected`), and whether its estimates depend on the counts, so that
+they were computed again too (`reestimated`); for a fit with parameters
+held at a bound, `on_bound`, their names and bounds; and the lines of
+the printed footer.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -210,7 +218,7 @@ than BIC's, and it is not positive when \\N \le 22\\, where the function
 warns. Lin et al. (2017) found that it improved on BIC in selecting path
 models mainly with small samples or small misspecifications, and that
 HBIC and SPBIC did best overall. AIC estimates the relative expected
-Kullback-Leibler discrepancy of a model rather than its marginal
+Kullback–Leibler discrepancy of a model rather than its marginal
 likelihood (Burnham & Anderson, 2004). AICc is not offered: its
 correction is derived for the univariate linear model and is not
 justified for structural equation models in general.
@@ -335,12 +343,35 @@ matrices have their likelihood justification. For a two-level model the
 sample size in the BIC family's penalty is ambiguous (Bollen et al.,
 2012, p. 295), so only AIC is computed from the fit, and the others need
 summary input with the *N* the user chooses. Automatic IBIC and SPBIC
-further need a single group, single level ML fit (not MLM or MLR) of
-complete data whose free parameters are unconstrained, with no
-exploratory (rotated) blocks (their information matrices are singular)
-and with the exogenous observed variables modeled (`fixed.x = FALSE`).
-Each refusal says why and what to do; for another parameterization,
-supply the quantities as summary input.
+further need a single-level normal-theory ML fit with independent free
+coordinates. For a simple equality of like parameters, one shared
+original-unit coefficient represents all tied copies. Each information
+matrix is projected using the Jacobian that duplicates its value. More
+general constraints require explicitly parameterized summary input.
+Complete groups can have distinct parameters. Their total information is
+the sum of each group's information in its own coordinates, and the
+sample size is the total over the fixed groups. For a single-group FIML
+fit, SPBIC uses the observed-data likelihood and its negative Hessian,
+under ignorability. IBIC for incomplete data needs an expected
+information averaged over a specified missingness design. The automatic
+extraction retains complete observations for IBIC, with no exploratory
+(rotated) blocks (their information matrices are singular) and with the
+exogenous observed variables modeled (`fixed.x = FALSE`). Each refusal
+says why and what to do; for another parameterization, supply the
+quantities as summary input.
+
+A fit with a free parameter held at a bound (lavaan's `bounds`, or
+`lower()` and `upper()` in the model syntax; a variance held at zero by
+`bounds = "pos.var"` is the common case) has its maximum on the boundary
+of the parameter space. The quadratic approximation of the log
+likelihood that IBIC and SPBIC rest on does not hold there, so both are
+refused, with class `dmar_parameter_on_bound`, which names the
+parameters. The other criteria are computed, with a warning of class
+`dmar_result_qualified`: the log likelihood is that of the model with
+those parameters fixed at the bound, while `npar` counts them as free,
+as lavaan does, so each criterion exceeds that model's by the penalty
+for those parameters. A bounded fit whose estimates are all inside their
+bounds is treated as any other.
 
 ### Relative to the Saturated Model
 
@@ -420,23 +451,30 @@ Other multivariate and latent variable methods:
 [`common_method_marker()`](https://yelleknek.github.io/DMAR/reference/common_method_marker.md),
 [`common_method_single_factor()`](https://yelleknek.github.io/DMAR/reference/common_method_single_factor.md),
 [`compare_sem()`](https://yelleknek.github.io/DMAR/reference/compare_sem.md),
+[`cov_sem()`](https://yelleknek.github.io/DMAR/reference/cov_sem.md),
 [`dmacs()`](https://yelleknek.github.io/DMAR/reference/dmacs.md),
 [`ecvi()`](https://yelleknek.github.io/DMAR/reference/ecvi.md),
 [`equivalence_rmsea()`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md),
 [`fa_bifactor()`](https://yelleknek.github.io/DMAR/reference/fa_bifactor.md),
+[`fa_compare_loadings()`](https://yelleknek.github.io/DMAR/reference/fa_compare_loadings.md),
 [`fa_confirmatory()`](https://yelleknek.github.io/DMAR/reference/fa_confirmatory.md),
+[`fa_exploratory()`](https://yelleknek.github.io/DMAR/reference/fa_exploratory.md),
 [`fa_second_order()`](https://yelleknek.github.io/DMAR/reference/fa_second_order.md),
 [`factor_congruence()`](https://yelleknek.github.io/DMAR/reference/factor_congruence.md),
+[`factor_count()`](https://yelleknek.github.io/DMAR/reference/factor_count.md),
 [`factor_scores()`](https://yelleknek.github.io/DMAR/reference/factor_scores.md),
 [`htmt()`](https://yelleknek.github.io/DMAR/reference/htmt.md),
 [`irt_grm()`](https://yelleknek.github.io/DMAR/reference/irt_grm.md),
 [`irt_information()`](https://yelleknek.github.io/DMAR/reference/irt_information.md),
 [`measurement_alignment()`](https://yelleknek.github.io/DMAR/reference/measurement_alignment.md),
 [`measurement_invariance()`](https://yelleknek.github.io/DMAR/reference/measurement_invariance.md),
+[`parallel_analysis()`](https://yelleknek.github.io/DMAR/reference/parallel_analysis.md),
 [`procrustes_phi()`](https://yelleknek.github.io/DMAR/reference/procrustes_phi.md),
 [`sem_exact_fit_bootstrap()`](https://yelleknek.github.io/DMAR/reference/sem_exact_fit_bootstrap.md),
+[`sem_fiml_information()`](https://yelleknek.github.io/DMAR/reference/sem_fiml_information.md),
 [`sem_fit_measures()`](https://yelleknek.github.io/DMAR/reference/sem_fit_measures.md),
 [`sem_residual_fit()`](https://yelleknek.github.io/DMAR/reference/sem_residual_fit.md),
+[`sem_sam()`](https://yelleknek.github.io/DMAR/reference/sem_sam.md),
 [`simple_structure()`](https://yelleknek.github.io/DMAR/reference/simple_structure.md)
 
 ## Author
@@ -453,7 +491,8 @@ fit <- lavaan::cfa(
    textual =~ t6_paragraph_comprehension + t7_sentence + t9_word_meaning
    speed   =~ t10_addition + t12_counting_groups_of_dots +
               t13_straight_and_curved_capitals",
-  data = holzinger_swineford)
+  data = holzinger_swineford
+)
 sem_information_criteria(fit)
 #>  term           value    
 #>  AIC            19198.131
@@ -489,19 +528,25 @@ sem_information_criteria(fit, measures = c("BIC", "IBIC", "SPBIC"))
 
 # Summary input: the autoregressive model of Bollen et al. (2014,
 # Table 6), whose BIC relative to the saturated model is T - df log N.
-ar <- sem_information_criteria(log_likelihood = -534.27 / 2, npar = 14,
-                               N = 3912)
-saturated <- sem_information_criteria(log_likelihood = 0, npar = 20,
-                                      N = 3912)
+ar <- sem_information_criteria(
+  log_likelihood = (-534.27)/2, npar = 14,
+  N = 3912
+)
+saturated <- sem_information_criteria(
+  log_likelihood = 0, npar = 20,
+  N = 3912
+)
 ar$value[ar$term == "BIC"] - saturated$value[saturated$term == "BIC"]
 #> [1] 484.6392
 
 # SPBIC from summary input, with an explicit prior mean.
-sem_information_criteria(log_likelihood = -120, npar = 2, N = 200,
-                         measures = "SPBIC",
-                         parameter_estimate = c(0.4, 1),
-                         prior_mean = c(0, 1),
-                         information_observed = diag(c(100, 50)))
+sem_information_criteria(
+  log_likelihood = -120, npar = 2, N = 200,
+  measures = "SPBIC",
+  parameter_estimate = c(0.4, 1),
+  prior_mean = c(0, 1),
+  information_observed = diag(c(100, 50))
+)
 #>  term           value   
 #>  AIC            <NA>    
 #>  BIC            <NA>    

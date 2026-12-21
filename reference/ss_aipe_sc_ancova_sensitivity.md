@@ -19,10 +19,10 @@ ss_aipe_sc_ancova_sensitivity(
   divisor = "s_ancova",
   assurance = NULL,
   conf_level = 0.95,
-  G = 10000,
-  print_iter = TRUE,
+  G = 10000L,
+  progress = TRUE,
   filename = NULL,
-  assurance_method = c("analytic", "simulation"),
+  method = "analytic",
   seed = NULL
 )
 ```
@@ -85,14 +85,14 @@ ss_aipe_sc_ancova_sensitivity(
 
 - conf_level:
 
-  the desired confidence interval coverage, (i.e., 1 - Type I error
-  rate)
+  Nominal confidence level (default `0.95`). A numeric level must be
+  greater than 0 and less than 1.
 
 - G:
 
-  number of generations (i.e., replications) of the simulation
+  The number of data sets generated for the run.
 
-- print_iter:
+- progress:
 
   to print the current value of the iterations
 
@@ -105,19 +105,14 @@ ss_aipe_sc_ancova_sensitivity(
   otherwise; the default `NULL` writes nothing, and a throwaway run that
   wants the file should point it at `tempfile(fileext = ".csv")`.
 
-- assurance_method:
+- method:
 
-  Passed to
-  [`ss_aipe_sc_ancova`](https://yelleknek.github.io/DMAR/reference/ss_aipe_sc_ancova.md),
-  which plans the sample size from `supposed_std_contrast` with
-  `assurance`: `"analytic"` (the default) for the published plan of Lai
-  and Kelley (2012), which does not compute the probability it attains
-  and can attain less than `assurance`, and `"simulation"` for the
-  smallest sample size per group at which the probability of an interval
-  no wider than `width`, estimated by the planner from its default `G`
-  of 10000 simulated samples with the random number stream that `seed`
-  sets, is at least `assurance`. Not used with `specified_n_per_group`
-  or without `assurance`.
+  Planning method for a supplied `supposed_std_contrast`. See
+  [`ss_aipe_sc_ancova`](https://yelleknek.github.io/DMAR/reference/ss_aipe_sc_ancova.md).
+  The default is `"analytic"` for mean width and `"simulation"` for
+  assurance. Supply a method only when a sample size is being planned. A
+  specified group size bypasses the planner. The sensitivity sample
+  itself is always simulated.
 
 - seed:
 
@@ -145,6 +140,14 @@ when `specified_n_per_group` was supplied instead), `true_cor`, `width`,
 `conf_level`, and `assurance` (present only when an assurance was
 supplied). The proportion and Type I error rows are proportions on the 0
 to 1 scale, not percentages.
+
+For a group size selected by the planner, the `planning_method`
+attribute records the selected method.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -200,7 +203,7 @@ read with `attr(x, "simulation")`:
 
 - `width_target_mc_ci`:
 
-  the exact binomial (Clopper-Pearson) limits for that proportion, at
+  the exact binomial (Clopper–Pearson) limits for that proportion, at
   the confidence level of the table. They describe the error of the
   simulation, which shrinks as `G` grows, and nothing else.
 
@@ -265,7 +268,7 @@ ss_aipe_sc_ancova_sensitivity(
   true_std_contrast = 0.5, supposed_std_contrast = 0.5,
   c_weights = c(-1, 0, 1),
   width = 0.5, true_cor = 0.4,
-  conf_level = 0.95, G = 50, print_iter = FALSE
+  conf_level = 0.95, G = 50, progress = FALSE
 )
 #>  term                  value
 #>  mean_std_contrast     0.481

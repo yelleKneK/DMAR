@@ -17,7 +17,7 @@ Companion to ci_cv and ss_aipe_cv."><meta property="og:image" content="https://y
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -86,6 +86,8 @@ more so the larger \(\kappa\) is (see Details); for an interval use
   <code>value</code> and one row, <code>var_cv_normal</code>: the first-order
   variance of the sample coefficient of variation under normality (see
   Details).</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -186,9 +188,12 @@ from those approximations.</p>
 <p>Other variance utilities:
 <code><a href="var_alpha.html">var_alpha()</a></code>,
 <code><a href="var_ete.html">var_ete()</a></code>,
+<code><a href="var_icc.html">var_icc()</a></code>,
 <code><a href="var_indirect_effect.html">var_indirect_effect()</a></code>,
 <code><a href="var_omega_squared.html">var_omega_squared()</a></code>,
+<code><a href="var_partial_r.html">var_partial_r()</a></code>,
 <code><a href="var_r.html">var_r()</a></code>,
+<code><a href="var_semipartial_r.html">var_semipartial_r()</a></code>,
 <code><a href="var_smd.html">var_smd()</a></code>,
 <code><a href="var_smd_trimmed.html">var_smd_trimmed()</a></code></p></div>
     </div>
@@ -212,7 +217,7 @@ from those approximations.</p>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">113</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">k</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">replicate</a></span><span class="op">(</span><span class="fl">2000</span>, <span class="op">{</span></span></span>
 <span class="r-in"><span>  <span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">30</span>, mean <span class="op">=</span> <span class="fl">10</span>, sd <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>normal_theory <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">v</span><span class="op">$</span><span class="va">value</span><span class="op">)</span>, simulated <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="va">k</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> normal_theory     simulated </span>
@@ -222,11 +227,13 @@ from those approximations.</p>
 <span class="r-in"><span><span class="co"># with a coefficient of .80 and samples of 200: the normal-theory</span></span></span>
 <span class="r-in"><span><span class="co"># standard error is too large.</span></span></span>
 <span class="r-in"><span><span class="va">k_gamma</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">replicate</a></span><span class="op">(</span><span class="fl">2000</span>, <span class="op">{</span></span></span>
-<span class="r-in"><span>  <span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/GammaDist.html" class="external-link">rgamma</a></span><span class="op">(</span><span class="fl">200</span>, shape <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="fl">0.80</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/GammaDist.html" class="external-link">rgamma</a></span><span class="op">(</span><span class="fl">200</span>, shape <span class="op">=</span> <span class="fl">1</span><span class="op">/</span><span class="op">(</span><span class="fl">0.80</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>normal_theory <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu">var_cv</span><span class="op">(</span>true_cv <span class="op">=</span> <span class="fl">0.80</span>, N <span class="op">=</span> <span class="fl">200</span><span class="op">)</span><span class="op">$</span><span class="va">value</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  simulated <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="va">k_gamma</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  normal_theory <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu">var_cv</span><span class="op">(</span>true_cv <span class="op">=</span> <span class="fl">0.80</span>, N <span class="op">=</span> <span class="fl">200</span><span class="op">)</span><span class="op">$</span><span class="va">value</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  simulated <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="va">k_gamma</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> normal_theory     simulated </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    0.06055024    0.05082959 </span>
 <span class="r-in"><span></span></span>

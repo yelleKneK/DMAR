@@ -36,6 +36,11 @@ A `data.frame` with columns `term` and `value` and one row per
 estimator: `phi2_hat`, `phi2_adj_hat`, `phi2_umvue`, `phi2_umvue_l`, and
 `phi2_umvue_nl`.
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
 
 The signal to noise ratio \\\phi^2 = \rho^2 / (1 - \rho^2)\\ is a
@@ -122,21 +127,21 @@ Ken Kelley <kkelley@nd.edu>
 ``` r
 # 1. Fixed R^2 = 0.5 and p = 2, growing N: the five estimators agree
 #    to within a small fraction once N is moderate.
-signal_to_noise_R2(R2 = .5, N = 50,   p = 2)
+signal_to_noise_R2(R2 = 0.5, N = 50, p = 2)
 #>  term          value
 #>  phi2_hat      1    
 #>  phi2_adj_hat  0.918
 #>  phi2_umvue    0.878
 #>  phi2_umvue_l  0.806
 #>  phi2_umvue_nl <NA> 
-signal_to_noise_R2(R2 = .5, N = 100,  p = 2)
+signal_to_noise_R2(R2 = 0.5, N = 100, p = 2)
 #>  term          value
 #>  phi2_hat      1    
 #>  phi2_adj_hat  0.960
 #>  phi2_umvue    0.939
 #>  phi2_umvue_l  0.901
 #>  phi2_umvue_nl <NA> 
-signal_to_noise_R2(R2 = .5, N = 500,  p = 2)
+signal_to_noise_R2(R2 = 0.5, N = 500, p = 2)
 #>  term          value
 #>  phi2_hat      1    
 #>  phi2_adj_hat  0.992
@@ -146,14 +151,14 @@ signal_to_noise_R2(R2 = .5, N = 500,  p = 2)
 
 # 2. With p = 5 the nonlinear estimator is available; it differs
 #    most from the plug-in at small N.
-signal_to_noise_R2(R2 = .5, N = 50,  p = 5)
+signal_to_noise_R2(R2 = 0.5, N = 50, p = 5)
 #>  term          value
 #>  phi2_hat      1    
 #>  phi2_adj_hat  0.796
 #>  phi2_umvue    0.755
 #>  phi2_umvue_l  0.691
 #>  phi2_umvue_nl 0.692
-signal_to_noise_R2(R2 = .5, N = 500, p = 5)
+signal_to_noise_R2(R2 = 0.5, N = 500, p = 5)
 #>  term          value
 #>  phi2_hat      1    
 #>  phi2_adj_hat  0.980

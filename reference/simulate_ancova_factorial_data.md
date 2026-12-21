@@ -13,10 +13,10 @@ equal or unequal.
 ``` r
 simulate_ancova_factorial_data(
   a,
-  b = 1,
-  c = 1,
-  d = 1,
-  n_covariates = 1,
+  b = 1L,
+  c = 1L,
+  d = 1L,
+  n_covariates = 1L,
   true_mean_Y,
   true_mean_X,
   true_sd_Y,
@@ -183,16 +183,16 @@ Ken Kelley <kkelley@nd.edu>
 # 1. 2 x 2 randomized design, single covariate.
 set.seed(113)
 design_2x2 <- expand.grid(A = factor(1:2), B = factor(1:2))
-design_2x2$true_mean_Y <- c(50, 60, 55, 65)   # cell means in expand.grid order
+design_2x2$true_mean_Y <- c(50, 60, 55, 65) # cell means in expand.grid order
 
 d1 <- simulate_ancova_factorial_data(
-  a            = 2, b = 2,
-  true_mean_Y  = design_2x2$true_mean_Y,
-  true_mean_X  = matrix(10, nrow = 4, ncol = 1),  # constant covariate mean
-  true_sd_Y      = 8,
-  true_sd_X      = 3,
-  true_cor_YX  = 0.40,
-  n_per_cell   = 30
+  a = 2, b = 2,
+  true_mean_Y = design_2x2$true_mean_Y,
+  true_mean_X = matrix(10, nrow = 4, ncol = 1), # constant covariate mean
+  true_sd_Y = 8,
+  true_sd_X = 3,
+  true_cor_YX = 0.40,
+  n_per_cell = 30
 )
 aggregate(y ~ A + B, data = d1, FUN = mean)
 #>   A B        y
@@ -203,23 +203,33 @@ aggregate(y ~ A + B, data = d1, FUN = mean)
 
 # 2. 3 x 2 nonrandomized design with two covariates and unequal n.
 set.seed(113)
-a <- 3; b <- 2; q <- 2
-n_cells <- a * b
+a <- 3
+b <- 2
+q <- 2
+n_cells <- a*b
 d2 <- simulate_ancova_factorial_data(
-  a            = a, b = b,
+  a = a, b = b,
   n_covariates = q,
-  true_mean_Y  = c(50, 55, 60,  52, 58, 64),
-  true_mean_X  = matrix(c(10, 11, 12,  9, 10, 11,
-                           5,  6,  7,  4,  5,  6),
-                         nrow = n_cells, ncol = q),
-  true_sd_Y      = 8,
-  true_sd_X      = c(3, 2),
-  true_cor_YX  = c(0.40, 0.25),
-  true_cor_XX  = matrix(c(1,   0.3,
-                          0.3, 1),
-                        nrow = 2),
-  n_per_cell   = c(30, 25, 20,  35, 30, 25),
-  randomized   = FALSE
+  true_mean_Y = c(50, 55, 60, 52, 58, 64),
+  true_mean_X = matrix(
+    c(
+      10, 11, 12, 9, 10, 11,
+      5, 6, 7, 4, 5, 6
+    ),
+    nrow = n_cells, ncol = q
+  ),
+  true_sd_Y = 8,
+  true_sd_X = c(3, 2),
+  true_cor_YX = c(0.40, 0.25),
+  true_cor_XX = matrix(
+    c(
+      1, 0.3,
+      0.3, 1
+    ),
+    nrow = 2
+  ),
+  n_per_cell = c(30, 25, 20, 35, 30, 25),
+  randomized = FALSE
 )
 head(d2)
 #>   A B        x1         x2        y
@@ -233,15 +243,16 @@ head(d2)
 # 3. 2 x 2 x 2 randomized design with one covariate.
 set.seed(113)
 d3 <- simulate_ancova_factorial_data(
-  a       = 2, b = 2, c = 2,
-  true_mean_Y = c(50, 55, 52, 57,  53, 58, 55, 60),  # 8 cells in A-fastest order
+  a = 2, b = 2, c = 2,
+  # 8 cells in A-fastest order
+  true_mean_Y = c(50, 55, 52, 57, 53, 58, 55, 60),
   true_mean_X = matrix(10, nrow = 8, ncol = 1),
   true_sd_Y = 8,
   true_sd_X = 3,
   true_cor_YX = 0.40,
   n_per_cell = 25
 )
-table(d3$A, d3$B, d3$C)  # 25 per cell, 200 total
+table(d3$A, d3$B, d3$C) # 25 per cell, 200 total
 #> , ,  = 1
 #> 
 #>    

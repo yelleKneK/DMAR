@@ -62,14 +62,15 @@ contrast_test(
 
 - conf_level:
 
-  Confidence level for the interval (default `0.95`).
+  Nominal confidence level for the interval (default `0.95`). A numeric
+  level must be greater than 0 and less than 1.
 
 - var_equal:
 
   Logical. If `TRUE` (default), uses the pooled error variance
   \\\mathit{MS}\_{\text{error}}\\ and the residual degrees of freedom
   from `object`. If `FALSE`, uses each group's own sample variance and a
-  Welch-Satterthwaite approximate \\df\\ per contrast.
+  Welch–Satterthwaite approximate \\df\\ per contrast.
 
 ## Value
 
@@ -90,14 +91,21 @@ display layer and works with
 [`glance`](https://generics.r-lib.org/reference/glance.html) (see
 [`dmar_tidiers`](https://yelleknek.github.io/DMAR/reference/dmar_tidiers.md)).
 
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
+
 ## Details
+
+Studentized-range quantiles obtained by numerical integration require
+both tail areas to exceed `1e-13`, the mass truncated by the quadrature.
+The ordinary two-group range has a closed form and needs no such cutoff.
 
 **Test statistic.** For a contrast with weights \\c_1, \ldots, c_k\\
 (\\k\\ = number of groups), the estimate is \\\hat{\psi} = \sum_i c_i
 \bar{Y}\_i\\. Under equal variances, the standard error is
 \\\sqrt{\mathit{MS}\_{\text{error}} \sum_i c_i^2 / n_i}\\ with \\df =
 N - k\\; under unequal variances, the standard error is \\\sqrt{\sum_i
-c_i^2 s_i^2 / n_i}\\ with the Welch-Satterthwaite df,
+c_i^2 s_i^2 / n_i}\\ with the Welch–Satterthwaite df,
 \$\$df\_{\text{Welch}} = \frac{\left(\sum_i c_i^2 s_i^2 /
 n_i\right)^2}{\sum_i (c_i^2 s_i^2 / n_i)^2 / (n_i - 1)}.\$\$ The
 unadjusted *p*-value is two-sided based on the *t* reference
@@ -141,7 +149,7 @@ are computed as follows.
 procedures assume equal variances; combining them with
 `var_equal = FALSE` is at the user's risk (the resulting Type I error
 rate is no longer guaranteed). For unequal variances, common
-alternatives are Games-Howell (Tukey-style) and Brown-Forsythe
+alternatives are Games–Howell (Tukey-style) and Brown–Forsythe
 (Scheffé-style); these are not currently supported here.
 
 **Scope.** Only one-way designs are supported in v1 (one outcome, one
@@ -156,7 +164,7 @@ Maxwell, S. E., Delaney, H. D., & Kelley, K. (2027). *Designing
 experiments and analyzing data: A model comparison perspective* (4th
 ed.). Routledge.
 
-Scheffe, H. (1953). A method for judging all contrasts in the analysis
+Scheffé, H. (1953). A method for judging all contrasts in the analysis
 of variance. *Biometrika, 40*, 87–104.
 
 Smith, J. E., Meyers, R. J., & Delaney, H. D. (1998). The community
@@ -187,6 +195,7 @@ Other hypothesis tests:
 [`ci_tukey_kramer()`](https://yelleknek.github.io/DMAR/reference/ci_tukey_kramer.md),
 [`compare_cov_structures()`](https://yelleknek.github.io/DMAR/reference/compare_cov_structures.md),
 [`correlations_test()`](https://yelleknek.github.io/DMAR/reference/correlations_test.md),
+[`dunn_test()`](https://yelleknek.github.io/DMAR/reference/dunn_test.md),
 [`equivalence_proportion_paired()`](https://yelleknek.github.io/DMAR/reference/equivalence_proportion_paired.md),
 [`equivalence_r()`](https://yelleknek.github.io/DMAR/reference/equivalence_r.md),
 [`equivalence_rmsea()`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md),
@@ -252,7 +261,7 @@ contrast_test(
 #>  ci_upper
 #>  0.514   
 #> 
-#> Confidence level: 95%, simultaneous interval (Scheffe)
+#> Confidence level: 95%, simultaneous interval (Scheffé)
 
 # Welch-style inference: the wait list variance is about twice the
 # SSRI variance, so the pooled error term is worth questioning.

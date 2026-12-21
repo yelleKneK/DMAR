@@ -2,30 +2,46 @@
 
 ``` r
 
-# Produced by tools/composite_sem_reference.R, which runs each of the eight
-# calls in this vignette at G = 10000. Carried as literals because that sweep
-# takes about an hour and cannot run while the document is being knitted.
+# Produced by running each of the eight calls in this vignette at G = 10000.
+# Carried as literals because that sweep takes about an hour and cannot run
+# while the document is being knitted.
 ref <- list(
-  med_at_100  = c(composite_power = 0.8692, power_a = 0.9883,
-                  power_b = 0.9367, power_ab = 0.8692),
-  med_plan    = c(necessary_N = 88, composite_power = 0.8052,
-                  power_a = 0.9762, power_b = 0.9067, power_ab = 0.8052),
-  med_plan_cp = c(necessary_N = 343, composite_power = 0.8143,
-                  power_a = 1.0000, power_b = 1.0000, power_cp = 0.8143,
-                  power_ab = 1.0000),
-  med_aipe    = c(necessary_N = 238, composite_assurance = 0.3816,
-                  mean_width_a = 0.2330, mean_width_b = 0.2499,
-                  mean_width_ab = 0.1301),
-  med_aipe_80 = c(necessary_N = 268, composite_assurance = 0.8082,
-                  mean_width_a = 0.2196, mean_width_b = 0.2355,
-                  mean_width_ab = 0.1224),
-  lgm_at_150  = c(composite_power = 0.6673, power_mu_s = 1.0000,
-                  power_cov_is = 0.6673),
-  lgm_plan    = c(necessary_N = 202, composite_power = 0.8008,
-                  power_mu_s = 1.0000, power_cov_is = 0.8008),
-  lgm_aipe    = c(necessary_N = 219, composite_assurance = 0.8011,
-                  pct_ci_less_width_mu_s = 0.8011,
-                  pct_ci_less_width_cov_is = 0.9958)
+  med_at_100 = c(
+    composite_power = 0.8692, power_a = 0.9883,
+    power_b = 0.9367, power_ab = 0.8692
+  ),
+  med_plan = c(
+    necessary_N = 88, composite_power = 0.8052,
+    power_a = 0.9762, power_b = 0.9067, power_ab = 0.8052
+  ),
+  med_plan_cp = c(
+    necessary_N = 343, composite_power = 0.8143,
+    power_a = 1.0000, power_b = 1.0000, power_cp = 0.8143,
+    power_ab = 1.0000
+  ),
+  med_aipe = c(
+    necessary_N = 238, composite_assurance = 0.3816,
+    mean_width_a = 0.2330, mean_width_b = 0.2499,
+    mean_width_ab = 0.1301
+  ),
+  med_aipe_80 = c(
+    necessary_N = 268, composite_assurance = 0.8082,
+    mean_width_a = 0.2196, mean_width_b = 0.2355,
+    mean_width_ab = 0.1224
+  ),
+  lgm_at_150 = c(
+    composite_power = 0.6673, power_mu_s = 1.0000,
+    power_cov_is = 0.6673
+  ),
+  lgm_plan = c(
+    necessary_N = 202, composite_power = 0.8008,
+    power_mu_s = 1.0000, power_cov_is = 0.8008
+  ),
+  lgm_aipe = c(
+    necessary_N = 219, composite_assurance = 0.8011,
+    pct_ci_less_width_mu_s = 0.8011,
+    pct_ci_less_width_cov_is = 0.9958
+  )
 )
 ```
 
@@ -39,12 +55,10 @@ ref <- list(
 > is reported beside the same call at **`G = 10000`**, which is the
 > column to read. The gap is not small: the first plan below needs
 > $`N = 88`$ at 10,000 replications, and `G = 25` misses it. Those
-> reference values were produced by `tools/composite_sem_reference.R`,
-> which runs the identical calls at `G = 10000` and takes about an hour;
-> the script is in the maintained repository and is not shipped with the
-> package. **A plan you intend to defend is worth `G = 1000` or more**,
-> which is what every `G` argument in this document should become before
-> its answer is used.
+> reference values come from the identical calls at `G = 10000`, a sweep
+> that takes about an hour. **A plan you intend to defend is worth
+> `G = 1000` or more**, which is what every `G` argument in this
+> document should become before its answer is used.
 
 Most studies that fit a structural equation model state more than one
 hypothesis, and the paper’s conclusion holds only when all of them do. A
@@ -160,7 +174,8 @@ is worth `G = 1000` or more.
 med_at_100 <- ss_power_composite_sem(
   model = med_model, true_model = pop_med,
   parameters = c("a", "b", "ab"),
-  specified_N = 100, G = 25, seed = 113)
+  specified_N = 100, G = 25, seed = 113
+)
 med_at_100
 ```
 
@@ -182,8 +197,10 @@ med_at_100
 ``` r
 
 
-compare(med_at_100, ref$med_at_100,
-        c("composite_power", "power_a", "power_b", "power_ab"))
+compare(
+  med_at_100, ref$med_at_100,
+  c("composite_power", "power_a", "power_b", "power_ab")
+)
 #>                 G = 25 G = 10000
 #> composite_power   0.84    0.8692
 #> power_a           0.96    0.9883
@@ -210,7 +227,8 @@ Planning replaces `specified_N` with `desired_power`:
 med_plan <- ss_power_composite_sem(
   model = med_model, true_model = pop_med,
   parameters = c("a", "b", "ab"),
-  desired_power = 0.80, G = 25, seed = 113)
+  desired_power = 0.80, G = 25, seed = 113
+)
 med_plan
 ```
 
@@ -233,8 +251,10 @@ med_plan
 ``` r
 
 
-compare(med_plan, ref$med_plan,
-        c("necessary_N", "composite_power", "power_a", "power_b", "power_ab"))
+compare(
+  med_plan, ref$med_plan,
+  c("necessary_N", "composite_power", "power_a", "power_b", "power_ab")
+)
 #>                 G = 25 G = 10000
 #> necessary_N      76.00   88.0000
 #> composite_power   0.80    0.8052
@@ -265,7 +285,8 @@ decision, not a formality:
 med_plan_cp <- ss_power_composite_sem(
   model = med_model, true_model = pop_med,
   parameters = c("a", "b", "cp", "ab"),
-  desired_power = 0.80, G = 25, seed = 113)
+  desired_power = 0.80, G = 25, seed = 113
+)
 med_plan_cp
 ```
 
@@ -290,8 +311,10 @@ med_plan_cp
 ``` r
 
 
-compare(med_plan_cp, ref$med_plan_cp,
-        c("necessary_N", "composite_power", "power_cp"))
+compare(
+  med_plan_cp, ref$med_plan_cp,
+  c("necessary_N", "composite_power", "power_cp")
+)
 #>                 G = 25 G = 10000
 #> necessary_N     353.00  343.0000
 #> composite_power   0.84    0.8143
@@ -318,7 +341,8 @@ med_aipe <- ss_aipe_composite_sem(
   model = med_model, true_model = pop_med,
   parameters = c("a", "b", "ab"),
   width = c(a = 0.25, b = 0.25, ab = 0.15),
-  G = 25, seed = 113)
+  G = 25, seed = 113
+)
 med_aipe
 ```
 
@@ -347,9 +371,13 @@ Confidence level: 95%
 ``` r
 
 
-compare(med_aipe, ref$med_aipe,
-        c("necessary_N", "composite_assurance", "mean_width_a",
-          "mean_width_b", "mean_width_ab"))
+compare(
+  med_aipe, ref$med_aipe,
+  c(
+    "necessary_N", "composite_assurance", "mean_width_a",
+    "mean_width_b", "mean_width_ab"
+  )
+)
 #>                       G = 25 G = 10000
 #> necessary_N         245.0000  238.0000
 #> composite_assurance   0.5200    0.3816
@@ -371,7 +399,8 @@ med_aipe_80 <- ss_aipe_composite_sem(
   model = med_model, true_model = pop_med,
   parameters = c("a", "b", "ab"),
   width = c(a = 0.25, b = 0.25, ab = 0.15),
-  assurance = 0.80, G = 25, seed = 113)
+  assurance = 0.80, G = 25, seed = 113
+)
 med_aipe_80
 ```
 
@@ -401,17 +430,20 @@ Confidence level: 95%
 ``` r
 
 
-compare(med_aipe_80, ref$med_aipe_80,
-        c("necessary_N", "composite_assurance"))
+compare(
+  med_aipe_80, ref$med_aipe_80,
+  c("necessary_N", "composite_assurance")
+)
 #>                     G = 25 G = 10000
 #> necessary_N         262.00  268.0000
 #> composite_assurance   0.92    0.8082
 ```
 
-A planning summary an author could report: with $`N = 268`$, all three
-intervals are simultaneously no wider than their targets (0.25, 0.25,
-and 0.15) in an estimated 92 percent of studies, under the stated
-population model and a 95% confidence level.
+In the 10,000-replication reference, the AIPE plan recommends
+$`N = 268`$. Under the assumed population model, all three 95% intervals
+meet their full-width targets (0.25, 0.25, and 0.15) in 80.82% of usable
+fits. This probability describes joint width attainment. Simultaneous
+coverage of the three population parameters is a separate event.
 
 ## A Latent Growth Curve
 
@@ -475,32 +507,47 @@ $`(i, s)`$; the bold line is the average trajectory.
 set.seed(113)
 growth_factors <- MASS::mvrnorm(
   n = 40, mu = c(5, 0.3),
-  Sigma = matrix(c(1, -0.15, -0.15, 0.2), 2, 2))
+  Sigma = matrix(c(1, -0.15, -0.15, 0.2), 2, 2)
+)
 traj <- data.frame(
   person = rep(seq_len(40), each = 4),
   wave = rep(1:4, times = 40),
   wellbeing = growth_factors[rep(seq_len(40), each = 4), 1] +
-    growth_factors[rep(seq_len(40), each = 4), 2] * rep(0:3, times = 40))
+    growth_factors[rep(seq_len(40), each = 4), 2]*rep(0:3, times = 40)
+)
 
 ggplot(traj, aes(wave, wellbeing, group = person)) +
   geom_line(color = "grey70", linewidth = 0.4) +
-  geom_line(data = data.frame(person = 0, wave = 1:4,
-                              wellbeing = 5 + 0.3 * 0:3),
-            color = unname(grDevices::palette.colors(2)[2]),
-            linewidth = 1.4) +
-  labs(title = "The Population the Design Is Planned On",
-       subtitle = "Individual latent trajectories; the bold line is the average trajectory",
-       x = "Wave", y = "Well-being")
+  geom_line(
+    data = data.frame(
+      person = 0, wave = 1:4,
+      wellbeing = 5 + 0.3*(0:3)
+    ),
+    color = unname(grDevices::palette.colors(2)[2]),
+    linewidth = 1.4
+  ) +
+  labs(
+    title = "The Population the Design Is Planned On",
+    subtitle =
+      "Individual latent trajectories; the bold line is the average trajectory",
+    x = "Wave", y = "Well-being"
+  )
 ```
 
-![plot of chunk
-lgm-trajectories](composite_sem_planning-fig-lgm-trajectories-1.png)
+![Forty light lines of well-being across four waves, and one bold line,
+the average, that rises from 5 to 5.9. The individual lines start
+between about 3 and 7 and spread to between about 2 and 10.5 by the
+fourth wave. Many rise, some fall, and they cross one
+another.](composite_sem_planning-fig-lgm-trajectories-1.png)
 
-plot of chunk lgm-trajectories
+Latent trajectories of 40 people drawn from the population, with the
+average trajectory in bold.
 
 The negative intercept-slope covariance is visible: trajectories that
-start high tend to tilt down relative to the average, so the fan narrows
-over time.
+start high tend to rise less than the average, so lines cross. The fan
+still widens over time, because the slopes differ from person to person:
+the variance of the trajectories is 1 at the first wave and 1.9 at the
+fourth.
 
 ### The Analysis Model
 
@@ -533,7 +580,8 @@ First, what does a candidate $`N = 150`$ deliver?
 lgm_at_150 <- ss_power_composite_sem(
   model = lgm_model, true_model = pop_lgm,
   parameters = c("mu_s", "cov_is"),
-  specified_N = 150, G = 25, seed = 113)
+  specified_N = 150, G = 25, seed = 113
+)
 lgm_at_150
 ```
 
@@ -553,8 +601,10 @@ lgm_at_150
 ``` r
 
 
-compare(lgm_at_150, ref$lgm_at_150,
-        c("composite_power", "power_mu_s", "power_cov_is"))
+compare(
+  lgm_at_150, ref$lgm_at_150,
+  c("composite_power", "power_mu_s", "power_cov_is")
+)
 #>                 G = 25 G = 10000
 #> composite_power   0.68    0.6673
 #> power_mu_s        1.00    1.0000
@@ -571,7 +621,8 @@ is 0.68. Planning for the pair:
 lgm_plan <- ss_power_composite_sem(
   model = lgm_model, true_model = pop_lgm,
   parameters = c("mu_s", "cov_is"),
-  desired_power = 0.80, G = 25, seed = 113)
+  desired_power = 0.80, G = 25, seed = 113
+)
 lgm_plan
 ```
 
@@ -592,8 +643,10 @@ lgm_plan
 ``` r
 
 
-compare(lgm_plan, ref$lgm_plan,
-        c("necessary_N", "composite_power", "power_cov_is"))
+compare(
+  lgm_plan, ref$lgm_plan,
+  c("necessary_N", "composite_power", "power_cov_is")
+)
 #>                 G = 25 G = 10000
 #> necessary_N     154.00  202.0000
 #> composite_power   0.84    0.8008
@@ -620,7 +673,8 @@ lgm_aipe <- ss_aipe_composite_sem(
   model = lgm_model, true_model = pop_lgm,
   parameters = c("mu_s", "cov_is"),
   width = c(mu_s = 0.15, cov_is = 0.25),
-  assurance = 0.80, G = 25, seed = 113)
+  assurance = 0.80, G = 25, seed = 113
+)
 lgm_aipe
 ```
 
@@ -646,9 +700,13 @@ Confidence level: 95%
 ``` r
 
 
-compare(lgm_aipe, ref$lgm_aipe,
-        c("necessary_N", "composite_assurance",
-          "pct_ci_less_width_mu_s", "pct_ci_less_width_cov_is"))
+compare(
+  lgm_aipe, ref$lgm_aipe,
+  c(
+    "necessary_N", "composite_assurance",
+    "pct_ci_less_width_mu_s", "pct_ci_less_width_cov_is"
+  )
+)
 #>                          G = 25 G = 10000
 #> necessary_N               217.0  219.0000
 #> composite_assurance         0.8    0.8011

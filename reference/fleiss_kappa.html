@@ -15,7 +15,7 @@ of \(H_0\!: \kappa = 0\)."><meta property="og:image" content="https://yelleknek.
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -82,8 +82,9 @@ declared missing is refused rather than counted.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence level for the interval (default
-<code>0.95</code>).</p></dd>
+<dd><p>Nominal confidence level for the interval (default
+<code>0.95</code>).
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-ci-method">ci_method<a class="anchor" aria-label="anchor" href="#arg-ci-method"></a></dt>
@@ -104,15 +105,17 @@ every <code>ci_method</code>; only the interval changes.</p></dd>
 
 <dt id="arg-b">B<a class="anchor" aria-label="anchor" href="#arg-b"></a></dt>
 <dd><p>Number of bootstrap replications when <code>ci_method</code> is
-<code>"percentile"</code> or <code>"bca"</code>, a single whole number (ignored
-for <code>"wald"</code>). Default <code>10000</code>, because kappa is cheap to
+<code>"percentile"</code> or <code>"bca"</code>, a single whole number. Default
+<code>10000</code>, because kappa is cheap to
 recompute on a resample. The fewest accepted at the default
 <code>conf_level</code> is 400 for the percentile interval (200 at 0.90,
 2000 at 0.99) and 2000 for the BCa interval (1000 at 0.90, 10000 at
 0.99), whose adjustment moves the working quantiles into the tails; a
 smaller or fractional <code>B</code> is refused before anything is computed
 (class <code>dmar_count_invalid</code>). See <em>Bootstrap replications</em>
-under <em>Details</em> and <code><a href="dmar_bootstrap.html">dmar_bootstrap</a></code>.</p></dd>
+under <em>Details</em> and <code><a href="dmar_bootstrap.html">dmar_bootstrap</a></code>.
+Supplying a count for a method that draws no bootstrap samples gives a
+<code>dmar_argument_invalid</code> error.</p></dd>
 
 
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
@@ -124,7 +127,8 @@ exit.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A one-row <code>data.frame</code> (class <code>dmar_tbl</code>) with columns
+    <p>A one-row <code>data.frame</code> (class <code><a href="dmar_tbl.html">dmar_tbl</a></code>) with
+columns
   <code>kappa</code>, <code>se</code> (asymptotic standard error of \(\hat\kappa_F\)
   used for the interval), <code>ci_lower</code>, <code>ci_upper</code>,
   <code>z_value</code>, <code>p_value</code> (Wald test of \(H_0\!: \kappa = 0\)),
@@ -134,6 +138,8 @@ exit.</p></dd>
   <code>B_required</code>, and <code>bootstrap_status</code> (see <em>Bootstrap
   replications</em> under Details), which <code><a href="dmar_metadata.html">dmar_metadata</a></code>
   reads.</p>
+<p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -151,7 +157,8 @@ of \(\hat\kappa_F\) under \(H_0\!: \kappa = 0\) is not its variance at
 a nonzero value. The test of no agreement uses the null variance of
 Fleiss, Nee, and Landis (1979, Equation 12), who corrected the standard
 errors given in Fleiss (1971),
-$$\mathrm{Var}_0(\hat\kappa_F) = \frac{2\,\bigl(P_e + P_e^2 - 2\sum_j p_j^3\bigr)}{N\,m\,(m-1)\,(1-P_e)^2},$$
+$$\mathrm{Var}_0(\hat\kappa_F) = \frac{2\,\bigl(P_e + P_e^2 - 2\sum_j
+p_j^3\bigr)}{N\,m\,(m-1)\,(1-P_e)^2},$$
 and the reported \(z\) statistic and <em>p</em>-value come from it. On
 the Fleiss (1971) Table 1 example below this gives \(z = 17.65\),
 matching <code>irr::kappam.fleiss</code>. The
@@ -159,7 +166,8 @@ confidence interval instead uses the linearization variance of Gwet
 (2008, Section 6), which is consistent at the estimated
 \(\hat\kappa_F\): each subject \(i\) contributes an influence value
 \(\kappa_i^\ast\) (Gwet's Equations 34 and 35), and
-\(\mathrm{Var}(\hat\kappa_F) = \sum_i (\kappa_i^\ast - \hat\kappa_F)^2 / \{N(N-1)\}\),
+\(\mathrm{Var}(\hat\kappa_F) = \sum_i (\kappa_i^\ast - \hat\kappa_F)^2 /
+\{N(N-1)\}\),
 Gwet's Equation 33 with the sampling fraction set to zero. (Gwet derives
 the variance for the multiple-rater pi statistic, which is the same
 estimator as Fleiss's kappa.)
@@ -221,6 +229,26 @@ See <code><a href="dmar_bootstrap.html">dmar_bootstrap</a></code> for the rule a
 with two raters, use <code><a href="cohen_kappa.html">cohen_kappa</a></code> with quadratic weights;
 for ordinal categories with three or more raters, an extension based on
 the intraclass correlation (<code><a href="icc.html">icc</a></code>) is more appropriate.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="coverage-when-bootstrap-resamples-fail">Coverage When Bootstrap Resamples Fail<a class="anchor" aria-label="anchor" href="#coverage-when-bootstrap-resamples-fail"></a></h2>
+
+
+<p>Percentile limits use the empirical distribution of the retained estimates.
+A bootstrap standard error uses their spread, and a BCa interval adjusts
+the percentile positions. Each calculation uses only the methods offered
+for the statistic. When all resamples yield an estimate, all contribute.
+When a failed fit or undefined estimate is dropped, the calculation
+describes the resampling distribution conditional on obtaining a usable
+estimate. If failures occur preferentially for small or large estimates,
+increasing the number requested can reduce Monte Carlo error while leaving
+that selection in place. The nominal confidence level alone gives no
+coverage guarantee for the unconditional target in this case.</p>
+<p>For a method that drops failed resamples, more than half of the requested
+replications lost for an estimate withholds its interval. At exactly half,
+this rule permits an interval. Other requirements of the selected method
+can still withhold or change it, as described on its help page. Inspect the
+returned counts and warnings along with the limits.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -301,8 +329,8 @@ the intraclass correlation (<code><a href="icc.html">icc</a></code>) is more app
 <span class="r-in"><span><span class="fu">fleiss_kappa</span><span class="op">(</span><span class="va">fleiss_1971</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  kappa se    ci_lower ci_upper z_value p_value  n_subjects n_raters</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  0.430 0.054 0.324    0.536    17.652  &lt; 0.0001 30         6       </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  n_categories</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  5           </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  n_categories ci_method</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  5            wald     </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 95%</span>
 <span class="r-in"><span></span></span>
@@ -311,12 +339,14 @@ the intraclass correlation (<code><a href="icc.html">icc</a></code>) is more app
 <span class="r-in"><span><span class="co"># limits with the Wald interval above; z_value and p_value keep their</span></span></span>
 <span class="r-in"><span><span class="co"># asymptotic definitions. B = 2000 keeps the example quick; a reported</span></span></span>
 <span class="r-in"><span><span class="co"># interval deserves the default B = 10000.</span></span></span>
-<span class="r-in"><span><span class="fu">fleiss_kappa</span><span class="op">(</span><span class="va">fleiss_1971</span>, ci_method <span class="op">=</span> <span class="st">"percentile"</span>, B <span class="op">=</span> <span class="fl">2000</span>,</span></span>
-<span class="r-in"><span>             seed <span class="op">=</span> <span class="fl">113</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">fleiss_kappa</span><span class="op">(</span><span class="va">fleiss_1971</span>,</span></span>
+<span class="r-in"><span>  ci_method <span class="op">=</span> <span class="st">"percentile"</span>, B <span class="op">=</span> <span class="fl">2000</span>,</span></span>
+<span class="r-in"><span>  seed <span class="op">=</span> <span class="fl">113</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  kappa se    ci_lower ci_upper z_value p_value  n_subjects n_raters</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  0.430 0.054 0.316    0.532    17.652  &lt; 0.0001 30         6       </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  n_categories</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  5           </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  n_categories ci_method </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  5            percentile</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 95%</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>

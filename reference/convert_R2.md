@@ -61,6 +61,11 @@ confidence interval machinery of
 [`ci_R2`](https://yelleknek.github.io/DMAR/reference/ci_R2.md) and
 [`ci_nc_F`](https://yelleknek.github.io/DMAR/reference/ci_nc_F.md).
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
 
 These functions are especially helpful in the search for confidence
@@ -98,7 +103,7 @@ Ken Kelley <kkelley@nd.edu>
 ## Examples
 
 ``` r
-convert_R2_lambda(R2 = .5, N = 100)
+convert_R2_lambda(R2 = 0.5, N = 100)
 #>  term      value
 #>  r2_lambda 100  
 ```

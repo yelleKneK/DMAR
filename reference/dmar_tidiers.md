@@ -15,10 +15,22 @@ tests, and the power-based sample size planners.
 ## Usage
 
 ``` r
+# S3 method for class 'dmar_nc_limits'
+tidy(x, ...)
+
+# S3 method for class 'dmar_nc_limits'
+glance(x, ...)
+
 # S3 method for class 'dmar_cliff_delta'
 tidy(x, ...)
 
 # S3 method for class 'dmar_cliff_delta'
+glance(x, ...)
+
+# S3 method for class 'dmar_cov_structures'
+tidy(x, ...)
+
+# S3 method for class 'dmar_cov_structures'
 glance(x, ...)
 
 # S3 method for class 'dmar_contrast_test'
@@ -126,6 +138,12 @@ glance(x, ...)
 # S3 method for class 'dmar_factor_count'
 tidy(x, ...)
 
+# S3 method for class 'dmar_nnt'
+tidy(x, ...)
+
+# S3 method for class 'dmar_nnt'
+glance(x, ...)
+
 # S3 method for class 'dmar_parallel_analysis'
 glance(x, ...)
 
@@ -140,6 +158,9 @@ tidy(x, ...)
 
 # S3 method for class 'dmar_ci_ratio_of_means'
 glance(x, ...)
+
+# S3 method for class 'dmar_responder'
+tidy(x, ...)
 
 # S3 method for class 'dmar_vargha_delaney_A'
 tidy(x, ...)
@@ -160,28 +181,34 @@ glance(x, ...)
 
 ## Value
 
-`tidy()` returns a `data.frame` with one row per term and
-broom-convention column names. `glance()` returns a one-row `data.frame`
-summarizing the result as a whole. Both return values at full precision.
+`tidy()` returns a `data.frame` with one row per term and DMAR column
+names such as `p_value` and `ci_lower`. `glance()` returns a one-row
+`data.frame` summarizing the result as a whole. Both return values at
+full precision.
+
+Some methods retain the original fitted result in their returned data
+frame. For example, both verbs retain it when called on the result of
+[`ci_nc_t`](https://yelleknek.github.io/DMAR/reference/ci_nc_t.md) or
+[`compare_cov_structures`](https://yelleknek.github.io/DMAR/reference/compare_cov_structures.md).
+These data frames inherit from `dmar_tidy_result`. Their character
+`result_id` column identifies the fitted result for each row.
 
 ## Details
 
 **What the verbs return.** `tidy(x)` returns a `data.frame` with one row
 per term, where a term is whatever the family produces one of: a
-parameter estimate, a contrast, a planned design. Its columns follow the
-naming convention the broom ecosystem uses, which separates words with
-dots rather than the underscores DMAR uses everywhere else: `term`,
-`estimate`, `se`, `statistic`, `p_value`, `ci_lower`, `ci_upper`, and
-`conf_level`. A method reports the subset of those columns its family
-can fill, plus any column the family genuinely adds, such as
-`p_adjusted` for a multiplicity-adjusted set of comparisons or `power`
-for a sample size planner.
+parameter estimate, a contrast, a planned design. Its columns use DMAR's
+names: `term`, `estimate`, `se`, `statistic`, `p_value`, `ci_lower`,
+`ci_upper`, and `conf_level`. A method reports the subset of those
+columns its family can fill, plus any column the family genuinely adds,
+such as `p_adjusted` for a multiplicity-adjusted set of comparisons or
+`power` for a sample size planner.
 
 `glance(x)` returns a one-row `data.frame` summarizing the result as a
-whole, in the same dotted convention: how many comparisons were made, at
-what confidence level, with which planning inputs. When a result has a
-single estimand and nothing further to say at the model level, as for a
-lone effect size and its confidence interval, `glance()` coincides with
+whole, using the same names: how many comparisons were made, at what
+confidence level, with which planning inputs. When a result has a single
+estimand and nothing further to say at the model level, as for a lone
+effect size and its confidence interval, `glance()` coincides with
 `tidy()`. That is expected rather than a defect, since there is no
 model-level quantity that the single row does not already carry.
 
@@ -189,10 +216,15 @@ Neither verb rounds. The `dmar_tbl` layer formats what is printed, while
 `tidy()` and `glance()` return full precision, which is what makes them
 the right input to a downstream calculation or plot.
 
-**Why broom is not a dependency.** The `tidy()` and `glance()` generics
-live in generics, a small package that holds the generics and little
-else. broom imports them from there, and so does DMAR, which registers
-its methods against
+**Why broom is not a dependency.** AIPE planners report their requested
+width in `tidy()`. Where supplied, `planning_inputs` retains the
+analysis assumptions and `glance()` includes the scalar entries. A
+contrast weight vector stays in the attribute. A budget-only plan has no
+requested width.
+
+The `tidy()` and `glance()` generics live in generics, a small package
+that holds the generics and little else. broom imports them from there,
+and so does DMAR, which registers its methods against
 [`generics::tidy`](https://generics.r-lib.org/reference/tidy.html) and
 [`generics::glance`](https://generics.r-lib.org/reference/glance.html)
 rather than against broom itself. A user with broom or the tidymodels
@@ -273,7 +305,20 @@ limits, `excluded_lower` and `excluded_upper` (the ends of the gap of a
 set that is the complement of an interval, `NA` otherwise) and
 `confidence_set`, the form of the set, so that a complement is not read
 from its limits of `-Inf` and `Inf` as the whole line (`NA` when a
-bootstrap interval was withheld and the limits are `NA`).
+bootstrap interval was withheld and the limits are `NA`). The `nnt` row
+of `tidy()` for
+[`nnt_from_smd`](https://yelleknek.github.io/DMAR/reference/nnt_from_smd.md)
+and
+[`responder_analysis`](https://yelleknek.github.io/DMAR/reference/responder_analysis.md)
+records the signed estimate (`nnt_signed`), outer limits
+(`nnt_set_lower`, `nnt_set_upper`), and `confidence_set`. For a union of
+two intervals, `excluded_lower` and `excluded_upper` are the boundaries
+of the open gap. For a threshold sweep each NNT row carries the set for
+its threshold. For a responder NNT, `estimate` gives its magnitude.
+`glance()` on
+[`nnt_from_smd()`](https://yelleknek.github.io/DMAR/reference/nnt_from_smd.md)
+prefixes the set form and excluded limits with `nnt_`.
+
 [`vargha_delaney_A`](https://yelleknek.github.io/DMAR/reference/vargha_delaney_A.md)
 carries `dmar_vargha_delaney_A`, whose one `tidy()` row, named `"A"`,
 adds the test of stochastic equality (`se`, `statistic`, `p_value`) and
@@ -363,10 +408,14 @@ on the rows states the split, or the one-sided bound, as it does on the
 table. An equal-tailed interval, the usual one, adds neither column, so
 its columns are those it has without the record of the split; a stack of
 an equal-tailed and an unequal-tailed result therefore has different
-columns, which [`rbind()`](https://rdrr.io/r/base/cbind.html) refuses
-and
+columns, which [`rbind()`](https://rdrr.io/r/base/cbind.html) refuses.
+Their [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html)
+copies stacked by
 [`dplyr::bind_rows()`](https://dplyr.tidyverse.org/reference/bind_rows.html)
-fills with `NA`, read as equal tails.
+hold `NA` in the two columns on the equal-tailed rows, read as equal
+tails (see
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md) on
+stacking results).
 
 **The post hoc family.**
 [`ci_tukey_kramer`](https://yelleknek.github.io/DMAR/reference/ci_tukey_kramer.md),
@@ -377,7 +426,7 @@ and
 [`ci_dunnett`](https://yelleknek.github.io/DMAR/reference/ci_dunnett.md)
 all carry `dmar_post_hoc_ci`. Their source table is wide, with one row
 per comparison: a `contrast` label, a point estimate (`mean_difference`
-for the pairwise and many-to-one procedures, `estimate` for Scheffe), a
+for the pairwise and many-to-one procedures, `estimate` for Scheffé), a
 standard error, a test statistic, the `ci_lower` and `ci_upper` of the
 simultaneous interval, and the multiplicity-adjusted `p_adjusted`.
 `tidy()` maps that to `term`, `estimate`, `ci_lower`, `ci_upper`,

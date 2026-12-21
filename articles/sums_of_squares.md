@@ -95,8 +95,14 @@ sizes.
 set.seed(113)
 cell <- function(a, b, n, mu) data.frame(A = a, B = b, y = rnorm(n, mu, 1))
 d <- rbind(
-  cell("a1", "b1",  8, 10.0), cell("a1", "b2",  5, 11.0), cell("a1", "b3", 12, 10.5),
-  cell("a2", "b1",  6, 10.8), cell("a2", "b2", 11, 11.2), cell("a2", "b3",  4, 12.0)
+  cell("a1", "b1", 8, 10.0), cell("a1", "b2", 5, 11.0), cell(
+    "a1", "b3", 12,
+    10.5
+  ),
+  cell("a2", "b1", 6, 10.8), cell("a2", "b2", 11, 11.2), cell(
+    "a2", "b3", 4,
+    12.0
+  )
 )
 d$A <- factor(d$A)
 d$B <- factor(d$B)
@@ -116,7 +122,7 @@ confidence intervals, and it notes the type beneath the table.
 
 ``` r
 
-factorial_anova(y ~ A * B, data = d, ss_type = 1)   # sequential
+factorial_anova(y ~ A*B, data = d, ss_type = 1) # sequential
 #> Warning: The noncentral F lower-limit clamp in ci_nc_F() fired for 2 of the
 #> effect size confidence intervals; the affected lower limits were clamped to 0.
 #> See ?ci_nc_F for the meaning of the clamp.
@@ -135,7 +141,7 @@ Confidence level: 95%
 
 ``` r
 
-factorial_anova(y ~ A * B, data = d, ss_type = 2)
+factorial_anova(y ~ A*B, data = d, ss_type = 2)
 #> Warning: The noncentral F lower-limit clamp in ci_nc_F() fired for 2 of the
 #> effect size confidence intervals; the affected lower limits were clamped to 0.
 #> See ?ci_nc_F for the meaning of the clamp.
@@ -154,7 +160,7 @@ Confidence level: 95%
 
 ``` r
 
-factorial_anova(y ~ A * B, data = d, ss_type = 3)
+factorial_anova(y ~ A*B, data = d, ss_type = 3)
 #> Warning: The noncentral F lower-limit clamp in ci_nc_F() fired for 2 of the
 #> effect size confidence intervals; the affected lower limits were clamped to 0.
 #> See ?ci_nc_F for the meaning of the clamp.
@@ -176,12 +182,12 @@ it, while Type II and Type III do not depend on the order:
 
 ``` r
 
-factorial_anova(y ~ A * B, data = d, ss_type = 1)$SS[1:3]  # A entered first
+factorial_anova(y ~ A*B, data = d, ss_type = 1)$SS[1:3] # A entered first
 #> Warning: The noncentral F lower-limit clamp in ci_nc_F() fired for 2 of the
 #> effect size confidence intervals; the affected lower limits were clamped to 0.
 #> See ?ci_nc_F for the meaning of the clamp.
 #> [1]  8.743295 14.159731  1.474433
-factorial_anova(y ~ B * A, data = d, ss_type = 1)$SS[1:3]  # B first: different
+factorial_anova(y ~ B*A, data = d, ss_type = 1)$SS[1:3] # B first: different
 #> Warning: The noncentral F lower-limit clamp in ci_nc_F() fired for 2 of the
 #> effect size confidence intervals; the affected lower limits were clamped to 0.
 #> See ?ci_nc_F for the meaning of the clamp.
@@ -204,11 +210,13 @@ refit model:
 
 ``` r
 
-fit_sum <- lm(y ~ A * B, data = d,
-              contrasts = list(A = contr.sum, B = contr.sum))
+fit_sum <- lm(y ~ A*B,
+  data = d,
+  contrasts = list(A = contr.sum, B = contr.sum)
+)
 car::Anova(fit_sum, type = 3)[c("A", "B", "A:B"), "Sum Sq"]
 #> [1]  7.641891 14.692503  1.474433
-factorial_anova(y ~ A * B, data = d, ss_type = 3)$SS[1:3]   # matches
+factorial_anova(y ~ A*B, data = d, ss_type = 3)$SS[1:3] # matches
 #> Warning: The noncentral F lower-limit clamp in ci_nc_F() fired for 2 of the
 #> effect size confidence intervals; the affected lower limits were clamped to 0.
 #> See ?ci_nc_F for the meaning of the clamp.
@@ -251,26 +259,29 @@ in a two-factor design adjusts it for the two-way and three-way
 interactions in a three-factor design, and onward to any number of
 factors and any interaction order. The values agree with
 [`car::Anova()`](https://rdrr.io/pkg/car/man/Anova.html) from one-way
-through three-way unbalanced designs, which the package tests verify. A
-three-way check:
+through three-way unbalanced designs. The following example compares a
+three-way ANOVA.
 
 ``` r
 
 set.seed(113)
 g <- expand.grid(A = factor(1:2), B = factor(1:2), C = factor(1:3))
-g <- g[rep(seq_len(nrow(g)), c(6, 4, 5, 7, 3, 8, 6, 5, 4, 7, 5, 6)), ]  # unbalanced
-g$y <- rnorm(nrow(g)) + as.numeric(g$A) + 0.5 * as.numeric(g$B)
-gs <- lm(y ~ A * B * C, data = g,
-         contrasts = list(A = contr.sum, B = contr.sum, C = contr.sum))
+g <- g[rep(seq_len(nrow(g)), c(6, 4, 5, 7, 3, 8, 6, 5, 4, 7, 5, 6)), ]
+# unbalanced
+g$y <- rnorm(nrow(g)) + as.numeric(g$A) + 0.5*as.numeric(g$B)
+gs <- lm(y ~ A*B*C,
+  data = g,
+  contrasts = list(A = contr.sum, B = contr.sum, C = contr.sum)
+)
 
 effs <- c("A", "B", "C", "A:B", "A:C", "B:C", "A:B:C")
-factorial_anova(y ~ A * B * C, data = g, ss_type = 3)$SS[1:7]  # DMAR
+factorial_anova(y ~ A*B*C, data = g, ss_type = 3)$SS[1:7] # DMAR
 #> Warning: The noncentral F lower-limit clamp in ci_nc_F() fired for 10 of the
 #> effect size confidence intervals; the affected lower limits were clamped to 0.
 #> See ?ci_nc_F for the meaning of the clamp.
 #> [1] 13.71618522  8.32810994  1.06755478  0.06162124  0.32821820  2.47361380
 #> [7]  1.02265698
-car::Anova(gs, type = 3)[effs, "Sum Sq"]                        # matches
+car::Anova(gs, type = 3)[effs, "Sum Sq"] # matches
 #> [1] 13.71618522  8.32810994  1.06755478  0.06162124  0.32821820  2.47361380
 #> [7]  1.02265698
 ```
@@ -283,22 +294,25 @@ disappears.
 ``` r
 
 set.seed(113)
-db <- do.call(rbind, lapply(c("a1", "a2"), function(a)
-  do.call(rbind, lapply(c("b1", "b2", "b3"), function(b)
-    data.frame(A = a, B = b, y = rnorm(8, 10.5, 1))))))
-db$A <- factor(db$A); db$B <- factor(db$B)
+db <- do.call(rbind, lapply(c("a1", "a2"), function(a) {
+  do.call(rbind, lapply(c("b1", "b2", "b3"), function(b) {
+    data.frame(A = a, B = b, y = rnorm(8, 10.5, 1))
+  }))
+}))
+db$A <- factor(db$A)
+db$B <- factor(db$B)
 
-factorial_anova(y ~ A * B, data = db, ss_type = 1)$SS[1:3]   # Type I
+factorial_anova(y ~ A*B, data = db, ss_type = 1)$SS[1:3] # Type I
 #> Warning: The noncentral F lower-limit clamp in ci_nc_F() fired for 6 of the
 #> effect size confidence intervals; the affected lower limits were clamped to 0.
 #> See ?ci_nc_F for the meaning of the clamp.
 #> [1] 0.06622407 2.54191761 1.35217335
-factorial_anova(y ~ A * B, data = db, ss_type = 2)$SS[1:3]   # Type II
+factorial_anova(y ~ A*B, data = db, ss_type = 2)$SS[1:3] # Type II
 #> Warning: The noncentral F lower-limit clamp in ci_nc_F() fired for 6 of the
 #> effect size confidence intervals; the affected lower limits were clamped to 0.
 #> See ?ci_nc_F for the meaning of the clamp.
 #> [1] 0.06622407 2.54191761 1.35217335
-factorial_anova(y ~ A * B, data = db, ss_type = 3)$SS[1:3]   # Type III
+factorial_anova(y ~ A*B, data = db, ss_type = 3)$SS[1:3] # Type III
 #> Warning: The noncentral F lower-limit clamp in ci_nc_F() fired for 6 of the
 #> effect size confidence intervals; the affected lower limits were clamped to 0.
 #> See ?ci_nc_F for the meaning of the clamp.
@@ -321,10 +335,14 @@ used.
 
 ``` r
 
-res <- ancova(outcome = "iq_8", treatment = "treatment",
-              covariates = "iq_pre", data = pygmalion)
-res[res$term %in% c("F_value", "df_1", "df_2", "p_value",
-                    "sum_of_squares_type"), ]
+res <- ancova(
+  outcome = "iq_8", treatment = "treatment",
+  covariates = "iq_pre", data = pygmalion
+)
+res[res$term %in% c(
+  "F_value", "df_1", "df_2", "p_value",
+  "sum_of_squares_type"
+), ]
 ```
 
 | term                | value  |
@@ -345,10 +363,13 @@ factor).
 ``` r
 
 dd <- pygmalion[stats::complete.cases(
-  pygmalion[, c("iq_8", "treatment", "iq_pre")]), ]
+  pygmalion[, c("iq_8", "treatment", "iq_pre")]
+), ]
 dd$treatment <- factor(dd$treatment)
-fit_anc <- lm(iq_8 ~ treatment + iq_pre, data = dd,
-              contrasts = list(treatment = contr.sum))
+fit_anc <- lm(iq_8 ~ treatment + iq_pre,
+  data = dd,
+  contrasts = list(treatment = contr.sum)
+)
 car::Anova(fit_anc, type = 3)["treatment", "F value"]
 #> [1] 5.382682
 res$value[res$term == "F_value"]
@@ -368,7 +389,7 @@ matrices: a hypothesis matrix $`\mathbf{H}`$ and an error matrix
 $`\mathbf{E}`$. The type logic is unchanged; it determines which model
 comparison forms $`\mathbf{H}`$ for each effect. The omnibus test is
 then a function of the eigenvalues of $`\mathbf{H}\mathbf{E}^{-1}`$,
-reported as Wilks’ lambda, Pillai’s trace, the Hotelling-Lawley trace,
+reported as Wilks’ lambda, Pillai’s trace, the Hotelling–Lawley trace,
 or Roy’s largest root. They agree when the effect is one-dimensional and
 diverge as it spreads across dimensions. There is some evidence,
 reviewed by Maxwell, Delaney, and Kelley (2027, Chapter 14), that

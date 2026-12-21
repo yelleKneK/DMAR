@@ -15,7 +15,7 @@ treatment effect on variability."><meta property="og:image" content="https://yel
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -90,7 +90,8 @@ treatment effect on variability.</p>
 
 
 <dt id="arg-s-c">s_C<a class="anchor" aria-label="anchor" href="#arg-s-c"></a></dt>
-<dd><p>The standard deviation of the control group (i.e., the square root of the unbiased estimator of the population variance)</p></dd>
+<dd><p>The standard deviation of the control group (i.e., the square root
+of the unbiased estimator of the population variance)</p></dd>
 
 
 <dt id="arg-n-c">n_C<a class="anchor" aria-label="anchor" href="#arg-n-c"></a></dt>
@@ -98,7 +99,8 @@ treatment effect on variability.</p>
 
 
 <dt id="arg-unbiased">unbiased<a class="anchor" aria-label="anchor" href="#arg-unbiased"></a></dt>
-<dd><p>Returns the unbiased estimate of the standardized mean difference using the standard deviation of the control group</p></dd>
+<dd><p>Returns the unbiased estimate of the standardized mean
+difference using the standard deviation of the control group</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -106,12 +108,17 @@ treatment effect on variability.</p>
     <p>A 1-row <code>data.frame</code> with columns <code>term</code> (<code>"smd_c"</code>) and
 <code>value</code> (the estimated standardized mean difference using the
 control group standard deviation as the basis of standardization).</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>When <code>unbiased=TRUE</code>, the unbiased estimate of the standardized mean difference (using the control
-group as the basis of standardization) is returned (Hedges, 1981). Although the unbiased estimate of the
-standardized mean difference is not often reported, at least at the present time, it is nevertheless made
+    <p>When <code>unbiased=TRUE</code>, the unbiased estimate of the standardized mean
+difference (using the control
+group as the basis of standardization) is returned (Hedges, 1981). Although
+the unbiased estimate of the
+standardized mean difference is not often reported, at least at the present
+time, it is nevertheless made
 available to those who are interested in calculating this quantity.</p>
 <p>The correction multiplies the estimate by
 \(J(\nu) = \Gamma(\nu/2) / \{\sqrt{\nu/2}\,\Gamma((\nu - 1)/2)\}\)
@@ -132,8 +139,10 @@ without <code>n_C</code> is refused with a condition of class
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>Glass, G. V. (1976). Primary, secondary, and meta-analysis of research. <em>Educational Researcher, 5</em>, 3–8.</p>
-<p>Hedges, L. V. (1981). Distribution theory for Glass's Estimator of effect size and related estimators.
+    <p>Glass, G. V. (1976). Primary, secondary, and meta-analysis of research.
+<em>Educational Researcher, 5</em>, 3–8.</p>
+<p>Hedges, L. V. (1981). Distribution theory for Glass's Estimator of effect
+size and related estimators.
 <em>Journal of Educational Statistics, 6</em>(2), 107–128.</p>
 <p>Kelley, K., &amp; Rausch, J. R. (2006). Sample size planning for the
   standardized mean difference: Accuracy in parameter estimation via
@@ -157,14 +166,14 @@ without <code>n_C</code> is refused with a condition of class
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Generate sample data.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">113</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">g.T</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">25</span>, mean <span class="op">=</span> <span class="fl">.5</span>, sd <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">g.T</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">25</span>, mean <span class="op">=</span> <span class="fl">0.5</span>, sd <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">g.C</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">25</span>, mean <span class="op">=</span> <span class="fl">0</span>, sd <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">smd_c</span><span class="op">(</span>group_T <span class="op">=</span> <span class="va">g.T</span>, group_C <span class="op">=</span> <span class="va">g.C</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term  value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  smd_c 0.370</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="va">M.T</span> <span class="op">&lt;-</span> <span class="fl">.66745</span></span></span>
-<span class="r-in"><span><span class="va">M.C</span> <span class="op">&lt;-</span> <span class="fl">.24878</span></span></span>
+<span class="r-in"><span><span class="va">M.T</span> <span class="op">&lt;-</span> <span class="fl">0.66745</span></span></span>
+<span class="r-in"><span><span class="va">M.C</span> <span class="op">&lt;-</span> <span class="fl">0.24878</span></span></span>
 <span class="r-in"><span><span class="va">sd.c</span> <span class="op">&lt;-</span> <span class="fl">1.1311</span></span></span>
 <span class="r-in"><span><span class="va">n.c</span> <span class="op">&lt;-</span> <span class="fl">25</span></span></span>
 <span class="r-in"><span><span class="fu">smd_c</span><span class="op">(</span>mean_T <span class="op">=</span> <span class="va">M.T</span>, mean_C <span class="op">=</span> <span class="va">M.C</span>, s_C <span class="op">=</span> <span class="va">sd.c</span><span class="op">)</span></span></span>

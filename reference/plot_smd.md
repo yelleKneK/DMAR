@@ -20,7 +20,9 @@ plot_smd(
   title = NULL,
   group_labels = c("Group 1", "Group 2"),
   palette = "okabe_ito",
-  colors = NULL
+  colors = NULL,
+  interval = NULL,
+  smd_c = NULL
 )
 ```
 
@@ -49,7 +51,8 @@ plot_smd(
 
 - conf_level:
 
-  Confidence level for the confidence interval (default `0.95`).
+  Nominal confidence level for the interval (default `0.95`). A numeric
+  level must be greater than 0 and less than 1.
 
 - show_ci:
 
@@ -75,7 +78,7 @@ plot_smd(
 - palette:
 
   Character string naming the color palette used when `colors` is
-  `NULL`. Defaults to `"okabe_ito"`, base R's colorblind-safe Okabe-Ito
+  `NULL`. Defaults to `"okabe_ito"`, base R's colorblind-safe Okabe–Ito
   palette; `"tableau"` is also available.
 
 - colors:
@@ -83,6 +86,24 @@ plot_smd(
   Optional character vector of length 2 giving fill colors for the two
   groups. When `NULL` (the default), the first two colors of `palette`
   are used.
+
+- interval:
+
+  A precomputed
+  [`ci_smd()`](https://yelleknek.github.io/DMAR/reference/ci_smd.md) or
+  [`ci_smd_c()`](https://yelleknek.github.io/DMAR/reference/ci_smd_c.md)
+  table, or two finite ordered limits accompanying a supplied estimate.
+  A table supplies its estimate and nominal confidence level. For
+  numeric limits, supply the confidence level used to obtain them.
+
+- smd_c:
+
+  A control-standardized difference, numeric or returned by
+  [`smd_c()`](https://yelleknek.github.io/DMAR/reference/smd_c.md).
+  Group 1 is treatment, group 2 control. If a confidence interval is
+  requested with sample sizes it uses
+  [`ci_smd_c()`](https://yelleknek.github.io/DMAR/reference/ci_smd_c.md).
+  Both illustrative normal curves use one control-group SD.
 
 ## Value
 
@@ -186,9 +207,11 @@ plot_smd(smd = 0.50, n_1 = 50, n_2 = 50)
 set.seed(113)
 g1 <- rnorm(40, mean = 0.6, sd = 1)
 g2 <- rnorm(40, mean = 0.0, sd = 1)
-plot_smd(group_1 = g1, group_2 = g2,
-         group_labels = c("Treatment", "Control"),
-         title = "Treatment Effect on Reading Scores")
+plot_smd(
+  group_1 = g1, group_2 = g2,
+  group_labels = c("Treatment", "Control"),
+  title = "Treatment Effect on Reading Scores"
+)
 
 
 # Without the confidence interval or the sample size annotations, the

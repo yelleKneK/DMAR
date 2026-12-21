@@ -29,7 +29,7 @@ subset of them can make up the composite."><meta property="og:image" content="ht
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -88,7 +88,7 @@ subset of them can make up the composite.</p>
 <span>  desired_power <span class="op">=</span> <span class="fl">0.85</span>,</span>
 <span>  alpha_level <span class="op">=</span> <span class="fl">0.05</span>,</span>
 <span>  specified_N <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  G <span class="op">=</span> <span class="fl">1000</span>,</span>
+<span>  G <span class="op">=</span> <span class="fl">1000L</span>,</span>
 <span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -163,9 +163,11 @@ planned.</p></dd>
 
 
 <dt id="arg-g">G<a class="anchor" aria-label="anchor" href="#arg-g"></a></dt>
-<dd><p>Number of converged Monte Carlo replications per evaluated sample
-size (default 1000). The simulation error of each estimated power is
-about \(\sqrt{p(1 - p)/G}\); raise <code>G</code> for a sharper answer.</p></dd>
+<dd><p>The number of data sets generated and fitted successfully at each
+sample size the search tries (default 1000). A data set whose fit fails is
+replaced, up to <code>20*G</code> attempts in all at that sample size. The
+simulation error of each estimated power is about \(\sqrt{p(1 - p)/G}\);
+raise <code>G</code> for a sharper answer.</p></dd>
 
 
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
@@ -203,6 +205,8 @@ as it was typed</p></dd>
   result carries the <code>dmar_ss_power</code> class, so
   <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></code> and <code><a href="https://generics.r-lib.org/reference/glance.html" class="external-link">glance</a></code>
   summarize the sample size and the composite power in broom convention.</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -226,7 +230,8 @@ asymptotic shortcut.</p>
 power is at most the smallest marginal power: the weakest parameter
 governs the design, and the marginal <code>power_&lt;label&gt;</code> rows show which
 parameter that is.</p>
-<p>When <code>specified_N</code> is <code>NULL</code> the necessary sample size is searched for.
+<p>When <code>specified_N</code> is <code>NULL</code> the necessary sample size is searched
+for.
 The search starts where the product of the marginal Wald powers (an
 independence approximation computed from the asymptotic variances, spent
 before any simulation) reaches <code>desired_power</code>, brackets the crossing
@@ -302,7 +307,8 @@ resolution guard applies to <code><a href="ss_aipe_composite_sem.html">ss_aipe_c
   for statistical power and accuracy in parameter estimation.
   <em>Annual Review of Psychology, 59</em>, 537–563.
   <a href="https://doi.org/10.1146/annurev.psych.59.103006.093735" class="external-link">doi:10.1146/annurev.psych.59.103006.093735</a></p>
-<p>Muthén, L. K., &amp; Muthén, B. O. (2002). How to use a
+<p>Muthén, L. K., &amp; Muthén, B. O. (2002). How to use
+a
   Monte Carlo study to decide on sample size and determine power.
   <em>Structural Equation Modeling, 9</em>(4), 599–620.
   <a href="https://doi.org/10.1207/S15328007SEM0904_8" class="external-link">doi:10.1207/S15328007SEM0904_8</a></p>
@@ -401,8 +407,10 @@ resolution guard applies to <code><a href="ss_aipe_composite_sem.html">ss_aipe_c
 <span class="r-in"><span><span class="co"># power of any one of them: the composite event sits inside each marginal</span></span></span>
 <span class="r-in"><span><span class="co"># event, so the weakest parameter governs the design. G = 10 keeps the</span></span></span>
 <span class="r-in"><span><span class="co"># example quick; a reported plan deserves the default G = 1000 or more.</span></span></span>
-<span class="r-in"><span><span class="fu">ss_power_composite_sem</span><span class="op">(</span>model <span class="op">=</span> <span class="va">analysis_model</span>, true_model <span class="op">=</span> <span class="va">true_model</span>,</span></span>
-<span class="r-in"><span>                       specified_N <span class="op">=</span> <span class="fl">200</span>, G <span class="op">=</span> <span class="fl">10</span>, seed <span class="op">=</span> <span class="fl">113</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ss_power_composite_sem</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  model <span class="op">=</span> <span class="va">analysis_model</span>, true_model <span class="op">=</span> <span class="va">true_model</span>,</span></span>
+<span class="r-in"><span>  specified_N <span class="op">=</span> <span class="fl">200</span>, G <span class="op">=</span> <span class="fl">10</span>, seed <span class="op">=</span> <span class="fl">113</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                   value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  specified_N            200  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  composite_power        0.500</span>

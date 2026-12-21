@@ -37,7 +37,7 @@ nested data."><meta property="og:image" content="https://yelleknek.github.io/DMA
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -703,7 +703,7 @@ recode <code>classize</code>).</p>
 K., and Maxwell, S. E. (2002). <em>Teacher aides, class size
 and academic achievement: A preliminary evaluation of Indiana's
 Prime Time</em>. ERIC document ED466679.
-<a href="https://eric.ed.gov/?id=ED466679" class="external-link">https://eric.ed.gov/?id=ED466679</a>.</p>
+<a href="https://files.eric.ed.gov/fulltext/ED466679.pdf" class="external-link">https://files.eric.ed.gov/fulltext/ED466679.pdf</a>.</p>
 <p><em>Use as a multilevel modeling running example.</em> Finch, W.
 H., Bolin, J. E., and Kelley, K. (2019). <em>Multilevel
 modeling using R</em> (2nd ed.). CRC Press. The 2nd edition
@@ -746,15 +746,15 @@ Development and Education.</p>
 <span class="r-in"><span><span class="co"># Variable labels from the SPSS source are preserved on every column:</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">prime_time_achievement</span><span class="op">$</span><span class="va">nctotal</span>, <span class="st">"label"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "NCE TOTAL"</span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">prime_time_achievement</span><span class="op">$</span><span class="va">ptia</span>,    <span class="st">"label"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">prime_time_achievement</span><span class="op">$</span><span class="va">ptia</span>, <span class="st">"label"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "PRESENCE OF A PRIME TIME IA?"</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Cluster counts, reconciled with Lapsley et al., 2002:</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">prime_time_achievement</span><span class="op">$</span><span class="va">corp_id</span><span class="op">)</span><span class="op">)</span>    <span class="co"># 61</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">prime_time_achievement</span><span class="op">$</span><span class="va">corp_id</span><span class="op">)</span><span class="op">)</span> <span class="co"># 61</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 61</span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">prime_time_achievement</span><span class="op">$</span><span class="va">school_id</span><span class="op">)</span><span class="op">)</span>  <span class="co"># 163</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">prime_time_achievement</span><span class="op">$</span><span class="va">school_id</span><span class="op">)</span><span class="op">)</span> <span class="co"># 163</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 163</span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">prime_time_achievement</span><span class="op">$</span><span class="va">class_id</span><span class="op">)</span><span class="op">)</span>   <span class="co"># 586</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">prime_time_achievement</span><span class="op">$</span><span class="va">class_id</span><span class="op">)</span><span class="op">)</span> <span class="co"># 586</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 586</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Reconciling with the manuscript:</span></span></span>
@@ -762,7 +762,7 @@ Development and Education.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    1    2 &lt;NA&gt; </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5425 5457   45 </span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">prime_time_achievement</span><span class="op">$</span><span class="va">race</span>,   useNA <span class="op">=</span> <span class="st">"ifany"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">prime_time_achievement</span><span class="op">$</span><span class="va">race</span>, useNA <span class="op">=</span> <span class="st">"ifany"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    1    2    3    4    5    6 &lt;NA&gt; </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   16  995   62  348 9207  188  111 </span>
@@ -790,8 +790,10 @@ Development and Education.</p>
 <span class="r-in"><span><span class="va">pt_rural</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">prime_time_achievement</span>, <span class="va">geog</span> <span class="op">==</span> <span class="fl">4L</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Complete cases on the nctotal-on-race-and-class-size analysis:</span></span></span>
-<span class="r-in"><span><span class="va">analysis_vars</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"nctotal"</span>, <span class="st">"race"</span>, <span class="st">"classize"</span>, <span class="st">"ses"</span>,</span></span>
-<span class="r-in"><span>                   <span class="st">"corp_id"</span>, <span class="st">"school_id"</span>, <span class="st">"class_id"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">analysis_vars</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="st">"nctotal"</span>, <span class="st">"race"</span>, <span class="st">"classize"</span>, <span class="st">"ses"</span>,</span></span>
+<span class="r-in"><span>  <span class="st">"corp_id"</span>, <span class="st">"school_id"</span>, <span class="st">"class_id"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">pt_complete</span> <span class="op">&lt;-</span> <span class="va">prime_time_achievement</span><span class="op">[</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/stats/complete.cases.html" class="external-link">complete.cases</a></span><span class="op">(</span><span class="va">prime_time_achievement</span><span class="op">[</span>, <span class="va">analysis_vars</span><span class="op">]</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  <span class="va">analysis_vars</span></span></span>
@@ -805,7 +807,8 @@ Development and Education.</p>
 <span class="r-in"><span><span class="co"># variances behind the intraclass correlations reported in the Details</span></span></span>
 <span class="r-in"><span><span class="co"># section.</span></span></span>
 <span class="r-in"><span><span class="va">m_null</span> <span class="op">&lt;-</span> <span class="fu">lme4</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lmer</a></span><span class="op">(</span><span class="va">nctotal</span> <span class="op">~</span> <span class="fl">1</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">corp_id</span><span class="op">/</span><span class="va">school_id</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>                     data <span class="op">=</span> <span class="va">prime_time_achievement</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  data <span class="op">=</span> <span class="va">prime_time_achievement</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">m_null</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Linear mixed model fit by REML ['lmerMod']</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Formula: nctotal ~ 1 + (1 | corp_id/school_id)</span>
@@ -835,7 +838,8 @@ Development and Education.</p>
 <span class="r-in"><span><span class="va">m_main</span> <span class="op">&lt;-</span> <span class="fu">lme4</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lmer</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="va">nctotal</span> <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">race</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">ptia</span><span class="op">)</span> <span class="op">+</span> <span class="va">classize</span> <span class="op">+</span> <span class="va">ses</span> <span class="op">+</span></span></span>
 <span class="r-in"><span>    <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">corp_id</span><span class="op">/</span><span class="va">school_id</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  data <span class="op">=</span> <span class="va">prime_time_achievement</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  data <span class="op">=</span> <span class="va">prime_time_achievement</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">m_main</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Linear mixed model fit by REML ['lmerMod']</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Formula: nctotal ~ factor(race) + factor(ptia) + classize + ses + (1 |  </span>
@@ -894,9 +898,10 @@ Development and Education.</p>
 <span class="r-in"><span><span class="co"># that the aide benefit was concentrated in higher SES schools, which</span></span></span>
 <span class="r-in"><span><span class="co"># is what the interaction coefficient carries.</span></span></span>
 <span class="r-in"><span><span class="va">m_inter</span> <span class="op">&lt;-</span> <span class="fu">lme4</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lmer</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>  <span class="va">nctotal</span> <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">race</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">ptia</span><span class="op">)</span> <span class="op">*</span> <span class="va">ses</span> <span class="op">+</span> <span class="va">classize</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>  <span class="va">nctotal</span> <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">race</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">ptia</span><span class="op">)</span><span class="op">*</span><span class="va">ses</span> <span class="op">+</span> <span class="va">classize</span> <span class="op">+</span></span></span>
 <span class="r-in"><span>    <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">corp_id</span><span class="op">/</span><span class="va">school_id</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  data <span class="op">=</span> <span class="va">prime_time_achievement</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  data <span class="op">=</span> <span class="va">prime_time_achievement</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">m_inter</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Linear mixed model fit by REML ['lmerMod']</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Formula: nctotal ~ factor(race) + factor(ptia) * ses + classize + (1 |  </span>

@@ -33,6 +33,11 @@ A `data.frame` with the rows
 - `var_fisher_z`, the variance of the Fisher \\Z\\ transform, \\1/(N -
   3)\\.
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
 
 The variance of *r* is evaluated at the population correlation
@@ -113,8 +118,11 @@ Other variance utilities:
 [`var_alpha()`](https://yelleknek.github.io/DMAR/reference/var_alpha.md),
 [`var_cv()`](https://yelleknek.github.io/DMAR/reference/var_cv.md),
 [`var_ete()`](https://yelleknek.github.io/DMAR/reference/var_ete.md),
+[`var_icc()`](https://yelleknek.github.io/DMAR/reference/var_icc.md),
 [`var_indirect_effect()`](https://yelleknek.github.io/DMAR/reference/var_indirect_effect.md),
 [`var_omega_squared()`](https://yelleknek.github.io/DMAR/reference/var_omega_squared.md),
+[`var_partial_r()`](https://yelleknek.github.io/DMAR/reference/var_partial_r.md),
+[`var_semipartial_r()`](https://yelleknek.github.io/DMAR/reference/var_semipartial_r.md),
 [`var_smd()`](https://yelleknek.github.io/DMAR/reference/var_smd.md),
 [`var_smd_trimmed()`](https://yelleknek.github.io/DMAR/reference/var_smd_trimmed.md)
 

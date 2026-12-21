@@ -49,7 +49,7 @@ meta_smd(
 
   Passed to
   [`meta_es`](https://yelleknek.github.io/DMAR/reference/meta_es.md):
-  the tau-squared estimator (`"reml"` default), the Hartung-Knapp
+  the tau-squared estimator (`"reml"` default), the Hartung–Knapp
   small-sample adjustment (default `TRUE`), and the confidence level.
   Under the adjustment, identical effect sizes give a zero adjusted
   standard error and a warning of class `dmar_meta_hk_zero_se`; see
@@ -57,13 +57,17 @@ meta_smd(
 
 ## Value
 
-A `data.frame` (class `dmar_meta`, a `dmar_tbl`) with the same rows and
-attributes as
+A `data.frame` (class `dmar_meta`, a
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with the same rows and attributes as
 [`meta_es`](https://yelleknek.github.io/DMAR/reference/meta_es.md), the
 attributes `hartung_knapp_q` and `se_conventional` included when the
-Hartung-Knapp adjustment is applied. The test statistic is the row
+Hartung–Knapp adjustment is applied. The test statistic is the row
 `test_statistic`, and the `test_distribution` and `test_df` attributes
 give its reference distribution.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -115,12 +119,14 @@ Ken Kelley <kkelley@nd.edu>
 
 ``` r
 # Pool the teacher expectancy studies (Raudenbush, 1984). Hedges g and
-# the Hartung-Knapp adjustment are on by default; the prediction
+# the Hartung--Knapp adjustment are on by default; the prediction
 # interval shows where a new expectancy study would be expected to land.
 data(teacher_expectancy)
-meta_smd(smd = teacher_expectancy$d,
-         n_1 = teacher_expectancy$n_experimental,
-         n_2 = teacher_expectancy$n_control)
+meta_smd(
+  smd = teacher_expectancy$d,
+  n_1 = teacher_expectancy$n_experimental,
+  n_2 = teacher_expectancy$n_control
+)
 #>  term             value 
 #>  estimate         0.054 
 #>  se               0.035 

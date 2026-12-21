@@ -21,7 +21,7 @@ information in a mixed-effects context."><meta property="og:image" content="http
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -96,6 +96,8 @@ when describing an observed clustered sample.</p></dd>
   and cluster counts (including separate counts of empty and
   singleton clusters), the mean cluster size, Kish's design-weighted
   mean cluster size, and the input <code>icc</code>.</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -180,13 +182,16 @@ to <code>design_effect()</code>; see the second example.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  m_bar                  20     </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  m_kish                 20     </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  icc                    0.100  </span>
-<span class="r-in"><span><span class="co"># DEFF = 1 + (20 - 1) * 0.10 = 2.9; DEFT = 1.7; effective N = 600 / 2.9 = 207.</span></span></span>
+<span class="r-in"><span><span class="co"># DEFF = 1 + (20 - 1) * 0.10 = 2.9; DEFT = 1.7; effective N = 600 / 2.9 =</span></span></span>
+<span class="r-in"><span><span class="co"># 207.</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># 2. Unbalanced design with some empty and some singleton clusters.</span></span></span>
 <span class="r-in"><span><span class="co"># Suppose K = 25 schools with attendance ranging from 0 (closed)</span></span></span>
 <span class="r-in"><span><span class="co"># through 1 (single student showed up) to 30 (full class).</span></span></span>
-<span class="r-in"><span><span class="va">sizes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">5</span>, <span class="fl">8</span>, <span class="fl">10</span>, <span class="fl">12</span>, <span class="fl">15</span>, <span class="fl">18</span>, <span class="fl">20</span>, <span class="fl">22</span>,</span></span>
-<span class="r-in"><span>           <span class="fl">22</span>, <span class="fl">25</span>, <span class="fl">26</span>, <span class="fl">28</span>, <span class="fl">28</span>, <span class="fl">30</span>, <span class="fl">30</span>, <span class="fl">30</span>, <span class="fl">30</span>, <span class="fl">30</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">sizes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">5</span>, <span class="fl">8</span>, <span class="fl">10</span>, <span class="fl">12</span>, <span class="fl">15</span>, <span class="fl">18</span>, <span class="fl">20</span>, <span class="fl">22</span>,</span></span>
+<span class="r-in"><span>  <span class="fl">22</span>, <span class="fl">25</span>, <span class="fl">26</span>, <span class="fl">28</span>, <span class="fl">28</span>, <span class="fl">30</span>, <span class="fl">30</span>, <span class="fl">30</span>, <span class="fl">30</span>, <span class="fl">30</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">design_effect</span><span class="op">(</span>cluster_sizes <span class="op">=</span> <span class="va">sizes</span>, icc <span class="op">=</span> <span class="fl">0.10</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                   value  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  design_effect          3.327  </span>
@@ -204,8 +209,10 @@ to <code>design_effect()</code>; see the second example.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># 3. From a cluster-id vector: tabulate, then call design_effect().</span></span></span>
 <span class="r-in"><span><span class="va">cluster_id</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">8</span>, times <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">15</span>, <span class="fl">22</span>, <span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">30</span>, <span class="fl">18</span>, <span class="fl">25</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">design_effect</span><span class="op">(</span>cluster_sizes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">cluster_id</span>, levels <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">8</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>     icc <span class="op">=</span> <span class="fl">0.15</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">design_effect</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  cluster_sizes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">cluster_id</span>, levels <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">8</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  icc <span class="op">=</span> <span class="fl">0.15</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                   value </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  design_effect          4.238 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  deft                   2.059 </span>

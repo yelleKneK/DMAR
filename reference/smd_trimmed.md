@@ -1,4 +1,4 @@
-# Robust Standardized Mean Difference (Algina-Keselman-Penfield)
+# Robust Standardized Mean Difference (Algina–Keselman–Penfield)
 
 Computes the Algina, Keselman, and Penfield (2005) robust standardized
 mean difference, which replaces the sample means and pooled SD in
@@ -6,7 +6,7 @@ Cohen's *d* with their trimmed-mean and Winsorized-SD counterparts:
 \$\$d\_{R} \\=\\ 0.642 \cdot \frac{\bar X\_{t,\\ 1} - \bar X\_{t,\\ 2}}
 {s\_{W,\\ p}},\$\$ where \\\bar X\_{t,\\ j}\\ is the trimmed mean of
 group \\j\\, \\s\_{W,\\ p}\\ is the pooled Winsorized standard
-deviation, and \\0.642\\ is the Algina-Keselman-Penfield (2005) constant
+deviation, and \\0.642\\ is the Algina–Keselman–Penfield (2005) constant
 chosen so that \\d_R\\ equals Cohen's \\\delta\\ when the data are
 normal. Returns the point estimate, a noncentral *t* confidence
 interval, and the trimmed / Winsorized summary statistics.
@@ -31,13 +31,19 @@ smd_trimmed(x, y, trim = 0.2, conf_level = 0.95)
 
 - conf_level:
 
-  Confidence level for the CI. Default `0.95`.
+  Nominal confidence level for the CI. Default `0.95`. A numeric level
+  must be greater than 0 and less than 1.
 
 ## Value
 
 A `data.frame` with rows for the robust *d* estimate, the lower/upper CI
 bounds, the per-group trimmed means, the per-group Winsorized SDs, the
 pooled Winsorized SD, and the effective sample sizes (after trimming).
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -59,7 +65,7 @@ the same scale as Cohen's *d*.
 **CI.** The CI follows the construction of Keselman, Algina, Lix,
 Wilcox, and Deering (2008): Yuen's (1974) *t*-statistic on the
 trimmed-mean difference (their Equation 8) is referred to a noncentral
-*t* distribution with the Yuen-Welch approximate degrees of freedom
+*t* distribution with the Yuen–Welch approximate degrees of freedom
 (their Equation 9), the noncentrality parameters whose tail
 probabilities bracket the observed statistic are located with
 [`ci_nc_t`](https://yelleknek.github.io/DMAR/reference/ci_nc_t.md), and
@@ -116,6 +122,8 @@ variances. *Biometrika, 61*(1), 165–170.
 Other effect size estimates:
 [`cles()`](https://yelleknek.github.io/DMAR/reference/cles.md),
 [`cliff_delta()`](https://yelleknek.github.io/DMAR/reference/cliff_delta.md),
+[`cohen_f()`](https://yelleknek.github.io/DMAR/reference/cohen_f.md),
+[`cohen_h()`](https://yelleknek.github.io/DMAR/reference/cohen_h.md),
 [`correction_for_attenuation()`](https://yelleknek.github.io/DMAR/reference/correction_for_attenuation.md),
 [`eta_squared()`](https://yelleknek.github.io/DMAR/reference/eta_squared.md),
 [`eta_squared_generalized()`](https://yelleknek.github.io/DMAR/reference/eta_squared_generalized.md),
@@ -126,7 +134,9 @@ Other effect size estimates:
 [`omega_squared()`](https://yelleknek.github.io/DMAR/reference/omega_squared.md),
 [`probability_of_superiority_paired()`](https://yelleknek.github.io/DMAR/reference/probability_of_superiority_paired.md),
 [`proportion_of_superiority()`](https://yelleknek.github.io/DMAR/reference/proportion_of_superiority.md),
-[`responder_analysis()`](https://yelleknek.github.io/DMAR/reference/responder_analysis.md)
+[`responder_analysis()`](https://yelleknek.github.io/DMAR/reference/responder_analysis.md),
+[`unbiased_R2()`](https://yelleknek.github.io/DMAR/reference/unbiased_R2.md),
+[`vargha_delaney_A()`](https://yelleknek.github.io/DMAR/reference/vargha_delaney_A.md)
 
 ## Author
 
@@ -137,7 +147,8 @@ Ken Kelley <kkelley@nd.edu>
 ``` r
 # 1. Two normal groups: robust d agrees closely with Cohen's d.
 set.seed(113)
-x <- rnorm(40, 0,   1); y <- rnorm(40, 0.5, 1)
+x <- rnorm(40, 0, 1)
+y <- rnorm(40, 0.5, 1)
 smd_trimmed(x, y)
 #>  term                 value 
 #>  smd_trimmed          -0.405

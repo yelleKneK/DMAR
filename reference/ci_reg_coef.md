@@ -71,9 +71,9 @@ ci_reg_coef(
 
 - conf_level:
 
-  Desired level of confidence for the computed interval (i.e., 1 - the
-  Type I error rate). A level above .999999998, whose tail areas are
-  below 1e-9, is refused
+  Nominal confidence level (default `0.95`) for the computed interval. A
+  level above .999999998, whose tail areas are below 1e-9, is refused. A
+  numeric level must be greater than 0 and less than 1.
 
 - R2_Y_X_without_j:
 
@@ -93,9 +93,9 @@ ci_reg_coef(
 - alpha_upper:
 
   The Type I error rate for the upper confidence interval limit. The
-  table records the coverage, `1 - alpha_lower - alpha_upper`, as its
-  level and, when the two tail areas differ, the areas themselves, which
-  the line beneath the printed table,
+  table records `1 - alpha_lower - alpha_upper` as the nominal level.
+  When the two tail areas differ, it also records both areas, which the
+  line beneath the printed table,
   [`results_sentence`](https://yelleknek.github.io/DMAR/reference/dmar_output_helpers.md),
   and the `alpha_lower` and `alpha_upper` columns of `tidy()` state;
   with a tail area of 0 the interval is a one-sided confidence bound. A
@@ -117,6 +117,11 @@ give the confidence limits on the regression coefficient. The
 `prob_less` and `prob_greater` columns report the achieved tail
 probabilities at each limit when the noncentral t method is used (they
 are `NA` for the `"reg_coef"` estimate row).
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 

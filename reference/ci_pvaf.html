@@ -15,7 +15,7 @@ statement of its precision."><meta property="og:image" content="https://yellekne
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -66,7 +66,8 @@ statement of its precision.</p>
 <span>  conf_level <span class="op">=</span> <span class="fl">0.95</span>,</span>
 <span>  alpha_lower <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  alpha_upper <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  <span class="va">...</span></span>
+<span>  <span class="va">...</span>,</span>
+<span>  estimate_method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sample"</span>, <span class="st">"noncentral_plugin"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -75,7 +76,8 @@ statement of its precision.</p>
 
 
 <dl><dt id="arg-f-value">F_value<a class="anchor" aria-label="anchor" href="#arg-f-value"></a></dt>
-<dd><p>Observed <em>F</em>-value from fixed effects analysis of variance</p></dd>
+<dd><p>Observed <em>F</em>-value from fixed effects analysis of
+variance</p></dd>
 
 
 <dt id="arg-df-">df_1<a class="anchor" aria-label="anchor" href="#arg-df-"></a></dt>
@@ -91,7 +93,8 @@ statement of its precision.</p>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence interval coverage (i.e., 1-Type I error rate); default is .95</p></dd>
+<dd><p>Nominal confidence level (default <code>0.95</code>).
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-alpha-lower">alpha_lower<a class="anchor" aria-label="anchor" href="#arg-alpha-lower"></a></dt>
@@ -99,17 +102,24 @@ statement of its precision.</p>
 
 
 <dt id="arg-alpha-upper">alpha_upper<a class="anchor" aria-label="anchor" href="#arg-alpha-upper"></a></dt>
-<dd><p>Type I error for the upper confidence limit.
-The table records the coverage, <code>1 - alpha_lower - alpha_upper</code>,
-as its level and, when the two tail areas differ, the areas
-themselves, which the line beneath the printed table,
-<code><a href="dmar_output_helpers.html">results_sentence</a></code>, and the <code>alpha_lower</code> and
-<code>alpha_upper</code> columns of <code>tidy()</code> state; with a tail area
-of 0 the interval is a one-sided confidence bound.</p></dd>
+<dd><p>Type I error for the upper confidence limit. The table
+records <code>1 - alpha_lower - alpha_upper</code> as the nominal level. When the
+two tail areas differ, it also records both areas, which the line beneath
+the printed table, <code><a href="dmar_output_helpers.html">results_sentence</a></code>, and the
+<code>alpha_lower</code> and <code>alpha_upper</code> columns of <code>tidy()</code> state;
+with a tail area of 0 the interval is a one-sided confidence bound.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Allows one to potentially include parameter values for inner functions</p></dd>
+<dd><p>Allows one to potentially include parameter values for inner
+functions</p></dd>
+
+
+<dt id="arg-estimate-method">estimate_method<a class="anchor" aria-label="anchor" href="#arg-estimate-method"></a></dt>
+<dd><p>Use the sample ANOVA proportion
+(the default) or transform the plug-in noncentrality estimate
+\(df_1 F\) using the same N as the interval limits. This choice
+concerns the point estimate only.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -120,11 +130,12 @@ of 0 the interval is a one-sided confidence bound.</p></dd>
 variance accounted for, on the [0, 1] scale), <code>"pvaf"</code> (the sample
 proportion of variance accounted for,
 <code>df_1 * F_value / (df_1 * F_value + df_2)</code>, the same value that eta
-squared reports, so the point estimate sits between its confidence
-limits), <code>"ci_upper"</code> (the upper confidence limit), and
-<code>"actual_coverage"</code> (the coverage probability of the interval,
-<code>1 - alpha_lower - alpha_upper</code>; <code>NA</code> when the upper limit is
-undefined). The <code>prob_less</code> and <code>prob_greater</code> columns hold, on
+squared reports), <code>"ci_upper"</code> (the upper confidence limit), and
+<code>"actual_coverage"</code> (the nominal level
+<code>1 - alpha_lower - alpha_upper</code> up to numerical inversion error,
+or <code>NA</code> when the upper limit is undefined). The latter row does
+not estimate coverage conditional on this sample. The <code>prob_less</code> and
+<code>prob_greater</code> columns hold, on
 the row of each limit, the two tail areas at the observed <code>F_value</code>
 of the noncentral <em>F</em> distribution whose noncentrality parameter
 corresponds to that limit: <code>prob_less</code> is the area at or above
@@ -144,24 +155,35 @@ is larger than <code>alpha_lower</code>; those areas describe the central
 distribution and not the coverage of the interval. Both columns are
 <code>NA</code> on the <code>"pvaf"</code> and <code>"actual_coverage"</code> rows, and
 on the <code>"ci_upper"</code> row when the upper limit is undefined.</p>
+<p>The <code>endpoint_diagnostics</code> attribute identifies the reference tail,
+its evaluated probability, the requested tail area and the endpoint
+status. The <code>actual_coverage</code> row retains its historical name and
+reports the nominal design coverage when both limits are available.</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>The confidence level must be specified in one of following two ways: using confidence interval coverage (<code>conf_level</code>),
-or lower and upper confidence limits (<code>alpha_lower</code> and <code>alpha_upper</code>).</p>
-<p>This function uses the confidence interval transformation principle (Steiger, 2004) to transform the confidence limits for
-the noncentrality parameter to the confidence limits for the population proportion of variance accounted for by knowing the group status.
-The confidence interval for the noncentral <em>F</em> parameter can be obtained from the function <code><a href="ci_nc_F.html">ci_nc_F</a></code>, which is used within this function.</p>
+    <p>Supply the nominal confidence level in <code>conf_level</code>, or supply the
+two tail areas in <code>alpha_lower</code> and <code>alpha_upper</code>.</p>
+<p>This function uses the confidence interval transformation principle (Steiger,
+2004) to transform the confidence limits for
+the noncentrality parameter to the confidence limits for the population
+proportion of variance accounted for by knowing the group status.
+The confidence interval for the noncentral <em>F</em> parameter can be obtained
+from the function <code><a href="ci_nc_F.html">ci_nc_F</a></code>, which is used within this function.</p>
 <p><strong>A lower limit of 0.</strong> When the observed <em>F</em> is below the
 <code>alpha_lower</code> critical value of the central <em>F</em> distribution
 (an <em>F</em>-test that is not significant at <code>alpha_lower</code>), no
 positive noncentrality parameter leaves as little as <code>alpha_lower</code>
 above the observed <em>F</em>, and the lower limit is 0, with a warning.
-The interval from 0 to the upper limit has the stated coverage,
-<code>1 - alpha_lower - alpha_upper</code>. A lower limit misses only when it
-lies above the population value, which happens with probability
-<code>alpha_lower</code> whatever that value is, and a lower limit of 0 never
-lies above it, so a limit of 0 gives up no coverage. In 20,000 simulated
+Under the fixed effects ANOVA model with independent normal errors of
+equal variance, repeated samples have a noncentral <em>F</em> distribution
+at the true effect. Inverting its two tails gives the nominal coverage
+across all samples, including samples for which the confidence set is
+empty. This coverage does not condition on observing a lower limit of
+zero. The tail probabilities at the observed statistic describe how
+the endpoints were obtained. In 20,000 simulated
 analyses of variance of 5 groups of 11 at each of five population values
 from 0 to .20, the 95% interval contained the population value in
 95.0% to 95.1% of them (Monte Carlo standard error 0.15 percentage
@@ -172,6 +194,14 @@ limit (the <code>"ci_upper"</code> and <code>"actual_coverage"</code> rows are
 <code>NA</code>) and was counted as not containing the population value:
 2.5% of the analyses at a population value of 0, and fewer at each
 larger value.</p>
+<p><strong>The sample value and the limits.</strong> The limits are those of the
+noncentrality parameter \(\lambda\) converted by
+\(\lambda / (\lambda + N)\), while the sample value divides
+\(df_1 F\) by \(df_1 F + df_2\). The two need not agree, and the
+sample value can lie above the upper limit when \(df_2\) is small
+relative to \(df_1\) or <em>F</em> is small: with <em>F</em> = 11.221 on
+10 and 10 degrees of freedom and <em>N</em> = 21, the sample value is .918
+and the 95% interval is [.520, .917].</p>
     </div>
     <div class="section level2">
     <h2 id="note">Note<a class="anchor" aria-label="anchor" href="#note"></a></h2>
@@ -187,7 +217,9 @@ larger value.</p>
 <p>Fleishman, A. I. (1980). Confidence intervals for correlation ratios.
   <em>Educational and Psychological Measurement, 40</em>(3), 659–670.
   <a href="https://doi.org/10.1177/001316448004000309" class="external-link">doi:10.1177/001316448004000309</a></p>
-<p>Kelley, K. (2007). Confidence intervals for standardized effect sizes: Theory, application, and implementation. <em>Journal of Statistical Software, 20</em>(8), 1–24.
+<p>Kelley, K. (2007). Confidence intervals for standardized effect sizes:
+Theory, application, and implementation. <em>Journal of Statistical
+Software, 20</em>(8), 1–24.
   <a href="https://doi.org/10.18637/jss.v020.i08" class="external-link">doi:10.18637/jss.v020.i08</a></p>
 <p>Kelley, K. (2008). Sample size planning for the squared multiple
   correlation coefficient: Accuracy in parameter estimation via narrow
@@ -197,7 +229,9 @@ larger value.</p>
   experiments and analyzing data: A model comparison perspective</em>
   (4th ed.). Routledge. (See Chapter 3 on \(R^2\) as a model comparison
   effect size.)</p>
-<p>Steiger, J. H. (2004). Beyond the <em>F</em> Test: Effect size confidence intervals and tests of close fit in the Analysis of Variance and Contrast Analysis. <em>Psychological Methods, 9</em>(2), 164–182.
+<p>Steiger, J. H. (2004). Beyond the <em>F</em> Test: Effect size confidence
+intervals and tests of close fit in the Analysis of Variance and Contrast
+Analysis. <em>Psychological Methods, 9</em>(2), 164–182.
   <a href="https://doi.org/10.1037/1082-989X.9.2.164" class="external-link">doi:10.1037/1082-989X.9.2.164</a></p>
 <p>Venables, W. (1975). Calculation of confidence intervals for
   noncentrality parameters. <em>Journal of the Royal Statistical
@@ -245,7 +279,8 @@ larger value.</p>
 <span class="r-in"><span><span class="co">## F value of 11.2213 on 4 and 50 degrees of freedom, which Venables (1975),</span></span></span>
 <span class="r-in"><span><span class="co">## Fleishman (1980), and Steiger (2004) used in turn. Steiger describes it</span></span></span>
 <span class="r-in"><span><span class="co">## as five groups of 11 and reports F as 11.221, the value used here.</span></span></span>
-<span class="r-in"><span><span class="co">## The exact confidence interval for the proportion of variance accounted for of that example:</span></span></span>
+<span class="r-in"><span><span class="co">## The exact confidence interval for the proportion of variance accounted for</span></span></span>
+<span class="r-in"><span><span class="co">## of that example:</span></span></span>
 <span class="r-in"><span><span class="fu">ci_pvaf</span><span class="op">(</span>F_value <span class="op">=</span> <span class="fl">11.221</span>, df_1 <span class="op">=</span> <span class="fl">4</span>, df_2 <span class="op">=</span> <span class="fl">50</span>, N <span class="op">=</span> <span class="fl">55</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term            value prob_less prob_greater</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower        0.226 0.025     0.975       </span>
@@ -255,7 +290,7 @@ larger value.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 95%</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="fu">ci_pvaf</span><span class="op">(</span>F_value <span class="op">=</span> <span class="fl">11.221</span>, df_1 <span class="op">=</span> <span class="fl">4</span>, df_2 <span class="op">=</span> <span class="fl">50</span>, N <span class="op">=</span> <span class="fl">55</span>, conf_level <span class="op">=</span> <span class="fl">.90</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ci_pvaf</span><span class="op">(</span>F_value <span class="op">=</span> <span class="fl">11.221</span>, df_1 <span class="op">=</span> <span class="fl">4</span>, df_2 <span class="op">=</span> <span class="fl">50</span>, N <span class="op">=</span> <span class="fl">55</span>, conf_level <span class="op">=</span> <span class="fl">0.90</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term            value prob_less prob_greater</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower        0.261 0.050     0.950       </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  pvaf            0.473 &lt;NA&gt;      &lt;NA&gt;        </span>
@@ -264,7 +299,10 @@ larger value.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 90%</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="fu">ci_pvaf</span><span class="op">(</span>F_value <span class="op">=</span> <span class="fl">11.221</span>, df_1 <span class="op">=</span> <span class="fl">4</span>, df_2 <span class="op">=</span> <span class="fl">50</span>, N <span class="op">=</span> <span class="fl">55</span>, alpha_lower <span class="op">=</span> <span class="fl">0</span>, alpha_upper <span class="op">=</span> <span class="fl">.05</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ci_pvaf</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  F_value <span class="op">=</span> <span class="fl">11.221</span>, df_1 <span class="op">=</span> <span class="fl">4</span>, df_2 <span class="op">=</span> <span class="fl">50</span>, N <span class="op">=</span> <span class="fl">55</span>, alpha_lower <span class="op">=</span> <span class="fl">0</span>,</span></span>
+<span class="r-in"><span>  alpha_upper <span class="op">=</span> <span class="fl">0.05</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term            value prob_less prob_greater</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower        0.000 0.000     1.000       </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  pvaf            0.473 &lt;NA&gt;      &lt;NA&gt;        </span>

@@ -32,6 +32,11 @@ A 1-row `data.frame` with columns `term` and `value`. The `term` value
 is `"var_R2"` and `value` is the exact variance of \\R^2\\ under random
 sampling from a multivariate normal population.
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
 
 Uses the hypergeometric function as discussed in section 28 of Stuart,
@@ -72,16 +77,16 @@ Ken Kelley <kkelley@nd.edu>
 ## Examples
 
 ``` r
-var_R2(.5, 10, 5)
+var_R2(0.5, 10, 5)
 #>  term   value
 #>  var_R2 0.027
-var_R2(.5, 25, 5)
+var_R2(0.5, 25, 5)
 #>  term   value
 #>  var_R2 0.017
-var_R2(.5, 50, 5)
+var_R2(0.5, 50, 5)
 #>  term   value
 #>  var_R2 0.009
-var_R2(.5, 100, 5)
+var_R2(0.5, 100, 5)
 #>  term   value
 #>  var_R2 0.005
 ```

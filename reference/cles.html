@@ -35,7 +35,7 @@ normal-approximation CI on CL commonly seen in applied work
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -113,7 +113,8 @@ confidence interval on CL is desired.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence level for the CI. Default <code>0.95</code>.</p></dd>
+<dd><p>Nominal confidence level for the CI. Default <code>0.95</code>.
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-smd-ci-lower-smd-ci-upper">smd_ci_lower, smd_ci_upper<a class="anchor" aria-label="anchor" href="#arg-smd-ci-lower-smd-ci-upper"></a></dt>
@@ -137,12 +138,15 @@ computation is skipped.</p></dd>
   the table and on its <code>tidy()</code> and <code>glance()</code> results, and
   <code>tidy()</code> gives the confidence level on the rows of the interval
   for CL alone.</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The common-language idea extends to other effect sizes; the common
-language effect size for correlations is developed by Liu, Carlson, and
-Kelley (2019).</p>
+language effect size for correlations is computed by <code><a href="cles_r.html">cles_r</a></code>
+using the conditional-probability approach of Liu, Carlson, and Kelley
+(2019).</p>
 
 <p><strong>Background.</strong> McGraw &amp; Wong (1992) introduced the CL effect size
 to make Cohen's <em>d</em> more interpretable: instead of "the means
@@ -155,7 +159,7 @@ bivariate normality with equal variances, the population probability
 (Area Under the Curve) interpretation of <em>d</em> in receiver-operating
 analysis. Vargha &amp; Delaney (2000) generalized CL to the nonparametric
 setting (their <em>A</em> measure) by replacing the population <em>p</em>
-with its empirical Mann-Whitney estimate; under bivariate normality
+with its empirical Mann–Whitney estimate; under bivariate normality
 the two coincide. The success-rate-difference and number-needed-to-
 treat scales (Kraemer &amp; Kupfer, 2006; see <code><a href="nnt_from_smd.html">nnt_from_smd</a></code>)
 are linear transformations of CL: \(\mathrm{SRD} = 2 \mathrm{CL} - 1\).</p>
@@ -200,6 +204,8 @@ a Wald-style variance for \(\hat p\) (Brooks, Dalal, &amp; Nolan, 2014).</p>
   <code><a href="nnt_from_smd.html">nnt_from_smd</a></code></p>
 <p>Other effect size estimates:
 <code><a href="cliff_delta.html">cliff_delta()</a></code>,
+<code><a href="cohen_f.html">cohen_f()</a></code>,
+<code><a href="cohen_h.html">cohen_h()</a></code>,
 <code><a href="correction_for_attenuation.html">correction_for_attenuation()</a></code>,
 <code><a href="eta_squared.html">eta_squared()</a></code>,
 <code><a href="eta_squared_generalized.html">eta_squared_generalized()</a></code>,
@@ -211,7 +217,9 @@ a Wald-style variance for \(\hat p\) (Brooks, Dalal, &amp; Nolan, 2014).</p>
 <code><a href="probability_of_superiority_paired.html">probability_of_superiority_paired()</a></code>,
 <code><a href="proportion_of_superiority.html">proportion_of_superiority()</a></code>,
 <code><a href="responder_analysis.html">responder_analysis()</a></code>,
-<code><a href="smd_trimmed.html">smd_trimmed()</a></code></p></div>
+<code><a href="smd_trimmed.html">smd_trimmed()</a></code>,
+<code><a href="unbiased_R2.html">unbiased_R2()</a></code>,
+<code><a href="vargha_delaney_A.html">vargha_delaney_A()</a></code></p></div>
     </div>
     <div class="section level2">
     <h2 id="author">Author<a class="anchor" aria-label="anchor" href="#author"></a></h2>

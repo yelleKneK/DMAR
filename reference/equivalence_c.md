@@ -78,7 +78,8 @@ equivalence_c(
   The error degrees of freedom. On the summary-statistic interface the
   default is \\N - J\\, with \\J\\ the number of groups; it must be
   supplied for designs with additional factors. Required on the direct
-  interface.
+  interface. Set `df_error = Inf` to use a standard normal reference for
+  the one-sided tests and confidence limits.
 
 - contrast_lower, contrast_upper:
 
@@ -86,7 +87,9 @@ equivalence_c(
   positive; the equivalence region is \\(-\delta_L, +\delta_U)\\, where
   \\\delta_L\\ is `contrast_lower` and \\\delta_U\\ is `contrast_upper`.
   If only `contrast_upper` is supplied, the bounds are symmetric.
-  Noninferiority uses \\-\delta_L\\ alone.
+  Noninferiority uses \\-\delta_L\\ alone. Supplying only the lower
+  distance requests noninferiority. The upper-margin and equivalence
+  entries are then missing.
 
 - benchmark:
 
@@ -124,6 +127,11 @@ inconclusive. The six-way classification is also attached as the
 [`results_sentence`](https://yelleknek.github.io/DMAR/reference/dmar_output_helpers.md)
 pairs the interval with the test of equivalence rather than with
 `p_lower`, the first *p*-value row.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -242,11 +250,13 @@ Ken Kelley <kkelley@nd.edu>
 #    pooled error term from one model across all five groups.
 #    Bounds of 5 raw-scale points; alpha_level = .05, so decisions read
 #    from the 90% CI.
-equivalence_c(means = c(70.40, 55.61, 51.91, 65.66, 65.12),
-       s_anova = 15.67,
-       c_weights = c(-1, 0, 0, 0, 1),
-       n_per_group = c(113, 74, 76, 80, 61),
-       contrast_upper = 5)
+equivalence_c(
+  means = c(70.40, 55.61, 51.91, 65.66, 65.12),
+  s_anova = 15.67,
+  c_weights = c(-1, 0, 0, 0, 1),
+  n_per_group = c(113, 74, 76, 80, 61),
+  contrast_upper = 5
+)
 #>  term             value   
 #>  contrast         -5.280  
 #>  se               2.490   
@@ -275,8 +285,10 @@ equivalence_c(means = c(70.40, 55.61, 51.91, 65.66, 65.12),
 #    below 5, so the fifth group's mean is not relevantly above the
 #    first's, but its lower limit is below -5, so a relevant shortfall
 #    is not ruled out.
-res <- equivalence_c(contrast = -5.28, se = 2.49, df_error = 399,
-              contrast_upper = 5)
+res <- equivalence_c(
+  contrast = -5.28, se = 2.49, df_error = 399,
+  contrast_upper = 5
+)
 res
 #>  term             value   
 #>  contrast         -5.280  
@@ -304,11 +316,13 @@ attr(res, "verdict")
 
 # 3. A group mean against a fixed benchmark of 68: the constant
 #    contributes no sampling variability.
-equivalence_c(means = c(70.40, 55.61, 51.91, 65.66, 65.12),
-       s_anova = 15.67,
-       c_weights = c(1, 0, 0, 0, 0),
-       n_per_group = c(113, 74, 76, 80, 61),
-       benchmark = 68, contrast_upper = 5)
+equivalence_c(
+  means = c(70.40, 55.61, 51.91, 65.66, 65.12),
+  s_anova = 15.67,
+  c_weights = c(1, 0, 0, 0, 0),
+  n_per_group = c(113, 74, 76, 80, 61),
+  benchmark = 68, contrast_upper = 5
+)
 #>  term             value   
 #>  contrast         2.400   
 #>  se               1.474   
@@ -332,8 +346,10 @@ equivalence_c(means = c(70.40, 55.61, 51.91, 65.66, 65.12),
 #> Confidence level: 90%
 
 # 4. Asymmetric bounds: a shortfall of 3 matters, an excess of 8 does.
-equivalence_c(contrast = 1.2, se = 1.1, df_error = 120,
-       contrast_lower = 3, contrast_upper = 8)
+equivalence_c(
+  contrast = 1.2, se = 1.1, df_error = 120,
+  contrast_lower = 3, contrast_upper = 8
+)
 #>  term             value   
 #>  contrast         1.200   
 #>  se               1.100   

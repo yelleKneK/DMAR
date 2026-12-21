@@ -49,7 +49,7 @@ N <- 300
 lambda <- c(0.4, 0.5, 0.6, 0.7, 0.75, 0.8)
 eta <- rnorm(N)
 items <- sweep(matrix(rep(eta, 6), N, 6), 2, lambda, `*`) +
-  matrix(rnorm(N * 6), N, 6) %*% diag(sqrt(1 - lambda^2))
+  matrix(rnorm(N*6), N, 6) %*% diag(sqrt(1 - lambda^2))
 colnames(items) <- paste0("y", seq_len(6))
 ```
 
@@ -64,11 +64,15 @@ below omega:
 ``` r
 
 res_alpha <- reliability_alpha(data = items, ci_method = "none")
-res_omega <- reliability_omega(data = items,
-                               denominator = "model_implied",
-                               ci_method = "none")
-c(alpha = res_alpha$value[res_alpha$term == "estimate"],
-  omega = res_omega$value[res_omega$term == "estimate"])
+res_omega <- reliability_omega(
+  data = items,
+  denominator = "model_implied",
+  ci_method = "none"
+)
+c(
+  alpha = res_alpha$value[res_alpha$term == "estimate"],
+  omega = res_omega$value[res_omega$term == "estimate"]
+)
 #>     alpha     omega 
 #> 0.7976157 0.8067366
 ```
@@ -90,8 +94,10 @@ tau-equivalent model behind alpha:
 
 ``` r
 
-spatial <- holzinger_swineford[, c("t1_visual_perception", "t2_cubes",
-                                   "t3_paper_form_board", "t4_lozenges")]
+spatial <- holzinger_swineford[, c(
+  "t1_visual_perception", "t2_cubes",
+  "t3_paper_form_board", "t4_lozenges"
+)]
 d_spatial <- descriptives(spatial)$descriptives
 print(d_spatial[, c("variable", "mean", "sd")], digits = 3)
 #>               variable mean   sd
@@ -100,40 +106,36 @@ print(d_spatial[, c("variable", "mean", "sd")], digits = 3)
 #> 3  t3_paper_form_board 14.2 2.83
 #> 4          t4_lozenges 18.0 9.05
 congeneric <- cfa_1(data = spatial)
-congeneric[startsWith(congeneric$term, "lambda") |
-             congeneric$term %in% c("chi_square", "df"),
-           c("syntax", "term", "estimate")]
-```
-
-| syntax                     | term        | estimate |
-|:---------------------------|:------------|:---------|
-| f1 =~ t1_visual_perception | lambda_f1_1 | 4.728    |
-| f1 =~ t2_cubes             | lambda_f1_2 | 2.240    |
-| f1 =~ t3_paper_form_board  | lambda_f1_3 | 1.427    |
-| f1 =~ t4_lozenges          | lambda_f1_4 | 5.898    |
-|                            | chi_square  | 1.855    |
-|                            | df          | 2        |
-
-``` r
-
+as.data.frame(congeneric)[
+  startsWith(congeneric$term, "lambda") |
+    congeneric$term %in% c("chi_square", "df"),
+  c("syntax", "term", "estimate")
+]
+#>                        syntax        term estimate
+#> 1  f1 =~ t1_visual_perception lambda_f1_1 4.727737
+#> 2              f1 =~ t2_cubes lambda_f1_2 2.240480
+#> 3   f1 =~ t3_paper_form_board lambda_f1_3 1.426960
+#> 4           f1 =~ t4_lozenges lambda_f1_4 5.898089
+#> 19                             chi_square 1.854543
+#> 20                                     df 2.000000
 tau_equivalent <- cfa_1(data = spatial, equal_loading = TRUE)
-tau_equivalent[tau_equivalent$term %in% c("chi_square", "df"),
-               c("term", "estimate")]
-```
-
-| term       | estimate |
-|:-----------|:---------|
-| chi_square | 69.658   |
-| df         | 5        |
-
-``` r
-
+as.data.frame(tau_equivalent)[
+  tau_equivalent$term %in% c("chi_square", "df"),
+  c("term", "estimate")
+]
+#>          term estimate
+#> 19 chi_square 69.65804
+#> 20         df  5.00000
 a_spatial <- reliability_alpha(data = spatial, ci_method = "none")
-o_spatial <- reliability_omega(data = spatial,
-                               denominator = "model_implied",
-                               ci_method = "none")
-est_spatial <- c(alpha = a_spatial$value[a_spatial$term == "estimate"],
-                 omega = o_spatial$value[o_spatial$term == "estimate"])
+o_spatial <- reliability_omega(
+  data = spatial,
+  denominator = "model_implied",
+  ci_method = "none"
+)
+est_spatial <- c(
+  alpha = a_spatial$value[a_spatial$term == "estimate"],
+  omega = o_spatial$value[o_spatial$term == "estimate"]
+)
 est_spatial
 #>     alpha     omega 
 #> 0.6220163 0.6794339
@@ -156,25 +158,25 @@ same variance and makes a different composite, the sum of the
 
 spatial_z <- as.data.frame(scale(spatial))
 congeneric_z <- cfa_1(data = spatial_z)
-congeneric_z[startsWith(congeneric_z$term, "lambda"),
-             c("syntax", "term", "estimate")]
-```
-
-| syntax                     | term        | estimate |
-|:---------------------------|:------------|:---------|
-| f1 =~ t1_visual_perception | lambda_f1_1 | 0.675    |
-| f1 =~ t2_cubes             | lambda_f1_2 | 0.476    |
-| f1 =~ t3_paper_form_board  | lambda_f1_3 | 0.504    |
-| f1 =~ t4_lozenges          | lambda_f1_4 | 0.652    |
-
-``` r
-
+as.data.frame(congeneric_z)[
+  startsWith(congeneric_z$term, "lambda"),
+  c("syntax", "term", "estimate")
+]
+#>                       syntax        term  estimate
+#> 1 f1 =~ t1_visual_perception lambda_f1_1 0.6749482
+#> 2             f1 =~ t2_cubes lambda_f1_2 0.4757056
+#> 3  f1 =~ t3_paper_form_board lambda_f1_3 0.5041725
+#> 4          f1 =~ t4_lozenges lambda_f1_4 0.6518787
 a_z <- reliability_alpha(data = spatial_z, ci_method = "none")
-o_z <- reliability_omega(data = spatial_z,
-                         denominator = "model_implied",
-                         ci_method = "none")
-est_z <- c(alpha = a_z$value[a_z$term == "estimate"],
-           omega = o_z$value[o_z$term == "estimate"])
+o_z <- reliability_omega(
+  data = spatial_z,
+  denominator = "model_implied",
+  ci_method = "none"
+)
+est_z <- c(
+  alpha = a_z$value[a_z$term == "estimate"],
+  omega = o_z$value[o_z$term == "estimate"]
+)
 est_z
 #>     alpha     omega 
 #> 0.6643619 0.6695794
@@ -207,9 +209,11 @@ k_hyp <- length(lambda_hyp)
 Sigma_hyp <- tcrossprod(lambda_hyp) + diag(1 - lambda_hyp^2)
 # Alpha from the item variances and the variance of the sum; omega as
 # the share of the variance of the sum that the factor accounts for.
-pop_hyp <- c(alpha = k_hyp / (k_hyp - 1) *
-               (1 - sum(diag(Sigma_hyp)) / sum(Sigma_hyp)),
-             omega = sum(lambda_hyp)^2 / sum(Sigma_hyp))
+pop_hyp <- c(
+  alpha = (k_hyp/(k_hyp - 1))*
+    (1 - sum(diag(Sigma_hyp))/sum(Sigma_hyp)),
+  omega = (sum(lambda_hyp)^2)/sum(Sigma_hyp)
+)
 pop_hyp
 #>     alpha     omega 
 #> 0.6258373 0.7177033
@@ -228,16 +232,20 @@ N_hyp <- 300
 items_hyp <- withr::with_seed(113, {
   eta_hyp <- rnorm(N_hyp)
   sweep(matrix(rep(eta_hyp, k_hyp), N_hyp, k_hyp), 2, lambda_hyp, `*`) +
-    matrix(rnorm(N_hyp * k_hyp), N_hyp, k_hyp) %*%
-    diag(sqrt(1 - lambda_hyp^2))
+    matrix(rnorm(N_hyp*k_hyp), N_hyp, k_hyp) %*%
+      diag(sqrt(1 - lambda_hyp^2))
 })
 colnames(items_hyp) <- paste0("y", seq_len(k_hyp))
 a_hyp <- reliability_alpha(data = items_hyp, ci_method = "none")
-o_hyp <- reliability_omega(data = items_hyp,
-                           denominator = "model_implied",
-                           ci_method = "none")
-est_hyp <- c(alpha = a_hyp$value[a_hyp$term == "estimate"],
-             omega = o_hyp$value[o_hyp$term == "estimate"])
+o_hyp <- reliability_omega(
+  data = items_hyp,
+  denominator = "model_implied",
+  ci_method = "none"
+)
+est_hyp <- c(
+  alpha = a_hyp$value[a_hyp$term == "estimate"],
+  omega = o_hyp$value[o_hyp$term == "estimate"]
+)
 est_hyp
 #>     alpha     omega 
 #> 0.6516687 0.7383066
@@ -284,12 +292,16 @@ example:
 
 ``` r
 
-o_mi <- reliability_omega(data = items,
-                          denominator = "model_implied",
-                          ci_method = "none")
+o_mi <- reliability_omega(
+  data = items,
+  denominator = "model_implied",
+  ci_method = "none"
+)
 o_ob <- reliability_omega(data = items, ci_method = "none")
-c(model_implied = o_mi$value[o_mi$term == "estimate"],
-  observed      = o_ob$value[o_ob$term == "estimate"])
+c(
+  model_implied = o_mi$value[o_mi$term == "estimate"],
+  observed = o_ob$value[o_ob$term == "estimate"]
+)
 #> model_implied      observed 
 #>     0.8067366     0.8056993
 ```
@@ -302,15 +314,19 @@ sets carry:
 
 doublet <- rnorm(N)
 items_d <- items
-items_d[, 1] <- items[, 1] + 0.6 * doublet
-items_d[, 2] <- items[, 2] + 0.6 * doublet
+items_d[, 1] <- items[, 1] + 0.6*doublet
+items_d[, 2] <- items[, 2] + 0.6*doublet
 
-o_mi_d <- reliability_omega(data = items_d,
-                            denominator = "model_implied",
-                            ci_method = "none")
+o_mi_d <- reliability_omega(
+  data = items_d,
+  denominator = "model_implied",
+  ci_method = "none"
+)
 o_ob_d <- reliability_omega(data = items_d, ci_method = "none")
-c(model_implied = o_mi_d$value[o_mi_d$term == "estimate"],
-  observed      = o_ob_d$value[o_ob_d$term == "estimate"])
+c(
+  model_implied = o_mi_d$value[o_mi_d$term == "estimate"],
+  observed = o_ob_d$value[o_ob_d$term == "estimate"]
+)
 #> model_implied      observed 
 #>     0.7846721     0.7693093
 ```
@@ -341,16 +357,16 @@ in the `residual_cor` attribute.
 o_ob_d
 ```
 
-| term       | value |
-|:-----------|:------|
-| estimate   | 0.769 |
-| se         | NA    |
-| ci_lower   | NA    |
-| ci_upper   | NA    |
-| conf_level | 0.950 |
-| N          | 300   |
-| N_complete | 300   |
-| n_items    | 6     |
+| term       | value | ci_method |
+|:-----------|:------|:----------|
+| estimate   | 0.769 | none      |
+| se         | NA    | none      |
+| ci_lower   | NA    | none      |
+| ci_upper   | NA    | none      |
+| conf_level | 0.950 | none      |
+| N          | 300   | none      |
+| N_complete | 300   | none      |
+| n_items    | 6     | none      |
 
 Denominator: observed composite variance (robust omega)
 
@@ -381,14 +397,17 @@ every item cut at the same thresholds:
 
 ``` r
 
-items_same <- apply(items, 2, function(x)
-  as.integer(cut(x, breaks = c(-Inf, -1, -0.2, 0.6, Inf))))
+items_same <- apply(items, 2, function(x) {
+  as.integer(cut(x, breaks = c(-Inf, -1, -0.2, 0.6, Inf)))
+})
 colnames(items_same) <- colnames(items)
 
 oc_same <- reliability_omega_categorical(data = items_same, ci_method = "none")
-o_same  <- reliability_omega(data = items_same, ci_method = "none")
-c(categorical_omega     = oc_same$value[oc_same$term == "estimate"],
-  treated_as_continuous = o_same$value[o_same$term == "estimate"])
+o_same <- reliability_omega(data = items_same, ci_method = "none")
+c(
+  categorical_omega = oc_same$value[oc_same$term == "estimate"],
+  treated_as_continuous = o_same$value[o_same$term == "estimate"]
+)
 #>     categorical_omega treated_as_continuous 
 #>             0.7820753             0.7755024
 ```
@@ -403,18 +422,23 @@ items:
 
 ``` r
 
-breaks_hi <- c(-Inf,  0.5,  1.2,  1.9, Inf)
+breaks_hi <- c(-Inf, 0.5, 1.2, 1.9, Inf)
 breaks_lo <- c(-Inf, -1.9, -1.2, -0.5, Inf)
-breaks_by_item <- list(breaks_hi, breaks_hi, breaks_hi,
-                       breaks_lo, breaks_lo, breaks_lo)
-items_cat <- sapply(seq_len(6), function(j)
-  as.integer(cut(items[, j], breaks = breaks_by_item[[j]])))
+breaks_by_item <- list(
+  breaks_hi, breaks_hi, breaks_hi,
+  breaks_lo, breaks_lo, breaks_lo
+)
+items_cat <- vapply(seq_len(6), function(j) {
+  as.integer(cut(items[, j], breaks = breaks_by_item[[j]]))
+}, FUN.VALUE = integer(nrow(items)))
 colnames(items_cat) <- colnames(items)
 
 oc <- reliability_omega_categorical(data = items_cat, ci_method = "none")
 o_as_cont <- reliability_omega(data = items_cat, ci_method = "none")
-c(categorical_omega     = oc$value[oc$term == "estimate"],
-  treated_as_continuous = o_as_cont$value[o_as_cont$term == "estimate"])
+c(
+  categorical_omega = oc$value[oc$term == "estimate"],
+  treated_as_continuous = o_as_cont$value[o_as_cont$term == "estimate"]
+)
 #>     categorical_omega treated_as_continuous 
 #>             0.7190046             0.6755575
 ```
@@ -451,11 +475,15 @@ enter its total variance only when they are specified in the model.
 
 ``` r
 
-oc_mi <- reliability_omega_categorical(data = items_cat,
-                                       ci_method = "none",
-                                       denominator = "model_implied")
-c(unrestricted  = oc$value[oc$term == "estimate"],
-  model_implied = oc_mi$value[oc_mi$term == "estimate"])
+oc_mi <- reliability_omega_categorical(
+  data = items_cat,
+  ci_method = "none",
+  denominator = "model_implied"
+)
+c(
+  unrestricted = oc$value[oc$term == "estimate"],
+  model_implied = oc_mi$value[oc_mi$term == "estimate"]
+)
 #>  unrestricted model_implied 
 #>     0.7190046     0.7171456
 ```
@@ -472,34 +500,37 @@ bivariate table can have empty cells that leave the correlation without
 a finite standard error: every respondent below the top category of one
 item sits in the bottom category of the other. In Green and Yang’s own
 mixed-skew design (two items piled into the top category, two into the
-bottom), most samples of 500 have such a pair. The default then stops
-with an error naming the pair rather than filling the correlation with
-an arbitrary value, and `denominator = "model_implied"` remains
-available, since the fitted model gives that correlation no weight and
-supplies its own value for it. It does so only while the correlations
-the data do determine identify the loadings, which takes a link from
-every item to the others, directly or through other items, and at least
-one cycle of an odd number of items (three items whose three
-correlations are all determined, for example). When every correlation
-between the two top-piled items and the two bottom-piled ones is
-undetermined, the determined ones fix only the products of the loadings
-within each pair: the relative sign of the pairs is free, and the fit
-can return loadings of opposite signs and a categorical omega near 0.05
-against a population value of 0.716. Both denominators then stop with an
-error naming the pairs and the unlinked blocks of items. A bootstrap of
-the default meets the problem more often still: the few respondents in
-the sparse cells are what determine the correlation, and a resample
-often leaves some of them out, so in Green and Yang’s design at a sample
-size of 1,000 about half the replications of a bootstrap of the default
-are set aside even when the sample itself determines every correlation.
-The printed bootstrap line and a warning count them, and the model
-implied denominator keeps all but those whose remaining correlations
-leave the loadings unidentified or whose solution is improper: 1 of 200
-in a bootstrap of the help page’s complete data, of 1,000 respondents,
-but a median of 42% in samples of 300 from the same design. When fewer
-than half of the replications return a value, no interval is reported,
-since the rest would be a minority of the resamples, chosen by whether
-they returned one; a larger sample is the remedy. The help page of
+bottom), 1,044 of 2,000 independently generated samples of 500 had at
+least one undetermined pair. All fits converged. The rate was 52.2
+percent (exact 95 percent Monte Carlo interval 50.0 to 54.4 percent).
+The default then stops with an error naming the pair rather than filling
+the correlation with an arbitrary value, and
+`denominator = "model_implied"` remains available, since the fitted
+model gives that correlation no weight and supplies its own value for
+it. It does so only while the correlations the data do determine
+identify the loadings, which takes a link from every item to the others,
+directly or through other items, and at least one cycle of an odd number
+of items (three items whose three correlations are all determined, for
+example). When every correlation between the two top-piled items and the
+two bottom-piled ones is undetermined, the determined ones fix only the
+products of the loadings within each pair: the relative sign of the
+pairs is free, and the fit can return loadings of opposite signs and a
+categorical omega near 0.05 against a population value of 0.716. Both
+denominators then stop with an error naming the pairs and the unlinked
+blocks of items. A bootstrap of the default meets the problem more often
+still: the few respondents in the sparse cells are what determine the
+correlation, and a resample often leaves some of them out, so in Green
+and Yang’s design at a sample size of 1,000 about half the replications
+of a bootstrap of the default are set aside even when the sample itself
+determines every correlation. The printed bootstrap line and a warning
+count them, and the model implied denominator keeps all but those whose
+remaining correlations leave the loadings unidentified or whose solution
+is improper: 1 of 200 in a bootstrap of the help page’s complete data,
+of 1,000 respondents, but a median of 42% in samples of 300 from the
+same design. When fewer than half of the replications return a value, no
+interval is reported, since the rest would be a minority of the
+resamples, chosen by whether they returned one; a larger sample is the
+remedy. The help page of
 [`reliability_omega_categorical()`](https://yelleknek.github.io/DMAR/reference/reliability_omega_categorical.md)
 works through that design.
 
@@ -518,21 +549,23 @@ res_H <- reliability_H(data = items)
 res_H
 ```
 
-| term       | value |
-|:-----------|:------|
-| estimate   | 0.847 |
-| se         | 0.014 |
-| ci_lower   | 0.817 |
-| ci_upper   | 0.873 |
-| conf_level | 0.950 |
-| N          | 300   |
-| N_complete | 300   |
-| n_items    | 6     |
+| term       | value | ci_method    |
+|:-----------|:------|:-------------|
+| estimate   | 0.847 | mlr_logistic |
+| se         | 0.014 | mlr_logistic |
+| ci_lower   | 0.817 | mlr_logistic |
+| ci_upper   | 0.873 | mlr_logistic |
+| conf_level | 0.950 | mlr_logistic |
+| N          | 300   | mlr_logistic |
+| N_complete | 300   | mlr_logistic |
+| n_items    | 6     | mlr_logistic |
 
 ``` r
 
-c(omega = res_omega$value[res_omega$term == "estimate"],
-  H     = res_H$value[res_H$term == "estimate"])
+c(
+  omega = res_omega$value[res_omega$term == "estimate"],
+  H = res_H$value[res_H$term == "estimate"]
+)
 #>     omega         H 
 #> 0.8067366 0.8472086
 ```
@@ -589,22 +622,21 @@ described below the table:
 
 | Coefficient | Default behavior | Recommended interval and basis |
 |----|----|----|
-| alpha | Bonett (2002) interval | well behaved among the closed forms under normality |
+| alpha, analytic estimator with complete items | Bonett (2002) interval | well behaved among the closed forms under normality |
 | omega, model implied | Wald interval with the robust ML standard error, its limits formed on the logit scale (`"mlr_logistic"`) | the best performing closed form when item distributions deviate from normality; the limits are formed on the logit scale on the evidence of a later study |
-| robust omega | point estimate; a message names the bootstrap call | percentile or BCa bootstrap, the pairing recommended when unidimensionality is approximate; no closed form exists for the observed denominator |
-| categorical omega | point estimate; a message names the bootstrap call | BCa bootstrap, which held coverage across threshold patterns, category counts, and sample sizes |
+| robust omega | point estimate with a stored note naming the bootstrap call | percentile or BCa bootstrap, the pairing recommended when unidimensionality is approximate; no closed form exists for the observed denominator |
+| categorical omega | point estimate with a stored note naming the bootstrap call | BCa bootstrap, which held coverage across threshold patterns, category counts, and sample sizes |
 
-The logit form for omega comes from a Monte Carlo study run for DMAR (in
-the package’s source repository, `methodology/reliability_limits`),
+The logit form for omega comes from a Monte Carlo study run for DMAR,
 which compared the two forms of the Wald limits from the same standard
 error: the normal theory maximum likelihood one for normal data and the
-Huber-White one of MLR for nonnormal data. With normal data the limits
+Huber–White one of MLR for nonnormal data. With normal data the limits
 on the scale of omega missed mostly on one side, the population value
 falling below the lower limit, and covered from .910 to .952; formed on
 the logit scale and transformed back (Browne, 1982; Kelley, 2007), they
 covered from .939 to .956 in every cell. With complete data the default
 takes lavaan’s `robust.sem` standard error, which no cell used; it
-estimates the same asymptotic variance as the Huber-White one.
+estimates the same asymptotic variance as the Huber–White one.
 [`fa_confirmatory()`](https://yelleknek.github.io/DMAR/reference/fa_confirmatory.md)
 forms the limits of its omega row on the logit scale too.
 `ci_method = "mlr"` forms the limits on the scale of omega. The examples
@@ -620,7 +652,7 @@ A bootstrap is never run unless it is requested. When one is requested,
 `B = 10000` replications is the default.
 
 Every reliability function offers its interval methods through
-`ci_method` (Feldt, Fisher, Bonett, Hakstian-Whalen, ML, robust ML, ADF,
+`ci_method` (Feldt, Fisher, Bonett, Hakstian–Whalen, ML, robust ML, ADF,
 their logistic transformed variants, and the bootstrap family, as
 applicable). Except for coefficient H, the default is the method with
 simulation evidence behind it. Two practical notes. The bootstrap
@@ -633,22 +665,26 @@ worth reducing while exploring.
 
 ``` r
 
-# The default: robust omega, point estimate, with the message naming
-# the bootstrap call.
+# The robust omega default returns the point estimate. Its printed note
+# names the bootstrap call.
 reliability_omega(data = items)
-#> Robust omega is reported without a confidence interval by default because its interval is bootstrap based. Request it with ci_method = "percentile" (or "bca"); B = 10000 replications is the default when you do.
 ```
 
-| term       | value |
-|:-----------|:------|
-| estimate   | 0.806 |
-| se         | NA    |
-| ci_lower   | NA    |
-| ci_upper   | NA    |
-| conf_level | 0.950 |
-| N          | 300   |
-| N_complete | 300   |
-| n_items    | 6     |
+| term       | value | ci_method |
+|:-----------|:------|:----------|
+| estimate   | 0.806 | none      |
+| se         | NA    | none      |
+| ci_lower   | NA    | none      |
+| ci_upper   | NA    | none      |
+| conf_level | 0.950 | none      |
+| N          | 300   | none      |
+| N_complete | 300   | none      |
+| n_items    | 6     | none      |
+
+Robust omega is reported without a confidence interval by default
+because its interval is bootstrap based. Request it with ci_method =
+“percentile” (or “bca”); B = 10000 replications is the default when you
+do.
 
 Denominator: observed composite variance (robust omega)
 
@@ -660,20 +696,22 @@ with y3)
 
 # The recommended interval, requested explicitly (B reduced here to
 # keep the vignette fast; the default is B = 10000).
-reliability_omega(data = items, ci_method = "percentile",
-                  B = 500, seed = 113)
+reliability_omega(
+  data = items, ci_method = "percentile",
+  B = 500, seed = 113
+)
 ```
 
-| term       | value |
-|:-----------|:------|
-| estimate   | 0.806 |
-| se         | 0.017 |
-| ci_lower   | 0.771 |
-| ci_upper   | 0.838 |
-| conf_level | 0.950 |
-| N          | 300   |
-| N_complete | 300   |
-| n_items    | 6     |
+| term       | value | ci_method  |
+|:-----------|:------|:-----------|
+| estimate   | 0.806 | percentile |
+| se         | 0.017 | percentile |
+| ci_lower   | 0.771 | percentile |
+| ci_upper   | 0.838 | percentile |
+| conf_level | 0.950 | percentile |
+| N          | 300   | percentile |
+| N_complete | 300   | percentile |
+| n_items    | 6     | percentile |
 
 Denominator: observed composite variance (robust omega)
 
@@ -689,20 +727,22 @@ Bootstrap: 500 replications attempted, 500 returned a value
 # robust ML Wald interval by default, with the limits formed on the
 # logit scale. The call names that default, ci_method = "mlr_logistic";
 # leaving it out gives the same interval.
-reliability_omega(data = items, denominator = "model_implied",
-                  ci_method = "mlr_logistic")
+reliability_omega(
+  data = items, denominator = "model_implied",
+  ci_method = "mlr_logistic"
+)
 ```
 
-| term       | value |
-|:-----------|:------|
-| estimate   | 0.807 |
-| se         | 0.017 |
-| ci_lower   | 0.772 |
-| ci_upper   | 0.837 |
-| conf_level | 0.950 |
-| N          | 300   |
-| N_complete | 300   |
-| n_items    | 6     |
+| term       | value | ci_method    |
+|:-----------|:------|:-------------|
+| estimate   | 0.807 | mlr_logistic |
+| se         | 0.017 | mlr_logistic |
+| ci_lower   | 0.772 | mlr_logistic |
+| ci_upper   | 0.837 | mlr_logistic |
+| conf_level | 0.950 | mlr_logistic |
+| N          | 300   | mlr_logistic |
+| N_complete | 300   | mlr_logistic |
+| n_items    | 6     | mlr_logistic |
 
 Denominator: composite variance implied by the fitted model
 
@@ -759,23 +799,23 @@ arguments govern the treatment:
 # listwise deletion is biased here, FIML with z is not.
 z <- eta + rnorm(N, sd = 0.5)
 d <- data.frame(items, z = z)
-d$y2[runif(N) < plogis(-1 + 1.5 * as.numeric(scale(z)))] <- NA
+d$y2[runif(N) < plogis(-1 + 1.5*as.numeric(scale(z)))] <- NA
 
 # Listwise, asked for by name: the analysis drops the incomplete rows.
 reliability_alpha(data = d[, paste0("y", 1:6)], missing = "listwise")
 ```
 
-| term           | value |
-|:---------------|:------|
-| estimate       | 0.762 |
-| se             | 0.025 |
-| se_transformed | 0.106 |
-| ci_lower       | 0.707 |
-| ci_upper       | 0.807 |
-| conf_level     | 0.950 |
-| N              | 215   |
-| N_complete     | 215   |
-| n_items        | 6     |
+| term           | value | ci_method |
+|:---------------|:------|:----------|
+| estimate       | 0.762 | bonett    |
+| se             | 0.025 | bonett    |
+| se_transformed | 0.106 | bonett    |
+| ci_lower       | 0.707 | bonett    |
+| ci_upper       | 0.807 | bonett    |
+| conf_level     | 0.950 | bonett    |
+| N              | 215   | bonett    |
+| N_complete     | 215   | bonett    |
+| n_items        | 6     | bonett    |
 
 ``` r
 
@@ -785,16 +825,16 @@ reliability_alpha(data = d[, paste0("y", 1:6)], missing = "listwise")
 reliability_alpha(data = d, aux = "z")
 ```
 
-| term       | value |
-|:-----------|:------|
-| estimate   | 0.796 |
-| se         | 0.019 |
-| ci_lower   | 0.759 |
-| ci_upper   | 0.833 |
-| conf_level | 0.950 |
-| N          | 300   |
-| N_complete | 215   |
-| n_items    | 6     |
+| term       | value | ci_method |
+|:-----------|:------|:----------|
+| estimate   | 0.796 | ml        |
+| se         | 0.019 | ml        |
+| ci_lower   | 0.759 | ml        |
+| ci_upper   | 0.833 | ml        |
+| conf_level | 0.950 | ml        |
+| N          | 300   | ml        |
+| N_complete | 215   | ml        |
+| n_items    | 6     | ml        |
 
 The returned table always reports both `N` (the cases used) and
 `N_complete` (the complete cases), so the cost of listwise deletion is
@@ -846,9 +886,11 @@ methods:
 
 ``` r
 
-res <- reliability(data = items, type = "omega",
-                   denominator = "model_implied",
-                   ci_method = "mlr_logistic")
+res <- reliability(
+  data = items, type = "omega",
+  denominator = "model_implied",
+  ci_method = "mlr_logistic"
+)
 generics::tidy(res)
 #>    term  estimate         se  ci_lower  ci_upper conf_level wald_df
 #> 1 omega 0.8067366 0.01652757 0.7722706 0.8370868       0.95     Inf

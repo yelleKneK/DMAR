@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -66,7 +66,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>The Teacher Expectancy Meta-Analysis: Reproducing Raudenbush (1984)</h1>
                         <h4 data-toc-skip class="author">Ken Kelley</h4>
             
-            <h4 data-toc-skip class="date">2026-11-12</h4>
+            <h4 data-toc-skip class="date">2026-12-20</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/yelleKneK/DMAR/blob/main/vignettes/teacher_expectancy.Rmd" class="external-link"><code>vignettes/teacher_expectancy.Rmd</code></a></small>
       <div class="d-none name"><code>teacher_expectancy.Rmd</code></div>
@@ -125,12 +125,12 @@ merged the two Pellegrini and Hicks conditions into their study-level
 values (<code>d = 0.52</code>, one-tailed <code>p = .010</code>; see
 <code><a href="../reference/teacher_expectancy.html">?teacher_expectancy</a></code>):</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">s</span>   <span class="op">&lt;-</span> <span class="va">teacher_expectancy</span><span class="op">[</span><span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">5</span><span class="op">)</span>, <span class="op">]</span></span>
-<span><span class="va">d18</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/append.html" class="external-link">append</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">d</span>,             <span class="fl">0.52</span>, after <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="va">p18</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/append.html" class="external-link">append</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">p_one_tailed</span>,  <span class="fl">.010</span>, after <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="va">wk18</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/append.html" class="external-link">append</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">weeks</span>,           <span class="fl">0</span>, after <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">s</span> <span class="op">&lt;-</span> <span class="va">teacher_expectancy</span><span class="op">[</span><span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">5</span><span class="op">)</span>, <span class="op">]</span></span>
+<span><span class="va">d18</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/append.html" class="external-link">append</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">d</span>, <span class="fl">0.52</span>, after <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="va">p18</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/append.html" class="external-link">append</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">p_one_tailed</span>, <span class="fl">0.010</span>, after <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="va">wk18</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/append.html" class="external-link">append</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">weeks</span>, <span class="fl">0</span>, after <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="va">ne18</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/append.html" class="external-link">append</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">n_experimental</span>, <span class="fl">22</span>, after <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="va">nc18</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/append.html" class="external-link">append</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">n_control</span>,      <span class="fl">22</span>, after <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="va">nc18</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/append.html" class="external-link">append</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">n_control</span>, <span class="fl">22</span>, after <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>mean <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">d18</span><span class="op">)</span>, sd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="va">d18</span><span class="op">)</span>, max <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">d18</span><span class="op">)</span>, min <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">d18</span><span class="op">)</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  mean    sd   max   min </span></span>
 <span><span class="co">#&gt;  0.11  0.20  0.55 -0.13</span></span></code></pre></div>
@@ -217,26 +217,31 @@ their pupils before the induction, the less credible the deception, the
 smaller the effect.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">d18</span> <span class="op">~</span> <span class="va">wk18</span>,</span>
-<span>     xlab <span class="op">=</span> <span class="st">"Weeks of teacher-student contact before induction"</span>,</span>
-<span>     ylab <span class="op">=</span> <span class="st">"Effect size d"</span>, pch <span class="op">=</span> <span class="fl">16</span><span class="op">)</span></span></code></pre></div>
-<div class="float">
-<img src="teacher_expectancy-fig-unnamed-chunk-4-1.png" alt="plot of chunk unnamed-chunk-4"><div class="figcaption">plot of chunk unnamed-chunk-4</div>
+<span>  xlab <span class="op">=</span> <span class="st">"Weeks of teacher-student contact before induction"</span>,</span>
+<span>  ylab <span class="op">=</span> <span class="st">"Effect size d"</span>, pch <span class="op">=</span> <span class="fl">16</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<div class="figure">
+<img src="teacher_expectancy-fig-unnamed-chunk-4-1.png" alt="Scatterplot of 18 studies. With 0 or 1 week of prior contact most effect sizes are between about 0.2 and 0.55. From 2 weeks of contact on, all are below 0.2 and most are close to zero, between -0.13 and 0.16."><p class="caption">
+Effect size of each study against the weeks of teacher-student contact
+before the expectancy was induced.
+</p>
 </div>
 <p>The raw correlation and Raudenbush’s linearized
 (reciprocal-transformed) version:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>r <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cor</a></span><span class="op">(</span><span class="va">d18</span>, <span class="va">wk18</span><span class="op">)</span>,</span>
-<span>        r_transformed <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cor</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">d18</span><span class="op">)</span>, <span class="op">-</span><span class="fl">1</span> <span class="op">/</span> <span class="op">(</span><span class="fl">2</span> <span class="op">+</span> <span class="va">wk18</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  r <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cor</a></span><span class="op">(</span><span class="va">d18</span>, <span class="va">wk18</span><span class="op">)</span>,</span>
+<span>  r_transformed <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cor</a></span><span class="op">(</span><span class="op">(</span><span class="op">-</span><span class="fl">1</span><span class="op">)</span><span class="op">/</span><span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">d18</span><span class="op">)</span>, <span class="op">(</span><span class="op">-</span><span class="fl">1</span><span class="op">)</span><span class="op">/</span><span class="op">(</span><span class="fl">2</span> <span class="op">+</span> <span class="va">wk18</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="co">#&gt;             r r_transformed </span></span>
 <span><span class="co">#&gt;         -0.55         -0.76</span></span></code></pre></div>
 <p>(The paper reports -.55 and -.77.) The formal test is a
-Rosenthal-Rubin contrast among the effect sizes, with weights inversely
+Rosenthal–Rubin contrast among the effect sizes, with weights inversely
 proportional to weeks of prior contact and the standard large-sample
 variance for each <em>d</em>:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">v18</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">ne18</span> <span class="op">+</span> <span class="va">nc18</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">ne18</span> <span class="op">*</span> <span class="va">nc18</span><span class="op">)</span> <span class="op">+</span> <span class="va">d18</span><span class="op">^</span><span class="fl">2</span> <span class="op">/</span> <span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="op">(</span><span class="va">ne18</span> <span class="op">+</span> <span class="va">nc18</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/meta_contrast.html">meta_contrast</a></span><span class="op">(</span><span class="va">d18</span>, <span class="va">v18</span>, weights <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="op">(</span><span class="va">wk18</span> <span class="op">+</span> <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Contrast weights mean-centered to sum to zero.</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">v18</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">ne18</span> <span class="op">+</span> <span class="va">nc18</span><span class="op">)</span><span class="op">/</span><span class="op">(</span><span class="va">ne18</span><span class="op">*</span><span class="va">nc18</span><span class="op">)</span> <span class="op">+</span> <span class="op">(</span><span class="va">d18</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">/</span><span class="op">(</span><span class="fl">2</span><span class="op">*</span><span class="op">(</span><span class="va">ne18</span> <span class="op">+</span> <span class="va">nc18</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/meta_contrast.html">meta_contrast</a></span><span class="op">(</span><span class="va">d18</span>, <span class="va">v18</span>, weights <span class="op">=</span> <span class="fl">1</span><span class="op">/</span><span class="op">(</span><span class="va">wk18</span> <span class="op">+</span> <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">
 <th align="left">term</th>
@@ -265,6 +270,7 @@ variance for each <em>d</em>:</p>
 </tr>
 </tbody>
 </table>
+<p>Contrast weights mean-centered to sum to zero.</p>
 <p>test_statistic: referred to the standard normal</p>
 <p>The test statistic, 2.76 (Raudenbush’s <em>z</em>; one-tailed
 <em>p</em> = .003 in the paper), supports the hypothesis. Raudenbush
@@ -272,37 +278,18 @@ partitioned the total heterogeneity the way an ANOVA partitions sums of
 squares: the fixed effect fit gives Cochran’s Q,</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fe</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/meta_es.html">meta_es</a></span><span class="op">(</span><span class="va">d18</span>, <span class="va">v18</span>, method <span class="op">=</span> <span class="st">"fe"</span><span class="op">)</span></span>
-<span><span class="va">fe</span><span class="op">[</span><span class="va">fe</span><span class="op">$</span><span class="va">term</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Q"</span>, <span class="st">"Q_df"</span>, <span class="st">"Q_p"</span><span class="op">)</span>, <span class="op">]</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left">term</th>
-<th align="left">value</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">Q</td>
-<td align="left">14.942</td>
-</tr>
-<tr class="even">
-<td align="left">Q_df</td>
-<td align="left">17</td>
-</tr>
-<tr class="odd">
-<td align="left">Q_p</td>
-<td align="left">0.5997</td>
-</tr>
-</tbody>
-</table>
-<p>Confidence level: 95%</p>
-<p>test_statistic: referred to the standard normal</p>
+<span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">fe</span><span class="op">)</span><span class="op">[</span><span class="va">fe</span><span class="op">$</span><span class="va">term</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Q"</span>, <span class="st">"Q_df"</span>, <span class="st">"Q_p"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"term"</span>, <span class="st">"value"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;    term      value</span></span>
+<span><span class="co">#&gt; 17    Q 14.9415561</span></span>
+<span><span class="co">#&gt; 18 Q_df 17.0000000</span></span>
+<span><span class="co">#&gt; 19  Q_p  0.5996914</span></span></code></pre></div>
 <p>and the squared contrast statistic over Q is the proportion of
 heterogeneity the moderator explains (Raudenbush’s 52 percent; the
 package returns 0.51 from these inputs):</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">contrast</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/meta_contrast.html">meta_contrast</a></span><span class="op">(</span><span class="va">d18</span>, <span class="va">v18</span>, weights <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="op">(</span><span class="va">wk18</span> <span class="op">+</span> <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Contrast weights mean-centered to sum to zero.</span></span>
+<code class="sourceCode R"><span><span class="va">contrast</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/meta_contrast.html">meta_contrast</a></span><span class="op">(</span><span class="va">d18</span>, <span class="va">v18</span>, weights <span class="op">=</span> <span class="fl">1</span><span class="op">/</span><span class="op">(</span><span class="va">wk18</span> <span class="op">+</span> <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">z_contrast</span> <span class="op">&lt;-</span> <span class="va">contrast</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">contrast</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"test_statistic"</span><span class="op">]</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">z_contrast</span><span class="op">^</span><span class="fl">2</span> <span class="op">/</span> <span class="va">fe</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">fe</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"Q"</span><span class="op">]</span>, <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="op">(</span><span class="va">z_contrast</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">/</span><span class="va">fe</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">fe</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"Q"</span><span class="op">]</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.51</span></span></code></pre></div>
 <p>Note the instructive subtlety: the omnibus Q (14.9 on 17 df) would
 not itself reject homogeneity. A diffuse test looked at the same data
@@ -320,7 +307,7 @@ and Kelley (2027) teach for single studies.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>mean_low <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">d18</span><span class="op">[</span><span class="va">lo</span><span class="op">]</span><span class="op">)</span>, mean_high <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">d18</span><span class="op">[</span><span class="op">!</span><span class="va">lo</span><span class="op">]</span><span class="op">)</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  mean_low mean_high </span></span>
 <span><span class="co">#&gt;      0.22     -0.04</span></span>
-<span><span class="fu"><a href="../reference/combine_p.html">combine_p</a></span><span class="op">(</span><span class="va">p18</span><span class="op">[</span><span class="va">lo</span><span class="op">]</span>,  weights <span class="op">=</span> <span class="va">df18</span><span class="op">[</span><span class="va">lo</span><span class="op">]</span><span class="op">)</span>    <span class="co"># 10 low-contact studies</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/combine_p.html">combine_p</a></span><span class="op">(</span><span class="va">p18</span><span class="op">[</span><span class="va">lo</span><span class="op">]</span>, weights <span class="op">=</span> <span class="va">df18</span><span class="op">[</span><span class="va">lo</span><span class="op">]</span><span class="op">)</span> <span class="co"># 10 low-contact studies</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">
 <th align="left">term</th>
@@ -370,7 +357,7 @@ and Kelley (2027) teach for single studies.</p>
 </tbody>
 </table>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/combine_p.html">combine_p</a></span><span class="op">(</span><span class="va">p18</span><span class="op">[</span><span class="op">!</span><span class="va">lo</span><span class="op">]</span>, weights <span class="op">=</span> <span class="va">df18</span><span class="op">[</span><span class="op">!</span><span class="va">lo</span><span class="op">]</span><span class="op">)</span>   <span class="co"># 8 high-contact studies</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/combine_p.html">combine_p</a></span><span class="op">(</span><span class="va">p18</span><span class="op">[</span><span class="op">!</span><span class="va">lo</span><span class="op">]</span>, weights <span class="op">=</span> <span class="va">df18</span><span class="op">[</span><span class="op">!</span><span class="va">lo</span><span class="op">]</span><span class="op">)</span> <span class="co"># 8 high-contact studies</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">
 <th align="left">term</th>
@@ -431,13 +418,14 @@ teachers barely knew the children.</p>
 conditions matter, so the analysis runs at the condition level with an
 aware-versus-blind contrast:</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">d</span>  <span class="op">&lt;-</span> <span class="va">teacher_expectancy</span><span class="op">$</span><span class="va">d</span></span>
+<code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="va">teacher_expectancy</span><span class="op">$</span><span class="va">d</span></span>
 <span><span class="va">ne</span> <span class="op">&lt;-</span> <span class="va">teacher_expectancy</span><span class="op">$</span><span class="va">n_experimental</span></span>
 <span><span class="va">nc</span> <span class="op">&lt;-</span> <span class="va">teacher_expectancy</span><span class="op">$</span><span class="va">n_control</span></span>
-<span><span class="va">vi</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">ne</span> <span class="op">+</span> <span class="va">nc</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">ne</span> <span class="op">*</span> <span class="va">nc</span><span class="op">)</span> <span class="op">+</span> <span class="va">d</span><span class="op">^</span><span class="fl">2</span> <span class="op">/</span> <span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="op">(</span><span class="va">ne</span> <span class="op">+</span> <span class="va">nc</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">vi</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">ne</span> <span class="op">+</span> <span class="va">nc</span><span class="op">)</span><span class="op">/</span><span class="op">(</span><span class="va">ne</span><span class="op">*</span><span class="va">nc</span><span class="op">)</span> <span class="op">+</span> <span class="op">(</span><span class="va">d</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">/</span><span class="op">(</span><span class="fl">2</span><span class="op">*</span><span class="op">(</span><span class="va">ne</span> <span class="op">+</span> <span class="va">nc</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">aware</span> <span class="op">&lt;-</span> <span class="va">teacher_expectancy</span><span class="op">$</span><span class="va">tester</span> <span class="op">==</span> <span class="st">"aware"</span></span>
-<span><span class="fu"><a href="../reference/meta_contrast.html">meta_contrast</a></span><span class="op">(</span><span class="va">d</span>, <span class="va">vi</span>, weights <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">aware</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">aware</span><span class="op">)</span>,</span>
-<span>                                      <span class="op">-</span><span class="fl">1</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="op">!</span><span class="va">aware</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/meta_contrast.html">meta_contrast</a></span><span class="op">(</span><span class="va">d</span>, <span class="va">vi</span>, weights <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">aware</span>, <span class="fl">1</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">aware</span><span class="op">)</span>,</span>
+<span>  <span class="op">(</span><span class="op">-</span><span class="fl">1</span><span class="op">)</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="op">!</span><span class="va">aware</span><span class="op">)</span></span>
+<span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">
 <th align="left">term</th>
@@ -476,15 +464,17 @@ test.</p>
 <h2 id="a-modern-reanalysis">A Modern Reanalysis<a class="anchor" aria-label="anchor" href="#a-modern-reanalysis"></a>
 </h2>
 <p>Raudenbush worked with the tools of 1984. The same questions today
-get a random effects model with REML, the Hartung-Knapp adjustment, a
+get a random effects model with REML, the Hartung–Knapp adjustment, a
 Q-profile interval for the between-study variance, and a prediction
 interval, all of which <code><a href="../reference/meta_smd.html">meta_smd()</a></code> reports in one table
 (Hedges’ small-sample correction is on by default; the historical
 analyses above pooled raw <em>d</em> values):</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/meta_smd.html">meta_smd</a></span><span class="op">(</span>smd <span class="op">=</span> <span class="va">teacher_expectancy</span><span class="op">$</span><span class="va">d</span>,</span>
-<span>         n_1 <span class="op">=</span> <span class="va">teacher_expectancy</span><span class="op">$</span><span class="va">n_experimental</span>,</span>
-<span>         n_2 <span class="op">=</span> <span class="va">teacher_expectancy</span><span class="op">$</span><span class="va">n_control</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/meta_smd.html">meta_smd</a></span><span class="op">(</span></span>
+<span>  smd <span class="op">=</span> <span class="va">teacher_expectancy</span><span class="op">$</span><span class="va">d</span>,</span>
+<span>  n_1 <span class="op">=</span> <span class="va">teacher_expectancy</span><span class="op">$</span><span class="va">n_experimental</span>,</span>
+<span>  n_2 <span class="op">=</span> <span class="va">teacher_expectancy</span><span class="op">$</span><span class="va">n_control</span></span>
+<span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">
 <th align="left">term</th>
@@ -580,10 +570,15 @@ adjustment)</p>
 its diamond sits fractionally left of the Hedges-corrected average in
 the table above):</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_forest.html">plot_forest</a></span><span class="op">(</span><span class="va">d</span>, <span class="va">vi</span>, labels <span class="op">=</span> <span class="va">teacher_expectancy</span><span class="op">$</span><span class="va">author</span>,</span>
-<span>            xlab <span class="op">=</span> <span class="st">"Standardized mean difference (d)"</span><span class="op">)</span></span></code></pre></div>
-<div class="float">
-<img src="teacher_expectancy-fig-forest-1.png" alt="plot of chunk forest"><div class="figcaption">plot of chunk forest</div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_forest.html">plot_forest</a></span><span class="op">(</span><span class="va">d</span>, <span class="va">vi</span>,</span>
+<span>  labels <span class="op">=</span> <span class="va">teacher_expectancy</span><span class="op">$</span><span class="va">author</span>,</span>
+<span>  xlab <span class="op">=</span> <span class="st">"Standardized mean difference (d)"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<div class="figure">
+<img src="teacher_expectancy-fig-forest-1.png" alt="Forest plot of 19 standardized mean differences with 95% confidence intervals and a dashed line at 0. Most estimates lie between -0.1 and 0.3 and most intervals include 0. The two largest are Pellegrini and Hicks with the tester aware, 0.85, and Maxwell, 0.55, and their intervals are above 0. The diamond for the random-effects average is just above 0 and its short interval reaches 0."><p class="caption">
+Forest plot of the 19 effect sizes with 95% confidence intervals and the
+random-effects average.
+</p>
 </div>
 <p>The pooled average is small and its confidence interval narrow, but
 the summary that respects the heterogeneity is conditional: pooling
@@ -607,7 +602,7 @@ classroom</em>. Holt, Rinehart &amp; Winston.</p>
 <p>Maxwell, S. E., Delaney, H. D., &amp; Kelley, K. (2027).
 <em>Designing experiments and analyzing data: A model comparison
 perspective</em> (4th ed.). Routledge.</p>
-<!-- precomputed by tools/precompute_vignettes.R from teacher_expectancy.Rmd.orig, md5 c6e66034e06ab4a0ab361c4251167054. Edit the .Rmd.orig and re-knit; do not edit this file. -->
+<!-- precomputed by tools/precompute_vignettes.R from teacher_expectancy.Rmd.orig, md5 4e6132b59594ac14788f413c44ae77ba. Edit the .Rmd.orig and re-knit; do not edit this file. -->
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

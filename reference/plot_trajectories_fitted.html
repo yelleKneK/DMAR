@@ -17,7 +17,7 @@ quality_of_fit attribute."><meta property="og:image" content="https://yelleknek.
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -46,7 +46,7 @@ quality_of_fit attribute."><meta property="og:image" content="https://yelleknek.
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.svg" class="logo" alt=""><h1>Plot Observed and Fitted Individual Trajectories From a Multilevel Model</h1>
-      <small class="dont-index">Source: <a href="https://github.com/yelleKneK/DMAR/blob/main/R/plot_trajectories.R" class="external-link"><code>R/plot_trajectories.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/yelleKneK/DMAR/blob/main/R/plot_trajectories_fitted.R" class="external-link"><code>R/plot_trajectories_fitted.R</code></a></small>
       <div class="d-none name"><code>plot_trajectories_fitted.Rd</code></div>
     </div>
 
@@ -69,7 +69,7 @@ error are computed and attached to the returned <span class="pkg">ggplot2</span>
 <span>  ids <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  n_random <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  pct_random <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  n_grid <span class="op">=</span> <span class="fl">100</span>,</span>
+<span>  n_grid <span class="op">=</span> <span class="fl">100L</span>,</span>
 <span>  show_points <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  point_size <span class="op">=</span> <span class="fl">1.5</span>,</span>
 <span>  linewidth <span class="op">=</span> <span class="fl">0.6</span>,</span>
@@ -125,7 +125,7 @@ fitted curve (default <code>100</code>).</p></dd>
 <dt id="arg-palette">palette<a class="anchor" aria-label="anchor" href="#arg-palette"></a></dt>
 <dd><p>Character string naming the color palette; the fitted curve
 is drawn in the palette's primary color. Defaults to <code>"okabe_ito"</code>,
-base R's colorblind-safe Okabe-Ito palette; <code>"tableau"</code> is also
+base R's colorblind-safe Okabe–Ito palette; <code>"tableau"</code> is also
 available.</p></dd>
 
 
@@ -187,6 +187,7 @@ caller's random number state being restored when it returns.</p></dd>
 <code><a href="plot_trajectories.html">plot_trajectories()</a></code>,
 <code><a href="power_equivalence_md_plot.html">power_equivalence_md_plot()</a></code></p>
 <p>Other within-subjects analysis:
+<code><a href="analysis_of_change.html">analysis_of_change()</a></code>,
 <code><a href="anova_within.html">anova_within()</a></code>,
 <code><a href="anova_within_two_way.html">anova_within_two_way()</a></code>,
 <code><a href="epsilon_corrections.html">epsilon_corrections()</a></code>,
@@ -203,12 +204,14 @@ caller's random number state being restored when it returns.</p></dd>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># nlme: linear growth in tooth distance over age for the 27 Orthodont</span></span></span>
 <span class="r-in"><span><span class="co"># children. Four of the children are paneled here so the figure is</span></span></span>
 <span class="r-in"><span><span class="co"># quick to draw; drop n_random to get a panel for every child.</span></span></span>
-<span class="r-in"><span><span class="va">fm_nlme</span> <span class="op">&lt;-</span> <span class="fu">nlme</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/nlme/man/lme.html" class="external-link">lme</a></span><span class="op">(</span><span class="va">distance</span> <span class="op">~</span> <span class="va">age</span>, random <span class="op">=</span> <span class="op">~</span> <span class="va">age</span> <span class="op">|</span> <span class="va">Subject</span>,</span></span>
-<span class="r-in"><span>                     data <span class="op">=</span> <span class="fu">nlme</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/nlme/man/Orthodont.html" class="external-link">Orthodont</a></span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fm_nlme</span> <span class="op">&lt;-</span> <span class="fu">nlme</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/nlme/man/lme.html" class="external-link">lme</a></span><span class="op">(</span><span class="va">distance</span> <span class="op">~</span> <span class="va">age</span>,</span></span>
+<span class="r-in"><span>  random <span class="op">=</span> <span class="op">~</span> <span class="va">age</span> <span class="op">|</span> <span class="va">Subject</span>,</span></span>
+<span class="r-in"><span>  data <span class="op">=</span> <span class="fu">nlme</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/nlme/man/Orthodont.html" class="external-link">Orthodont</a></span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu">plot_trajectories_fitted</span><span class="op">(</span><span class="va">fm_nlme</span>, n_random <span class="op">=</span> <span class="fl">4</span>, seed <span class="op">=</span> <span class="fl">113</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">p</span></span></span>
 <span class="r-plt img"><img src="plot_trajectories_fitted-1.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">p</span>, <span class="st">"quality_of_fit"</span><span class="op">)</span>  <span class="co"># per-subject R^2 and RMSE</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">p</span>, <span class="st">"quality_of_fit"</span><span class="op">)</span> <span class="co"># per-subject R^2 and RMSE</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Subject r_squared      rmse</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1     M03 0.7377049 1.0072738</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2     F02 0.9481481 0.5232407</span>
@@ -219,7 +222,8 @@ caller's random number state being restored when it returns.</p></dd>
 <span class="r-in"><span><span class="co"># identifier, and the time variable are read from the model. Six of</span></span></span>
 <span class="r-in"><span><span class="co"># the eighteen sleepstudy subjects are paneled here.</span></span></span>
 <span class="r-in"><span><span class="va">fm_lme4</span> <span class="op">&lt;-</span> <span class="fu">lme4</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lmer</a></span><span class="op">(</span><span class="va">Reaction</span> <span class="op">~</span> <span class="va">Days</span> <span class="op">+</span> <span class="op">(</span><span class="va">Days</span> <span class="op">|</span> <span class="va">Subject</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>                      data <span class="op">=</span> <span class="fu">lme4</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/lme4/man/sleepstudy.html" class="external-link">sleepstudy</a></span><span class="op">)</span></span></span>
+<span class="r-in"><span>  data <span class="op">=</span> <span class="fu">lme4</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/lme4/man/sleepstudy.html" class="external-link">sleepstudy</a></span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">plot_trajectories_fitted</span><span class="op">(</span><span class="va">fm_lme4</span>, n_random <span class="op">=</span> <span class="fl">6</span>, seed <span class="op">=</span> <span class="fl">113</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="plot_trajectories_fitted-2.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>

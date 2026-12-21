@@ -33,10 +33,11 @@ reliability_H(
     "bootstrap_se", "bootstrap_se_logistic", "percentile", "bca", "none"),
   missing = c("fiml", "listwise"),
   aux = NULL,
-  B = 10000,
+  B = 10000L,
   seed = NULL,
   ncpus = 1L,
-  progress = NULL
+  progress = NULL,
+  cluster = NULL
 )
 ```
 
@@ -57,7 +58,8 @@ reliability_H(
 
 - conf_level:
 
-  Confidence level for the interval. Defaults to `0.95`.
+  Nominal confidence level for the interval. Defaults to `0.95`. A
+  numeric level must be greater than 0 and less than 1.
 
 - fit:
 
@@ -180,7 +182,8 @@ reliability_H(
   `dmar_bootstrap_insufficient`. See
   [`dmar_bootstrap`](https://yelleknek.github.io/DMAR/reference/dmar_bootstrap.md),
   which also describes `options(dmar.bootstrap_exploratory = TRUE)` for
-  a first look with a smaller `B`.
+  a first look with a smaller `B`. Supplying a count for a method that
+  draws no bootstrap samples gives a `dmar_argument_invalid` error.
 
 - seed:
 
@@ -193,14 +196,13 @@ reliability_H(
 
   The number of processes over which the bootstrap replications are
   spread. The default `1` runs them in this R session; a larger number
-  uses forked workers (boot's `parallel = "multicore"`) or, on Windows,
-  which cannot fork, a socket cluster (`"snow"`), whose workers load the
-  installed DMAR. boot draws every resample before any replication runs,
-  so a given `seed` returns the same interval, counts, and replicates
-  whatever `ncpus` is. A session that forks workers and also starts
-  background processes through callr or processx needs the environment
-  variable `PROCESSX_NOTIFY_OLD_SIGCHLD` set before processx is loaded
-  (see
+  uses forked workers or, on Windows, which cannot fork, a socket
+  cluster (`"snow"`), whose workers load the installed DMAR. boot draws
+  every resample before any replication runs, so a given `seed` returns
+  the same interval, counts, and replicates whatever `ncpus` is. A
+  session that forks workers and also starts background processes
+  through callr or processx needs the environment variable
+  `PROCESSX_NOTIFY_OLD_SIGCHLD` set before processx is loaded (see
   [`sem_exact_fit_bootstrap`](https://yelleknek.github.io/DMAR/reference/sem_exact_fit_bootstrap.md)).
   A replication whose solution is improper is always set aside, since
   *H* is not defined for it. Ignored unless a bootstrap method is
@@ -248,6 +250,21 @@ reliability_H(
   leaves the caller's stream as it found it. With `NULL` nothing is
   called. Ignored unless a bootstrap method is selected.
 
+- cluster:
+
+  Optional vector of cluster identifiers, one per input row (for a
+  supplied fit, in the row order of `lavaan::lavInspect(fit, "data")`).
+  Choose a bootstrap interval to resample independent clusters with
+  replacement, retaining all analyzed rows in each selected cluster. BCa
+  estimates influence at the cluster level, including any explicit
+  leave-one-cluster-out refits. The point estimand uses the pooled item
+  scores with each observation contributing once. The bootstrap
+  attribute records the number and sizes of clusters. This design
+  assumes exchangeable independent clusters and does not model
+  stratification or survey weights. See Field and Welsh (2007),
+  [doi:10.1111/j.1467-9868.2007.00593.x](https://doi.org/10.1111/j.1467-9868.2007.00593.x)
+  .
+
 ## Value
 
 The reliability family's table (class
@@ -285,6 +302,11 @@ single-factor solution, which are among the `improper` ones (on the data
 path; zero with `fit`, whose refits are not checked for it), and
 `improper_kept` is zero, since *H* is not defined for an improper
 solution.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -445,7 +467,7 @@ stays inside (0, 1) and is asymmetric near the upper bound, as the
 sampling distribution of a high reliability is; `"delta"`, `"ml"`, and
 `"mlr"` give the untransformed Wald interval. The default standard error
 depends on the input: with `data`, the robust maximum likelihood
-standard error (Satorra-Bentler, or Yuan-Bentler under FIML), as for
+standard error (Satorra–Bentler, or Yuan–Bentler under FIML), as for
 \\\omega\\, because Kelley and Pornprasertmanit (2016) found the normal
 theory Wald interval wanting when items depart from normality; with `S`,
 the maximum likelihood standard error; and with `fit`, the fit's own.
@@ -467,25 +489,26 @@ refitted this way to the rows of `fit` itself, and the call stops unless
 that refit reproduces the estimate, so the replications are refits of
 the model the estimate describes. A fit with sampling weights is
 refused, since a resample of its rows does not carry them and every
-replication would be an unweighted fit, and so is a fit with a `cluster`
-variable, whose cases are not independent and cannot be resampled one at
-a time; the delta method interval, built from the fit's own covariance
-matrix of the estimates, serves both. The bootstrap engine is the one
-the whole reliability family uses (Efron & Tibshirani, 1993):
-replications that fail to converge, give an improper solution (or, with
-three items, a resample whose correlations admit no single-factor
-solution), or raise an error are set aside and counted (a resample in
-which an item takes a single value is refused before the refit, by name,
-as the data would be; lavaan would stop on the item after printing its
-table of the variables; so is a resample with too few distinct cases, by
-the rule of `missing` with `data`, and with `fit` by the rule of the
-fit's own treatment of incomplete rows: under listwise deletion, or with
-complete data, one with no more distinct rows than the model's
-continuous variables, whose sample covariance matrix is singular, and
-under FIML or two-stage estimation one with no more distinct cases that
-observe a variable, while a fit by pairwise deletion is held to
-neither), and the counts travel in the `bootstrap` attribute, print
-under the table, and are stated in a warning. A replication whose
+replication would be an unweighted fit. Unless matching memberships are
+supplied for whole-cluster resampling, the same restriction applies to a
+`cluster` variable, whose cases are not independent and cannot be
+resampled one at a time; the delta method interval, built from the fit's
+own covariance matrix of the estimates, serves both. The bootstrap
+engine is the one the whole reliability family uses (Efron & Tibshirani,
+1993): replications that fail to converge, give an improper solution
+(or, with three items, a resample whose correlations admit no
+single-factor solution), or raise an error are set aside and counted (a
+resample in which an item takes a single value is refused before the
+refit, by name, as the data would be; lavaan would stop on the item
+after printing its table of the variables; so is a resample with too few
+distinct cases, by the rule of `missing` with `data`, and with `fit` by
+the rule of the fit's own treatment of incomplete rows: under listwise
+deletion, or with complete data, one with no more distinct rows than the
+model's continuous variables, whose sample covariance matrix is
+singular, and under FIML or two-stage estimation one with no more
+distinct cases that observe a variable, while a fit by pairwise deletion
+is held to neither), and the counts travel in the `bootstrap` attribute,
+print under the table, and are stated in a warning. A replication whose
 likelihood has no maximum (an error variance running off below zero
 while the likelihood is flat or still rising; see
 [`fa_bifactor`](https://yelleknek.github.io/DMAR/reference/fa_bifactor.md))
@@ -550,7 +573,33 @@ standard error and an untransformed interval;
 `reliability_H(fit, factor = "speed", ci_method = "delta")` reproduces
 its estimate and standard error for the factor `speed`.
 
+## Coverage When Bootstrap Resamples Fail
+
+Percentile limits use the empirical distribution of the retained
+estimates. A bootstrap standard error uses their spread, and a BCa
+interval adjusts the percentile positions. Each calculation uses only
+the methods offered for the statistic. When all resamples yield an
+estimate, all contribute. When a failed fit or undefined estimate is
+dropped, the calculation describes the resampling distribution
+conditional on obtaining a usable estimate. If failures occur
+preferentially for small or large estimates, increasing the number
+requested can reduce Monte Carlo error while leaving that selection in
+place. The nominal confidence level alone gives no coverage guarantee
+for the unconditional target in this case.
+
+For a method that drops failed resamples, more than half of the
+requested replications lost for an estimate withholds its interval. At
+exactly half, this rule permits an interval. Other requirements of the
+selected method can still withhold or change it, as described on its
+help page. Inspect the returned counts and warnings along with the
+limits.
+
 ## References
+
+Field, C. A., & Welsh, A. H. (2007). Bootstrapping clustered data.
+*Journal of the Royal Statistical Society, Series B, 69*(3), 369–390.
+[doi:10.1111/j.1467-9868.2007.00593.x](https://doi.org/10.1111/j.1467-9868.2007.00593.x)
+.
 
 Aguirre-Urreta, M. I., Rönkkö, M., & McIntosh, C. N. (2019). A
 cautionary note on the finite sample behavior of maximal reliability.
@@ -631,36 +680,40 @@ Ken Kelley <kkelley@nd.edu>
 ## Examples
 
 ``` r
-verbal <- c("t5_general_information", "t6_paragraph_comprehension",
-            "t7_sentence", "t8_word_classification", "t9_word_meaning")
+verbal <- c(
+  "t5_general_information", "t6_paragraph_comprehension",
+  "t7_sentence", "t8_word_classification", "t9_word_meaning"
+)
 
 # From raw item scores: the single-factor model is fitted here, and the
 # interval uses its robust maximum likelihood standard error on the
 # logit scale.
 reliability_H(data = holzinger_swineford[, verbal])
-#>  term       value
-#>  estimate   0.918
-#>  se         0.007
-#>  ci_lower   0.903
-#>  ci_upper   0.931
-#>  conf_level 0.950
-#>  N          301  
-#>  N_complete 301  
-#>  n_items    5    
+#>  term       value ci_method   
+#>  estimate   0.918 mlr_logistic
+#>  se         0.007 mlr_logistic
+#>  ci_lower   0.903 mlr_logistic
+#>  ci_upper   0.931 mlr_logistic
+#>  conf_level 0.950 mlr_logistic
+#>  N          301   mlr_logistic
+#>  N_complete 301   mlr_logistic
+#>  n_items    5     mlr_logistic
 
 # The omega of the unit-weighted sum from the same model, for
 # comparison; H is the ceiling that optimal weights could reach.
-reliability_omega(data = holzinger_swineford[, verbal],
-                  denominator = "model_implied")
-#>  term       value
-#>  estimate   0.902
-#>  se         0.010
-#>  ci_lower   0.881
-#>  ci_upper   0.919
-#>  conf_level 0.950
-#>  N          301  
-#>  N_complete 301  
-#>  n_items    5    
+reliability_omega(
+  data = holzinger_swineford[, verbal],
+  denominator = "model_implied"
+)
+#>  term       value ci_method   
+#>  estimate   0.902 mlr_logistic
+#>  se         0.010 mlr_logistic
+#>  ci_lower   0.881 mlr_logistic
+#>  ci_upper   0.919 mlr_logistic
+#>  conf_level 0.950 mlr_logistic
+#>  N          301   mlr_logistic
+#>  N_complete 301   mlr_logistic
+#>  n_items    5     mlr_logistic
 #> 
 #> Denominator: composite variance implied by the fitted model
 #> Largest residual correlation under the single-factor model: -0.040 (t8_word_classification with t9_word_meaning)
@@ -673,18 +726,19 @@ fit <- lavaan::cfa(
    textual =~ t6_paragraph_comprehension + t7_sentence + t9_word_meaning
    speed   =~ t10_addition + t12_counting_groups_of_dots +
               t13_straight_and_curved_capitals",
-  data = holzinger_swineford, std.lv = TRUE)
+  data = holzinger_swineford, std.lv = TRUE
+)
 h <- reliability_H(fit, factor = "textual")
 h
-#>  term       value
-#>  estimate   0.885
-#>  se         0.011
-#>  ci_lower   0.861
-#>  ci_upper   0.906
-#>  conf_level 0.950
-#>  N          301  
-#>  N_complete 301  
-#>  n_items    3    
+#>  term       value ci_method     
+#>  estimate   0.885 delta_logistic
+#>  se         0.011 delta_logistic
+#>  ci_lower   0.861 delta_logistic
+#>  ci_upper   0.906 delta_logistic
+#>  conf_level 0.950 delta_logistic
+#>  N          301   delta_logistic
+#>  N_complete 301   delta_logistic
+#>  n_items    3     delta_logistic
 #> 
 #> Factor: textual
 attr(h, "loadings")
@@ -695,15 +749,15 @@ attr(h, "loadings")
 
 # From the standardized loadings a paper reports, without an interval.
 reliability_H(loadings = c(0.6, 0.7, 0.8), ci_method = "none")
-#>  term       value
-#>  estimate   0.767
-#>  se         <NA> 
-#>  ci_lower   <NA> 
-#>  ci_upper   <NA> 
-#>  conf_level 0.950
-#>  N          <NA> 
-#>  N_complete <NA> 
-#>  n_items    3    
+#>  term       value ci_method
+#>  estimate   0.767 none     
+#>  se         <NA>  none     
+#>  ci_lower   <NA>  none     
+#>  ci_upper   <NA>  none     
+#>  conf_level 0.950 none     
+#>  N          <NA>  none     
+#>  N_complete <NA>  none     
+#>  n_items    3     none     
 #> 
 #> No interval (ci_method = "none"): an interval from standardized loadings needs 'vcov_loadings', the covariance matrix of their estimates
 

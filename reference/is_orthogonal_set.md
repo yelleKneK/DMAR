@@ -36,6 +36,11 @@ pairs orthogonal, `0` = not), the contrast-sum-to-zero flag, the number
 of contrasts tested, and one row per pairwise dot-product, named by
 contrast pair.
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
 
 **Equal-\\n\\.** Two contrasts \\\mathbf c, \mathbf d\\ on \\a\\ groups
@@ -81,8 +86,8 @@ Ken Kelley <kkelley@nd.edu>
 ``` r
 # 1. Two orthogonal contrasts on a 4-group design (equal n):
 cmat <- cbind(
-  c_linear  = c(-3, -1,  1,  3),
-  c_quad    = c( 1, -1, -1,  1)
+  c_linear  = c(-3, -1, 1, 3),
+  c_quad    = c(1, -1, -1, 1)
 )
 is_orthogonal_set(cmat)
 #>  term                      value
@@ -101,8 +106,8 @@ is_orthogonal_set(cmat, n_per_group = c(10, 8, 12, 9))
 
 # 3. Non-orthogonal pair:
 cmat_bad <- cbind(
-  c_diff_1  = c( 1, -1,  0,  0),
-  c_diff_2  = c( 1,  0, -1,  0)
+  c_diff_1  = c(1, -1, 0, 0),
+  c_diff_2  = c(1, 0, -1, 0)
 )
 is_orthogonal_set(cmat_bad)
 #>  term                      value

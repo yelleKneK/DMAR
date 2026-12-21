@@ -27,12 +27,14 @@ cliff_delta(group_1, group_2, conf_level = 0.95)
 
 - conf_level:
 
-  Confidence level for the CI. Default `0.95`.
+  Nominal confidence level for the CI. Default `0.95`. A numeric level
+  must be greater than 0 and less than 1.
 
 ## Value
 
-A `data.frame` (classes `dmar_cliff_delta` and `dmar_tbl`) with columns
-`term` and `value` and these rows:
+A `data.frame` (classes `dmar_cliff_delta` and
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with columns `term` and `value` and these rows:
 
 - `cliff_delta`:
 
@@ -69,12 +71,15 @@ or `"no_variation"`. The `tidy()` and `glance()` verbs (see
 [`dmar_tidiers`](https://yelleknek.github.io/DMAR/reference/dmar_tidiers.md))
 add a logical column `interval_degenerate`.
 
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
+
 ## Details
 
 **Estimand and interval.** For independent observations \\Y_1\\ from the
 first population and \\Y_2\\ from the second, \$\$\delta \\=\\ \Pr(Y_1
 \> Y_2) - \Pr(Y_1 \< Y_2) \\=\\ 2 \cdot A - 1,\$\$ where \\A\\ is the
-Vargha-Delaney (2000) statistic. The sampling units are the \\n_1 +
+Vargha–Delaney (2000) statistic. The sampling units are the \\n_1 +
 n_2\\ individuals, each observed once and each in one group. The
 interval is a large-sample confidence interval for the population
 \\\delta\\, formed on the inverse hyperbolic tangent scale. \\\delta\\
@@ -226,8 +231,8 @@ counts a separated replication as one without an interval. The
 randomization test remains valid in both cases.
 
 **Relation to other measures.** Cliff's \\\delta\\ is a linear function
-of the Vargha-Delaney (2000) \\A\\ statistic (\\\delta = 2A - 1\\) and
-of the Mann-Whitney \\U\\ statistic (\\U / (n_1 n_2) = A\\). The common
+of the Vargha–Delaney (2000) \\A\\ statistic (\\\delta = 2A - 1\\) and
+of the Mann–Whitney \\U\\ statistic (\\U / (n_1 n_2) = A\\). The common
 language effect size computed by
 [`cles`](https://yelleknek.github.io/DMAR/reference/cles.md) is
 \\\Pr(Y_1 \> Y_2)\\ for normal distributions with a common variance;
@@ -278,6 +283,8 @@ of Educational and Behavioral Statistics, 25*(2), 101–132.
 
 Other effect size estimates:
 [`cles()`](https://yelleknek.github.io/DMAR/reference/cles.md),
+[`cohen_f()`](https://yelleknek.github.io/DMAR/reference/cohen_f.md),
+[`cohen_h()`](https://yelleknek.github.io/DMAR/reference/cohen_h.md),
 [`correction_for_attenuation()`](https://yelleknek.github.io/DMAR/reference/correction_for_attenuation.md),
 [`eta_squared()`](https://yelleknek.github.io/DMAR/reference/eta_squared.md),
 [`eta_squared_generalized()`](https://yelleknek.github.io/DMAR/reference/eta_squared_generalized.md),
@@ -289,7 +296,9 @@ Other effect size estimates:
 [`probability_of_superiority_paired()`](https://yelleknek.github.io/DMAR/reference/probability_of_superiority_paired.md),
 [`proportion_of_superiority()`](https://yelleknek.github.io/DMAR/reference/proportion_of_superiority.md),
 [`responder_analysis()`](https://yelleknek.github.io/DMAR/reference/responder_analysis.md),
-[`smd_trimmed()`](https://yelleknek.github.io/DMAR/reference/smd_trimmed.md)
+[`smd_trimmed()`](https://yelleknek.github.io/DMAR/reference/smd_trimmed.md),
+[`unbiased_R2()`](https://yelleknek.github.io/DMAR/reference/unbiased_R2.md),
+[`vargha_delaney_A()`](https://yelleknek.github.io/DMAR/reference/vargha_delaney_A.md)
 
 ## Author
 
@@ -358,8 +367,10 @@ cliff_delta(cra, std)
 rating_1 <- factor(c("low", "mid", "high", "high"))
 rating_2 <- factor(c("low", "low", "mid", "high"))
 lev <- c("low", "mid", "high")
-cliff_delta(factor(rating_1, levels = lev, ordered = TRUE),
-            factor(rating_2, levels = lev, ordered = TRUE))
+cliff_delta(
+  factor(rating_1, levels = lev, ordered = TRUE),
+  factor(rating_2, levels = lev, ordered = TRUE)
+)
 #>  term            value 
 #>  cliff_delta     0.312 
 #>  ci_lower        -0.517

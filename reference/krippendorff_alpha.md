@@ -17,7 +17,7 @@ krippendorff_alpha(
   ratings,
   level = c("nominal", "ordinal", "interval", "ratio"),
   conf_level = 0.95,
-  boot = FALSE,
+  ci_method = c("none", "percentile"),
   B = 1000L,
   seed = NULL
 )
@@ -37,23 +37,23 @@ krippendorff_alpha(
 
 - conf_level:
 
-  Confidence level for the bootstrap CI. Default `0.95`.
+  Nominal confidence level for the bootstrap CI. Default `0.95`. A
+  numeric level must be greater than 0 and less than 1.
 
-- boot:
+- ci_method:
 
-  Logical. If `TRUE`, fills the interval rows with a bootstrap
-  percentile CI. The default `FALSE` runs no bootstrap and leaves those
-  rows `NA` (much faster).
+  The default, `"none"`, returns the point estimate. Select
+  `"percentile"` for a bootstrap confidence interval.
 
 - B:
 
-  Number of bootstrap resamples when `boot = TRUE`, a single whole
-  number. Default `1000L`, because every resample recomputes the
-  coincidences over all pairable values. The fewest accepted is 400 at
-  the default `conf_level` (200 at 0.90, and 2000 at 0.99, which the
-  default does not meet); a smaller `B` is refused before anything is
-  computed (class `dmar_count_invalid`). See *Bootstrap replications*
-  under *Details* and
+  Number of bootstrap resamples when `ci_method = "percentile"`, a
+  single whole number. Default `1000L`, because every resample
+  recomputes the coincidences over all pairable values. The fewest
+  accepted is 400 at the default `conf_level` (200 at 0.90, and 2000 at
+  0.99, which the default does not meet); a smaller `B` is refused
+  before anything is computed (class `dmar_count_invalid`). See
+  *Bootstrap replications* under *Details* and
   [`dmar_bootstrap`](https://yelleknek.github.io/DMAR/reference/dmar_bootstrap.md).
 
 - seed:
@@ -66,14 +66,18 @@ krippendorff_alpha(
 
 ## Value
 
-A `data.frame` (class `dmar_tbl`) with the same seven rows whatever
-`boot`: the point estimate \\\hat\alpha\\ (`krippendorff_alpha`), the
-observed disagreement \\D_o\\ (`D_observed`), the expected disagreement
-\\D_e\\ (`D_expected`), the number of pairable values (`n_pairable`),
-the lower and upper bootstrap CI limits (`ci_lower`, `ci_upper`), and
-`B_used`, the number of resamples that returned a finite value and so
-entered the interval. The last three are `NA` when `boot = FALSE`, since
-no bootstrap was run. With `boot = TRUE` the table also carries the
+A `data.frame` (class
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with the same seven rows whatever `ci_method`: the point estimate
+\\\hat\alpha\\ (`krippendorff_alpha`), the observed disagreement \\D_o\\
+(`D_observed`), the expected disagreement \\D_e\\ (`D_expected`), the
+number of pairable values (`n_pairable`), the lower and upper bootstrap
+CI limits (`ci_lower`, `ci_upper`), and `B_used`, the number of
+resamples that returned a finite value and so entered the interval. The
+last three are `NA` when `ci_method = "none"`, since no bootstrap was
+run. The `conf_level` column holds the level of a formed interval and
+otherwise holds `NA`. The `result_id` column identifies the originating
+result. With `ci_method = "percentile"` the table also carries the
 `conf_level` attribute (when an interval was formed) and the attributes
 `B`, `B_used`, `n_dropped`, `B_required`, and `bootstrap_status` (see
 *Bootstrap replications* under Details).
@@ -108,10 +112,10 @@ in general use for Krippendorff's alpha across its measurement levels
 and missing data patterns, so the bootstrap is the interval Krippendorff
 recommends (Krippendorff, 2011; Hayes & Krippendorff, 2007). `B = 1000L`
 typically gives a stable CI to two decimal places. The bootstrap is
-opt-in (`boot = FALSE` by default, which returns the point estimate
-alone and is much faster); ask for it whenever the coefficient is being
-reported rather than explored, since a point estimate on its own says
-nothing about how precisely \\\alpha\\ is determined.
+opt-in (`ci_method = "none"` by default, which returns the point
+estimate alone and is much faster); ask for it whenever the coefficient
+is being reported rather than explored, since a point estimate on its
+own says nothing about how precisely \\\alpha\\ is determined.
 
 **Bootstrap replications.** The two limits are quantiles of the `B`
 replicated values of \\\alpha\\, so the interval is run only when `B`
@@ -146,6 +150,27 @@ disagreement) through \\0\\ (chance level) to \\1\\ (perfect agreement).
 Report the coefficient with its confidence interval and judge it against
 the reliability the application requires; Krippendorff (2004) discusses
 how that judgment depends on the cost of acting on unreliable data.
+
+## Coverage When Bootstrap Resamples Fail
+
+Percentile limits use the empirical distribution of the retained
+estimates. A bootstrap standard error uses their spread, and a BCa
+interval adjusts the percentile positions. Each calculation uses only
+the methods offered for the statistic. When all resamples yield an
+estimate, all contribute. When a failed fit or undefined estimate is
+dropped, the calculation describes the resampling distribution
+conditional on obtaining a usable estimate. If failures occur
+preferentially for small or large estimates, increasing the number
+requested can reduce Monte Carlo error while leaving that selection in
+place. The nominal confidence level alone gives no coverage guarantee
+for the unconditional target in this case.
+
+For a method that drops failed resamples, more than half of the
+requested replications lost for an estimate withholds its interval. At
+exactly half, this rule permits an interval. Other requirements of the
+selected method can still withhold or change it, as described on its
+help page. Inspect the returned counts and warnings along with the
+limits.
 
 ## References
 
@@ -192,49 +217,51 @@ Ken Kelley <kkelley@nd.edu>
 # 1. Nominal ratings, 4 raters, 12 units (from Krippendorff 2011 Tab. 1):
 ratings <- matrix(c(
   1, 2, 3, 3, 2, 1, 4, 1, 2, NA, NA, NA,
-  1, 2, 3, 3, 2, 2, 4, 1, 2, 5,  NA, 3,
-  NA, 3, 3, 3, 2, 3, 4, 2, 2, 5,  1,  NA,
-  1, 2, 3, 3, 2, 4, 4, 1, 2, 5,  1,  NA
+  1, 2, 3, 3, 2, 2, 4, 1, 2, 5, NA, 3,
+  NA, 3, 3, 3, 2, 3, 4, 2, 2, 5, 1, NA,
+  1, 2, 3, 3, 2, 4, 4, 1, 2, 5, 1, NA
 ), nrow = 12, ncol = 4)
 krippendorff_alpha(ratings, level = "nominal")
-#>  term               value
-#>  krippendorff_alpha 0.743
-#>  D_observed         0.200
-#>  D_expected         0.779
-#>  n_pairable         40   
-#>  ci_lower           <NA> 
-#>  ci_upper           <NA> 
-#>  B_used             <NA> 
+#>  term               value conf_level
+#>  krippendorff_alpha 0.743 <NA>      
+#>  D_observed         0.200 <NA>      
+#>  D_expected         0.779 <NA>      
+#>  n_pairable         40    <NA>      
+#>  ci_lower           <NA>  <NA>      
+#>  ci_upper           <NA>  <NA>      
+#>  B_used             <NA>  <NA>      
 
 # 2. Interval ratings:
 set.seed(113)
 r1 <- rnorm(30, 0, 1)
 r2 <- r1 + rnorm(30, 0, 0.3)
 krippendorff_alpha(cbind(r1, r2), level = "interval")
-#>  term               value
-#>  krippendorff_alpha 0.956
-#>  D_observed         0.096
-#>  D_expected         2.162
-#>  n_pairable         60   
-#>  ci_lower           <NA> 
-#>  ci_upper           <NA> 
-#>  B_used             <NA> 
+#>  term               value conf_level
+#>  krippendorff_alpha 0.956 <NA>      
+#>  D_observed         0.096 <NA>      
+#>  D_expected         2.162 <NA>      
+#>  n_pairable         60    <NA>      
+#>  ci_lower           <NA>  <NA>      
+#>  ci_upper           <NA>  <NA>      
+#>  B_used             <NA>  <NA>      
 
 # The percentile bootstrap interval for the same ratings, which
 # recomputes alpha on each of B resamples of the units and fills the
 # ci_lower, ci_upper, and B_used rows. B = 400 is the fewest
 # resamples a 95 percent interval is reported from and keeps the
 # example quick; a reported interval deserves the default B = 1000.
-krippendorff_alpha(cbind(r1, r2), level = "interval",
-                   boot = TRUE, B = 400L, seed = 113)
-#>  term               value
-#>  krippendorff_alpha 0.956
-#>  D_observed         0.096
-#>  D_expected         2.162
-#>  n_pairable         60   
-#>  ci_lower           0.919
-#>  ci_upper           0.975
-#>  B_used             400  
+krippendorff_alpha(cbind(r1, r2),
+  level = "interval",
+  ci_method = "percentile", B = 400L, seed = 113
+)
+#>  term               value conf_level
+#>  krippendorff_alpha 0.956 0.950     
+#>  D_observed         0.096 0.950     
+#>  D_expected         2.162 0.950     
+#>  n_pairable         60    0.950     
+#>  ci_lower           0.919 0.950     
+#>  ci_upper           0.975 0.950     
+#>  B_used             400   0.950     
 #> 
 #> Confidence level: 95%
 #> 

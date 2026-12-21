@@ -41,8 +41,8 @@ Ken Kelley <kkelley@nd.edu>
 res <- ci_R2(R2 = 0.25, N = 100, p = 5)
 generics::tidy(res)
 #>   term estimate   ci_lower  ci_upper conf_level
-#> 1   R2     0.25 0.08007896 0.3720553       0.95
+#> 1   R2     0.25 0.08007816 0.3720932       0.95
 generics::glance(res)
 #>   term estimate   ci_lower  ci_upper conf_level
-#> 1   R2     0.25 0.08007896 0.3720553       0.95
+#> 1   R2     0.25 0.08007816 0.3720932       0.95
 ```

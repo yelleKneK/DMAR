@@ -35,9 +35,10 @@ ss_aipe_r(true_cor, width, conf_level = 0.95, assurance = NULL)
 
 - conf_level:
 
-  Desired confidence level (default `0.95`). A level above .999999998,
+  Nominal confidence level (default `0.95`). A level above .999999998,
   whose tail areas are below 1e-9, is refused (see "Small tail areas" in
-  [`ci_nc_t`](https://yelleknek.github.io/DMAR/reference/ci_nc_t.md)).
+  [`ci_nc_t`](https://yelleknek.github.io/DMAR/reference/ci_nc_t.md)). A
+  numeric level must be greater than 0 and less than 1.
 
 - assurance:
 
@@ -75,6 +76,11 @@ A `data.frame` with the columns `term` and `value` and one row per term:
   given. It is at least `assurance`, and above it because the sample
   size is a whole number or because the plan without `assurance` already
   exceeds the request.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -226,6 +232,7 @@ Other AIPE sample size planning:
 [`ss_aipe_composite_sem()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_composite_sem.md),
 [`ss_aipe_crossed()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_crossed.md),
 [`ss_aipe_crossed_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_crossed_sensitivity.md),
+[`ss_aipe_cv_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_cv_sensitivity.md),
 [`ss_aipe_equivalence_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_r.md),
 [`ss_aipe_equivalence_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_r_sensitivity.md),
 [`ss_aipe_equivalence_smd()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_smd.md),
@@ -244,6 +251,7 @@ Other AIPE sample size planning:
 [`ss_aipe_pcm_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_pcm_sensitivity.md),
 [`ss_aipe_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_r_sensitivity.md),
 [`ss_aipe_reliability_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_reliability_sensitivity.md),
+[`ss_aipe_rmsea_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_rmsea_sensitivity.md),
 [`ss_aipe_semipartial_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_semipartial_r.md),
 [`ss_aipe_semipartial_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_semipartial_r_sensitivity.md),
 [`ss_aipe_two_phase()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_two_phase.md),

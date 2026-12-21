@@ -16,7 +16,16 @@ ss_power_rm_anova(
   true_epsilon = 1,
   desired_power = 0.85,
   alpha_level = 0.05,
-  specified_N = NULL
+  specified_N = NULL,
+  true_means = NULL,
+  true_covariance = NULL,
+  true_cor_matrix = NULL,
+  true_sd = NULL,
+  correction = NULL,
+  method = NULL,
+  G = 10000L,
+  seed = NULL,
+  max_n_per_group = 100000L
 )
 ```
 
@@ -44,7 +53,7 @@ ss_power_rm_anova(
 
 - true_epsilon:
 
-  Greenhouse-Geisser / Huynh-Feldt sphericity adjustment in (0, 1\]
+  Greenhouse–Geisser / Huynh–Feldt sphericity adjustment in (0, 1\]
   (default 1, sphericity assumed). When `true_epsilon < 1`, both
   numerator and denominator degrees of freedom are multiplied by
   `true_epsilon`
@@ -62,6 +71,51 @@ ss_power_rm_anova(
   Total sample size: the number of subjects, each measured at all `a`
   occasions; if specified, the function returns the realized power
 
+- true_means:
+
+  Population means, as a vector of occasion means for one group or a
+  group-by-occasion matrix for a split-plot design. The dimensions can
+  supply omitted numbers of occasions and groups.
+
+- true_covariance:
+
+  Common covariance matrix of the repeated measures.
+
+- true_cor_matrix, true_sd:
+
+  Alternatively the full correlation matrix and a common within-occasion
+  SD or a vector of occasion-specific SDs.
+
+- correction:
+
+  With population means, specify the analysis test: `"uncorrected"`,
+  `"lower_bound"` (Box) or `"greenhouse_geisser"`. Fixed critical values
+  use the weighted chi-square law of the numerator and denominator under
+  the normal model.
+
+- method:
+
+  For Greenhouse–Geisser choose `"unirep"` for the Muller–Barton
+  approximation to the expected estimated epsilon and a two-moment
+  approximation to the alternative F distribution, or `"simulation"` to
+  estimate epsilon and apply the corrected test in each replication.
+  There is no method choice for the fixed tests.
+
+- G:
+
+  Number of replications per candidate size for simulation.
+
+- seed:
+
+  Optional simulation seed.
+
+- max_n_per_group:
+
+  Largest group size in a full-matrix search. Simulation search checks
+  all sizes up to first attainment. Its chosen size is subject to Monte
+  Carlo variability; the power MC standard error is reported at that
+  size.
+
 ## Value
 
 A `data.frame` with rows for `necessary_N` (or `specified_N`), the
@@ -71,7 +125,16 @@ and `actual_power`. The result carries the `dmar_ss_power` class, so
 [`glance`](https://generics.r-lib.org/reference/glance.html) summarize
 it in broom convention (the reported size is the number of subjects).
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
+
+This effect-size planning route uses a fixed population `true_epsilon`.
+To plan a test that estimates Greenhouse–Geisser epsilon from each
+sample, supply population means and a full covariance.
 
 Under the alternative hypothesis with sphericity (`true_epsilon = 1`),
 the within-subjects *F* statistic follows a noncentral *F* distribution
@@ -83,13 +146,40 @@ the repeated measures (`true_cor`; Maxwell, Delaney, & Kelley, 2027).
 Setting `true_cor = 0` reduces to the between-subjects expression.
 
 When sphericity is violated, supplying `true_epsilon` (e.g., a
-Greenhouse-Geisser estimate) rescales the test using the Muller-Barton
+Greenhouse–Geisser estimate) rescales the test using the Muller–Barton
 convention: both numerator and denominator degrees of freedom are
 multiplied by `true_epsilon`, and the noncentrality parameter is
 likewise multiplied by `true_epsilon`. Smaller `true_epsilon` therefore
 reduces power and increases the necessary sample size.
 
+## Full-matrix computation
+
+The sampling design is balanced with independent, multivariate-normal
+participants and common covariance. UNIREP uses Muller and Barton
+(1989),
+[doi:10.1080/01621459.1989.10478802](https://doi.org/10.1080/01621459.1989.10478802)
+, and Muller et al. (2007),
+[doi:10.1002/sim.2827](https://doi.org/10.1002/sim.2827) . The fixed
+critical-value power uses Imhof (1961),
+[doi:10.1093/biomet/48.3-4.419](https://doi.org/10.1093/biomet/48.3-4.419)
+. Simulation uses the joint normal/Wishart law of the contrast means and
+residual covariance.
+
 ## References
+
+Muller, K. E., & Barton, C. N. (1989). Approximate power for
+repeated-measures ANOVA lacking sphericity. *Journal of the American
+Statistical Association, 84*(406), 549–555.
+[doi:10.1080/01621459.1989.10478802](https://doi.org/10.1080/01621459.1989.10478802)
+
+Imhof, J. P. (1961). Computing the distribution of quadratic forms in
+normal variables. *Biometrika, 48*(3–4), 419–426.
+[doi:10.1093/biomet/48.3-4.419](https://doi.org/10.1093/biomet/48.3-4.419)
+
+Muller, K. E., Edwards, L. J., Simpson, S. L., & Taylor, D. J. (2007).
+Statistical tests with accurate size and power for balanced linear mixed
+models. *Statistics in Medicine, 26*(19), 3639–3660.
+[doi:10.1002/sim.2827](https://doi.org/10.1002/sim.2827)
 
 Maxwell, S. E., Delaney, H. D., & Kelley, K. (2027). *Designing
 experiments and analyzing data: A model comparison perspective* (4th
@@ -147,7 +237,21 @@ Ken Kelley <kkelley@nd.edu>
 ## Examples
 
 ``` r
-# 4 measurement occasions, f = 0.25, average within-subject correlation 0.5, power = .80
+S <- 96*(diag(3)/2 + .5)
+ss_power_rm_anova(
+  true_means = c(10, 13, 16), true_covariance = S,
+  correction = "greenhouse_geisser", method = "unirep",
+  specified_N = 20
+)
+#>  term                  value
+#>  specified_N           20   
+#>  actual_power          0.632
+#>  epsilon_population    1    
+#>  alpha_level           0.050
+#>  epsilon_muller_barton 0.909
+
+# Plan for 80 percent power across four measurement occasions with f = .25
+# and an average within-subject correlation of .50.
 ss_power_rm_anova(a = 4, true_f = 0.25, true_cor = 0.5, desired_power = 0.80)
 #>  term              value 
 #>  necessary_N       24    
@@ -157,8 +261,11 @@ ss_power_rm_anova(a = 4, true_f = 0.25, true_cor = 0.5, desired_power = 0.80)
 #>  noncentral_f_parm 12.000
 #>  actual_power      0.817 
 
-# Same but with Greenhouse-Geisser epsilon = 0.75
-ss_power_rm_anova(a = 4, true_f = 0.25, true_cor = 0.5, true_epsilon = 0.75, desired_power = 0.80)
+# Same but with Greenhouse--Geisser epsilon = 0.75
+ss_power_rm_anova(
+  a = 4, true_f = 0.25, true_cor = 0.5, true_epsilon = 0.75,
+  desired_power = 0.80
+)
 #>  term              value 
 #>  necessary_N       29    
 #>  a                 4     

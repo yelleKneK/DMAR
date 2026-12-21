@@ -24,10 +24,10 @@ ss_aipe_src_sensitivity(
   noncentral = TRUE,
   conf_level = 0.95,
   assurance = NULL,
-  G = 1000,
-  print_iter = TRUE,
+  G = 1000L,
+  progress = TRUE,
   filename = NULL,
-  assurance_method = c("analytic", "simulation"),
+  method = "analytic",
   seed = NULL
 )
 ```
@@ -89,8 +89,8 @@ ss_aipe_src_sensitivity(
 
 - conf_level:
 
-  desired level of confidence for the computed interval (i.e., 1 - the
-  Type I error rate)
+  Nominal confidence level (default `0.95`) for the computed interval. A
+  numeric level must be greater than 0 and less than 1.
 
 - assurance:
 
@@ -99,10 +99,9 @@ ss_aipe_src_sensitivity(
 
 - G:
 
-  the number of generations/replication of the simulation study within
-  the function
+  The number of data sets generated for the run.
 
-- print_iter:
+- progress:
 
   specify with a `TRUE/FALSE` statement if the iteration number should
   be printed as the simulation within the function runs
@@ -117,20 +116,13 @@ ss_aipe_src_sensitivity(
   otherwise; the default `NULL` writes nothing, and a throwaway run that
   wants the file should point it at `tempfile(fileext = ".csv")`.
 
-- assurance_method:
+- method:
 
-  Passed to
-  [`ss_aipe_src`](https://yelleknek.github.io/DMAR/reference/ss_aipe_src.md),
-  which plans the sample size from the supposed values with `assurance`:
-  `"analytic"` (the default) for the published approximation, which does
-  not compute the probability of an interval no wider than `width` (for
-  the noncentral interval that of MBESS, and for the central one the chi
-  square approximation of Kelley and Maxwell, 2003, Equation 3), at unit
-  standard deviations; `"simulation"` for the smallest sample size at
-  which a simulated estimate of that probability, made by the planner
-  from its default `G` of 20000 samples with the random number stream
-  that `seed` sets, is at least `assurance`. Not used with `specified_N`
-  or without `assurance`.
+  Computation used to select the sample size from the supposed design,
+  `"analytic"` (default) or `"simulation"`. The `planning_method`
+  attribute records the method when N is selected. Omit this argument
+  with `specified_N`, which supplies the size directly. The sensitivity
+  assessment itself always simulates studies.
 
 - seed:
 
@@ -158,6 +150,11 @@ implied by the covariance structures, `width`, `conf_level`, and, when
 one was supplied, `assurance`). The per-replication file written with
 `filename` has the columns `std_reg_coef_j`, `ci_lower`, `ci_upper`,
 `R2`, `se_std_reg_coef_j`, and `t_value`.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -192,13 +189,12 @@ the plan is that of
 [`ss_aipe_src`](https://yelleknek.github.io/DMAR/reference/ss_aipe_src.md)
 for the central interval for the standardized coefficient: by default
 the chi square approximation of Kelley and Maxwell (2003, Equation 3),
-and with `assurance_method = "simulation"` the smallest sample size at
-which that interval is no wider than `width` with at least that
-probability. For two predictors correlated .3 with correlations of .4
-and .3 with *Y*, a width of .3, and an assurance of .90, the
-approximation is 181, at which .986 of the standardized intervals are no
-wider than .3, and the simulated plan is 171 (another seed can give one
-a case away; see
+and with `method = "simulation"` the smallest sample size at which that
+interval is no wider than `width` with at least that probability. For
+two predictors correlated .3 with correlations of .4 and .3 with *Y*, a
+width of .3, and an assurance of .90, the approximation is 181, at which
+.986 of the standardized intervals are no wider than .3, and the
+simulated plan is 171 (another seed can give one a case away; see
 [`ss_aipe_src`](https://yelleknek.github.io/DMAR/reference/ss_aipe_src.md)).
 
 The interval of each replication is that of
@@ -260,7 +256,7 @@ read with `attr(x, "simulation")`:
 
 - `width_target_mc_ci`:
 
-  the exact binomial (Clopper-Pearson) limits for that proportion, at
+  the exact binomial (Clopper–Pearson) limits for that proportion, at
   the confidence level of the table. They describe the error of the
   simulation, which shrinks as `G` grows, and nothing else.
 
@@ -308,13 +304,13 @@ Ken Kelley <kkelley@nd.edu>
 # generations (G = 1000 is typical); G is reduced here so the
 # example runs quickly.
 set.seed(113)
-cov_XX  <- matrix(c(1, 0.3, 0.3, 1), nrow = 2)
-cov_YX  <- c(0.4, 0.3)
+cov_XX <- matrix(c(1, 0.3, 0.3, 1), nrow = 2)
+cov_YX <- c(0.4, 0.3)
 ss_aipe_src_sensitivity(
   true_var_Y = 1, true_cov_YX = cov_YX, true_cov_XX = cov_XX,
   supposed_var_Y = 1, supposed_cov_YX = cov_YX, supposed_cov_XX = cov_XX,
   which_predictor = 1, width = 0.20, conf_level = 0.95,
-  G = 50, print_iter = FALSE
+  G = 50, progress = FALSE
 )
 #>  term                    value
 #>  mean_std_reg_coef_j     0.339

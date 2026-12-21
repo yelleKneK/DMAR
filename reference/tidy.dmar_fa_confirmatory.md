@@ -45,12 +45,20 @@ Ken Kelley <kkelley@nd.edu>
 
 ``` r
 data(holzinger_swineford)
-res <- fa_confirmatory(holzinger_swineford,
-             list(verbal = c("t6_paragraph_comprehension",
-                             "t7_sentence", "t9_word_meaning"),
-                  deduction = c("t20_deduction",
-                                "t22_problem_reasoning",
-                                "t23_series_completion")))
+res <- fa_confirmatory(
+  holzinger_swineford,
+  list(
+    verbal = c(
+      "t6_paragraph_comprehension",
+      "t7_sentence", "t9_word_meaning"
+    ),
+    deduction = c(
+      "t20_deduction",
+      "t22_problem_reasoning",
+      "t23_series_completion"
+    )
+  )
+)
 generics::tidy(res)
 #>                     term    estimate          se statistic      p_value
 #> 1        lambda_verbal_1   2.9466143  0.16947344 17.386880 0.000000e+00
@@ -67,8 +75,8 @@ generics::tidy(res)
 #> 12    lambda_deduction_2   6.7383698  0.52462060 12.844272 0.000000e+00
 #> 13    lambda_deduction_3   6.6808810  0.52396112 12.750719 0.000000e+00
 #> 14         phi_deduction   1.0000000  0.00000000        NA           NA
-#> 15       psi_deduction_1 248.2536995 23.59181333 10.522875 0.000000e+00
-#> 16       psi_deduction_2  38.9026007  4.78233925  8.134638 4.440892e-16
+#> 15       psi_deduction_1 248.2536995 23.59181324 10.522875 0.000000e+00
+#> 16       psi_deduction_2  38.9026007  4.78233926  8.134638 4.440892e-16
 #> 17       psi_deduction_3  38.6263555  4.77282996  8.092967 6.661338e-16
 #> 18        nu_deduction_1  26.8903654  1.11253260 24.170407 0.000000e+00
 #> 19        nu_deduction_2  26.2392027  0.52923887 49.579130 0.000000e+00
@@ -80,7 +88,7 @@ generics::tidy(res)
 #> 25            ave_verbal   0.7193173  0.02279408 31.557206 0.000000e+00
 #> 26              H_verbal   0.8849393  0.01150594 76.911537 0.000000e+00
 #> 27 loading_sum_deduction  24.5683615  1.54842271 15.866702 0.000000e+00
-#> 28   error_sum_deduction 325.7826557 23.89015376 13.636691 0.000000e+00
+#> 28   error_sum_deduction 325.7826557 23.89015368 13.636692 0.000000e+00
 #> 29       omega_deduction   0.6494650  0.03564292 18.221433 0.000000e+00
 #> 30         ave_deduction   0.4694311  0.03330481 14.094994 0.000000e+00
 #> 31           H_deduction   0.7384531  0.02722139 27.127684 0.000000e+00
@@ -99,7 +107,7 @@ generics::tidy(res)
 #> 12   5.7101323   7.7666073       0.95     Inf          <NA>
 #> 13   5.6539361   7.7078259       0.95     Inf          <NA>
 #> 14   1.0000000   1.0000000       0.95     Inf          <NA>
-#> 15 202.0145951 294.4928040       0.95     Inf          <NA>
+#> 15 202.0145952 294.4928038       0.95     Inf          <NA>
 #> 16  29.5293880  48.2758134       0.95     Inf          <NA>
 #> 17  29.2717807  47.9809303       0.95     Inf          <NA>
 #> 18  24.7098416  29.0708893       0.95     Inf          <NA>
@@ -112,7 +120,7 @@ generics::tidy(res)
 #> 25   0.6725634   0.7617601       0.95     Inf          <NA>
 #> 26   0.8603958   0.9056410       0.95     Inf          <NA>
 #> 27  21.5335087  27.6032142       0.95     Inf          <NA>
-#> 28 278.9588148 372.6064967       0.95     Inf          <NA>
+#> 28 278.9588149 372.6064965       0.95     Inf          <NA>
 #> 29   0.5768445   0.7157637       0.95     Inf          <NA>
 #> 30   0.4050389   0.5348574       0.95     Inf          <NA>
 #> 31   0.6817237   0.7882124       0.95     Inf          <NA>

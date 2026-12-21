@@ -40,13 +40,20 @@ cv_dunnett(
 
 - verbose:
 
-  Provides extra information about areas under the curve.
+  Logical. The default, `TRUE`, returns and prints the tail
+  probabilities alongside the values. Use `FALSE` to omit those
+  probabilities from the returned table.
 
 ## Value
 
 Returns the critical value in a output style (a `data.frame` following
 the format used by
 [`cv_t`](https://yelleknek.github.io/DMAR/reference/cv_t.md)).
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -130,13 +137,16 @@ Ken Kelley <kkelley@nd.edu>
 # Kelley (2027, Chapter 5): three treatment groups each compared to a single
 # control (k = 4 groups, so 3 comparisons) with 36 error degrees of freedom.
 # The two-sided critical value controls the family-wise error rate at .05.
-cv_dunnett(alpha_level = .05, df = 36, n_comparisons = 3)
+cv_dunnett(alpha_level = 0.05, df = 36, n_comparisons = 3)
 #>  term     value area_less area_greater
 #>  upper_cv 2.452 0.950     0.050       
 
 # When the treatments are expected only to exceed the control, a one-sided
 # ("treatments greater than control") critical value is smaller.
-cv_dunnett(alpha_level = .05, df = 36, n_comparisons = 3, alternative = "greater")
+cv_dunnett(
+  alpha_level = 0.05, df = 36, n_comparisons = 3,
+  alternative = "greater"
+)
 #>  term     value area_less area_greater
 #>  upper_cv 2.133 0.950     0.050       
 ```

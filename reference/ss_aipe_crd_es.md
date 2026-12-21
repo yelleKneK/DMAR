@@ -26,13 +26,13 @@ ss_aipe_crd_es_n_clusters_fixed_width(
   pr_treat,
   true_R2_between = 0,
   true_R2_within = 0,
-  n_covariates = 0,
+  n_covariates = 0L,
   assurance = NULL,
   conf_level = 0.95,
-  G = 1000,
+  G = 1000L,
   true_icc_covariate = NULL,
   seed = NULL,
-  ncpus = 1,
+  ncpus = 1L,
   cluster_cost = NULL,
   individual_cost = NULL,
   diff_size = NULL
@@ -47,13 +47,13 @@ ss_aipe_crd_es_n_individuals_fixed_width(
   pr_treat,
   true_R2_between = 0,
   true_R2_within = 0,
-  n_covariates = 0,
+  n_covariates = 0L,
   assurance = NULL,
   conf_level = 0.95,
-  G = 1000,
+  G = 1000L,
   true_icc_covariate = NULL,
   seed = NULL,
-  ncpus = 1,
+  ncpus = 1L,
   cluster_cost = NULL,
   individual_cost = NULL,
   diff_size = NULL
@@ -69,13 +69,13 @@ ss_aipe_crd_es_n_clusters_fixed_budget(
   true_icc = NULL,
   true_es = NULL,
   es_type = 1,
-  n_covariates = 0,
+  n_covariates = 0L,
   true_icc_covariate = NULL,
   true_R2_within = 0,
   true_R2_between = 0,
   assurance = NULL,
   seed = NULL,
-  ncpus = 1,
+  ncpus = 1L,
   conf_level = 0.95,
   diff_size = NULL
 )
@@ -90,13 +90,13 @@ ss_aipe_crd_es_n_individuals_fixed_budget(
   true_icc = NULL,
   true_es = NULL,
   es_type = 1,
-  n_covariates = 0,
+  n_covariates = 0L,
   true_icc_covariate = NULL,
   true_R2_within = 0,
   true_R2_between = 0,
   assurance = NULL,
   seed = NULL,
-  ncpus = 1,
+  ncpus = 1L,
   conf_level = 0.95,
   diff_size = NULL
 )
@@ -111,13 +111,13 @@ ss_aipe_crd_es_both_fixed_budget(
   pr_treat,
   true_R2_between = 0,
   true_R2_within = 0,
-  n_covariates = 0,
+  n_covariates = 0L,
   assurance = NULL,
   conf_level = 0.95,
-  G = 1000,
+  G = 1000L,
   true_icc_covariate = NULL,
   seed = NULL,
-  ncpus = 1,
+  ncpus = 1L,
   diff_size = NULL
 )
 
@@ -131,13 +131,13 @@ ss_aipe_crd_es_both_fixed_width(
   pr_treat,
   true_R2_between = 0,
   true_R2_within = 0,
-  n_covariates = 0,
+  n_covariates = 0L,
   assurance = NULL,
   conf_level = 0.95,
-  G = 1000,
+  G = 1000L,
   true_icc_covariate = NULL,
   seed = NULL,
-  ncpus = 1,
+  ncpus = 1L,
   diff_size = NULL
 )
 ```
@@ -218,22 +218,22 @@ ss_aipe_crd_es_both_fixed_width(
 
 - conf_level:
 
-  The desired level of confidence for the confidence interval
+  Nominal confidence level (default `0.95`) for the interval. A numeric
+  level must be greater than 0 and less than 1.
 
 - G:
 
-  The number of replications used in the a priori Monte Carlo
+  The number of data sets generated for the a priori Monte Carlo
   simulation: a single whole number from 1 to 999,999 (default 1000 in
-  the four planners that need a simulation). Each simulated data set
-  takes its own seed, drawn without replacement from the whole numbers 1
-  to 999,999, so no more can be simulated. Anything else (a fractional
-  number, 0, a negative number, a number above 999,999, `NA`, a
-  character string, or more than one value) is refused with an error of
-  class `dmar_count_invalid` before any simulation starts. In the two
-  planners that fix a size and a budget the default is `NULL`, which
-  skips the simulation: the size the budget buys is returned without an
-  expected width. Supplying `G` there asks for the expected width, which
-  also needs `pr_treat`, `true_icc`, and `true_es`; a call with `G` and
+  the four planners that need a simulation). Each data set has an
+  independent L'Ecuyer-CMRG stream. Anything else (a fractional number,
+  0, a negative number, a number above 999,999, `NA`, a character
+  string, or more than one value) is refused with an error of class
+  `dmar_count_invalid` before any simulation starts. In the two planners
+  that fix a size and a budget the default is `NULL`, which skips the
+  simulation: the size the budget buys is returned without an expected
+  width. Supplying `G` there asks for the expected width, which also
+  needs `pr_treat`, `true_icc`, and `true_es`; a call with `G` and
   without any of them is refused, with a message that names the ones
   missing, in place of a table without the width that was asked for.
 
@@ -247,12 +247,13 @@ ss_aipe_crd_es_both_fixed_width(
 
 - seed:
 
-  An optional integer seed for the a priori Monte Carlo simulation. The
-  default `NULL` draws the seeds of the simulated data sets from the
-  current random number stream, which advances that stream, so repeated
-  calls reflect the sampling variability of the simulation. An integer
-  makes the result reproducible: the seed is set for the call only, and
-  the caller's random number state is restored when the function returns
+  An optional integer seed for the simulation. The default `NULL` draws
+  from the caller's random number stream. A supplied seed reproduces the
+  same data sets by replication number at each candidate design, across
+  worker counts, and in a new R session. Each replication uses an
+  independent L'Ecuyer-CMRG stream. R keeps a pending Box–Muller normal
+  draw outside its saved state. A caller using that generator can lose
+  the pending draw.
 
 - ncpus:
 
@@ -262,8 +263,8 @@ ss_aipe_crd_es_both_fixed_width(
   ([`reliability_omega`](https://yelleknek.github.io/DMAR/reference/reliability_omega.md)
   and its relatives). The default `1` runs them in this R session; a
   larger whole number uses forked workers or, on Windows, which cannot
-  fork, a socket cluster. Each simulated data set has its own seed,
-  drawn before any is run, so a given `seed` returns the same result
+  fork, a socket cluster. Each simulated data set has its own stream,
+  assigned before any is run, so a given `seed` returns the same result
   whatever `ncpus` is. A socket cluster is stopped when the function
   exits, whether it returns, stops with an error, or is interrupted.
 
@@ -369,6 +370,11 @@ warnings the fits gave (`warnings`, one element per kind, with its
 data sets that gave it). The line "Replications" beneath the printed
 table gives `G`, and the three counts when a data set gave no usable
 interval.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -686,16 +692,20 @@ Ken Kelley <kkelley@nd.edu>
 # fixed number of clusters. Clusters cost nothing to open here and each
 # individual costs 1, so the budget buys 1000 individuals and the only
 # question is how to arrange them.
-ss_aipe_crd_es_n_clusters_fixed_budget(budget = 1000, cluster_size = 20,
-  cluster_cost = 0, individual_cost = 1)
+ss_aipe_crd_es_n_clusters_fixed_budget(
+  budget = 1000, cluster_size = 20,
+  cluster_cost = 0, individual_cost = 1
+)
 #>  term                 value
 #>  necessary_n_clusters 50   
 #>  budget               1000 
 #> 
 #> Confidence level: 95%
 
-ss_aipe_crd_es_n_individuals_fixed_budget(budget = 1000, n_clusters = 200,
-  cluster_cost = 0, individual_cost = 1)
+ss_aipe_crd_es_n_individuals_fixed_budget(
+  budget = 1000, n_clusters = 200,
+  cluster_cost = 0, individual_cost = 1
+)
 #>  term                   value
 #>  necessary_cluster_size 5    
 #>  budget                 1000 
@@ -714,12 +724,15 @@ ss_aipe_crd_es_n_individuals_fixed_budget(budget = 1000, n_clusters = 200,
 
 # Supplying G and the population values to a budget planner adds the
 # expected width of the interval the affordable design buys.
-ss_aipe_crd_es_n_clusters_fixed_budget(budget = 1000, cluster_size = 20,
-  cluster_cost = 0, individual_cost = 1, true_es = 0.5, es_type = 1, true_icc = 0.25,
-  pr_treat = 0.5, G = 2, seed = 113)
+ss_aipe_crd_es_n_clusters_fixed_budget(
+  budget = 1000, cluster_size = 20,
+  cluster_cost = 0, individual_cost = 1, true_es = 0.5, es_type = 1,
+  true_icc = 0.25,
+  pr_treat = 0.5, G = 2, seed = 113
+)
 #>  term                 value
 #>  necessary_n_clusters 50   
-#>  expected_width       0.673
+#>  expected_width       0.675
 #>  budget               1000 
 #> 
 #> Replications: 2
@@ -730,15 +743,16 @@ ss_aipe_crd_es_n_clusters_fixed_budget(budget = 1000, cluster_size = 20,
 # With 250 clusters the planner settles on the smallest cluster size it
 # will consider, two individuals per cluster, and the expected width still
 # comes in under the target: for a contrast between conditions that are
-# assigned at the cluster level, precision is bought with clusters rather
-# than with what happens inside them.
-ss_aipe_crd_es_n_individuals_fixed_width(width = 0.5, n_clusters = 250,
+# assigned at the cluster level, additional clusters narrow the interval.
+ss_aipe_crd_es_n_individuals_fixed_width(
+  width = 0.5, n_clusters = 250,
   true_es = 0.5, es_type = 1, true_icc = 0.25, pr_treat = 0.5, G = 2,
-  seed = 113)
+  seed = 113
+)
 #>  term                   value
 #>  necessary_cluster_size 2    
 #>  width                  0.500
-#>  expected_width         0.473
+#>  expected_width         0.429
 #> 
 #> Replications: 2
 #> 
@@ -747,14 +761,17 @@ ss_aipe_crd_es_n_individuals_fixed_width(width = 0.5, n_clusters = 250,
 # Once recruiting a cluster costs 5, the number of clusters and the cluster
 # size trade off against each other, and this planner searches the
 # combinations the budget allows for the narrowest expected interval.
-ss_aipe_crd_es_both_fixed_budget(budget = 1000, cluster_cost = 5,
-  individual_cost = 1, true_es = 0.5, es_type = 1, true_icc = 0.25, pr_treat = 0.5,
-  G = 2, seed = 113)
+ss_aipe_crd_es_both_fixed_budget(
+  budget = 1000, cluster_cost = 5,
+  individual_cost = 1, true_es = 0.5, es_type = 1, true_icc = 0.25,
+  pr_treat = 0.5,
+  G = 2, seed = 113
+)
 #>  term                   value
-#>  necessary_n_clusters   111  
+#>  necessary_n_clusters   108  
 #>  necessary_cluster_size 4    
-#>  expected_width         0.593
-#>  budget                 999  
+#>  expected_width         0.489
+#>  budget                 972  
 #> 
 #> Replications: 2
 #> 
@@ -765,36 +782,31 @@ ss_aipe_crd_es_both_fixed_budget(budget = 1000, cluster_cost = 5,
 # multiplicative factor, recycled across the clusters; the planner prints
 # the resulting cluster sizes and their frequencies ahead of its table.
 # The budget planner shows both forms here.
-ss_aipe_crd_es_n_clusters_fixed_budget(budget = 1000, cluster_size = 20,
-  cluster_cost = 0, individual_cost = 1, diff_size = c(-2, 1, 0, 2, -1, 3, -3, 0, 0))
-#>   cluster_size freq
-#> 1           17    5
-#> 2           18    6
-#> 3           19    6
-#> 4           20   16
-#> 5           21    6
-#> 6           22    6
-#> 7           23    5
+ss_aipe_crd_es_n_clusters_fixed_budget(
+  budget = 1000, cluster_size = 20,
+  cluster_cost = 0, individual_cost = 1, diff_size = c(
+    -2, 1, 0, 2, -1, 3,
+    -3, 0, 0
+  )
+)
 #>  term                 value
 #>  necessary_n_clusters 50   
 #>  budget               1000 
 #> 
+#> Cluster sizes (number of clusters): 17 (5), 18 (6), 19 (6), 20 (16), 21 (6), 22 (6), 23 (5).
+#> 
 #> Confidence level: 95%
 
-ss_aipe_crd_es_n_clusters_fixed_budget(budget = 1000, cluster_size = 20,
+ss_aipe_crd_es_n_clusters_fixed_budget(
+  budget = 1000, cluster_size = 20,
   cluster_cost = 0, individual_cost = 1,
-  diff_size = c(0.6, 1.2, 0.8, 1.4, 1, 1, 1.1, 0.9))
-#>   cluster_size freq
-#> 1           12    7
-#> 2           16    6
-#> 3           18    6
-#> 4           20   12
-#> 5           22    6
-#> 6           24    7
-#> 7           28    6
+  diff_size = c(0.6, 1.2, 0.8, 1.4, 1, 1, 1.1, 0.9)
+)
 #>  term                 value
 #>  necessary_n_clusters 50   
 #>  budget               996  
+#> 
+#> Cluster sizes (number of clusters): 12 (7), 16 (6), 18 (6), 20 (12), 22 (6), 24 (7), 28 (6).
 #> 
 #> Confidence level: 95%
 ```

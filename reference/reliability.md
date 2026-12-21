@@ -32,7 +32,10 @@ reliability(
   impute = NULL,
   imputations = NULL,
   wald_df = Inf,
-  progress = NULL
+  progress = NULL,
+  keys = NULL,
+  weights = NULL,
+  cluster = NULL
 )
 ```
 
@@ -125,7 +128,8 @@ reliability(
 
 - conf_level:
 
-  Confidence level. Defaults to `0.95`.
+  Nominal confidence level. Defaults to `0.95`. A numeric level must be
+  greater than 0 and less than 1.
 
 - B:
 
@@ -137,6 +141,8 @@ reliability(
   standard error methods, at the default `conf_level`) and refuses a
   smaller one (class `dmar_count_invalid`); see
   [`dmar_bootstrap`](https://yelleknek.github.io/DMAR/reference/dmar_bootstrap.md).
+  Supplying a count for a method that draws no bootstrap samples gives a
+  `dmar_argument_invalid` error.
 
 - seed:
 
@@ -230,6 +236,27 @@ reliability(
   leaves the caller's stream as it found it. With `NULL` nothing is
   called. Ignored unless a bootstrap method is selected.
 
+- keys, weights:
+
+  Optional category keys and composite weights for
+  `type = "omega_categorical"`. See
+  [`reliability_omega_categorical`](https://yelleknek.github.io/DMAR/reference/reliability_omega_categorical.md).
+
+- cluster:
+
+  Optional vector of cluster identifiers, one per input row (for a
+  supplied fit, in the row order of `lavaan::lavInspect(fit, "data")`).
+  Choose a bootstrap interval to resample independent clusters with
+  replacement, retaining all analyzed rows in each selected cluster. BCa
+  estimates influence at the cluster level, including any explicit
+  leave-one-cluster-out refits. The point estimand uses the pooled item
+  scores with each observation contributing once. The bootstrap
+  attribute records the number and sizes of clusters. This design
+  assumes exchangeable independent clusters and does not model
+  stratification or survey weights. See Field and Welsh (2007),
+  [doi:10.1111/j.1467-9868.2007.00593.x](https://doi.org/10.1111/j.1467-9868.2007.00593.x)
+  .
+
 ## Value
 
 The `data.frame` returned by the dispatched `reliability_*` function
@@ -243,6 +270,11 @@ which coefficient was computed, coefficients alpha and omega record
 `wald_df`, and a bootstrap call also carries the `bootstrap` attribute
 with its replication counts (see
 [`reliability_alpha`](https://yelleknek.github.io/DMAR/reference/reliability_alpha.md)).
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -260,10 +292,9 @@ Auto-detection rules (used only when `type = NULL`):
 
 The rule reads the items only. The columns of `data` named in `aux` are
 auxiliary variables, which never enter the composite, so their scale
-says nothing about the items' response format and they take no part.
-Auto-detection emits a single
-[`message()`](https://rdrr.io/r/base/message.html) indicating which
-`type` was chosen, so the choice is stated rather than made silently. It
+says nothing about the items' response format and they take no part. The
+`analysis_notes` attribute records the automatically selected `type` and
+the reason for choosing it. The printed table shows that note. The rule
 never chooses `type = "H"`, which describes a different composite (the
 optimally weighted one) rather than a different set of assumptions about
 the summed one, and is computed only when asked for.
@@ -316,7 +347,33 @@ between the latent factor and the observed responses is non-linear, and
 `reliability_omega_categorical` handles that case explicitly via a
 probit-link single-factor model.
 
+## Coverage When Bootstrap Resamples Fail
+
+Percentile limits use the empirical distribution of the retained
+estimates. A bootstrap standard error uses their spread, and a BCa
+interval adjusts the percentile positions. Each calculation uses only
+the methods offered for the statistic. When all resamples yield an
+estimate, all contribute. When a failed fit or undefined estimate is
+dropped, the calculation describes the resampling distribution
+conditional on obtaining a usable estimate. If failures occur
+preferentially for small or large estimates, increasing the number
+requested can reduce Monte Carlo error while leaving that selection in
+place. The nominal confidence level alone gives no coverage guarantee
+for the unconditional target in this case.
+
+For a method that drops failed resamples, more than half of the
+requested replications lost for an estimate withholds its interval. At
+exactly half, this rule permits an interval. Other requirements of the
+selected method can still withhold or change it, as described on its
+help page. Inspect the returned counts and warnings along with the
+limits.
+
 ## References
+
+Field, C. A., & Welsh, A. H. (2007). Bootstrapping clustered data.
+*Journal of the Royal Statistical Society, Series B, 69*(3), 369–390.
+[doi:10.1111/j.1467-9868.2007.00593.x](https://doi.org/10.1111/j.1467-9868.2007.00593.x)
+.
 
 Green, S. B., & Yang, Y. (2009). Reliability of summed item scores using
 structural equation modeling: An alternative to coefficient alpha.
@@ -345,6 +402,13 @@ Psychology, 65*, 371–401.
 [doi:10.1111/j.2044-8317.2011.02030.x](https://doi.org/10.1111/j.2044-8317.2011.02030.x)
 
 ## See also
+
+For an explicitly partitioned score or item-level multiple prediction,
+use
+[`reliability_split_half`](https://yelleknek.github.io/DMAR/reference/reliability_split_half.md),
+[`reliability_alpha_stratified`](https://yelleknek.github.io/DMAR/reference/reliability_alpha_stratified.md),
+or
+[`reliability_lambda6`](https://yelleknek.github.io/DMAR/reference/reliability_lambda6.md).
 
 [`reliability_alpha`](https://yelleknek.github.io/DMAR/reference/reliability_alpha.md),
 [`reliability_kr20`](https://yelleknek.github.io/DMAR/reference/reliability_kr20.md),
@@ -375,57 +439,59 @@ set.seed(113)
 J <- 6
 loadings <- seq(0.4, 0.8, length.out = J)
 eta <- rnorm(200)
-errors <- matrix(rnorm(200 * J), 200, J) %*% diag(sqrt(1 - loadings^2))
+errors <- matrix(rnorm(200*J), 200, J) %*% diag(sqrt(1 - loadings^2))
 items <- sweep(matrix(rep(eta, J), 200, J), 2, loadings, `*`) + errors
 colnames(items) <- paste0("y", seq_len(J))
 
 # Auto-detection picks coefficient omega for continuous data.
 reliability(data = items)
-#> Auto-detected type = "omega" (McDonald's coefficient omega from a single-factor CFA).
+#>  term       value ci_method
+#>  estimate   0.781 none     
+#>  se         <NA>  none     
+#>  ci_lower   <NA>  none     
+#>  ci_upper   <NA>  none     
+#>  conf_level 0.950 none     
+#>  N          200   none     
+#>  N_complete 200   none     
+#>  n_items    6     none     
+#> 
 #> Robust omega is reported without a confidence interval by default because its interval is bootstrap based. Request it with ci_method = "percentile" (or "bca"); B = 10000 replications is the default when you do.
-#>  term       value
-#>  estimate   0.781
-#>  se         <NA> 
-#>  ci_lower   <NA> 
-#>  ci_upper   <NA> 
-#>  conf_level 0.950
-#>  N          200  
-#>  N_complete 200  
-#>  n_items    6    
+#> Auto-detected type = "omega" (McDonald's coefficient omega from a single-factor CFA).
 #> 
 #> Denominator: observed composite variance (robust omega)
 #> Largest residual correlation under the single-factor model: -0.048 (y2 with y5)
 
 # Explicit type.
 reliability(data = items, type = "alpha")
-#>  term           value
-#>  estimate       0.767
-#>  se             0.026
-#>  se_transformed 0.110
-#>  ci_lower       0.710
-#>  ci_upper       0.812
-#>  conf_level     0.950
-#>  N              200  
-#>  N_complete     200  
-#>  n_items        6    
+#>  term           value ci_method
+#>  estimate       0.767 bonett   
+#>  se             0.026 bonett   
+#>  se_transformed 0.110 bonett   
+#>  ci_lower       0.710 bonett   
+#>  ci_upper       0.812 bonett   
+#>  conf_level     0.950 bonett   
+#>  N              200   bonett   
+#>  N_complete     200   bonett   
+#>  n_items        6     bonett   
 
 # A covariance matrix and its sample size stand in for raw data, and
 # auto-detection again picks coefficient omega. The point estimate is
-# the same as from the raw data; the message explains why no interval
+# the same as from the raw data. The printed note explains why no interval
 # accompanies it, since the bootstrap behind robust omega resamples
 # rows that a covariance matrix does not carry.
 reliability(S = cov(items), N = 200)
-#> Auto-detected type = "omega" (McDonald's coefficient omega from a single-factor CFA).
+#>  term       value ci_method
+#>  estimate   0.781 none     
+#>  se         <NA>  none     
+#>  ci_lower   <NA>  none     
+#>  ci_upper   <NA>  none     
+#>  conf_level 0.950 none     
+#>  N          200   none     
+#>  N_complete 200   none     
+#>  n_items    6     none     
+#> 
 #> Robust omega is reported without a confidence interval: its interval is bootstrap based, which requires raw data rather than a covariance matrix.
-#>  term       value
-#>  estimate   0.781
-#>  se         <NA> 
-#>  ci_lower   <NA> 
-#>  ci_upper   <NA> 
-#>  conf_level 0.950
-#>  N          200  
-#>  N_complete 200  
-#>  n_items    6    
+#> Auto-detected type = "omega" (McDonald's coefficient omega from a single-factor CFA).
 #> 
 #> Denominator: observed composite variance (robust omega)
 #> Largest residual correlation under the single-factor model: -0.048 (y2 with y5)

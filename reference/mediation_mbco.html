@@ -51,7 +51,7 @@ Details)."><meta property="og:image" content="https://yelleknek.github.io/DMAR/l
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -126,7 +126,7 @@ Details).</p>
 <span>  hypotheses <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  ci_method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"profile_likelihood"</span>, <span class="st">"monte_carlo"</span>, <span class="st">"wald"</span><span class="op">)</span>,</span>
 <span>  conf_level <span class="op">=</span> <span class="fl">0.95</span>,</span>
-<span>  B <span class="op">=</span> <span class="fl">10000</span>,</span>
+<span>  D <span class="op">=</span> <span class="fl">10000L</span>,</span>
 <span>  optimizer <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"SLSQP"</span>, <span class="st">"CSOLNP"</span>, <span class="st">"NPSOL"</span><span class="op">)</span>,</span>
 <span>  seed <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -257,16 +257,17 @@ effects, whose sampling distributions are skewed).</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence level. Defaults to 0.95.</p></dd>
+<dd><p>Nominal confidence level. Defaults to 0.95.
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
-<dt id="arg-b">B<a class="anchor" aria-label="anchor" href="#arg-b"></a></dt>
+<dt id="arg-d">D<a class="anchor" aria-label="anchor" href="#arg-d"></a></dt>
 <dd><p>Number of Monte Carlo draws when <code>ci_method =
 "monte_carlo"</code>, a single whole number (not read, and not checked, for
 the other intervals). Defaults to 10000, because a draw costs one
 evaluation of each effect and no refit. The fewest accepted is 400 at
 the default <code>conf_level</code> (200 at 0.90, 2000 at 0.99); a smaller
-<code>B</code> is refused before the model is fit (class
+<code>D</code> is refused before the model is fit (class
 <code>dmar_count_invalid</code>). See <em>Monte Carlo draws</em> under
 <em>Details</em> and <code><a href="dmar_bootstrap.html">dmar_bootstrap</a></code>.</p></dd>
 
@@ -289,7 +290,7 @@ current random number stream, which advances that stream.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A <code>data.frame</code> (classes <code>dmar_mediation_mbco</code>,
-  <code>dmar_tbl</code>) with one row per effect and columns
+  <code><a href="dmar_tbl.html">dmar_tbl</a></code>) with one row per effect and columns
   <code>pathway</code> (the traced pathway or defining expression),
   <code>term</code>, <code>estimate</code>, <code>se</code> (delta method),
   <code>ci_lower</code>, <code>ci_upper</code>, <code>lrt</code> (the MBCO likelihood
@@ -300,8 +301,8 @@ current random number stream, which advances that stream.</p></dd>
   redundant (see <code>hypotheses</code>); its <code>estimate</code>,
   <code>se</code>, and interval are <code>NA</code> because no single number
   summarizes several constraints. Attributes: <code>"conf_level"</code>,
-  <code>"ci_method"</code>, with the Monte Carlo interval <code>"B"</code>,
-  <code>"B_used"</code>, <code>"n_dropped"</code>, <code>"B_required"</code>, and
+  <code>"ci_method"</code>, with the Monte Carlo interval <code>"D"</code>,
+  <code>"D_used"</code>, <code>"n_dropped"</code>, <code>"D_required"</code>, and
   <code>"bootstrap_status"</code> (see <em>Monte Carlo draws</em> under
   Details), <code>"optimizer"</code>, <code>"x"</code>, <code>"y"</code>,
   <code>"N"</code>, <code>"deviance"</code>, <code>"aic"</code>, <code>"bic"</code>,
@@ -322,6 +323,8 @@ current random number stream, which advances that stream.</p></dd>
   the rescaled metric when there is a <code>"rescale"</code> attribute, an
   escape hatch for further OpenMx work). Use
   <code>tidy()</code> and <code>glance()</code> for broom-style views.</p>
+<p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -494,7 +497,7 @@ of them is the constrained minimum, and the constrained searches from
 the starting configurations are run only when a branch fit is not, or
 when a constraint has no branches (a total effect, a difference between
 groups). Such a constraint is also searched from the full-model
-estimates moved onto its null set by Gauss-Newton steps.</p>
+estimates moved onto its null set by Gauss–Newton steps.</p>
 <p><strong>Badly scaled variables.</strong> When the observed variables differ in
 scale by orders of magnitude (the ratio of the largest standard
 deviation to the smallest is at least 1000, or the largest is at least
@@ -576,24 +579,24 @@ distribution of a product of coefficients calls for, and the interval
 and the MBCO test tell the same story. Each bound is a constrained
 search of its own, which is what makes it the expensive choice. The
 Monte Carlo interval is the inexpensive alternative that also
-accommodates the skewness: <code>B</code> coefficient vectors are drawn
+accommodates the skewness: <code>D</code> coefficient vectors are drawn
 from the joint normal approximation of the estimates, the effect is
 evaluated in each draw, and the limits are the empirical
-\((\alpha/2, 1 - \alpha/2)\) quantiles of those <code>B</code> values
+\((\alpha/2, 1 - \alpha/2)\) quantiles of those <code>D</code> values
 (MacKinnon, Lockwood, &amp; Williams, 2004). Ask for it when the profile
 searches are slow, when a profile bound fails to converge, or when
 comparing with a published analysis that reports one, as Tofighi and
 Kelley (2020) do for the memory data in the examples.</p>
 <p><strong>Monte Carlo draws.</strong> The limits of each effect are quantiles
-of its <code>B</code> drawn values, so the Monte Carlo interval is run only
-when <code>B</code> puts at least 10 draws beyond each limit (400 at the 95
+of its <code>D</code> drawn values, so the Monte Carlo interval is run only
+when <code>D</code> puts at least 10 draws beyond each limit (400 at the 95
 percent level). A draw in which an effect is undefined (a
 division by a draw near zero, or a function outside its domain) is
 dropped and counted, never replaced, and the interval is computed from
-the rest. The result records <code>B</code> (requested), <code>B_used</code> (the
-number the interval rests on), <code>n_dropped</code>, and <code>B_required</code>
+the rest. The result records <code>D</code> (requested), <code>D_used</code> (the
+number the interval rests on), <code>n_dropped</code>, and <code>D_required</code>
 (the fewest replications a request may ask for; that count is held to
-<code>B</code>, not to <code>B_used</code>) as
+<code>D</code>, not to <code>D_used</code>) as
 attributes, and the line under the table states them, with
 <code>bootstrap_status</code> (<code>"complete"</code>, <code>"dropped"</code>,
 <code>"exploratory"</code>, <code>"insufficient_count"</code>, or
@@ -601,14 +604,14 @@ attributes, and the line under the table states them, with
 whatever the number of effects. A warning of class
 <code>dmar_bootstrap_replications_dropped</code> states the counts when any
 replication was dropped, with a caution when the dropped replications
-are at least the 2.5 percent of <code>B</code> that lies beyond one limit at
+are at least the 2.5 percent of <code>D</code> that lies beyond one limit at
 the 95 percent level, because they could then decide by themselves where
 that limit falls. When more than half were dropped, the limits of that
 effect are <code>NA</code>, the
 estimate is returned, and the warning has class
 <code>dmar_bootstrap_insufficient</code>. The draws are counted effect by
 effect: an effect whose interval is withheld does not withhold the
-others, <code>B_used</code> is the fewest draws any effect's limits rest on,
+others, <code>D_used</code> is the fewest draws any effect's limits rest on,
 and <code>bootstrap_status</code> is the least favorable status among the
 effects. When several effects are affected the one warning lists them
 (draws dropped, draws used, and whether the interval is reported),
@@ -616,7 +619,7 @@ gives in full the account of the effect with the fewest usable draws,
 has the least favorable class among them, and carries the list as the
 data frame <code>effects</code>.
 <code>options(dmar.bootstrap_exploratory = TRUE)</code> lets a
-smaller <code>B</code> (2 or more) run for a first look or a demonstration;
+smaller <code>D</code> (2 or more) run for a first look or a demonstration;
 every such call gives a warning of class
 <code>dmar_bootstrap_exploratory</code> and the result is not one to report.
 See <code><a href="dmar_bootstrap.html">dmar_bootstrap</a></code> for the rule and its reasons.</p>
@@ -761,7 +764,7 @@ zero wherever the others are: <code>c("a*b", "b")</code> has the null set
 \(b = 0\), <code>c("a", "a*cp")</code> the null set \(a = 0\), and
 <code>c("a*b", "a*b*cp")</code> the null set \(ab = 0\), one restriction
 each. For every constraint of a joint test the function finds points of
-the null set of the others, by Gauss-Newton steps from fixed starting
+the null set of the others, by Gauss–Newton steps from fixed starting
 points that cover both signs and a range of magnitudes of the parameters
 (in coordinates scaled by the estimates, and again in coordinates scaled
 by the derivatives of the constraints, so that neither the units of the
@@ -886,20 +889,26 @@ of the endogenous variables.</p>
 <span class="r-in"><span><span class="co"># imagery rehearsal instructions and 0 for repetition instructions.</span></span></span>
 <span class="r-in"><span><span class="co"># Requires the OpenMx and lavaan packages to be installed.</span></span></span>
 <span class="r-in"><span><span class="va">vars</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"instruction"</span>, <span class="st">"imagery"</span>, <span class="st">"repetition"</span>, <span class="st">"recall"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">sds</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.50</span>, <span class="fl">2.96</span>, <span class="fl">2.84</span>, <span class="fl">3.40</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">R_tk</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.00</span>,  <span class="fl">.62</span>, <span class="op">-</span><span class="fl">.67</span>,  <span class="fl">.32</span>,</span></span>
-<span class="r-in"><span>                  <span class="fl">.62</span>, <span class="fl">1.00</span>, <span class="op">-</span><span class="fl">.56</span>,  <span class="fl">.51</span>,</span></span>
-<span class="r-in"><span>                 <span class="op">-</span><span class="fl">.67</span>, <span class="op">-</span><span class="fl">.56</span>, <span class="fl">1.00</span>, <span class="op">-</span><span class="fl">.28</span>,</span></span>
-<span class="r-in"><span>                  <span class="fl">.32</span>,  <span class="fl">.51</span>, <span class="op">-</span><span class="fl">.28</span>, <span class="fl">1.00</span><span class="op">)</span>, <span class="fl">4</span>, <span class="fl">4</span>,</span></span>
-<span class="r-in"><span>               dimnames <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">vars</span>, <span class="va">vars</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">S_tk</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/outer.html" class="external-link">outer</a></span><span class="op">(</span><span class="va">sds</span>, <span class="va">sds</span><span class="op">)</span> <span class="op">*</span> <span class="va">R_tk</span></span></span>
-<span class="r-in"><span><span class="va">M_tk</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>instruction <span class="op">=</span> <span class="fl">0.51</span>, imagery <span class="op">=</span> <span class="fl">5.66</span>, repetition <span class="op">=</span> <span class="fl">6.08</span>,</span></span>
-<span class="r-in"><span>          recall <span class="op">=</span> <span class="fl">12.07</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">sds</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.50</span>, <span class="fl">2.96</span>, <span class="fl">2.84</span>, <span class="fl">3.40</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">R_tk</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="fl">1.00</span>, <span class="fl">0.62</span>, <span class="op">-</span><span class="fl">0.67</span>, <span class="fl">0.32</span>,</span></span>
+<span class="r-in"><span>    <span class="fl">0.62</span>, <span class="fl">1.00</span>, <span class="op">-</span><span class="fl">0.56</span>, <span class="fl">0.51</span>,</span></span>
+<span class="r-in"><span>    <span class="op">-</span><span class="fl">0.67</span>, <span class="op">-</span><span class="fl">0.56</span>, <span class="fl">1.00</span>, <span class="op">-</span><span class="fl">0.28</span>,</span></span>
+<span class="r-in"><span>    <span class="fl">0.32</span>, <span class="fl">0.51</span>, <span class="op">-</span><span class="fl">0.28</span>, <span class="fl">1.00</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span>, <span class="fl">4</span>, <span class="fl">4</span>,</span></span>
+<span class="r-in"><span>  dimnames <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">vars</span>, <span class="va">vars</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">S_tk</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/outer.html" class="external-link">outer</a></span><span class="op">(</span><span class="va">sds</span>, <span class="va">sds</span><span class="op">)</span><span class="op">*</span><span class="va">R_tk</span></span></span>
+<span class="r-in"><span><span class="va">M_tk</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  instruction <span class="op">=</span> <span class="fl">0.51</span>, imagery <span class="op">=</span> <span class="fl">5.66</span>, repetition <span class="op">=</span> <span class="fl">6.08</span>,</span></span>
+<span class="r-in"><span>  recall <span class="op">=</span> <span class="fl">12.07</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Single-mediator model: instruction -&gt; imagery -&gt; recall. Every</span></span></span>
 <span class="r-in"><span><span class="co"># reported effect costs its own constrained null model fit in OpenMx,</span></span></span>
 <span class="r-in"><span><span class="co"># which is where the run time goes; the Monte Carlo interval itself</span></span></span>
-<span class="r-in"><span><span class="co"># is inexpensive at any B. The indirect effect is about 2.1 words</span></span></span>
+<span class="r-in"><span><span class="co"># is inexpensive at any D. The indirect effect is about 2.1 words</span></span></span>
 <span class="r-in"><span><span class="co"># (the paper reports 2.121, SE = 0.276, 95% Monte Carlo CI</span></span></span>
 <span class="r-in"><span><span class="co"># [1.600, 2.682]), and its likelihood ratio statistic of 71.31 is the</span></span></span>
 <span class="r-in"><span><span class="co"># value discussed under Details.</span></span></span>
@@ -907,9 +916,11 @@ of the endogenous variables.</p>
 <span class="r-in"><span><span class="st">  imagery ~ b1*instruction</span></span></span>
 <span class="r-in"><span><span class="st">  recall  ~ b2*imagery + b3*instruction</span></span></span>
 <span class="r-in"><span><span class="st">"</span></span></span>
-<span class="r-in"><span><span class="fu">mediation_mbco</span><span class="op">(</span><span class="va">single</span>, S <span class="op">=</span> <span class="va">S_tk</span>, M <span class="op">=</span> <span class="va">M_tk</span>, N <span class="op">=</span> <span class="fl">369</span>,</span></span>
-<span class="r-in"><span>               x <span class="op">=</span> <span class="st">"instruction"</span>, y <span class="op">=</span> <span class="st">"recall"</span>,</span></span>
-<span class="r-in"><span>               ci_method <span class="op">=</span> <span class="st">"monte_carlo"</span>, seed <span class="op">=</span> <span class="fl">113</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">mediation_mbco</span><span class="op">(</span><span class="va">single</span>,</span></span>
+<span class="r-in"><span>  S <span class="op">=</span> <span class="va">S_tk</span>, M <span class="op">=</span> <span class="va">M_tk</span>, N <span class="op">=</span> <span class="fl">369</span>,</span></span>
+<span class="r-in"><span>  x <span class="op">=</span> <span class="st">"instruction"</span>, y <span class="op">=</span> <span class="st">"recall"</span>,</span></span>
+<span class="r-in"><span>  ci_method <span class="op">=</span> <span class="st">"monte_carlo"</span>, seed <span class="op">=</span> <span class="fl">113</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Mediation tests via model-based constrained optimization (MBCO)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Effects of instruction on recall; N = 369; optimizer: SLSQP</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Full model: deviance = 4040.806567, AIC = 4058.806567, BIC = 4094.003737</span>
@@ -922,10 +933,10 @@ of the endogenous variables.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  instruction -&gt; recall (all pathways) total_effect         2.176    0.335</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  instruction -&gt; recall                direct_effect        0.042    0.388</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  instruction -&gt; imagery -&gt; recall     indirect_via_imagery 2.134    0.279</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower ci_upper lrt    df p_value  delta_aic delta_bic</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  1.522    2.829    39.863 1  &lt; 0.0001 37.863    33.952   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  -0.703   0.812    0.012  1  0.9139   -1.988    -5.899   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  1.594    2.701    71.306 1  &lt; 0.0001 69.306    65.395   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower ci_upper lrt    df p_value  delta_aic delta_bic ci_method  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  1.522    2.829    39.863 1  &lt; 0.0001 37.863    33.952    monte_carlo</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  -0.703   0.812    0.012  1  0.9139   -1.988    -5.899    monte_carlo</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  1.594    2.701    71.306 1  &lt; 0.0001 69.306    65.395    monte_carlo</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 95%</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>

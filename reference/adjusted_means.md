@@ -22,7 +22,8 @@ adjusted_means(
   model,
   by = NULL,
   weights = c("equal", "proportional"),
-  conf_level = 0.95
+  conf_level = 0.95,
+  target_proportions = NULL
 )
 ```
 
@@ -52,7 +53,16 @@ adjusted_means(
 
 - conf_level:
 
-  The confidence level for the intervals (default `0.95`).
+  Nominal confidence level for the intervals (default `0.95`). A numeric
+  level must be greater than 0 and less than 1.
+
+- target_proportions:
+
+  Optional data frame giving one row for each combination of the factors
+  averaged over, named factor columns, and a numeric `proportion` column
+  summing to one. The same target distribution applies for every
+  combination in `by`. Supply this table alone or choose the existing
+  equal or proportional weights.
 
 ## Value
 
@@ -66,6 +76,9 @@ attribute and, when `by` is supplied, the weighting as the `weights`
 attribute. The stored values keep full precision; only the display
 rounds (see
 [`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)).
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -153,6 +166,7 @@ Other hypothesis tests:
 [`compare_cov_structures()`](https://yelleknek.github.io/DMAR/reference/compare_cov_structures.md),
 [`contrast_test()`](https://yelleknek.github.io/DMAR/reference/contrast_test.md),
 [`correlations_test()`](https://yelleknek.github.io/DMAR/reference/correlations_test.md),
+[`dunn_test()`](https://yelleknek.github.io/DMAR/reference/dunn_test.md),
 [`equivalence_proportion_paired()`](https://yelleknek.github.io/DMAR/reference/equivalence_proportion_paired.md),
 [`equivalence_r()`](https://yelleknek.github.io/DMAR/reference/equivalence_r.md),
 [`equivalence_rmsea()`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md),
@@ -182,7 +196,7 @@ Ken Kelley <kkelley@nd.edu>
 #    factor is created in the data, not inside the formula.
 pyg <- subset(pygmalion, grade <= 3)
 pyg$grade <- factor(pyg$grade)
-fit <- lm(iq_8 ~ treatment * grade, data = pyg)
+fit <- lm(iq_8 ~ treatment*grade, data = pyg)
 adjusted_means(fit)
 #>  treatment grade estimate se    ci_lower ci_upper
 #>  Control   1     102.378  2.560 97.320   107.435 

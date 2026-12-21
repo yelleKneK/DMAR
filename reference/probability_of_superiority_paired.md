@@ -32,12 +32,14 @@ probability_of_superiority_paired(x, y, conf_level = 0.95)
 
 - conf_level:
 
-  Confidence level. Default `0.95`.
+  Nominal confidence level. Default `0.95`. A numeric level must be
+  greater than 0 and less than 1.
 
 ## Value
 
 A `data.frame` (classes `dmar_probability_of_superiority_paired` and
-`dmar_tbl`) with columns `term` and `value` and these rows:
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with columns `term` and `value` and these rows:
 
 - `probability_of_superiority`:
 
@@ -72,6 +74,9 @@ with the value `"complete_separation"` or `"no_variation"`. The `tidy()`
 and `glance()` verbs (see
 [`dmar_tidiers`](https://yelleknek.github.io/DMAR/reference/dmar_tidiers.md))
 add a logical column `interval_degenerate`.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -206,6 +211,8 @@ of Educational and Behavioral Statistics, 25*(2), 101–132.
 Other effect size estimates:
 [`cles()`](https://yelleknek.github.io/DMAR/reference/cles.md),
 [`cliff_delta()`](https://yelleknek.github.io/DMAR/reference/cliff_delta.md),
+[`cohen_f()`](https://yelleknek.github.io/DMAR/reference/cohen_f.md),
+[`cohen_h()`](https://yelleknek.github.io/DMAR/reference/cohen_h.md),
 [`correction_for_attenuation()`](https://yelleknek.github.io/DMAR/reference/correction_for_attenuation.md),
 [`eta_squared()`](https://yelleknek.github.io/DMAR/reference/eta_squared.md),
 [`eta_squared_generalized()`](https://yelleknek.github.io/DMAR/reference/eta_squared_generalized.md),
@@ -216,7 +223,9 @@ Other effect size estimates:
 [`omega_squared()`](https://yelleknek.github.io/DMAR/reference/omega_squared.md),
 [`proportion_of_superiority()`](https://yelleknek.github.io/DMAR/reference/proportion_of_superiority.md),
 [`responder_analysis()`](https://yelleknek.github.io/DMAR/reference/responder_analysis.md),
-[`smd_trimmed()`](https://yelleknek.github.io/DMAR/reference/smd_trimmed.md)
+[`smd_trimmed()`](https://yelleknek.github.io/DMAR/reference/smd_trimmed.md),
+[`unbiased_R2()`](https://yelleknek.github.io/DMAR/reference/unbiased_R2.md),
+[`vargha_delaney_A()`](https://yelleknek.github.io/DMAR/reference/vargha_delaney_A.md)
 
 ## Author
 
@@ -227,8 +236,8 @@ Ken Kelley <kkelley@nd.edu>
 ``` r
 # 1. Paired pre/post data:
 set.seed(113)
-pre  <- rnorm(30, mean = 100, sd = 15)
-post <- pre + rnorm(30, mean =  5, sd = 10)
+pre <- rnorm(30, mean = 100, sd = 15)
+post <- pre + rnorm(30, mean = 5, sd = 10)
 probability_of_superiority_paired(x = pre, y = post)
 #>  term                       value
 #>  probability_of_superiority 0.667
@@ -244,8 +253,10 @@ probability_of_superiority_paired(x = pre, y = post)
 # 2. Every pair favors the same member: the estimated variance is 0,
 #    the two limits equal the estimate, and a warning says that they
 #    are not a confidence interval.
-all_up <- probability_of_superiority_paired(x = c(1, 2, 3, 4),
-                                            y = c(4, 5, 6, 7))
+all_up <- probability_of_superiority_paired(
+  x = c(1, 2, 3, 4),
+  y = c(4, 5, 6, 7)
+)
 #> Warning: probability_of_superiority_paired(): every pair favors the same member (probability of superiority = 1), so the estimated variance is 0. Both confidence limits are reported equal to the estimate (1, 1). They are not a confidence interval with the stated coverage: the variance estimate is built from how much the comparisons differ from one pair to the next, and in a sample in which every pair favors the same member they do not differ at all. That describes this sample, not the population. A population in which some pairs favor the other member often produces a sample with none when there are few pairs (here 4 pairs), so the limits must not be read as showing that the population value is 1. Report the estimate with the sample size and say that every pair favored the same member; the randomization test (randomization_test_paired()) gives a p-value that remains valid here.
 all_up
 #>  term                       value

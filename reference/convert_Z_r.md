@@ -29,6 +29,11 @@ A 1-row `data.frame` with columns `term` and `value`. The `term` is
 the supplied Fisher's *Z*. The inverse direction is
 [`convert_r_Z`](https://yelleknek.github.io/DMAR/reference/convert_r_Z.md).
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
 
 This function is typically used in the context of forming a confidence
@@ -72,5 +77,4 @@ Ken Kelley <kkelley@nd.edu>
 convert_Z_r(0.3654438)
 #>  term     value
 #>  r_from_Z 0.350
-
 ```

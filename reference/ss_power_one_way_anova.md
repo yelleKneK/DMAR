@@ -64,6 +64,11 @@ so [`tidy`](https://generics.r-lib.org/reference/tidy.html) and
 it in broom convention; the summarized sample size is the total sample
 size \\N\\.
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
 
 Under the alternative hypothesis, the omnibus *F* statistic follows a
@@ -146,7 +151,10 @@ ss_power_one_way_anova(a = 3, true_f = 0.25, desired_power = 0.80)
 #>  actual_power      0.805
 
 # Same effect specified via eta squared
-ss_power_one_way_anova(a = 3, true_eta_squared = 0.0588, desired_power = 0.80)
+ss_power_one_way_anova(
+  a = 3, true_eta_squared = 0.0588, desired_power =
+    0.80
+)
 #>  term              value
 #>  necessary_N       159  
 #>  n_per_group       53   

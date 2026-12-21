@@ -18,8 +18,10 @@ mr_smd(
   n_per_group,
   sampling_cost,
   pilot = FALSE,
-  m0 = 4,
-  gamma = 0.49
+  m0 = 4L,
+  gamma = 0.49,
+  design = c("auto", "equal_cost", "group_cost"),
+  output = c("table", "numeric")
 )
 ```
 
@@ -50,15 +52,13 @@ mr_smd(
 
 - n_per_group:
 
-  Current sample size *per group* (thus total sample size is \\2n\\), a
-  whole number of at least 2; requires equal sample size *per group*. It
-  is needed when `pilot = FALSE`.
+  One whole number for equal group sizes or two whole numbers in group
+  order, each at least 2.
 
 - sampling_cost:
 
-  The cost of collecting one more observation, a single positive number.
-  For example, if each survey costs 10 dollars to distribute and score,
-  `sampling_cost` would be 10 dollars per additional observation.
+  One positive cost per observation for both groups or two positive
+  costs in group order.
 
 - pilot:
 
@@ -79,10 +79,29 @@ mr_smd(
   take \\0 \< \gamma \< 1/2\\ and suggest .49 for practical purposes,
   the default.
 
+- design:
+
+  The published stopping rule. The default, `"auto"`, uses the
+  equal-cost rule for one cost or two equal costs and the group-cost
+  rule otherwise. With equal costs one may explicitly select
+  `"group_cost"` to use that rule's finite-sample correction and pilot.
+  The two rules differ at equal costs. The equal-cost rule treats costs
+  within the square root of machine precision, relative to their
+  maximum, as the smaller common cost. Explicit `"group_cost"` uses both
+  supplied costs as given.
+
+- output:
+
+  `"table"` returns the fitted table. With `"numeric"`, return its named
+  numbers and decision attributes directly, without constructing the
+  fitted table.
+
 ## Value
 
-A `dmar_tbl` with columns `term` and `value`. With `pilot = FALSE` the
-rows are
+With the default table output, a
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+with columns `term` and `value`. For equal costs and equal group sizes,
+with `pilot = FALSE`, the rows are
 
 - risk:
 
@@ -107,6 +126,13 @@ sample size per group is compared with. The decision is printed under
 the table: whether the stopping rule is met, the two numbers compared,
 and whether to stop or to collect another observation in each group.
 With `pilot = TRUE` the single row is `pilot_n_per_group` (see Note).
+For group-specific costs or unequal sizes, the additional rows are
+described in Details and the criterion attribute holds the two integer
+sample-size targets. With `output = "numeric"`, the result is a named
+vector with the same numbers and decision attributes.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -125,6 +151,23 @@ although R can compute it a little above (with \\A = 1{,}000{,}000\\,
 [`mr_cv`](https://yelleknek.github.io/DMAR/reference/mr_cv.md)). See
 Kelley and Rausch (2006) for additional information on the standardized
 mean difference.
+
+With group-specific costs the approximate risk is Equation 17:
+\\A(1/n_1 + 1/n_2 + d^2/\[2(n_1+n_2)\]) + c_1n_1+c_2n_2\\. For the less
+costly group with current size \\n\\, set
+\\r=(1+(c_2-c_1)n^2/A)^{-1/2}\\. The criterion for that group is
+\\\sqrt{A/c_1}(\sqrt{1+d^2/\[2(1+r)^2\]}+n^{-\gamma})\\. The squared
+denominator follows from differentiating Equation 17 (Equation 41, p.
+113). Equations 18 and 42 print the first power. Equations 20 and 21
+determine the pilot and the paired size of the more costly group. With
+equal costs but unequal sizes, the equal-cost stopping rule compares
+both sizes with the criterion for the smaller group and evaluates the
+risk at both actual sizes. Group-cost checks and unequal-size checks
+include `required_n_1`, `required_n_2`, `next_n_1` and `next_n_2`. These
+give the integer targets and the sizes for one more sequential check.
+The latter equal the current sizes once the rule is satisfied. Two-cost
+pilot requests give `pilot_n_1` and `pilot_n_2`. Group order follows the
+inputs.
 
 ## Note
 
@@ -171,18 +214,22 @@ Ken Kelley <kkelley@nd.edu>
 ## Examples
 
 ``` r
-# To obtain pilot sample size in a situation in which A=10000. Note that 'A' is
+# To obtain pilot sample size in a situation in which A=10000. Note that 'A'
+# is
 # 'structural_cost' divided by the square of 'epsilon'.
 
 # From Chattopadhyay and Kelley (2017)
-mr_smd(pilot = TRUE, A = 10000, sampling_cost = 2.4, gamma = .49)
+mr_smd(pilot = TRUE, A = 10000, sampling_cost = 2.4, gamma = 0.49)
 #>  term              value
 #>  pilot_n_per_group 13   
 
 High.SLS <- c(11, 7, 22, 13, 6, 9, 11, 16, 12, 17, 14, 8, 16)
 Low.SLS <- c(3, 6, 10, 8, 14, 5, 12, 10, 6, 8, 13, 5, 9)
 
-mr_smd(d = 1.021484, n_per_group = 13, A = 10000, sampling_cost = 2.40, gamma = .49)
+mr_smd(
+  d = 1.021484, n_per_group = 13, A = 10000, sampling_cost = 2.40,
+  gamma = 0.49
+)
 #>  term value   
 #>  risk 1801.521
 #>  n_1  13      
@@ -192,8 +239,11 @@ mr_smd(d = 1.021484, n_per_group = 13, A = 10000, sampling_cost = 2.40, gamma = 
 #> Stopping rule: not met (the sample size per group, 13, is below the criterion, 81.618); collect another observation in each group.
 
 # Or, using the smd() function:
-mr_smd(d = smd(group_1 = High.SLS, group_2 = Low.SLS)[1,2], n_per_group = 13, A = 10000,
-       sampling_cost = 2.40, gamma = .49)
+mr_smd(
+  d = smd(group_1 = High.SLS, group_2 = Low.SLS)[1, 2], n_per_group = 13,
+  A = 10000,
+  sampling_cost = 2.40, gamma = 0.49
+)
 #>  term value   
 #>  risk 1801.521
 #>  n_1  13      
@@ -203,7 +253,10 @@ mr_smd(d = smd(group_1 = High.SLS, group_2 = Low.SLS)[1,2], n_per_group = 13, A 
 #> Stopping rule: not met (the sample size per group, 13, is below the criterion, 81.618); collect another observation in each group.
 
 # Here, for this situation, the stopping rule is satisfied:
-mr_smd(d = 1.00, n_per_group = 75, A = 10000, sampling_cost = 2.40, gamma = .49)
+mr_smd(
+  d = 1.00, n_per_group = 75, A = 10000, sampling_cost = 2.40,
+  gamma = 0.49
+)
 #>  term value
 #>  risk 660  
 #>  n_1  75   

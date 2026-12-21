@@ -27,7 +27,7 @@ t quantile rule corrects it at a small cost in sample size."><meta property="og:
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -83,8 +83,8 @@ finite-sample undershoot anticipated by Woodroofe (1977); the
 <span>  true_means <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  alpha_level <span class="op">=</span> <span class="fl">0.05</span>,</span>
 <span>  quantile <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"t"</span>, <span class="st">"normal"</span><span class="op">)</span>,</span>
-<span>  m0 <span class="op">=</span> <span class="fl">10</span>,</span>
-<span>  G <span class="op">=</span> <span class="fl">1000</span>,</span>
+<span>  m0 <span class="op">=</span> <span class="fl">10L</span>,</span>
+<span>  G <span class="op">=</span> <span class="fl">1000L</span>,</span>
 <span>  seed <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -130,7 +130,8 @@ confidence level 1 - 2\(\alpha\). Default <code>0.05</code>.</p></dd>
 
 
 <dt id="arg-g">G<a class="anchor" aria-label="anchor" href="#arg-g"></a></dt>
-<dd><p>Number of Monte Carlo replications. Default <code>1000</code>.</p></dd>
+<dd><p>The number of data sets generated for the run. The default is
+1000.</p></dd>
 
 
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
@@ -151,6 +152,8 @@ state is restored on exit.</p></dd>
   echoes <code>half_width</code>, <code>true_contrast</code> (the population contrast
   implied by <code>c_weights</code> and <code>true_means</code>),
   <code>true_sd</code>, <code>alpha_level</code>, and <code>m0</code>.</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -208,7 +211,7 @@ a list read with <code>attr(x, "simulation")</code>:</p><dl><dt><code>attempted<
 
   <dt><code>width_target_mc_ci</code></dt>
 <dd><p>the exact binomial
-    (Clopper-Pearson) limits for that proportion, at the confidence
+    (Clopper–Pearson) limits for that proportion, at the confidence
     level of the table. They describe the error of the simulation, which
     shrinks as <code>G</code> grows, and nothing else.</p></dd>
 
@@ -254,8 +257,10 @@ so <code>failed</code> is to be reported beside them.</p>
 <span class="r-in"><span><span class="co"># the t-quantile rule stops near the oracle with near-nominal</span></span></span>
 <span class="r-in"><span><span class="co"># coverage. (G kept small here for speed; use G = 2000 or more in</span></span></span>
 <span class="r-in"><span><span class="co"># earnest.)</span></span></span>
-<span class="r-in"><span><span class="fu">ss_seq_c_sensitivity</span><span class="op">(</span>c_weights <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span>, half_width <span class="op">=</span> <span class="fl">2.5</span>,</span></span>
-<span class="r-in"><span>                     true_sd <span class="op">=</span> <span class="fl">15.67</span>, G <span class="op">=</span> <span class="fl">200</span>, seed <span class="op">=</span> <span class="fl">113</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ss_seq_c_sensitivity</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  c_weights <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span>, half_width <span class="op">=</span> <span class="fl">2.5</span>,</span></span>
+<span class="r-in"><span>  true_sd <span class="op">=</span> <span class="fl">15.67</span>, G <span class="op">=</span> <span class="fl">200</span>, seed <span class="op">=</span> <span class="fl">113</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                value  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  n_star              425.180</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  mean_N              428.160</span>

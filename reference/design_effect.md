@@ -40,6 +40,11 @@ effective sample size, the total observation and cluster counts
 cluster size, Kish's design-weighted mean cluster size, and the input
 `icc`.
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
 
 **Definition (Kish, 1965).** For a clustered sample with per-cluster
@@ -130,13 +135,16 @@ design_effect(cluster_sizes = rep(20, 30), icc = 0.10)
 #>  m_bar                  20     
 #>  m_kish                 20     
 #>  icc                    0.100  
-# DEFF = 1 + (20 - 1) * 0.10 = 2.9; DEFT = 1.7; effective N = 600 / 2.9 = 207.
+# DEFF = 1 + (20 - 1) * 0.10 = 2.9; DEFT = 1.7; effective N = 600 / 2.9 =
+# 207.
 
 # 2. Unbalanced design with some empty and some singleton clusters.
 # Suppose K = 25 schools with attendance ranging from 0 (closed)
 # through 1 (single student showed up) to 30 (full class).
-sizes <- c(0, 0, 1, 1, 1, 2, 3, 5, 8, 10, 12, 15, 18, 20, 22,
-           22, 25, 26, 28, 28, 30, 30, 30, 30, 30)
+sizes <- c(
+  0, 0, 1, 1, 1, 2, 3, 5, 8, 10, 12, 15, 18, 20, 22,
+  22, 25, 26, 28, 28, 30, 30, 30, 30, 30
+)
 design_effect(cluster_sizes = sizes, icc = 0.10)
 #>  term                   value  
 #>  design_effect          3.327  
@@ -154,8 +162,10 @@ design_effect(cluster_sizes = sizes, icc = 0.10)
 
 # 3. From a cluster-id vector: tabulate, then call design_effect().
 cluster_id <- rep(1:8, times = c(20, 15, 22, 1, 0, 30, 18, 25))
-design_effect(cluster_sizes = as.numeric(table(factor(cluster_id, levels = 1:8))),
-     icc = 0.15)
+design_effect(
+  cluster_sizes = as.numeric(table(factor(cluster_id, levels = 1:8))),
+  icc = 0.15
+)
 #>  term                   value 
 #>  design_effect          4.238 
 #>  deft                   2.059 

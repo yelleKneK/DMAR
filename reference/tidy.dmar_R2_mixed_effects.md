@@ -39,7 +39,8 @@ Ken Kelley <kkelley@nd.edu>
 
 ``` r
 fit <- lme4::lmer(Reaction ~ Days + (Days | Subject),
-                  data = lme4::sleepstudy)
+  data = lme4::sleepstudy
+)
 res <- R2_mixed_effects(fit)
 generics::tidy(res)
 #>             term  estimate

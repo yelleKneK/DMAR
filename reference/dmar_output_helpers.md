@@ -101,7 +101,8 @@ results_sentence(x, label = NULL, digits = 2, term = NULL, conf_level = NULL)
   for a table that records none (one assembled by hand, say). The
   default `NULL` reads the level the table records and refuses a table
   that records none, rather than assuming one; a value that differs from
-  the level the table records is refused.
+  the level the table records is refused. A numeric level must be
+  greater than 0 and less than 1.
 
 ## Value
 
@@ -258,6 +259,15 @@ is. The line beneath a printed table states the same split, for example
 such an interval carry it in `alpha_lower` and `alpha_upper` columns
 (see
 [`dmar_tidiers`](https://yelleknek.github.io/DMAR/reference/dmar_tidiers.md)).
+
+With
+[`nnt_from_smd`](https://yelleknek.github.io/DMAR/reference/nnt_from_smd.md)
+or a two-group
+[`responder_analysis`](https://yelleknek.github.io/DMAR/reference/responder_analysis.md),
+select `term = "nnt"` to report the signed number needed to treat. A
+source interval spanning zero gives two unbounded pieces. The sentence
+states both pieces with their finite ends included. For a responder
+threshold sweep, select the NNT row for one threshold from `tidy()`.
 
 A confidence set that is not an interval is written as what it is. The
 Fieller set of

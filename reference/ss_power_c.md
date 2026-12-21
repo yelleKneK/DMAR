@@ -63,6 +63,11 @@ result carries the `dmar_ss_power` class, so
 [`glance`](https://generics.r-lib.org/reference/glance.html) summarize
 it in broom convention.
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
 
 Under the alternative hypothesis the contrast *t*-statistic follows a
@@ -141,16 +146,20 @@ Ken Kelley <kkelley@nd.edu>
 ``` r
 # Power for the contrast (Group 1 + Group 2) / 2 vs (Group 3 + Group 4) / 2
 # with population contrast = 0.5, within-group sigma = 1, desired power = .80
-ss_power_c(true_contrast = 0.5, c_weights = c(0.5, 0.5, -0.5, -0.5), true_sd = 1,
-           desired_power = 0.80)
+ss_power_c(
+  true_contrast = 0.5, c_weights = c(0.5, 0.5, -0.5, -0.5), true_sd = 1,
+  desired_power = 0.80
+)
 #>  term                  value
 #>  necessary_n_per_group 32   
 #>  actual_power          0.801
 #>  noncentral_t_parm     2.828
 
 # Realized power for n = 30 per group
-ss_power_c(true_contrast = 0.5, c_weights = c(0.5, 0.5, -0.5, -0.5), true_sd = 1,
-           specified_n_per_group = 30)
+ss_power_c(
+  true_contrast = 0.5, c_weights = c(0.5, 0.5, -0.5, -0.5), true_sd = 1,
+  specified_n_per_group = 30
+)
 #>  term                  value
 #>  specified_n_per_group 30   
 #>  actual_power          0.775

@@ -23,7 +23,8 @@ fraction_missing_information(
   ci_method = c("none", "percentile"),
   conf_level = 0.95,
   B = 1000L,
-  seed = NULL
+  seed = NULL,
+  progress = NULL
 )
 ```
 
@@ -59,8 +60,9 @@ fraction_missing_information(
 
 - conf_level:
 
-  Confidence level of the percentile interval (default `0.95`); used
-  when `ci_method = "percentile"`.
+  Nominal confidence level of the percentile interval (default `0.95`);
+  used when `ci_method = "percentile"`. A numeric level must be greater
+  than 0 and less than 1.
 
 - B:
 
@@ -72,6 +74,8 @@ fraction_missing_information(
   not meet); a smaller `B` is refused before anything is computed (class
   `dmar_count_invalid`). See *Details* and
   [`dmar_bootstrap`](https://yelleknek.github.io/DMAR/reference/dmar_bootstrap.md).
+  Supplying a count for a method that draws no bootstrap samples gives a
+  `dmar_argument_invalid` error.
 
 - seed:
 
@@ -79,19 +83,35 @@ fraction_missing_information(
   current state of the random number generator; a supplied seed is set
   internally and the prior state restored on exit.
 
+- progress:
+
+  Optional function called as `progress(done, total)` after each
+  attempted bootstrap replication, including a failed one. Both counts
+  are integers and `total` is `B`. Returning exactly `FALSE` stops with
+  a `dmar_bootstrap_cancelled` error carrying `done` and `total`. Any
+  other return value continues the bootstrap. An error in the callback
+  stops the call with a `dmar_progress_error` carrying both counts and
+  the original condition as `parent`. The callback runs with the random
+  seed preserved. With the default `NULL`, or when no bootstrap runs,
+  nothing is called.
+
 ## Value
 
-A `data.frame` (class `dmar_fmi`, `dmar_tbl`) with one row per free
-parameter and per defined (`:=`) parameter, in the order of the lavaan
-parameter table, and the same columns for every call: `term` (lavaan's
-`lhs op rhs`, or the name of a defined parameter); `op` (the lavaan
-operator, for filtering); `group` (the group label; `NA` for a single
-group fit and for defined parameters); `fmi`; `fmi_ci_lower` and
-`fmi_ci_upper` (the percentile limits; `NA` when `ci_method = "none"`);
-`width_inflation`; `N`; `N_effective`; `N_target`; `estimate` (the
-parameter estimate of `fit`); and `se_observed` and `se_complete`
-(\\\mathrm{SE}\_O\\ and \\\mathrm{SE}\_C\\, normal theory standard
-errors under `information`). The attributes record `information` and
+A `data.frame` (class `dmar_fmi`,
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with one row per free parameter and per defined (`:=`) parameter, in the
+order of the lavaan parameter table, and the same columns for every
+call: `term` (lavaan's `lhs op rhs`, or the name of a defined
+parameter); `op` (the lavaan operator, for filtering); `group` (the
+group label; `NA` for a single group fit and for defined parameters);
+`fmi`; `fmi_ci_lower` and `fmi_ci_upper` (the percentile limits; `NA`
+when `ci_method = "none"`); `width_inflation`; `N`; `N_effective`;
+`N_target`; `estimate` (the parameter estimate of `fit`); and
+`se_observed` and `se_complete` (\\\mathrm{SE}\_O\\ and
+\\\mathrm{SE}\_C\\, normal theory standard errors under `information`).
+The columns `ci_method`, `conf_level`, and `result_id` give the interval
+method, its requested level (`NA` for point estimates), and the
+originating result. The attributes record `information` and
 `information_description`; `source_estimator`, `source_se`, and
 `source_missing`, the settings of `fit`; `basis`; `N_used` (per group);
 `N_excluded`; `n_patterns` (per group); `fmi_max`; `ci_method`; and,
@@ -292,8 +312,14 @@ from the estimates moved it; the FMIs were then within \\3 \times
 10^{-5}\\ of the maximum's, which passes, or in another such data set
 \\6 \times 10^{-4}\\ off, which the warning reports without naming units
 as the cause. The check is not made for a model with an inequality
-constraint or a parameter at a bound, where the gradient need not be
-zero at the maximum.
+constraint. A binding inequality or parameter bound puts the fitted
+value on a nonregular boundary. The regular information-ratio
+calculation refuses this fit with class `dmar_fmi_active_bound`. To
+obtain FMI conditional on fixing the constrained quantity, refit the
+equality model. A defined quantity fixed by an equality constraint has
+zero first-order sampling variance and undefined FMI. Its row and
+interval limits carry `NA`, and the `fixed_by_constraint` attribute
+names the affected rows. Other parameters retain their inference.
 
 The refits stay in the variables' own metric for a model with composites
 (`<~`) or product terms, which lavaan does not rescale either, and for
@@ -541,6 +567,27 @@ the fit indices built on the unrestricted model's likelihood do. These
 stops are errors of classes `dmar_fmi_never_together` and
 `dmar_fmi_saturated_singular`, so that a caller can catch them.
 
+## Coverage When Bootstrap Resamples Fail
+
+Percentile limits use the empirical distribution of the retained
+estimates. A bootstrap standard error uses their spread, and a BCa
+interval adjusts the percentile positions. Each calculation uses only
+the methods offered for the statistic. When all resamples yield an
+estimate, all contribute. When a failed fit or undefined estimate is
+dropped, the calculation describes the resampling distribution
+conditional on obtaining a usable estimate. If failures occur
+preferentially for small or large estimates, increasing the number
+requested can reduce Monte Carlo error while leaving that selection in
+place. The nominal confidence level alone gives no coverage guarantee
+for the unconditional target in this case.
+
+For a method that drops failed resamples, more than half of the
+requested replications lost for an estimate withholds its interval. At
+exactly half, this rule permits an interval. Other requirements of the
+selected method can still withhold or change it, as described on its
+help page. Inspect the returned counts and warnings along with the
+limits.
+
 ## References
 
 Chen, L., & Savalei, V. (2021). Three sample estimates of fraction of
@@ -588,7 +635,9 @@ Other missing data:
 [`df_barnard_rubin()`](https://yelleknek.github.io/DMAR/reference/df_barnard_rubin.md),
 [`df_missing()`](https://yelleknek.github.io/DMAR/reference/df_missing.md),
 [`missing_coverage()`](https://yelleknek.github.io/DMAR/reference/missing_coverage.md),
-[`missing_patterns()`](https://yelleknek.github.io/DMAR/reference/missing_patterns.md)
+[`missing_patterns()`](https://yelleknek.github.io/DMAR/reference/missing_patterns.md),
+[`mlmr()`](https://yelleknek.github.io/DMAR/reference/mlmr.md),
+[`mlmr_mv()`](https://yelleknek.github.io/DMAR/reference/mlmr_mv.md)
 
 ## Author
 
@@ -600,16 +649,20 @@ Ken Kelley <kkelley@nd.edu>
 # The six spatial tests of the Holzinger and Swineford data. The revised
 # paper form board (t25) and the flags test (t26) were given only at
 # Grant-White, so both are missing for the 156 Pasteur pupils.
-spatial <- c("t1_visual_perception", "t2_cubes", "t3_paper_form_board",
-             "t4_lozenges", "t25_paper_form_board_r", "t26_flags")
+spatial <- c(
+  "t1_visual_perception", "t2_cubes", "t3_paper_form_board",
+  "t4_lozenges", "t25_paper_form_board_r", "t26_flags"
+)
 missing_patterns(holzinger_swineford, items = spatial)
 #>  pattern missing_items                     n   proportion n_observed n_missing
 #>  111100  t25_paper_form_board_r, t26_flags 156 0.518      4          2        
 #>  111111                                    145 0.482      6          0        
 
-fit <- fa_confirmatory(data = holzinger_swineford,
-             factors = list(spatial = spatial),
-             missing = "fiml", output = "fit")
+fit <- fa_confirmatory(
+  data = holzinger_swineford,
+  factors = list(spatial = spatial),
+  missing = "fiml", output = "fit"
+)
 fmi <- fraction_missing_information(fit)
 fmi
 #>  term                                             fmi   width_inflation N  
@@ -636,30 +689,30 @@ fmi
 #>  omega_spatial                                    0.244 1.150           301
 #>  ave_spatial                                      0.221 1.133           301
 #>  H_spatial                                        0.216 1.130           301
-#>  N_effective N_target estimate se_observed se_complete
-#>  267.136     339.157  4.827    0.430       0.405      
-#>  282.009     321.270  2.174    0.302       0.292      
-#>  278.550     325.259  1.475    0.179       0.172      
-#>  267.508     338.685  5.859    0.563       0.530      
-#>  147.001     616.331  1.764    0.267       0.186      
-#>  148.635     609.555  5.313    0.707       0.497      
-#>  236.584     382.955  25.601   3.162       2.803      
-#>  283.633     319.431  17.383   1.556       1.510      
-#>  264.957     341.947  5.809    0.542       0.509      
-#>  239.901     377.660  47.259   5.296       4.728      
-#>  145.518     622.612  6.435    0.848       0.589      
-#>  147.213     615.442  41.656   5.913       4.136      
-#>  301         301      29.615   0.403       0.403      
-#>  301         301      24.352   0.271       0.271      
-#>  301         301      14.229   0.163       0.163      
-#>  301         301      18.003   0.521       0.521      
-#>  167.451     541.060  15.747   0.239       0.178      
-#>  171.448     528.447  36.602   0.643       0.485      
-#>  245.688     368.764  21.412   1.291       1.166      
-#>  196.282     461.586  144.144  7.733       6.244      
-#>  227.492     398.261  0.761    0.026       0.022      
-#>  234.386     386.546  0.352    0.029       0.026      
-#>  235.888     384.085  0.775    0.023       0.020      
+#>  N_effective N_target estimate se_observed se_complete conf_level ci_method
+#>  267.136     339.157  4.827    0.430       0.405       <NA>       none     
+#>  282.009     321.270  2.174    0.302       0.292       <NA>       none     
+#>  278.550     325.259  1.475    0.179       0.172       <NA>       none     
+#>  267.508     338.685  5.859    0.563       0.530       <NA>       none     
+#>  147.001     616.331  1.764    0.267       0.186       <NA>       none     
+#>  148.635     609.555  5.313    0.707       0.497       <NA>       none     
+#>  236.584     382.955  25.601   3.162       2.803       <NA>       none     
+#>  283.633     319.431  17.383   1.556       1.510       <NA>       none     
+#>  264.957     341.947  5.809    0.542       0.509       <NA>       none     
+#>  239.901     377.660  47.259   5.296       4.728       <NA>       none     
+#>  145.518     622.612  6.435    0.848       0.589       <NA>       none     
+#>  147.213     615.442  41.656   5.913       4.136       <NA>       none     
+#>  301         301      29.615   0.403       0.403       <NA>       none     
+#>  301         301      24.352   0.271       0.271       <NA>       none     
+#>  301         301      14.229   0.163       0.163       <NA>       none     
+#>  301         301      18.003   0.521       0.521       <NA>       none     
+#>  167.451     541.060  15.747   0.239       0.178       <NA>       none     
+#>  171.448     528.447  36.602   0.643       0.485       <NA>       none     
+#>  245.688     368.764  21.412   1.291       1.166       <NA>       none     
+#>  196.282     461.586  144.144  7.733       6.244       <NA>       none     
+#>  227.492     398.261  0.761    0.026       0.022       <NA>       none     
+#>  234.386     386.546  0.352    0.029       0.026       <NA>       none     
+#>  235.888     384.085  0.775    0.023       0.020       <NA>       none     
 #> 
 #> FMI under the unstructured information (the third estimator of Chen & Savalei, 2021), from 301 cases.
 #> The sample FMI is imprecise unless N is several hundred (Chen & Savalei, 2021); ci_method = "percentile" gives an interval.
@@ -670,10 +723,12 @@ fmi
 # less, about a quarter of its information: its interval is 1.15 times
 # as wide as complete data would give, and the same precision with the
 # same missing values would take about 398 cases.
-fmi[fmi$term == "omega_spatial",
-    c("term", "fmi", "N_effective", "N_target", "width_inflation")]
-#>  term          fmi   N_effective N_target width_inflation
-#>  omega_spatial 0.244 227.492     398.261  1.150          
+as.data.frame(fmi)[
+  fmi$term == "omega_spatial",
+  c("term", "fmi", "N_effective", "N_target", "width_inflation")
+]
+#>             term       fmi N_effective N_target width_inflation
+#> 21 omega_spatial 0.2442136    227.4917 398.2607        1.150272
 
 # The Hessian estimator, lavaan's default, for comparison.
 fraction_missing_information(fit, information = "hessian")$fmi

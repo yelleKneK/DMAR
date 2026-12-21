@@ -15,7 +15,7 @@ cv_bryant_paulson(
   alpha_level,
   df,
   n_groups,
-  n_covariates = 1,
+  n_covariates = 1L,
   procedure = c("tukey", "duncan"),
   verbose = TRUE
 )
@@ -61,12 +61,15 @@ cv_bryant_paulson(
 
 - verbose:
 
-  Provides extra information (the tail areas) about the critical value.
+  Logical. The default, `TRUE`, returns and prints the tail
+  probabilities alongside the values. Use `FALSE` to omit those
+  probabilities from the returned table.
 
 ## Value
 
 Returns the critical value in a output style (a `data.frame` with class
-`dmar_tbl` and one row per critical value, following the format used by
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md) and
+one row per critical value, following the format used by
 [`cv_tukey_hsd`](https://yelleknek.github.io/DMAR/reference/cv_tukey_hsd.md)
 and [`cv_t`](https://yelleknek.github.io/DMAR/reference/cv_t.md)). The
 `value` is on the *studentized-range scale* (the scale on which Bryant
@@ -78,7 +81,14 @@ value are also returned; for `procedure = "duncan"` the tail areas are
 `NA` because the significant range is a stepwise quantity rather than a
 single quantile.
 
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
+
 ## Details
+
+Studentized-range quantiles obtained by numerical integration require
+both tail areas to exceed `1e-13`, the mass truncated by the quadrature.
+The ordinary two-group range has a closed form and needs no such cutoff.
 
 The Bryant–Paulson procedure is the analysis-of-covariance
 generalization of Tukey's method
@@ -126,7 +136,7 @@ Bryant and Bruvold (1980, Section 4). With variable protection levels
 q\_{\alpha;p,2,\nu}, \qquad r\_{\alpha;p,k,\nu} = \max\\\\
 r\_{\alpha;p,k-1,\nu},\\ q\_{\alpha_k;p,k,\nu} \\\\, \quad k \> 2.\$\$
 These are the values in Bryant and Bruvold's Table 2, reproduced by this
-function to the tabled two-decimal precision (see the package tests).
+function to the tabled two-decimal precision.
 
 ## References
 
@@ -178,37 +188,47 @@ Ken Kelley <kkelley@nd.edu>
 # and Bruvold (1980): 6 panels, 1 random covariate, 14 error df,
 # alpha_level = .05. The single-step value is the multiplier for simultaneous
 # confidence intervals on the pairwise differences of adjusted means. With a
-# covariate present there is no closed form for it: the Bryant-Paulson
+# covariate present there is no closed form for it: the Bryant--Paulson
 # distribution function is integrated numerically and then inverted. The
 # value is 4.83, the entry in Table 1 of Bryant and Paulson (1976) and the
 # multiplier behind the simultaneous intervals of the 1980 worked example.
-cv_bryant_paulson(alpha_level = .05, df = 14, n_groups = 6, n_covariates = 1)
+cv_bryant_paulson(
+  alpha_level = 0.05, df = 14, n_groups = 6, n_covariates =
+    1
+)
 #>  term     value area_less area_greater
 #>  upper_cv 4.830 0.950     0.050       
 
 # With no covariates the reference distribution is the ordinary studentized
 # range, which base R supplies directly. The critical value is then sqrt(2)
 # times the Tukey HSD critical value.
-cv_bryant_paulson(alpha_level = .05, df = 14, n_groups = 6, n_covariates = 0)$value
+cv_bryant_paulson(
+  alpha_level = 0.05, df = 14, n_groups = 6, n_covariates =
+    0
+)$value
 #> [1] 4.638538
-sqrt(2) * cv_tukey_hsd(alpha_level = .05, df = 14, n_groups = 6)$value
+sqrt(2)*cv_tukey_hsd(alpha_level = 0.05, df = 14, n_groups = 6)$value
 #> [1] 4.638538
 
 # The stepwise Duncan multiple-range significant range comes from
 # procedure = "duncan". With n_covariates = 0 it reduces to Duncan's (1955)
 # own significant studentized range, 3.37 for a stretch of 6 groups on 14
 # error degrees of freedom.
-cv_bryant_paulson(alpha_level = .05, df = 14, n_groups = 6, n_covariates = 0,
-                  procedure = "duncan")
+cv_bryant_paulson(
+  alpha_level = 0.05, df = 14, n_groups = 6, n_covariates = 0,
+  procedure = "duncan"
+)
 #>  term     value area_less area_greater
 #>  upper_cv 3.371 <NA>      <NA>        
 # One random covariate raises that range to 3.50, the entry in Table 2 of
 # Bryant and Bruvold (1980). Being stepwise, the value is a running maximum
-# of Bryant-Paulson quantiles, one inverted for every stretch from 2 to 6
-# groups at that stretch's own protection level; the package tests check
-# the full sequence against the paper's Section 4 example.
-cv_bryant_paulson(alpha_level = .05, df = 14, n_groups = 6, n_covariates = 1,
-                  procedure = "duncan")
+# of Bryant--Paulson quantiles, one inverted for every stretch from 2 to 6
+# groups at that stretch's own protection level, as in the paper's
+# Section 4 example.
+cv_bryant_paulson(
+  alpha_level = 0.05, df = 14, n_groups = 6, n_covariates = 1,
+  procedure = "duncan"
+)
 #>  term     value area_less area_greater
 #>  upper_cv 3.496 <NA>      <NA>        
 ```

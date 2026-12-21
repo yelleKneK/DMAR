@@ -66,8 +66,13 @@ cohen_f(
 
 ## Value
 
-A one-row `data.frame` (printed through `dmar_tbl`) with columns `term`
-and `value`; `term` is `"cohen_f"` and `value` is *f* at full precision.
+A one-row `data.frame` (printed through
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with columns `term` and `value`; `term` is `"cohen_f"` and `value` is
+*f* at full precision.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -139,6 +144,25 @@ size calculation 3. Comparison of several means using one-way ANOVA.
 [`ss_power_one_way_anova`](https://yelleknek.github.io/DMAR/reference/ss_power_one_way_anova.md),
 [`ss_power_R2`](https://yelleknek.github.io/DMAR/reference/ss_power_R2.md)
 
+Other effect size estimates:
+[`cles()`](https://yelleknek.github.io/DMAR/reference/cles.md),
+[`cliff_delta()`](https://yelleknek.github.io/DMAR/reference/cliff_delta.md),
+[`cohen_h()`](https://yelleknek.github.io/DMAR/reference/cohen_h.md),
+[`correction_for_attenuation()`](https://yelleknek.github.io/DMAR/reference/correction_for_attenuation.md),
+[`eta_squared()`](https://yelleknek.github.io/DMAR/reference/eta_squared.md),
+[`eta_squared_generalized()`](https://yelleknek.github.io/DMAR/reference/eta_squared_generalized.md),
+[`expected_partial_r()`](https://yelleknek.github.io/DMAR/reference/expected_partial_r.md),
+[`expected_r()`](https://yelleknek.github.io/DMAR/reference/expected_r.md),
+[`expected_smd()`](https://yelleknek.github.io/DMAR/reference/expected_smd.md),
+[`nnt_from_smd()`](https://yelleknek.github.io/DMAR/reference/nnt_from_smd.md),
+[`omega_squared()`](https://yelleknek.github.io/DMAR/reference/omega_squared.md),
+[`probability_of_superiority_paired()`](https://yelleknek.github.io/DMAR/reference/probability_of_superiority_paired.md),
+[`proportion_of_superiority()`](https://yelleknek.github.io/DMAR/reference/proportion_of_superiority.md),
+[`responder_analysis()`](https://yelleknek.github.io/DMAR/reference/responder_analysis.md),
+[`smd_trimmed()`](https://yelleknek.github.io/DMAR/reference/smd_trimmed.md),
+[`unbiased_R2()`](https://yelleknek.github.io/DMAR/reference/unbiased_R2.md),
+[`vargha_delaney_A()`](https://yelleknek.github.io/DMAR/reference/vargha_delaney_A.md)
+
 ## Author
 
 Ken Kelley <kkelley@nd.edu>
@@ -154,7 +178,7 @@ f_kim <- cohen_f(means = c(18.4, 22.2, 25.1, 32.1), var_within = 8.6^2)
 f_kim
 #>  term    value
 #>  cohen_f 0.583
-ss_power_one_way_anova(a = 4, true_f = f_kim$value, desired_power = .80)
+ss_power_one_way_anova(a = 4, true_f = f_kim$value, desired_power = 0.80)
 #>  term              value 
 #>  necessary_N       40    
 #>  n_per_group       10    
@@ -165,7 +189,7 @@ ss_power_one_way_anova(a = 4, true_f = f_kim$value, desired_power = .80)
 # Cohen (1988, p. 277) places seven population means over half a
 # within-population standard deviation, one at each end and five at the
 # midpoint, and gives f as .13 (.267 times .5, his Equation 8.2.8).
-cohen_f(means = c(-.25, 0, 0, 0, 0, 0, .25), var_within = 1)
+cohen_f(means = c(-0.25, 0, 0, 0, 0, 0, 0.25), var_within = 1)
 #>  term    value
 #>  cohen_f 0.134
 
@@ -173,21 +197,23 @@ cohen_f(means = c(-.25, 0, 0, 0, 0, 0, .25), var_within = 1)
 # with unequal groups: the group means, the pooled within-group mean
 # square, and the group sizes of the three arms of drinks_trial.
 fit <- stats::lm(log_drinks ~ treatment, data = drinks_trial)
-cohen_f(means = tapply(drinks_trial$log_drinks, drinks_trial$treatment, mean),
-        var_within = sum(stats::residuals(fit)^2) / stats::df.residual(fit),
-        n_per_group = as.vector(table(drinks_trial$treatment)))
+cohen_f(
+  means = tapply(drinks_trial$log_drinks, drinks_trial$treatment, mean),
+  var_within = sum(stats::residuals(fit)^2)/stats::df.residual(fit),
+  n_per_group = as.vector(table(drinks_trial$treatment))
+)
 #>  term    value
 #>  cohen_f 0.311
 
 # The sample eta squared of the same fit gives a larger plug-in value,
 # by the factor sqrt(N / (N - k)) = sqrt(88 / 85) (see Details).
 ss <- stats::anova(fit)[["Sum Sq"]]
-cohen_f(eta_squared = ss[1] / sum(ss))
+cohen_f(eta_squared = ss[1]/sum(ss))
 #>  term    value
 #>  cohen_f 0.317
 
 # From eta squared, and from the two standard deviations:
-cohen_f(eta_squared = .10)
+cohen_f(eta_squared = 0.10)
 #>  term    value
 #>  cohen_f 0.333
 cohen_f(sd_means = 4, sd_within = 8)

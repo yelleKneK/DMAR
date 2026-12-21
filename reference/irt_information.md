@@ -75,8 +75,9 @@ irt_information(
 
 ## Value
 
-A `data.frame` (class `dmar_tbl`) with one row per value of
-`trait_value` and columns:
+A `data.frame` (class
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with one row per value of `trait_value` and columns:
 
 - `trait_value`:
 
@@ -124,6 +125,9 @@ The result carries these attributes:
   value, not the result of an optimization, so a finer `trait_value`
   locates the peak more sharply.
 
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
+
 ## Details
 
 For item *i* with discrimination \\a_i\\ (`discrimination`) and ordered
@@ -158,7 +162,7 @@ For a dichotomous item the model reduces to the two parameter normal
 ogive, whose information has the closed form \$\$I_i(\theta) =
 \frac{a_i^2 \phi\[a_i(\theta - b_i)\]^2}{ \Phi\[a_i(\theta - b_i)\]
 \\1 - \Phi\[a_i(\theta - b_i)\]\\},\$\$ which the general expression
-above reproduces; that identity is one of the tests of this function.
+above reproduces.
 
 The category probabilities underflow to zero for \\\theta\\ far from
 every boundary, where the ratio \\(P')^2 / P\\ would be \\0/0\\. A
@@ -218,23 +222,30 @@ Other multivariate and latent variable methods:
 [`common_method_marker()`](https://yelleknek.github.io/DMAR/reference/common_method_marker.md),
 [`common_method_single_factor()`](https://yelleknek.github.io/DMAR/reference/common_method_single_factor.md),
 [`compare_sem()`](https://yelleknek.github.io/DMAR/reference/compare_sem.md),
+[`cov_sem()`](https://yelleknek.github.io/DMAR/reference/cov_sem.md),
 [`dmacs()`](https://yelleknek.github.io/DMAR/reference/dmacs.md),
 [`ecvi()`](https://yelleknek.github.io/DMAR/reference/ecvi.md),
 [`equivalence_rmsea()`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md),
 [`fa_bifactor()`](https://yelleknek.github.io/DMAR/reference/fa_bifactor.md),
+[`fa_compare_loadings()`](https://yelleknek.github.io/DMAR/reference/fa_compare_loadings.md),
 [`fa_confirmatory()`](https://yelleknek.github.io/DMAR/reference/fa_confirmatory.md),
+[`fa_exploratory()`](https://yelleknek.github.io/DMAR/reference/fa_exploratory.md),
 [`fa_second_order()`](https://yelleknek.github.io/DMAR/reference/fa_second_order.md),
 [`factor_congruence()`](https://yelleknek.github.io/DMAR/reference/factor_congruence.md),
+[`factor_count()`](https://yelleknek.github.io/DMAR/reference/factor_count.md),
 [`factor_scores()`](https://yelleknek.github.io/DMAR/reference/factor_scores.md),
 [`htmt()`](https://yelleknek.github.io/DMAR/reference/htmt.md),
 [`irt_grm()`](https://yelleknek.github.io/DMAR/reference/irt_grm.md),
 [`measurement_alignment()`](https://yelleknek.github.io/DMAR/reference/measurement_alignment.md),
 [`measurement_invariance()`](https://yelleknek.github.io/DMAR/reference/measurement_invariance.md),
+[`parallel_analysis()`](https://yelleknek.github.io/DMAR/reference/parallel_analysis.md),
 [`procrustes_phi()`](https://yelleknek.github.io/DMAR/reference/procrustes_phi.md),
 [`sem_exact_fit_bootstrap()`](https://yelleknek.github.io/DMAR/reference/sem_exact_fit_bootstrap.md),
+[`sem_fiml_information()`](https://yelleknek.github.io/DMAR/reference/sem_fiml_information.md),
 [`sem_fit_measures()`](https://yelleknek.github.io/DMAR/reference/sem_fit_measures.md),
 [`sem_information_criteria()`](https://yelleknek.github.io/DMAR/reference/sem_information_criteria.md),
 [`sem_residual_fit()`](https://yelleknek.github.io/DMAR/reference/sem_residual_fit.md),
+[`sem_sam()`](https://yelleknek.github.io/DMAR/reference/sem_sam.md),
 [`simple_structure()`](https://yelleknek.github.io/DMAR/reference/simple_structure.md)
 
 ## Author
@@ -275,10 +286,12 @@ head(attr(info, "item_information"))
 #> -3.5 0.048230063 0.007753454 3.295750e-05
 
 # A dichotomous item matches the two parameter normal ogive closed form.
-one <- irt_information(discrimination = 1.5, threshold = 0.25,
-                       trait_value = c(-1, 0, 1))
-z <- 1.5 * (c(-1, 0, 1) - 0.25)
-1.5^2 * dnorm(z)^2 / (pnorm(z) * (1 - pnorm(z)))
+one <- irt_information(
+  discrimination = 1.5, threshold = 0.25,
+  trait_value = c(-1, 0, 1)
+)
+z <- 1.5*(c(-1, 0, 1) - 0.25)
+(1.5^2)*(dnorm(z)^2)/(pnorm(z)*(1 - pnorm(z)))
 #> [1] 0.3612187 1.3607816 0.8913543
 one$test_information
 #> [1] 0.3612187 1.3607816 0.8913543

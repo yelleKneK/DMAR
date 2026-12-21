@@ -93,8 +93,28 @@ Confidence level: 95%
 
 ``` r
 
-options(dmar.digits = 3)  # back to the default
+options(dmar.digits = 3) # back to the default
 ```
+
+## Preparing a Table for a Manuscript
+
+Keep the fitted result for reporting. Make a separate data frame when
+you want to round a column, add a label, or rearrange the table for
+export.
+
+``` r
+
+display <- as.data.frame(x)[c("term", "value")]
+display$value <- round(display$value, 2)
+display
+#>       term value
+#> 1 ci_lower   0.1
+#> 2      smd   0.5
+#> 3 ci_upper   0.9
+```
+
+The upper limit in `x` still has its full precision. If the data or the
+confidence level change, rerun the analysis to obtain the new limits.
 
 ## Getting a Single Number Out
 
@@ -195,8 +215,9 @@ the end of the study.
 
 ``` r
 
-ci_eta_squared(aov(iq_gain ~ treatment * factor(grade), data = pygmalion),
-               estimand = "partial")
+ci_eta_squared(aov(iq_gain ~ treatment*factor(grade), data = pygmalion),
+  estimand = "partial"
+)
 #> Warning: The observed F_value is below the alpha_lower critical value of the
 #> central F-distribution, so the lower confidence limit on partial eta squared is
 #> 0.
@@ -204,9 +225,11 @@ ci_eta_squared(aov(iq_gain ~ treatment * factor(grade), data = pygmalion),
 
 | effect | eta_squared_partial | eta_squared_partial_ci_lower | eta_squared_partial_ci_upper | F_value | df_effect | df_error | N |
 |:---|:---|:---|:---|:---|:---|:---|:---|
-| treatment | 0.014 | 0.000 | 0.050 | 4.273 | 1 | 298 | 310 |
-| factor(grade) | 0.125 | 0.051 | 0.181 | 8.486 | 5 | 298 | 310 |
+| treatment | 0.018 | 0.000 | 0.057 | 5.582 | 1 | 298 | 310 |
+| factor(grade) | 0.112 | 0.042 | 0.166 | 7.487 | 5 | 298 | 310 |
 | treatment:factor(grade) | 0.030 | 0.000 | 0.061 | 1.861 | 5 | 298 | 310 |
+
+Sum of squares: Type III
 
 Confidence level: 95%
 
@@ -223,13 +246,13 @@ have to configure any of that.
 
 The warning printed with the table accounts for the lower limits of
 exactly 0: when an effect’s *F* statistic is below the critical value
-that sets the lower limit, that limit is 0. The rows come from R’s
-sequential (Type I) sums of squares, each term adjusted only for the
-terms before it in the formula. Because the cells hold unequal numbers
-of pupils, Type II or III sums of squares would give different rows for
-the earlier terms;
-[`?ci_eta_squared`](https://yelleknek.github.io/DMAR/reference/ci_eta_squared.md)
-describes how to supply those *F* statistics instead.
+that sets the lower limit, that limit is 0. The rows use Type III sums
+of squares, the default, as the line below the table says: each main
+effect compares means averaged equally over the levels of the other
+factor. Because the cells hold unequal numbers of pupils, sequential
+(Type I) or Type II sums of squares would give different rows for the
+main effects; `ss_type = 1` or `ss_type = 2` asks for them
+([`?ci_eta_squared`](https://yelleknek.github.io/DMAR/reference/ci_eta_squared.md)).
 
 ## p-Values and Information Criteria
 

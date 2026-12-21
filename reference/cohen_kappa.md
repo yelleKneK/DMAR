@@ -87,7 +87,8 @@ cohen_kappa(
 
 - conf_level:
 
-  Confidence level for the interval (default `0.95`).
+  Nominal confidence level for the interval (default `0.95`). A numeric
+  level must be greater than 0 and less than 1.
 
 - ci_method:
 
@@ -99,15 +100,17 @@ cohen_kappa(
 - B:
 
   Number of bootstrap replications when `ci_method` is `"percentile"` or
-  `"bca"`, a single whole number (ignored for `"wald"`). Default
-  `10000`, because kappa is cheap to recompute on a resample. The fewest
-  accepted at the default `conf_level` is 400 for the percentile
-  interval (200 at 0.90, 2000 at 0.99) and 2000 for the BCa interval
-  (1000 at 0.90, 10000 at 0.99), whose adjustment moves the working
-  quantiles into the tails; a smaller or fractional `B` is refused
-  before anything is computed (class `dmar_count_invalid`). See
-  *Bootstrap replications* under *Details* and
+  `"bca"`, a single whole number. Default `10000`, because kappa is
+  cheap to recompute on a resample. The fewest accepted at the default
+  `conf_level` is 400 for the percentile interval (200 at 0.90, 2000 at
+  0.99) and 2000 for the BCa interval (1000 at 0.90, 10000 at 0.99),
+  whose adjustment moves the working quantiles into the tails; a smaller
+  or fractional `B` is refused before anything is computed (class
+  `dmar_count_invalid`). See *Bootstrap replications* under *Details*
+  and
   [`dmar_bootstrap`](https://yelleknek.github.io/DMAR/reference/dmar_bootstrap.md).
+  Supplying a count for a method that draws no bootstrap samples gives a
+  `dmar_argument_invalid` error.
 
 - seed:
 
@@ -117,13 +120,14 @@ cohen_kappa(
 
 ## Value
 
-A one-row `data.frame` (class `dmar_tbl`) with columns `weights` (the
-form used), `kappa`, `se` (asymptotic standard error), `ci_lower`,
-`ci_upper`, `z_value`, `p_value` (Wald test of \\H_0\\: \kappa = 0\\),
-`N` (number of paired ratings), and `n_categories` (\\k\\). With a
-bootstrap interval the result carries the attributes `B`, `B_used`,
-`n_dropped`, `B_required`, and `bootstrap_status` (see *Bootstrap
-replications* under Details), which
+A one-row `data.frame` (class
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with columns `weights` (the form used), `kappa`, `se` (asymptotic
+standard error), `ci_lower`, `ci_upper`, `z_value`, `p_value` (Wald test
+of \\H_0\\: \kappa = 0\\), `N` (number of paired ratings), and
+`n_categories` (\\k\\). With a bootstrap interval the result carries the
+attributes `B`, `B_used`, `n_dropped`, `B_required`, and
+`bootstrap_status` (see *Bootstrap replications* under Details), which
 [`dmar_metadata`](https://yelleknek.github.io/DMAR/reference/dmar_metadata.md)
 reads.
 
@@ -137,6 +141,9 @@ the computation), and, when `weight_scaling = "disagreement"`, the
 supplied `disagreement_weight`. Retrieve it with
 `attr(result, "cells")`.
 
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
+
 ## Details
 
 For two raters and a confusion matrix \\P\\ of joint proportions (rater
@@ -148,27 +155,27 @@ row and column marginals. For `weights = "unweighted"` (the diagonal of
 \\W\\ is 1, off- diagonal 0) this collapses to Cohen's original
 formulation.
 
-**Disagreement scaling.** Cohen (1968) develops weighted kappa by ratio
-scaling *disagreement*: each cell receives a weight \\v\_{ij} \ge 0\\,
-zero on the agreement diagonal, with, for example, a weight of 6
-representing twice as much disagreement as 3. The weights are part of
+**Disagreement scaling.** Cohen (1968, p. 215) develops weighted kappa
+by ratio scaling *disagreement*: each cell receives a weight \\v\_{ij}
+\ge 0\\, zero on the agreement diagonal, with, for example, a weight of
+6 representing twice as much disagreement as 3. The weights are part of
 the definition of agreement (and of any hypothesis tested about it), so
 they must be fixed before the data are collected. \\\kappa_W\\ is
 invariant to multiplying the \\v\_{ij}\\ by any positive constant, and a
 disagreement matrix is related to an agreement matrix by \\w\_{ij} = 1 -
-v\_{ij}/v\_{\max}\\ (Cohen, 1968, Footnote 3), which is the conversion
-applied internally when `weight_scaling = "disagreement"`. Either
-scaling therefore yields the same \\\kappa_W\\; supply whichever is more
-natural.
+v\_{ij}/v\_{\max}\\ (Cohen, 1968, Footnote 3, p. 217), which is the
+conversion applied internally when `weight_scaling = "disagreement"`.
+Either scaling therefore yields the same \\\kappa_W\\; supply whichever
+is more natural.
 
 **Asymmetric weights and validity.** Nothing in \\\kappa_W\\ requires
 \\W\_{ij} = W\_{ji}\\. Symmetric weights suit reliability, where the two
 sources have equal status; asymmetric weights suit validity, where one
 source is a criterion and the other a predictor and the two directions
-of a confusion can carry different costs (Cohen, 1968). The examples
-reproduce Cohen's computer-diagnosis illustration.
+of a confusion can carry different costs (Cohen, 1968, p. 219). The
+examples reproduce Cohen's computer-diagnosis illustration.
 
-**Standard error.** The Fleiss-Cohen-Everitt (1969) asymptotic variance
+**Standard error.** The Fleiss–Cohen–Everitt (1969) asymptotic variance
 for weighted kappa is used: \$\$\mathrm{Var}(\hat\kappa_W) =
 \frac{1}{N(1 - p_e^{(W)})^2}\Bigl\[\sum\_{i,j} P\_{ij}\bigl(W\_{ij} -
 (\bar W\_{i.} + \bar W\_{.j})(1 - \hat\kappa_W)\bigr)^2 -
@@ -176,18 +183,18 @@ for weighted kappa is used: \$\$\mathrm{Var}(\hat\kappa_W) =
 with \\\bar W\_{i.} = \sum_j W\_{ij}\\p\_{.j}\\ and \\\bar W\_{.j} =
 \sum_i W\_{ij}\\p\_{i.}\\. The Wald confidence interval is \\\hat\kappa
 \pm z\_{1-\alpha/2}\\\widehat{\mathrm{SE}}\\. Cohen's (1968) own
-Formulas 10 and 13 for the standard error of \\\kappa_W\\ preceded this
-result and were superseded by it; the examples reproduce his Table 1
-arithmetic for the historical record while the function reports the
-Fleiss-Cohen-Everitt interval.
+Formulas 10 and 13 (pp. 216–217) for the standard error of \\\kappa_W\\
+preceded this result and were superseded by it; the examples reproduce
+his Table 1 (p. 214) arithmetic for the historical record while the
+function reports the Fleiss–Cohen–Everitt interval.
 
 **Choice of weights.** Use `"unweighted"` for nominal categories. For
 ordinal categories, `"quadratic"` is the most common choice (and
 mathematically equivalent to the intraclass correlation under certain
 conditions; Fleiss & Cohen, 1973); `"linear"` is also defensible. Cohen
-(1968) further shows that with equal marginals and quadratic-pattern
-disagreement weights, \\\kappa_W\\ equals the product-moment correlation
-between the category scores.
+(1968, p. 218) further shows that with equal marginals and
+quadratic-pattern disagreement weights, \\\kappa_W\\ equals the
+product-moment correlation between the category scores.
 
 **Small samples and the bootstrap.** The Wald interval can have poor
 coverage for small \\N\\ or extreme values of \\\hat\kappa\\; a
@@ -242,6 +249,27 @@ and the result is not one to report. See
 [`dmar_bootstrap`](https://yelleknek.github.io/DMAR/reference/dmar_bootstrap.md)
 for the rule and its reasons.
 
+## Coverage When Bootstrap Resamples Fail
+
+Percentile limits use the empirical distribution of the retained
+estimates. A bootstrap standard error uses their spread, and a BCa
+interval adjusts the percentile positions. Each calculation uses only
+the methods offered for the statistic. When all resamples yield an
+estimate, all contribute. When a failed fit or undefined estimate is
+dropped, the calculation describes the resampling distribution
+conditional on obtaining a usable estimate. If failures occur
+preferentially for small or large estimates, increasing the number
+requested can reduce Monte Carlo error while leaving that selection in
+place. The nominal confidence level alone gives no coverage guarantee
+for the unconditional target in this case.
+
+For a method that drops failed resamples, more than half of the
+requested replications lost for an estimate withholds its interval. At
+exactly half, this rule permits an interval. Other requirements of the
+selected method can still withhold or change it, as described on its
+help page. Inspect the returned counts and warnings along with the
+limits.
+
 ## References
 
 Blackman, N. J.-M., & Koval, J. J. (2000). Interval estimation for
@@ -251,9 +279,9 @@ Cohen's kappa as a measure of agreement. *Statistics in Medicine,
 Cohen, J. (1960). A coefficient of agreement for nominal scales.
 *Educational and Psychological Measurement, 20*(1), 37–46.
 
-Cohen, J. (1968). Weighted kappa: Nominal scale agreement provision for
-scaled disagreement or partial credit. *Psychological Bulletin, 70*(4),
-213–220.
+Cohen, J. (1968). Weighted kappa: Nominal scale agreement with provision
+for scaled disagreement or partial credit. *Psychological Bulletin,
+70*(4), 213–220.
 
 Efron, B., & Tibshirani, R. J. (1993). *An introduction to the
 bootstrap*. New York, NY: Chapman & Hall/CRC.
@@ -299,19 +327,22 @@ Ken Kelley <kkelley@nd.edu>
 # proportions, and chance-expected proportions.
 data(diagnosis_agreement)
 tab <- xtabs(frequency ~ judge_b + judge_a, data = diagnosis_agreement)
-v   <- unclass(xtabs(disagreement_weight ~ judge_b + judge_a,
-                     data = diagnosis_agreement))
+v <- unclass(xtabs(disagreement_weight ~ judge_b + judge_a,
+  data = diagnosis_agreement
+))
 tab
 #>                       judge_a
 #> judge_b                Personality disorder Neurosis Psychosis
-#>   Personality disorder                   88       10         2
-#>   Neurosis                               14       40         6
-#>   Psychosis                              18       10        12
+#>   Personality disorder                   88       14        18
+#>   Neurosis                               10       40        10
+#>   Psychosis                               2        6        12
 
 # Unweighted kappa, all disagreements equal (Cohen's Formula 4): .492.
 cohen_kappa(table = tab)
 #>  weights    kappa se    ci_lower ci_upper z_value p_value  N   n_categories
 #>  unweighted 0.492 0.051 0.392    0.591    9.637   < 0.0001 200 3           
+#>  ci_method
+#>  wald     
 #> 
 #> Confidence level: 95%
 
@@ -320,10 +351,14 @@ cohen_kappa(table = tab)
 # estimate and the asymptotic standard error are unchanged; only the
 # interval is read off the bootstrap distribution. B = 2000 keeps the
 # example quick; a reported interval deserves the default B = 10000.
-cohen_kappa(table = tab, ci_method = "percentile", B = 2000,
-            seed = 113)
+cohen_kappa(
+  table = tab, ci_method = "percentile", B = 2000,
+  seed = 113
+)
 #>  weights    kappa se    ci_lower ci_upper z_value p_value  N   n_categories
-#>  unweighted 0.492 0.051 0.387    0.592    9.637   < 0.0001 200 3           
+#>  unweighted 0.492 0.051 0.393    0.588    9.637   < 0.0001 200 3           
+#>  ci_method 
+#>  percentile
 #> 
 #> Confidence level: 95%
 #> 
@@ -335,13 +370,15 @@ cohen_kappa(table = tab, ci_method = "percentile", B = 2000,
 # smaller than the unweighted .492: these judges disagree less than
 # chance expectation where it matters little and at about the chance
 # level where it matters most.
-res <- cohen_kappa(table = tab, weights = v,
-                   weight_scaling = "disagreement")
+res <- cohen_kappa(
+  table = tab, weights = v,
+  weight_scaling = "disagreement"
+)
 res
 #>  weights             kappa se    ci_lower ci_upper z_value p_value  N  
 #>  custom_disagreement 0.348 0.076 0.200    0.496    4.607   < 0.0001 200
-#>  n_categories
-#>  3           
+#>  n_categories ci_method
+#>  3            wald     
 #> 
 #> Confidence level: 95%
 
@@ -350,60 +387,70 @@ res
 attr(res, "cells")
 #>                rater_1              rater_2 observed_proportion
 #> 1 Personality disorder Personality disorder                0.44
-#> 2 Personality disorder             Neurosis                0.05
-#> 3 Personality disorder            Psychosis                0.01
-#> 4             Neurosis Personality disorder                0.07
+#> 2 Personality disorder             Neurosis                0.07
+#> 3 Personality disorder            Psychosis                0.09
+#> 4             Neurosis Personality disorder                0.05
 #> 5             Neurosis             Neurosis                0.20
-#> 6             Neurosis            Psychosis                0.03
-#> 7            Psychosis Personality disorder                0.09
-#> 8            Psychosis             Neurosis                0.05
+#> 6             Neurosis            Psychosis                0.05
+#> 7            Psychosis Personality disorder                0.01
+#> 8            Psychosis             Neurosis                0.03
 #> 9            Psychosis            Psychosis                0.06
 #>   expected_proportion    weight disagreement_weight
 #> 1                0.30 1.0000000                   0
-#> 2                0.15 0.8333333                   1
-#> 3                0.05 0.5000000                   3
-#> 4                0.18 0.8333333                   1
+#> 2                0.18 0.8333333                   1
+#> 3                0.12 0.5000000                   3
+#> 4                0.15 0.8333333                   1
 #> 5                0.09 1.0000000                   0
-#> 6                0.03 0.0000000                   6
-#> 7                0.12 0.5000000                   3
-#> 8                0.06 0.0000000                   6
+#> 6                0.06 0.0000000                   6
+#> 7                0.05 0.5000000                   3
+#> 8                0.03 0.0000000                   6
 #> 9                0.02 1.0000000                   0
 
 # Interchanging the 6 and 1 weights reverses the story: kappa_w = .574.
 v_swap <- v
 v_swap[v == 6] <- 1
 v_swap[v == 1] <- 6
-cohen_kappa(table = tab, weights = v_swap,
-            weight_scaling = "disagreement")
+cohen_kappa(
+  table = tab, weights = v_swap,
+  weight_scaling = "disagreement"
+)
 #>  weights             kappa se    ci_lower ci_upper z_value p_value  N  
 #>  custom_disagreement 0.574 0.055 0.465    0.682    10.373  < 0.0001 200
-#>  n_categories
-#>  3           
+#>  n_categories ci_method
+#>  3            wald     
 #> 
 #> Confidence level: 95%
 
 # Cohen's own Table 1 arithmetic (his Formulas 8, 10, and 13),
 # computed straight from the data set's per-cell columns and
 # reproduced for the historical record. The function reports the
-# Fleiss-Cohen-Everitt (1969) standard error, which superseded
+# Fleiss--Cohen--Everitt (1969) standard error, which superseded
 # Formulas 10 and 13.
-q_o <- with(diagnosis_agreement,
-            sum(disagreement_weight * observed_proportion))   # = .90
-q_c <- with(diagnosis_agreement,
-            sum(disagreement_weight * expected_proportion))   # = 1.38
-1 - q_o / q_c                          # kappa_w = .348   (Formula 8)
+q_o <- with(
+  diagnosis_agreement,
+  sum(disagreement_weight*observed_proportion)
+) # = .90
+q_c <- with(
+  diagnosis_agreement,
+  sum(disagreement_weight*expected_proportion)
+) # = 1.38
+1 - q_o/q_c # kappa_w = .348   (Formula 8)
 #> [1] 0.3478261
-v2_o <- with(diagnosis_agreement,
-             sum(disagreement_weight^2 * observed_proportion))
-v2_c <- with(diagnosis_agreement,
-             sum(disagreement_weight^2 * expected_proportion))
-sqrt((v2_o - q_o^2) / (200 * q_c^2))   # = .0901   (Formula 10)
+v2_o <- with(
+  diagnosis_agreement,
+  sum((disagreement_weight^2)*observed_proportion)
+)
+v2_c <- with(
+  diagnosis_agreement,
+  sum((disagreement_weight^2)*expected_proportion)
+)
+sqrt((v2_o - q_o^2)/(200*(q_c^2))) # = .0901   (Formula 10)
 #> [1] 0.09007104
-sqrt((v2_c - q_c^2) / (200 * q_c^2))   # = .0916   (Formula 13)
+sqrt((v2_c - q_c^2)/(200*(q_c^2))) # = .0916   (Formula 13)
 #> [1] 0.09159718
-(1 - q_o / q_c) + c(-1, 1) * qnorm(0.975) * 0.0901  # 95% CI [.171, .524]
+(1 - q_o/q_c) + c(-1, 1)*qnorm(0.975)*0.0901 # 95% CI [.171, .524]
 #> [1] 0.1712333 0.5244188
-(1 - q_o / q_c) / 0.0916               # z = 3.80, p < .001
+(1 - q_o/q_c)/0.0916 # z = 3.80, p < .001
 #> [1] 3.797228
 
 # Cohen's validity reinterpretation: Judge A is a diagnostic panel
@@ -411,21 +458,26 @@ sqrt((v2_c - q_c^2) / (200 * q_c^2))   # = .0916   (Formula 13)
 # the weights are asymmetric because the two directions of a
 # confusion carry different costs. Oriented to the table's layout
 # (rows = Judge B = computer, columns = Judge A = panel), the weights
-# below reproduce Cohen's published quantities: sum(v * p_o) = .86,
+# printed on p. 219 give sum(v * p_o) = .86,
 # sum(v * p_c) = 1.33, kappa_w = .353, with his Formulas 10 and 13
 # giving .0887 and .0915. The weighted kappa vignette works this
-# example in full, including the orientation of the paper's printed
-# weight display relative to these values.
+# example in full.
 v_validity <- matrix(
-  c(0, 1, 2,
-    1, 0, 2,
-    4, 6, 0), nrow = 3, byrow = TRUE)
-cohen_kappa(table = tab, weights = v_validity,
-            weight_scaling = "disagreement")
+  c(
+    0, 1, 4,
+    1, 0, 6,
+    2, 2, 0
+  ),
+  nrow = 3, byrow = TRUE
+)
+cohen_kappa(
+  table = tab, weights = v_validity,
+  weight_scaling = "disagreement"
+)
 #>  weights             kappa se    ci_lower ci_upper z_value p_value  N  
 #>  custom_disagreement 0.353 0.063 0.231    0.476    5.640   < 0.0001 200
-#>  n_categories
-#>  3           
+#>  n_categories ci_method
+#>  3            wald     
 #> 
 #> Confidence level: 95%
 
@@ -438,6 +490,8 @@ y <- pmin(pmax(x + sample(-1:1, 100, replace = TRUE), 1), 5)
 cohen_kappa(x, y, weights = "quadratic")
 #>  weights   kappa se    ci_lower ci_upper z_value p_value  N   n_categories
 #>  quadratic 0.850 0.020 0.810    0.890    41.469  < 0.0001 100 5           
+#>  ci_method
+#>  wald     
 #> 
 #> Confidence level: 95%
 ```

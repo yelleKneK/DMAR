@@ -50,8 +50,9 @@ ci_cv(
 
 - conf_level:
 
-  Desired confidence level (1-Type I error rate). A level above
-  .999999998, whose tail areas are below 1e-9, is refused
+  Nominal confidence level (default `0.95`). A level above .999999998,
+  whose tail areas are below 1e-9, is refused. A numeric level must be
+  greater than 0 and less than 1.
 
 - alpha_lower:
 
@@ -61,9 +62,9 @@ ci_cv(
 - alpha_upper:
 
   The upper tail area, supplied together with `alpha_lower`. The table
-  records the coverage, `1 - alpha_lower - alpha_upper`, as its level
-  and, when the two tail areas differ, the areas themselves, which the
-  line beneath the printed table,
+  records `1 - alpha_lower - alpha_upper` as the nominal level. When the
+  two tail areas differ, it also records both areas, which the line
+  beneath the printed table,
   [`results_sentence`](https://yelleknek.github.io/DMAR/reference/dmar_output_helpers.md),
   and the `alpha_lower` and `alpha_upper` columns of `tidy()` state;
   with a tail area of 0 the interval is a one-sided confidence bound. A
@@ -84,6 +85,11 @@ N))\\ times the sample value; see
 `1 - alpha_lower` at the lower limit, and `1 - alpha_upper` and
 `alpha_upper` at the upper limit, also when the upper limit is infinite.
 They are `NA` for the point-estimate rows.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -147,6 +153,12 @@ level: it is .962 for a 95 percent interval with a coefficient of 1 and
 \\N = 5\\, where 1.3 percent of samples have a mean that is not
 positive. Of the 20,000 samples with a coefficient of .8 above, 25 had
 such a mean, and the figures given describe the other 19,975.
+
+With raw scores or their sample mean and standard deviation, a positive
+mean no larger than ten times machine precision times the sample
+standard deviation is indistinguishable from a centering residual. The
+check is invariant to units. A directly supplied CV supplies no
+numerator or denominator to assess for cancellation.
 
 ## References
 
@@ -234,7 +246,7 @@ ci_cv(mean = mean(x), sd = sd(x), N = 15)
 #>  ci_upper    0.335 0.975     0.025       
 #> 
 #> Confidence level: 95%
-ci_cv(cv = sd(x) / mean(x), N = 15)
+ci_cv(cv = sd(x)/mean(x), N = 15)
 #>  term        value prob_less prob_greater
 #>  ci_lower    0.150 0.025     0.975       
 #>  cv          0.207 <NA>      <NA>        
@@ -244,7 +256,7 @@ ci_cv(cv = sd(x) / mean(x), N = 15)
 #> Confidence level: 95%
 
 # Unequal tail areas, with .01 below the interval and .04 above it.
-ci_cv(data = x, alpha_lower = .01, alpha_upper = .04)
+ci_cv(data = x, alpha_lower = 0.01, alpha_upper = 0.04)
 #>  term        value prob_less prob_greater
 #>  ci_lower    0.142 0.010     0.990       
 #>  cv          0.207 <NA>      <NA>        

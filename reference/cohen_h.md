@@ -30,6 +30,11 @@ cohen_h(p_1, p_2)
 A 1-row `data.frame` with columns `term` and `value`; `term` is
 `"cohen_h"` and `value` is the signed effect size.
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
 
 *Cohen's h is a population quantity*: supplied with population
@@ -50,6 +55,25 @@ sciences* (2nd ed.). Hillsdale, NJ: Lawrence Erlbaum. (See Chapter 6.)
 standardized mean difference,
 [`cohen_f`](https://yelleknek.github.io/DMAR/reference/cohen_f.md),
 [`ci_proportion`](https://yelleknek.github.io/DMAR/reference/ci_proportion.md)
+
+Other effect size estimates:
+[`cles()`](https://yelleknek.github.io/DMAR/reference/cles.md),
+[`cliff_delta()`](https://yelleknek.github.io/DMAR/reference/cliff_delta.md),
+[`cohen_f()`](https://yelleknek.github.io/DMAR/reference/cohen_f.md),
+[`correction_for_attenuation()`](https://yelleknek.github.io/DMAR/reference/correction_for_attenuation.md),
+[`eta_squared()`](https://yelleknek.github.io/DMAR/reference/eta_squared.md),
+[`eta_squared_generalized()`](https://yelleknek.github.io/DMAR/reference/eta_squared_generalized.md),
+[`expected_partial_r()`](https://yelleknek.github.io/DMAR/reference/expected_partial_r.md),
+[`expected_r()`](https://yelleknek.github.io/DMAR/reference/expected_r.md),
+[`expected_smd()`](https://yelleknek.github.io/DMAR/reference/expected_smd.md),
+[`nnt_from_smd()`](https://yelleknek.github.io/DMAR/reference/nnt_from_smd.md),
+[`omega_squared()`](https://yelleknek.github.io/DMAR/reference/omega_squared.md),
+[`probability_of_superiority_paired()`](https://yelleknek.github.io/DMAR/reference/probability_of_superiority_paired.md),
+[`proportion_of_superiority()`](https://yelleknek.github.io/DMAR/reference/proportion_of_superiority.md),
+[`responder_analysis()`](https://yelleknek.github.io/DMAR/reference/responder_analysis.md),
+[`smd_trimmed()`](https://yelleknek.github.io/DMAR/reference/smd_trimmed.md),
+[`unbiased_R2()`](https://yelleknek.github.io/DMAR/reference/unbiased_R2.md),
+[`vargha_delaney_A()`](https://yelleknek.github.io/DMAR/reference/vargha_delaney_A.md)
 
 ## Author
 

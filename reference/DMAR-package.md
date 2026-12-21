@@ -57,6 +57,8 @@ the family the reference index of the package site also uses
   [`cles`](https://yelleknek.github.io/DMAR/reference/cles.md),
   [`cliff_delta`](https://yelleknek.github.io/DMAR/reference/cliff_delta.md),
   [`vargha_delaney_A`](https://yelleknek.github.io/DMAR/reference/vargha_delaney_A.md),
+  [`auc_by_cluster`](https://yelleknek.github.io/DMAR/reference/auc_by_cluster.md),
+  [`auc_difference`](https://yelleknek.github.io/DMAR/reference/auc_difference.md),
   [`proportion_of_superiority`](https://yelleknek.github.io/DMAR/reference/proportion_of_superiority.md),
   [`probability_of_superiority_paired`](https://yelleknek.github.io/DMAR/reference/probability_of_superiority_paired.md),
   [`nnt_from_smd`](https://yelleknek.github.io/DMAR/reference/nnt_from_smd.md),
@@ -70,8 +72,20 @@ the family the reference index of the package site also uses
   [`unbiased_R2`](https://yelleknek.github.io/DMAR/reference/unbiased_R2.md),
   [`sd_unbiased`](https://yelleknek.github.io/DMAR/reference/sd_unbiased.md),
   [`descriptives`](https://yelleknek.github.io/DMAR/reference/descriptives.md),
+  [`descriptives_grouped`](https://yelleknek.github.io/DMAR/reference/descriptives_grouped.md),
+  [`score_scales`](https://yelleknek.github.io/DMAR/reference/score_scales.md),
   [`skewness`](https://yelleknek.github.io/DMAR/reference/skewness.md),
-  [`kurtosis`](https://yelleknek.github.io/DMAR/reference/kurtosis.md).
+  [`kurtosis`](https://yelleknek.github.io/DMAR/reference/kurtosis.md),
+  [`auc_pooled`](https://yelleknek.github.io/DMAR/reference/auc_pooled.md),
+  [`cramers_V`](https://yelleknek.github.io/DMAR/reference/phi.md),
+  [`goodman_kruskal_gamma`](https://yelleknek.github.io/DMAR/reference/goodman_kruskal_gamma.md),
+  [`nnt_from_risk_difference`](https://yelleknek.github.io/DMAR/reference/nnt_from_risk_difference.md),
+  [`odds_ratio`](https://yelleknek.github.io/DMAR/reference/risk_difference.md),
+  [`phi`](https://yelleknek.github.io/DMAR/reference/phi.md),
+  [`risk_difference`](https://yelleknek.github.io/DMAR/reference/risk_difference.md),
+  [`risk_ratio`](https://yelleknek.github.io/DMAR/reference/risk_difference.md),
+  [`somers_d`](https://yelleknek.github.io/DMAR/reference/goodman_kruskal_gamma.md),
+  [`cles_r`](https://yelleknek.github.io/DMAR/reference/cles_r.md).
 
 - Confidence intervals:
 
@@ -110,7 +124,9 @@ the family the reference index of the package site also uses
   [`ci_src`](https://yelleknek.github.io/DMAR/reference/ci_src.md),
   [`ci_srsnr`](https://yelleknek.github.io/DMAR/reference/ci_srsnr.md),
   [`ci_tukey_kramer`](https://yelleknek.github.io/DMAR/reference/ci_tukey_kramer.md),
-  [`ci_two_phase`](https://yelleknek.github.io/DMAR/reference/ci_two_phase.md).
+  [`ci_two_phase`](https://yelleknek.github.io/DMAR/reference/ci_two_phase.md),
+  [`ci_ete`](https://yelleknek.github.io/DMAR/reference/ci_ete.md),
+  [`ci_trimmed_mean`](https://yelleknek.github.io/DMAR/reference/yuen_t.md).
 
 - Sample size planning, accuracy in parameter estimation (AIPE):
 
@@ -171,6 +187,8 @@ the family the reference index of the package site also uses
   [`ss_aipe_sc_ancova`](https://yelleknek.github.io/DMAR/reference/ss_aipe_sc_ancova.md),
   [`ss_aipe_sc_ancova_sensitivity`](https://yelleknek.github.io/DMAR/reference/ss_aipe_sc_ancova_sensitivity.md),
   [`ss_aipe_sc_sensitivity`](https://yelleknek.github.io/DMAR/reference/ss_aipe_sc_sensitivity.md),
+  [`ss_aipe_sem_R2`](https://yelleknek.github.io/DMAR/reference/ss_sem_R2.md),
+  [`ss_sem_R2_sensitivity`](https://yelleknek.github.io/DMAR/reference/ss_sem_R2_sensitivity.md),
   [`ss_aipe_sem_path`](https://yelleknek.github.io/DMAR/reference/ss_aipe_sem_path.md),
   [`ss_aipe_sem_path_sensitivity`](https://yelleknek.github.io/DMAR/reference/ss_aipe_sem_path_sensitivity.md),
   [`ss_aipe_semipartial_r`](https://yelleknek.github.io/DMAR/reference/ss_aipe_semipartial_r.md),
@@ -183,12 +201,16 @@ the family the reference index of the package site also uses
   [`ss_aipe_src_sensitivity`](https://yelleknek.github.io/DMAR/reference/ss_aipe_src_sensitivity.md),
   [`ss_aipe_two_phase`](https://yelleknek.github.io/DMAR/reference/ss_aipe_two_phase.md),
   [`ss_aipe_two_phase_cost`](https://yelleknek.github.io/DMAR/reference/ss_aipe_two_phase_cost.md),
-  [`ss_aipe_two_phase_sensitivity`](https://yelleknek.github.io/DMAR/reference/ss_aipe_two_phase_sensitivity.md).
+  [`ss_aipe_two_phase_sensitivity`](https://yelleknek.github.io/DMAR/reference/ss_aipe_two_phase_sensitivity.md),
+  [`ss_aipe_prop_diff`](https://yelleknek.github.io/DMAR/reference/ss_aipe_prop_diff.md),
+  [`ss_aipe_srmr`](https://yelleknek.github.io/DMAR/reference/ss_aipe_srmr.md),
+  [`ss_aipe_srmr_sensitivity`](https://yelleknek.github.io/DMAR/reference/ss_aipe_srmr_sensitivity.md).
 
 - Sample size planning, power:
 
   [`ss_power_c`](https://yelleknek.github.io/DMAR/reference/ss_power_c.md),
   [`ss_power_c_ancova`](https://yelleknek.github.io/DMAR/reference/ss_power_c_ancova.md),
+  [`ss_power_sem_R2`](https://yelleknek.github.io/DMAR/reference/ss_sem_R2.md),
   [`ss_power_composite_ancova`](https://yelleknek.github.io/DMAR/reference/ss_power_composite_ancova.md),
   [`ss_power_composite_ancova_2group`](https://yelleknek.github.io/DMAR/reference/ss_power_composite_ancova_2group.md),
   [`ss_power_composite_anova`](https://yelleknek.github.io/DMAR/reference/ss_power_composite_anova.md),
@@ -220,7 +242,16 @@ the family the reference index of the package site also uses
   [`power_equivalence_md`](https://yelleknek.github.io/DMAR/reference/power_equivalence_md.md),
   [`power_equivalence_md_plot`](https://yelleknek.github.io/DMAR/reference/power_equivalence_md_plot.md),
   [`power_density_equivalence_md`](https://yelleknek.github.io/DMAR/reference/power_density_equivalence_md.md),
-  [`power_fisher_exact`](https://yelleknek.github.io/DMAR/reference/power_fisher_exact.md).
+  [`power_fisher_exact`](https://yelleknek.github.io/DMAR/reference/power_fisher_exact.md),
+  [`ss_power_alpha`](https://yelleknek.github.io/DMAR/reference/ss_power_measurement.md),
+  [`ss_power_cliff_delta`](https://yelleknek.github.io/DMAR/reference/ss_power_cliff_delta.md),
+  [`ss_power_cramers_V`](https://yelleknek.github.io/DMAR/reference/ss_power_cramers_V.md),
+  [`ss_power_cv`](https://yelleknek.github.io/DMAR/reference/ss_power_measurement.md),
+  [`ss_power_equivalence_prop`](https://yelleknek.github.io/DMAR/reference/ss_aipe_prop_diff.md),
+  [`ss_power_icc`](https://yelleknek.github.io/DMAR/reference/ss_power_measurement.md),
+  [`ss_power_omega_squared`](https://yelleknek.github.io/DMAR/reference/ss_power_measurement.md),
+  [`ss_power_pairwise_family`](https://yelleknek.github.io/DMAR/reference/ss_power_pairwise_family.md),
+  [`ss_power_prop`](https://yelleknek.github.io/DMAR/reference/ss_power_prop.md).
 
 - Design analysis and design utilities:
 
@@ -237,7 +268,9 @@ the family the reference index of the package site also uses
   [`mr_cv`](https://yelleknek.github.io/DMAR/reference/mr_cv.md),
   [`ss_seq_c`](https://yelleknek.github.io/DMAR/reference/ss_seq_c.md),
   [`ss_seq_c_sensitivity`](https://yelleknek.github.io/DMAR/reference/ss_seq_c_sensitivity.md),
-  [`ss_seq_two_phase`](https://yelleknek.github.io/DMAR/reference/ss_seq_two_phase.md).
+  [`ss_seq_two_phase`](https://yelleknek.github.io/DMAR/reference/ss_seq_two_phase.md),
+  [`cv_asymptotic_variance`](https://yelleknek.github.io/DMAR/reference/cv_asymptotic_variance.md),
+  [`unbiased_central_moments`](https://yelleknek.github.io/DMAR/reference/unbiased_central_moments.md).
 
 - Equivalence testing:
 
@@ -245,7 +278,11 @@ the family the reference index of the package site also uses
   [`equivalence_r`](https://yelleknek.github.io/DMAR/reference/equivalence_r.md),
   [`equivalence_c`](https://yelleknek.github.io/DMAR/reference/equivalence_c.md),
   [`equivalence_proportion_paired`](https://yelleknek.github.io/DMAR/reference/equivalence_proportion_paired.md),
-  [`equivalence_rmsea`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md).
+  [`equivalence_rmsea`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md),
+  [`equivalence_margins`](https://yelleknek.github.io/DMAR/reference/equivalence_margins.md),
+  [`equivalence_proportion`](https://yelleknek.github.io/DMAR/reference/equivalence_proportion.md),
+  [`equivalence_sem_fit_tsize`](https://yelleknek.github.io/DMAR/reference/equivalence_sem_fit_tsize.md),
+  [`equivalence_bifactor_domain`](https://yelleknek.github.io/DMAR/reference/equivalence_bifactor_domain.md).
 
 - Reliability and agreement:
 
@@ -267,7 +304,13 @@ the family the reference index of the package site also uses
   [`lin_ccc`](https://yelleknek.github.io/DMAR/reference/lin_ccc.md),
   [`limits_of_agreement`](https://yelleknek.github.io/DMAR/reference/limits_of_agreement.md),
   [`loa`](https://yelleknek.github.io/DMAR/reference/limits_of_agreement.md),
-  [`content_validity_index`](https://yelleknek.github.io/DMAR/reference/content_validity_index.md).
+  [`content_validity_index`](https://yelleknek.github.io/DMAR/reference/content_validity_index.md),
+  [`substantive_validity`](https://yelleknek.github.io/DMAR/reference/substantive_validity.md),
+  [`generalizability_study`](https://yelleknek.github.io/DMAR/reference/generalizability_study.md),
+  [`kendall_w`](https://yelleknek.github.io/DMAR/reference/kendall_w.md),
+  [`reliability_alpha_stratified`](https://yelleknek.github.io/DMAR/reference/reliability_alpha_stratified.md),
+  [`reliability_lambda6`](https://yelleknek.github.io/DMAR/reference/reliability_lambda6.md),
+  [`reliability_split_half`](https://yelleknek.github.io/DMAR/reference/reliability_split_half.md).
 
 - ANOVA, ANCOVA, and contrasts:
 
@@ -284,18 +327,26 @@ the family the reference index of the package site also uses
   [`adjusted_means`](https://yelleknek.github.io/DMAR/reference/adjusted_means.md),
   [`dunn_test`](https://yelleknek.github.io/DMAR/reference/dunn_test.md),
   [`obrien_test`](https://yelleknek.github.io/DMAR/reference/obrien_test.md),
+  [`levene_test`](https://yelleknek.github.io/DMAR/reference/levene_test.md),
   [`mauchly_test`](https://yelleknek.github.io/DMAR/reference/mauchly_test.md),
   [`epsilon_corrections`](https://yelleknek.github.io/DMAR/reference/epsilon_corrections.md),
   [`welch_t`](https://yelleknek.github.io/DMAR/reference/welch_t.md),
   [`summary_t_test`](https://yelleknek.github.io/DMAR/reference/summary_t_test.md),
   [`correlations_test`](https://yelleknek.github.io/DMAR/reference/correlations_test.md),
+  [`canonical_correlation`](https://yelleknek.github.io/DMAR/reference/canonical_correlation.md),
+  [`set_correlation`](https://yelleknek.github.io/DMAR/reference/canonical_correlation.md),
   [`randomization_test`](https://yelleknek.github.io/DMAR/reference/randomization_test.md),
-  [`randomization_test_paired`](https://yelleknek.github.io/DMAR/reference/randomization_test_paired.md).
+  [`randomization_test_paired`](https://yelleknek.github.io/DMAR/reference/randomization_test_paired.md),
+  [`contrast_family`](https://yelleknek.github.io/DMAR/reference/contrast_family.md),
+  [`dmar_emmeans`](https://yelleknek.github.io/DMAR/reference/dmar_emmeans.md),
+  [`relative_importance`](https://yelleknek.github.io/DMAR/reference/relative_importance.md),
+  [`yuen_t`](https://yelleknek.github.io/DMAR/reference/yuen_t.md).
 
 - Meta-analysis and evidence synthesis:
 
   [`meta_contrast`](https://yelleknek.github.io/DMAR/reference/meta_contrast.md),
   [`meta_es`](https://yelleknek.github.io/DMAR/reference/meta_es.md),
+  [`meta_ratio`](https://yelleknek.github.io/DMAR/reference/meta_ratio.md),
   [`meta_r`](https://yelleknek.github.io/DMAR/reference/meta_r.md),
   [`meta_smd`](https://yelleknek.github.io/DMAR/reference/meta_smd.md),
   [`combine_p`](https://yelleknek.github.io/DMAR/reference/combine_p.md).
@@ -313,6 +364,7 @@ the family the reference index of the package site also uses
 
 - Longitudinal change:
 
+  [`average_rate_of_change`](https://yelleknek.github.io/DMAR/reference/average_rate_of_change.md),
   [`analysis_of_change`](https://yelleknek.github.io/DMAR/reference/analysis_of_change.md).
 
 - Maximum likelihood regression (FIML):
@@ -334,6 +386,7 @@ the family the reference index of the package site also uses
   [`cfa_1`](https://yelleknek.github.io/DMAR/reference/cfa_1.md),
   [`cfa_2`](https://yelleknek.github.io/DMAR/reference/cfa_2.md),
   [`fa_confirmatory`](https://yelleknek.github.io/DMAR/reference/fa_confirmatory.md),
+  [`fa_compare_loadings`](https://yelleknek.github.io/DMAR/reference/fa_compare_loadings.md),
   [`cfa_k`](https://yelleknek.github.io/DMAR/reference/fa_confirmatory.md),
   [`fa_bifactor`](https://yelleknek.github.io/DMAR/reference/fa_bifactor.md),
   [`fa_second_order`](https://yelleknek.github.io/DMAR/reference/fa_second_order.md),
@@ -361,13 +414,38 @@ the family the reference index of the package site also uses
   [`sem_exact_fit_bootstrap`](https://yelleknek.github.io/DMAR/reference/sem_exact_fit_bootstrap.md),
   [`sem_residual_fit`](https://yelleknek.github.io/DMAR/reference/sem_residual_fit.md),
   [`sem_information_criteria`](https://yelleknek.github.io/DMAR/reference/sem_information_criteria.md),
+  [`sem_fiml_information`](https://yelleknek.github.io/DMAR/reference/sem_fiml_information.md),
   [`compare_sem`](https://yelleknek.github.io/DMAR/reference/compare_sem.md),
   [`ecvi`](https://yelleknek.github.io/DMAR/reference/ecvi.md),
   [`simple_structure`](https://yelleknek.github.io/DMAR/reference/simple_structure.md),
   [`measurement_alignment`](https://yelleknek.github.io/DMAR/reference/measurement_alignment.md),
   [`dmacs`](https://yelleknek.github.io/DMAR/reference/dmacs.md),
   [`irt_grm`](https://yelleknek.github.io/DMAR/reference/irt_grm.md),
-  [`irt_information`](https://yelleknek.github.io/DMAR/reference/irt_information.md).
+  [`irt_information`](https://yelleknek.github.io/DMAR/reference/irt_information.md),
+  [`compare_factor_structures`](https://yelleknek.github.io/DMAR/reference/compare_factor_structures.md),
+  [`fa_compare_correlations`](https://yelleknek.github.io/DMAR/reference/fa_compare_correlations.md),
+  [`factor_suitability`](https://yelleknek.github.io/DMAR/reference/factor_suitability.md),
+  [`item_correlations`](https://yelleknek.github.io/DMAR/reference/item_correlations.md),
+  [`item_diagnostics`](https://yelleknek.github.io/DMAR/reference/item_diagnostics.md),
+  [`reduced_eigenvalues`](https://yelleknek.github.io/DMAR/reference/reduced_eigenvalues.md),
+  [`sem_between_construct_test`](https://yelleknek.github.io/DMAR/reference/sem_between_construct_test.md),
+  [`sem_fit_difference_ci`](https://yelleknek.github.io/DMAR/reference/sem_fit_difference_ci.md),
+  [`sem_fit_multilevel`](https://yelleknek.github.io/DMAR/reference/sem_fit_multilevel.md),
+  [`sem_h1_eligibility`](https://yelleknek.github.io/DMAR/reference/sem_h1_eligibility.md),
+  [`sem_loading_drift`](https://yelleknek.github.io/DMAR/reference/sem_loading_drift.md),
+  [`sem_local_fit`](https://yelleknek.github.io/DMAR/reference/sem_local_fit.md),
+  [`sem_sam_correlations`](https://yelleknek.github.io/DMAR/reference/sem_sam_correlations.md),
+  [`sem_selection_stability`](https://yelleknek.github.io/DMAR/reference/sem_selection_stability.md),
+  [`ss_factor_count_recovery`](https://yelleknek.github.io/DMAR/reference/ss_factor_count_recovery.md),
+  [`invariance_cfi`](https://yelleknek.github.io/DMAR/reference/invariance_cfi.md),
+  [`sem_fit_growth_ci`](https://yelleknek.github.io/DMAR/reference/sem_fit_growth_ci.md),
+  [`sem_fit_ordinal`](https://yelleknek.github.io/DMAR/reference/sem_fit_ordinal.md),
+  [`sem_sam_standardized`](https://yelleknek.github.io/DMAR/reference/sem_sam_standardized.md),
+  [`sem_fit_small_sample`](https://yelleknek.github.io/DMAR/reference/sem_fit_small_sample.md),
+  [`sem_fit_missing`](https://yelleknek.github.io/DMAR/reference/sem_fit_missing.md),
+  [`sem_fit_bootstrap_ci`](https://yelleknek.github.io/DMAR/reference/sem_fit_bootstrap_ci.md),
+  [`sem_fit_structural`](https://yelleknek.github.io/DMAR/reference/sem_fit_structural.md),
+  [`ci_sem_R2`](https://yelleknek.github.io/DMAR/reference/ci_sem_R2.md).
 
 - Critical values:
 
@@ -407,6 +485,7 @@ the family the reference index of the package site also uses
 
 - Variance utilities:
 
+  [`delta_method`](https://yelleknek.github.io/DMAR/reference/delta_method.md),
   [`var_alpha`](https://yelleknek.github.io/DMAR/reference/var_alpha.md),
   [`var_cv`](https://yelleknek.github.io/DMAR/reference/var_cv.md),
   [`var_ete`](https://yelleknek.github.io/DMAR/reference/var_ete.md),
@@ -415,6 +494,7 @@ the family the reference index of the package site also uses
   [`var_omega_squared`](https://yelleknek.github.io/DMAR/reference/var_omega_squared.md),
   [`var_partial_r`](https://yelleknek.github.io/DMAR/reference/var_partial_r.md),
   [`var_r`](https://yelleknek.github.io/DMAR/reference/var_r.md),
+  [`var_r_empirical`](https://yelleknek.github.io/DMAR/reference/var_r_empirical.md),
   [`var_R2`](https://yelleknek.github.io/DMAR/reference/var_R2.md),
   [`var_semipartial_r`](https://yelleknek.github.io/DMAR/reference/var_semipartial_r.md),
   [`var_smd`](https://yelleknek.github.io/DMAR/reference/var_smd.md),
@@ -427,7 +507,8 @@ the family the reference index of the package site also uses
   [`moments_nc_t`](https://yelleknek.github.io/DMAR/reference/moments_nc_t.md),
   [`ci_nc_t`](https://yelleknek.github.io/DMAR/reference/ci_nc_t.md),
   [`ci_nc_F`](https://yelleknek.github.io/DMAR/reference/ci_nc_F.md),
-  [`ci_nc_chisq`](https://yelleknek.github.io/DMAR/reference/ci_nc_chisq.md).
+  [`ci_nc_chisq`](https://yelleknek.github.io/DMAR/reference/ci_nc_chisq.md),
+  [`density_nc_t`](https://yelleknek.github.io/DMAR/reference/density_nc_t.md).
 
 - Data simulation:
 
@@ -455,7 +536,9 @@ the family the reference index of the package site also uses
   [`plot_regions_of_significance`](https://yelleknek.github.io/DMAR/reference/plot_regions_of_significance.md),
   [`plot_smd`](https://yelleknek.github.io/DMAR/reference/plot_smd.md),
   [`plot_trajectories`](https://yelleknek.github.io/DMAR/reference/plot_trajectories.md),
-  [`plot_trajectories_fitted`](https://yelleknek.github.io/DMAR/reference/plot_trajectories_fitted.md).
+  [`plot_trajectories_fitted`](https://yelleknek.github.io/DMAR/reference/plot_trajectories_fitted.md),
+  [`plot_bayes_t`](https://yelleknek.github.io/DMAR/reference/plot_bayes_t.md),
+  [`plot_sem_fit_design`](https://yelleknek.github.io/DMAR/reference/plot_sem_fit_design.md).
 
 - Display helpers:
 

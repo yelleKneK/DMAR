@@ -48,14 +48,18 @@ df_barnard_rubin(between, within, m, df_complete = Inf, floor = 3)
 
 ## Value
 
-A `data.frame` (class `dmar_tbl`) with one row per parameter and the
-columns `term`, `df` (bounded below by `floor`), `df_unbounded`
-(\\\nu\_{BR}\\), `gamma`, `relative_increase` (\\r\\), `total_variance`
-(\\T\\), `nu_m`, `nu_obs`, and `at_floor`. The attributes `m`,
-`df_complete`, and `floor` record the call, and the printed table, at
-the console or knitted, is followed by a line naming the rule, *m*,
-`df_complete`, and the floor. A missing input value gives missing values
-in its row.
+A `data.frame` (class
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with one row per parameter and the columns `term`, `df` (bounded below
+by `floor`), `df_unbounded` (\\\nu\_{BR}\\), `gamma`,
+`relative_increase` (\\r\\), `total_variance` (\\T\\), `nu_m`, `nu_obs`,
+and `at_floor`. The attributes `m`, `df_complete`, and `floor` record
+the call, and the printed table, at the console or knitted, is followed
+by a line naming the rule, *m*, `df_complete`, and the floor. A missing
+input value gives missing values in its row.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -145,7 +149,9 @@ Other missing data:
 [`df_missing()`](https://yelleknek.github.io/DMAR/reference/df_missing.md),
 [`fraction_missing_information()`](https://yelleknek.github.io/DMAR/reference/fraction_missing_information.md),
 [`missing_coverage()`](https://yelleknek.github.io/DMAR/reference/missing_coverage.md),
-[`missing_patterns()`](https://yelleknek.github.io/DMAR/reference/missing_patterns.md)
+[`missing_patterns()`](https://yelleknek.github.io/DMAR/reference/missing_patterns.md),
+[`mlmr()`](https://yelleknek.github.io/DMAR/reference/mlmr.md),
+[`mlmr_mv()`](https://yelleknek.github.io/DMAR/reference/mlmr_mv.md)
 
 ## Author
 
@@ -157,8 +163,10 @@ Ken Kelley <kkelley@nd.edu>
 # One coefficient from m = 5 imputations, with complete data error
 # degrees of freedom of 23: B = 0.04 and a within-imputation variance of
 # 0.10. floor = 0 gives Barnard and Rubin's formula itself.
-df_barnard_rubin(between = 0.04, within = 0.10, m = 5, df_complete = 23,
-                 floor = 0)
+df_barnard_rubin(
+  between = 0.04, within = 0.10, m = 5, df_complete = 23,
+  floor = 0
+)
 #>  term        df     df_unbounded gamma relative_increase total_variance nu_m  
 #>  parameter_1 10.416 10.416       0.324 0.480             0.148          38.028
 #>  nu_obs at_floor
@@ -181,12 +189,18 @@ df_barnard_rubin(between = 0.04, within = 0.10, m = 5)
 # Pooling by hand: five estimates of each of two coefficients and their
 # squared standard errors (illustrative values), one column per
 # coefficient.
-est <- cbind(slope = c(0.42, 0.51, 0.38, 0.47, 0.55),
-             intercept = c(1.90, 1.94, 1.88, 1.93, 1.91))
-u <- cbind(slope = c(0.010, 0.011, 0.009, 0.010, 0.012),
-           intercept = c(0.020, 0.021, 0.019, 0.020, 0.022))
-df_barnard_rubin(between = apply(est, 2, var), within = colMeans(u),
-                 m = 5, df_complete = 23)
+est <- cbind(
+  slope = c(0.42, 0.51, 0.38, 0.47, 0.55),
+  intercept = c(1.90, 1.94, 1.88, 1.93, 1.91)
+)
+u <- cbind(
+  slope = c(0.010, 0.011, 0.009, 0.010, 0.012),
+  intercept = c(0.020, 0.021, 0.019, 0.020, 0.022)
+)
+df_barnard_rubin(
+  between = apply(est, 2, var), within = colMeans(u),
+  m = 5, df_complete = 23
+)
 #>  term      df     df_unbounded gamma relative_increase total_variance nu_m    
 #>  slope     9.749  9.749        0.348 0.534             0.016          32.990  
 #>  intercept 20.432 20.432       0.032 0.034             0.021          3800.614

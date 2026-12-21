@@ -21,7 +21,7 @@ the higher-order terms."><meta property="og:image" content="https://yelleknek.gi
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -110,6 +110,8 @@ predictors.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A <code>data.frame</code> with rows for the four variance
   formulas; columns are <code>term</code> and <code>value</code>.</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -149,7 +151,7 @@ that simultaneously load on \(M\) and \(Y\).</p>
 <p><strong>Connection to <code><a href="ss_aipe_indirect_effect.html">ss_aipe_indirect_effect</a></code>.</strong> The
 Sobel (delta method) variance is what
 <code><a href="ss_aipe_indirect_effect.html">ss_aipe_indirect_effect</a></code> builds on under
-<code>method = "closed_form"</code> for AIPE planning; this function makes
+<code>method = "analytic"</code> for AIPE planning; this function makes
 the alternative formulas available for explicit comparison.</p>
     </div>
     <div class="section level2">
@@ -188,8 +190,11 @@ the alternative formulas available for explicit comparison.</p>
 <code><a href="var_alpha.html">var_alpha()</a></code>,
 <code><a href="var_cv.html">var_cv()</a></code>,
 <code><a href="var_ete.html">var_ete()</a></code>,
+<code><a href="var_icc.html">var_icc()</a></code>,
 <code><a href="var_omega_squared.html">var_omega_squared()</a></code>,
+<code><a href="var_partial_r.html">var_partial_r()</a></code>,
 <code><a href="var_r.html">var_r()</a></code>,
+<code><a href="var_semipartial_r.html">var_semipartial_r()</a></code>,
 <code><a href="var_smd.html">var_smd()</a></code>,
 <code><a href="var_smd_trimmed.html">var_smd_trimmed()</a></code></p></div>
     </div>
@@ -202,8 +207,10 @@ the alternative formulas available for explicit comparison.</p>
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># 1. Coefficients of 0.40 for both paths, each with a sampling variance</span></span></span>
 <span class="r-in"><span><span class="co">#    of 0.02, and no covariance:</span></span></span>
-<span class="r-in"><span><span class="fu">var_indirect_effect</span><span class="op">(</span>reg_coef_a <span class="op">=</span> <span class="fl">0.40</span>, reg_coef_b <span class="op">=</span> <span class="fl">0.40</span>,</span></span>
-<span class="r-in"><span>                    var_reg_coef_a <span class="op">=</span> <span class="fl">0.02</span>, var_reg_coef_b <span class="op">=</span> <span class="fl">0.02</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">var_indirect_effect</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  reg_coef_a <span class="op">=</span> <span class="fl">0.40</span>, reg_coef_b <span class="op">=</span> <span class="fl">0.40</span>,</span></span>
+<span class="r-in"><span>  var_reg_coef_a <span class="op">=</span> <span class="fl">0.02</span>, var_reg_coef_b <span class="op">=</span> <span class="fl">0.02</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                   value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  var_sobel              0.006</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  var_aroian             0.007</span>
@@ -211,9 +218,11 @@ the alternative formulas available for explicit comparison.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  var_delta_second_order 0.006</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># 2. With a positive covariance between a-hat and b-hat:</span></span></span>
-<span class="r-in"><span><span class="fu">var_indirect_effect</span><span class="op">(</span>reg_coef_a <span class="op">=</span> <span class="fl">0.40</span>, reg_coef_b <span class="op">=</span> <span class="fl">0.40</span>,</span></span>
-<span class="r-in"><span>                    var_reg_coef_a <span class="op">=</span> <span class="fl">0.02</span>, var_reg_coef_b <span class="op">=</span> <span class="fl">0.02</span>,</span></span>
-<span class="r-in"><span>                    cov_reg_coef_a_b <span class="op">=</span> <span class="fl">0.005</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">var_indirect_effect</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  reg_coef_a <span class="op">=</span> <span class="fl">0.40</span>, reg_coef_b <span class="op">=</span> <span class="fl">0.40</span>,</span></span>
+<span class="r-in"><span>  var_reg_coef_a <span class="op">=</span> <span class="fl">0.02</span>, var_reg_coef_b <span class="op">=</span> <span class="fl">0.02</span>,</span></span>
+<span class="r-in"><span>  cov_reg_coef_a_b <span class="op">=</span> <span class="fl">0.005</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                   value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  var_sobel              0.006</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  var_aroian             0.007</span>

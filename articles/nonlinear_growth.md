@@ -42,18 +42,27 @@ panel <- simulate_longitudinal_negative_exponential(
     c(alpha = 1, zeta = -1, gamma = 0.9),
     c(alpha = 1, zeta = -1, gamma = 0.4),
     c(alpha = 1, zeta = -1, gamma = 0.2),
-    c(alpha = 0, zeta =  1, gamma = 1.2),
-    c(alpha = 0, zeta =  1, gamma = 0.5),
-    c(alpha = 0, zeta =  1, gamma = 0.3)),
+    c(alpha = 0, zeta = 1, gamma = 1.2),
+    c(alpha = 0, zeta = 1, gamma = 0.5),
+    c(alpha = 0, zeta = 1, gamma = 0.3)
+  ),
   error_variance = 0
 )
-plot_trajectories(panel, id = "id", time = "time",
-                  outcome = "true_score", group = "population")
+plot_trajectories(panel,
+  id = "id", time = "time",
+  outcome = "true_score", group = "population"
+)
 ```
 
-![plot of chunk negexp-curves](nonlinear_growth-fig-negexp-curves-1.png)
+![Six curves over time 0 to 10. Populations 1, 2, and 3 start at 0 and
+rise toward 1, fastest for population 1, which reaches about .99 by time
+5, and slowest for population 3, which reaches about .87 at time 10.
+Populations 4, 5, and 6 start at 1 and fall toward 0, fastest for
+population 4. Every curve is steepest at the start and
+flattens.](nonlinear_growth-fig-negexp-curves-1.png)
 
-plot of chunk negexp-curves
+Six negative exponential curves: three that rise from 0 to 1 and three
+that fall from 1 to 0, each at its own rate.
 
 The three rising curves share the same start (0) and end (1) and differ
 only in `gamma`; the three falling curves mirror them. That is the point
@@ -75,9 +84,13 @@ d_ne <- simulate_longitudinal_negative_exponential(
 plot_trajectories(d_ne, id = "id", time = "time", outcome = "y")
 ```
 
-![plot of chunk negexp-sample](nonlinear_growth-fig-negexp-sample-1.png)
+![Twenty-five connected lines over times 0 to 8. Scores start between
+about 3 and 37, climb quickly to between about 63 and 98 by time 3, and
+level off between about 83 and
+110.](nonlinear_growth-fig-negexp-sample-1.png)
 
-plot of chunk negexp-sample
+Simulated scores of 25 people whose asymptote, total change, and rate
+differ.
 
 ## The Logistic: Symmetric S-Shaped Change
 
@@ -97,26 +110,39 @@ logistic so the intercept is a modeled quantity.
 
 tt <- seq(0, 12, by = 0.1)
 curves <- do.call(rbind, lapply(c(0.5, 0.9, 2), function(g) {
-  data.frame(t = tt, gamma = g,
-             y = 80 / (1 + exp(-g * (tt - 6))) + 10)
+  data.frame(
+    t = tt, gamma = g,
+    y = 80/(1 + exp((-g)*(tt - 6))) + 10
+  )
 }))
 curves$gamma <- factor(curves$gamma)
 ggplot2::ggplot(curves, ggplot2::aes(t, y, color = gamma)) +
   ggplot2::geom_line(linewidth = 0.8) +
-  ggplot2::geom_hline(yintercept = c(10, 90), linetype = "dashed",
-                      linewidth = 0.3) +
-  ggplot2::geom_point(data = data.frame(t = 6, y = 50),
-                      ggplot2::aes(t, y), inherit.aes = FALSE, size = 2) +
-  ggplot2::labs(x = "Time", y = "y(t)",
-                title = "Logistic change: floor 10, ceiling 90, inflection at t = 6",
-                color = "gamma") +
+  ggplot2::geom_hline(
+    yintercept = c(10, 90), linetype = "dashed",
+    linewidth = 0.3
+  ) +
+  ggplot2::geom_point(
+    data = data.frame(t = 6, y = 50),
+    ggplot2::aes(t, y), inherit.aes = FALSE, size = 2
+  ) +
+  ggplot2::labs(
+    x = "Time", y = "y(t)",
+    title = "Logistic change: floor 10, ceiling 90, inflection at t = 6",
+    color = "gamma"
+  ) +
   ggplot2::theme_minimal()
 ```
 
-![plot of chunk
-logistic-curves](nonlinear_growth-fig-logistic-curves-1.png)
+![Three S-shaped curves over time 0 to 12, between dashed lines at the
+floor, 10, and the ceiling, 90. All pass through a dot at time 6 and
+height 50. The curve with gamma = 2 is nearly flat, rises steeply around
+time 6, and is flat again; the curve with gamma = 0.5 rises gradually
+across the whole range; gamma = 0.9 is between
+them.](nonlinear_growth-fig-logistic-curves-1.png)
 
-plot of chunk logistic-curves
+Logistic curves with the same floor, ceiling, and inflection point and
+three values of $`\gamma`$.
 
 All three curves pass through the same inflection point (the dot at t =
 6, y = 50): `gamma` concentrates the change around that moment without
@@ -139,22 +165,29 @@ like this.
 panel <- simulate_longitudinal_gompertz(
   n_per_group = 1, target_times = seq(0, 6, by = 0.05),
   fixed_parameters = list(
-    c(alpha = 0.75, beta = 2, gamma =  1.75, zeta = 0.25),
-    c(alpha = 0.75, beta = 2, gamma =  1.00, zeta = 0.25),
-    c(alpha = 0.75, beta = 2, gamma =  0.45, zeta = 0.25),
+    c(alpha = 0.75, beta = 2, gamma = 1.75, zeta = 0.25),
+    c(alpha = 0.75, beta = 2, gamma = 1.00, zeta = 0.25),
+    c(alpha = 0.75, beta = 2, gamma = 0.45, zeta = 0.25),
     c(alpha = 0.75, beta = 3, gamma = -0.35, zeta = 0.25),
     c(alpha = 0.75, beta = 3, gamma = -0.60, zeta = 0.25),
-    c(alpha = 0.75, beta = 3, gamma = -2.00, zeta = 0.25)),
+    c(alpha = 0.75, beta = 3, gamma = -2.00, zeta = 0.25)
+  ),
   error_variance = 0
 )
-plot_trajectories(panel, id = "id", time = "time",
-                  outcome = "true_score", group = "population")
+plot_trajectories(panel,
+  id = "id", time = "time",
+  outcome = "true_score", group = "population"
+)
 ```
 
-![plot of chunk
-gompertz-curves](nonlinear_growth-fig-gompertz-curves-1.png)
+![Six curves over time 0 to 6, with scores between 0.25 and 1.
+Populations 1, 2, and 3 rise and cross one another at time 2 at a height
+of about 0.53. Populations 4, 5, and 6 fall and cross at time 3 at the
+same height. Populations 1 and 6 change most
+abruptly.](nonlinear_growth-fig-gompertz-curves-1.png)
 
-plot of chunk gompertz-curves
+Six Gompertz curves: three that rise and three that fall, each at its
+own rate.
 
 This reproduces the illustration from Kelley (2005): the three rising
 curves share the inflection time beta = 2, the three falling curves
@@ -182,25 +215,33 @@ structure move the inflection of self-replicating malware outbreaks.
 ``` r
 
 tt <- seq(0, 12, by = 0.1)
-rich <- function(delta) 80 / (1 + delta * exp(-0.9 * (tt - 6)))^(1 / delta) + 10
+rich <- function(delta) 80/((1 + delta*exp((-0.9)*(tt - 6)))^(1/delta)) + 10
 curves <- rbind(
-  data.frame(t = tt, y = 80 * exp(-exp(-0.9 * (tt - 6))) + 10,
-             shape = "delta -> 0 (Gompertz)"),
+  data.frame(
+    t = tt, y = 80*exp(-exp((-0.9)*(tt - 6))) + 10,
+    shape = "delta -> 0 (Gompertz)"
+  ),
   data.frame(t = tt, y = rich(1), shape = "delta = 1 (logistic)"),
   data.frame(t = tt, y = rich(3), shape = "delta = 3 (late inflection)")
 )
 ggplot2::ggplot(curves, ggplot2::aes(t, y, color = shape)) +
   ggplot2::geom_line(linewidth = 0.8) +
-  ggplot2::labs(x = "Time", y = "y(t)",
-                title = "One Richards family, three shapes (same alpha, beta, gamma, zeta)",
-                color = "Shape") +
+  ggplot2::labs(
+    x = "Time", y = "y(t)",
+    title = "One Richards family, three shapes (same alpha, beta, gamma, zeta)",
+    color = "Shape"
+  ) +
   ggplot2::theme_minimal()
 ```
 
-![plot of chunk
-richards-family](nonlinear_growth-fig-richards-family-1.png)
+![Three curves over time 0 to 12 that meet at the top, near 90. The
+Gompertz limit, delta near 0, stays flat at 10 until about time 4 and
+then climbs steeply. The logistic, delta = 1, climbs earlier and more
+evenly. With delta = 3 the curve starts near 19, rises through the whole
+range, and bends late.](nonlinear_growth-fig-richards-family-1.png)
 
-plot of chunk richards-family
+Richards curves with three values of the shape parameter $`\delta`$,
+which moves the point of inflection.
 
 The simulator enforces delta \> 0 and, when `delta` is given a
 between-subject variance, refuses draws that cross zero rather than
@@ -230,24 +271,33 @@ one_at_a_time <- function(which_var, label) {
   d
 }
 d_all <- rbind(
-  one_at_a_time(c(zeta = 25),    "Only the floor varies (zeta)"),
-  one_at_a_time(c(alpha = 100),  "Only the total change varies (alpha)"),
-  one_at_a_time(c(beta = 1.5),   "Only the timing varies (beta)"),
+  one_at_a_time(c(zeta = 25), "Only the floor varies (zeta)"),
+  one_at_a_time(c(alpha = 100), "Only the total change varies (alpha)"),
+  one_at_a_time(c(beta = 1.5), "Only the timing varies (beta)"),
   one_at_a_time(c(gamma = 0.06), "Only the curvature varies (gamma)")
 )
-ggplot2::ggplot(d_all,
-                ggplot2::aes(time, true_score, group = id)) +
+ggplot2::ggplot(
+  d_all,
+  ggplot2::aes(time, true_score, group = id)
+) +
   ggplot2::geom_line(alpha = 0.45, linewidth = 0.4) +
-  ggplot2::facet_wrap(~ panel, ncol = 2) +
-  ggplot2::labs(x = "Time", y = "True score",
-                title = "Four sources of individual differences, isolated") +
+  ggplot2::facet_wrap(~panel, ncol = 2) +
+  ggplot2::labs(
+    x = "Time", y = "True score",
+    title = "Four sources of individual differences, isolated"
+  ) +
   ggplot2::theme_minimal()
 ```
 
-![plot of chunk
-single-parameter](nonlinear_growth-fig-single-parameter-1.png)
+![Four panels of S-shaped curves over time 0 to 12. Curvature varies:
+the curves share their floor, their ceiling, and the crossing point at
+time 6, and differ in steepness. Floor varies: parallel curves shifted
+up or down. Timing varies: the same curve shifted earlier or later.
+Total change varies: the curves start together at 10 and end between
+about 72 and 109.](nonlinear_growth-fig-single-parameter-1.png)
 
-plot of chunk single-parameter
+Twenty logistic trajectories per panel. In each panel one parameter
+differs between people and the other three are fixed.
 
 Each panel is a different substantive claim. Floors that vary mean
 children start in different places; total change that varies means they
@@ -268,10 +318,13 @@ d_mix <- simulate_longitudinal_logistic(
 plot_trajectories(d_mix, id = "id", time = "time", outcome = "y")
 ```
 
-![plot of chunk
-all-parameters](nonlinear_growth-fig-all-parameters-1.png)
+![Thirty connected lines over times 0 to 12. Scores stay between about
+-5 and 30 until time 3, spread widely as they climb, from about 14 to 77
+at time 6, and level off between about 77 and 109 by time
+12.](nonlinear_growth-fig-all-parameters-1.png)
 
-plot of chunk all-parameters
+Simulated scores of 30 people who differ in all four logistic
+parameters, with measurement error.
 
 ## Nonlinear Versus Polynomial: Why the Parameters Matter
 
@@ -284,25 +337,37 @@ fit polynomials of increasing order:
 ``` r
 
 t_obs <- seq(0, 8, by = 0.25)
-y_obs <- 5 * exp(-exp(7 - 1.75 * t_obs))
+y_obs <- 5*exp(-exp(7 - 1.75*t_obs))
 fits <- do.call(rbind, lapply(c(1, 3, 5, 9), function(p) {
-  data.frame(t = t_obs, order = paste0("order ", p),
-             y = fitted(lm(y_obs ~ poly(t_obs, p))))
+  data.frame(
+    t = t_obs, order = paste0("order ", p),
+    y = fitted(lm(y_obs ~ poly(t_obs, p)))
+  )
 }))
 truth <- data.frame(t = t_obs, y = y_obs)
 ggplot2::ggplot(fits, ggplot2::aes(t, y, color = order)) +
   ggplot2::geom_line(linewidth = 0.7) +
-  ggplot2::geom_line(data = truth, ggplot2::aes(t, y),
-                     inherit.aes = FALSE, linewidth = 1) +
-  ggplot2::labs(x = "Time", y = "y(t)",
-                title = "A Gompertz curve (solid) and its polynomial approximations",
-                color = "Polynomial") +
+  ggplot2::geom_line(
+    data = truth, ggplot2::aes(t, y),
+    inherit.aes = FALSE, linewidth = 1
+  ) +
+  ggplot2::labs(
+    x = "Time", y = "y(t)",
+    title = "A Gompertz curve (solid) and its polynomial approximations",
+    color = "Polynomial"
+  ) +
   ggplot2::theme_minimal()
 ```
 
-![plot of chunk poly-approx](nonlinear_growth-fig-poly-approx-1.png)
+![Five curves over time 0 to 8. The black Gompertz curve is flat at 0
+until about time 3, climbs steeply, and is flat at 5 from about time 6.
+The order 1 line misses it nearly everywhere. Orders 3 and 5 come closer
+but swing above and below the flat parts. Order 9 follows it closely,
+with small waves in the flat
+parts.](nonlinear_growth-fig-poly-approx-1.png)
 
-plot of chunk poly-approx
+A Gompertz curve (black) and polynomials of order 1, 3, 5, and 9 fitted
+to it.
 
 The ninth-order polynomial tracks the curve well. But it needed ten
 parameters to do what the Gompertz does with four, and not one of the
@@ -320,29 +385,38 @@ t_new <- seq(0, 12, by = 0.1)
 pred <- data.frame(
   t = t_new,
   polynomial = predict(fit9, newdata = data.frame(t_obs = t_new)),
-  gompertz = 5 * exp(-exp(7 - 1.75 * t_new))
+  gompertz = 5*exp(-exp(7 - 1.75*t_new))
 )
 long <- rbind(
   data.frame(t = pred$t, y = pred$polynomial, model = "9th-order polynomial"),
-  data.frame(t = pred$t, y = pred$gompertz,  model = "Gompertz")
+  data.frame(t = pred$t, y = pred$gompertz, model = "Gompertz")
 )
 ggplot2::ggplot(long, ggplot2::aes(t, y, color = model)) +
   ggplot2::geom_line(linewidth = 0.8) +
-  ggplot2::geom_vline(xintercept = 8, linetype = "dashed",
-                      linewidth = 0.3) +
+  ggplot2::geom_vline(
+    xintercept = 8, linetype = "dashed",
+    linewidth = 0.3
+  ) +
   ggplot2::coord_cartesian(ylim = c(-2, 8)) +
-  ggplot2::labs(x = "Time", y = "y(t)",
-                title = "Beyond the data (dashed line), the polynomial has no theory to hold it",
-                color = "Model") +
+  ggplot2::labs(
+    x = "Time", y = "y(t)",
+    title =
+      "Beyond the data (dashed line), the polynomial has no theory to hold it",
+    color = "Model"
+  ) +
   ggplot2::theme_minimal()
 ```
 
-![plot of chunk
-poly-extrapolate](nonlinear_growth-fig-poly-extrapolate-1.png)
+![Two curves over time 0 to 12 with a dashed vertical line at time 8,
+the end of the data. Before it the polynomial and the Gompertz curve
+nearly coincide. After it the Gompertz curve stays flat at 5 and the
+polynomial shoots up out of the figure before time
+9.](nonlinear_growth-fig-poly-extrapolate-1.png)
 
-plot of chunk poly-extrapolate
+The ninth-order polynomial and the Gompertz curve, inside the observed
+times and beyond them (right of the dashed line).
 
-Inside the observed window the two are indistinguishable; past it, the
+Inside the observed window the two are nearly the same; past it, the
 polynomial rockets out the top of the figure while the Gompertz does
 what growth to an asymptote must do. A nonlinear model extrapolates its
 theory; a polynomial extrapolates its arithmetic.
@@ -365,8 +439,10 @@ d <- simulate_longitudinal_gompertz(
   random_variances = c(alpha = 25, beta = 0.4, gamma = 0.005, zeta = 4),
   error_variance = 9
 )
-analysis_of_change(d, id = "id", time = "time", outcome = "y",
-                   model = "gompertz")
+analysis_of_change(d,
+  id = "id", time = "time", outcome = "y",
+  model = "gompertz"
+)
 ```
 
 | term  | estimate | se    | sd_units | var_units |
@@ -419,13 +495,13 @@ of the National Academy of Sciences, 18*(1), 1–8.
 
 ``` r
 
-sessionInfo()
-#> R version 4.6.1 (2026-06-24)
+writeLines(trimws(capture.output(sessionInfo()), which = "right"))
+#> R version 4.6.2 (2026-10-29)
 #> Platform: aarch64-apple-darwin23
-#> Running under: macOS Golden Gate 27.0.1
+#> Running under: macOS Golden Gate 27.2.1
 #> 
 #> Matrix products: default
-#> BLAS:   /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.0.dylib 
+#> BLAS:   /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.0.dylib
 #> LAPACK: /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1
 #> 
 #> locale:
@@ -435,22 +511,22 @@ sessionInfo()
 #> tzcode source: internal
 #> 
 #> attached base packages:
-#> [1] stats     graphics  grDevices utils     datasets  methods   base     
+#> [1] stats     graphics  grDevices utils     datasets  methods   base
 #> 
 #> other attached packages:
-#> [1] DMAR_1.1.0     testthat_3.3.2
+#> [1] DMAR_1.2.0     testthat_3.3.2
 #> 
 #> loaded via a namespace (and not attached):
-#>  [1] gtable_0.3.6       dplyr_1.2.1        compiler_4.6.1     brio_1.1.5        
-#>  [5] tidyselect_1.2.1   parallel_4.6.1     scales_1.4.0       fastmap_1.2.0     
-#>  [9] ggplot2_4.0.3      R6_2.6.1           labeling_0.4.3     generics_0.1.4    
-#> [13] knitr_1.51         MASS_7.3-65        tibble_3.3.1       desc_1.4.3        
-#> [17] rprojroot_2.1.1    pillar_1.11.1      RColorBrewer_1.1-3 rlang_1.3.0       
-#> [21] cachem_1.1.0       xfun_0.62          fs_2.1.0           S7_0.2.2          
-#> [25] pkgload_1.5.3      otel_0.2.0         memoise_2.0.1      cli_3.6.6         
-#> [29] withr_3.0.3        magrittr_2.0.5     grid_4.6.1         rstudioapi_0.19.0 
-#> [33] devtools_2.5.2     lifecycle_1.0.5    vctrs_0.7.3        evaluate_1.0.5    
-#> [37] glue_1.8.1         farver_2.1.2       sessioninfo_1.2.4  pkgbuild_1.4.8    
-#> [41] purrr_1.2.2        pkgconfig_2.0.3    tools_4.6.1        usethis_3.2.1     
-#> [45] ellipsis_0.3.3
+#>  [1] gtable_0.3.6       dplyr_1.2.1        compiler_4.6.2     brio_1.1.5
+#>  [5] tidyselect_1.2.1   parallel_4.6.2     scales_1.4.0       yaml_2.3.12
+#>  [9] fastmap_1.2.0      ggplot2_4.0.3      R6_2.6.1           labeling_0.4.3
+#> [13] generics_0.1.4     knitr_1.52         MASS_7.3-66        tibble_3.3.1
+#> [17] desc_1.4.3         rprojroot_2.1.1    pillar_1.11.1      RColorBrewer_1.1-3
+#> [21] rlang_1.3.0        cachem_1.1.0       xfun_0.60          fs_2.1.0
+#> [25] S7_0.2.2           pkgload_1.5.3      otel_0.2.0         memoise_2.0.1
+#> [29] cli_3.6.6          withr_3.0.3        magrittr_2.0.5     digest_0.6.39
+#> [33] grid_4.6.2         rstudioapi_0.19.0  devtools_2.5.2     lifecycle_1.0.5
+#> [37] vctrs_0.7.3        evaluate_1.0.5     glue_1.8.1         farver_2.1.2
+#> [41] sessioninfo_1.2.4  rngtools_1.5.2     pkgbuild_1.4.8     purrr_1.2.2
+#> [45] pkgconfig_2.0.3    tools_4.6.2        usethis_3.2.1      ellipsis_0.3.3
 ```

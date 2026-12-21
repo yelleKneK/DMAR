@@ -32,10 +32,13 @@ ci_c_ancova_bp(
   s_ancova,
   c_weights = NULL,
   n_per_group,
-  n_covariates = 1,
+  n_covariates = 1L,
   df = NULL,
   conf_level = 0.95,
-  contrast_type = c("pairwise", "allowance")
+  contrast_type = c("pairwise", "allowance"),
+  se_method = c("bryant_paulson", "MDK"),
+  cov_means = NULL,
+  SS_within_X = NULL
 )
 ```
 
@@ -80,7 +83,8 @@ ci_c_ancova_bp(
 
 - conf_level:
 
-  The simultaneous (familywise) confidence level. Default `0.95`.
+  Nominal simultaneous (familywise) confidence level. Default `0.95`. A
+  numeric level must be greater than 0 and less than 1.
 
 - contrast_type:
 
@@ -92,16 +96,38 @@ ci_c_ancova_bp(
   each choice applies is given in Details. The two coincide for pairwise
   comparisons.
 
+- se_method:
+
+  Standard error paired with the Bryant–Paulson range critical value.
+  The default `"bryant_paulson"` uses their design constant. `"MDK"`
+  stands for Maxwell, Delaney, and Kelley (2027): for a pairwise
+  comparison and one covariate, it adds the observed covariate
+  separation, as in their Equations 9.37 and 9.41. It generally gives a
+  wider interval, with a different coverage justification.
+
+- cov_means, SS_within_X:
+
+  With `se_method = "MDK"`, covariate means in group order and the
+  pooled within-group covariate sum of squares.
+
 ## Value
 
-A `data.frame` (class `dmar_tbl`) with one row per contrast and columns
-`contrast` (a label), `estimate` (the contrast of adjusted means
-\\\hat\psi\\), `ci_lower`, and `ci_upper`. The Bryant–Paulson critical
-value used is stored in the `"critical_value"` attribute and the
-confidence level in the `"conf_level"` attribute (printed beneath the
-table).
+A `data.frame` (class
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with one row per contrast and columns `contrast` (a label), `estimate`
+(the contrast of adjusted means \\\hat\psi\\), `ci_lower`, and
+`ci_upper`. The Bryant–Paulson critical value used is stored in the
+`"critical_value"` attribute and the confidence level in the
+`"conf_level"` attribute (printed beneath the table).
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
+
+Studentized-range quantiles obtained by numerical integration require
+both tail areas to exceed `1e-13`, the mass truncated by the quadrature.
+The ordinary two-group range has a closed form and needs no such cutoff.
 
 **The interval.** For a contrast \\\psi = \sum_i c_i \theta_i\\ of
 adjusted means, the simultaneous interval is \$\$\hat\psi \\\pm\\
@@ -116,15 +142,32 @@ c_i^2/n_i}\\ for `contrast_type = "pairwise"` or \\w(c) = \tfrac12
 \\q\_{\alpha;\\p,k,\nu}\\\hat\sigma\_{y\mid x}\sqrt{1/n}\\, reproducing
 the critical difference of Bryant and Bruvold (1980).
 
-**No per-comparison covariate term.** By design the standard error here
-does *not* include the \\(\bar X_i - \bar X_j)^2 /
-SS\_{\mathrm{within}(x)}\\ term that appears in a single-comparison
+**Standard error in the default procedure.** By design the standard
+error here does *not* include the \\(\bar X_i - \bar X_j)^2 /
+SS\_{\mathrm{within}(X)}\\ term that appears in a single-comparison
 ANCOVA interval
 ([`ci_c_ancova`](https://yelleknek.github.io/DMAR/reference/ci_c_ancova.md)).
-In the Bryant–Paulson framework the random-covariate uncertainty is
-carried by the (larger) critical value, which holds *on average* over
-the covariate distribution; adding the per-pair term as well would
-double-count it.
+Bryant and Paulson (1976, Equations 7 and 8) define their range
+statistic with the design constants of the analysis of variance alone in
+its denominator, and their critical values are the quantiles of that
+statistic; the random-covariate uncertainty is carried by the (larger)
+critical value, which holds *on average* over the covariate
+distribution. Maxwell, Delaney, and Kelley (2027, Chapter 9, Equations
+9.37 and 9.41) instead pair the Bryant–Paulson critical value with the
+per-comparison standard error, which includes the term
+(`se_method = "MDK"`); that interval is wider by the factor \\\\1 +
+(\bar X_i - \bar X_j)^2 / \[SS\_{\mathrm{within}(X)} \sum_i
+c_i^2/n_i\]\\^{1/2}\\ for a pairwise comparison, which is close to 1
+when the groups' covariate means are close (in the book's Chapter 9
+depression example the half-widths differ by less than 0.2 percent,
+about .01). The default holds its familywise level when the groups have
+equal population means on the covariate, as under random assignment.
+When those means differ, as they can for naturally occurring groups, its
+coverage is lower. At a nominal level of .95 with three groups, it is
+about .94 when the means are 0, 0.5, and 1 within-group standard
+deviations and about .89 when they are 0, 1, and 2, with 5 to 100 cases
+per group. In the same conditions `"MDK"` stays at or slightly above
+.95.
 
 **Unequal sample sizes.** For unbalanced designs the `"pairwise"`
 standard error uses \\\sqrt{c_i^2/n_i}\\ directly (the Tukey–Kramer
@@ -193,11 +236,13 @@ Ken Kelley <kkelley@nd.edu>
 # ANCOVA error MS = 0.01326. Here the design is a randomized block with
 # s = 4 blocks, so the per-group size for the adjusted-mean SE is 4 and the
 # error df (14) must be supplied directly. The multiplier for these
-# intervals is a Bryant-Paulson quantile, which has no closed form; it is
+# intervals is a Bryant--Paulson quantile, which has no closed form; it is
 # obtained by inverting the distribution function with a root search.
 adj <- c(3.595, 3.619, 4.102, 4.515, 4.618, 4.876)
-bp <- ci_c_ancova_bp(adj_means = adj, s_ancova = sqrt(0.01326),
-                     n_per_group = 4, n_covariates = 1, df = 14)
+bp <- ci_c_ancova_bp(
+  adj_means = adj, s_ancova = sqrt(0.01326),
+  n_per_group = 4, n_covariates = 1, df = 14
+)
 bp
 #>  contrast          estimate ci_lower ci_upper
 #>  group_1 - group_2 -0.024   -0.302   0.254   
@@ -223,7 +268,7 @@ bp
 # rebuilt by hand as q * s_ancova * sqrt(1/n):
 attr(bp, "critical_value")
 #> [1] 4.829856
-attr(bp, "critical_value") * sqrt(0.01326) * sqrt(1 / 4)
+attr(bp, "critical_value")*sqrt(0.01326)*sqrt(1/4)
 #> [1] 0.278084
 
 # A complex contrast (say panels 1 and 2 against panels 3 through 6) is
@@ -231,10 +276,12 @@ attr(bp, "critical_value") * sqrt(0.01326) * sqrt(1 / 4)
 # contrast_type = "allowance", the all-contrasts form of Eq. (2.4) of
 # Bryant and Bruvold. That contrast of adjusted means is -0.921, with
 # simultaneous limits of -1.199 and -0.643.
-ci_c_ancova_bp(adj_means = adj, s_ancova = sqrt(0.01326),
-               c_weights = c(0.5, 0.5, -0.25, -0.25, -0.25, -0.25),
-               n_per_group = 4, n_covariates = 1, df = 14,
-               contrast_type = "allowance")
+ci_c_ancova_bp(
+  adj_means = adj, s_ancova = sqrt(0.01326),
+  c_weights = c(0.5, 0.5, -0.25, -0.25, -0.25, -0.25),
+  n_per_group = 4, n_covariates = 1, df = 14,
+  contrast_type = "allowance"
+)
 #>  contrast   estimate ci_lower ci_upper
 #>  contrast_1 -0.921   -1.199   -0.643  
 #> 

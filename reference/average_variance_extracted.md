@@ -15,7 +15,7 @@ it, and the item is not one of the factor's indicators. Fornell and
 Larcker (1981) are credited for establishing it as a validity criterion:
 a construct shows convergent validity when its AVE reaches the
 conventional 0.50 (the construct explains at least half its indicators'
-variance), and the Fornell-Larcker discriminant criterion compares each
+variance), and the Fornell–Larcker discriminant criterion compares each
 construct's AVE with its squared correlations with the other constructs.
 AVE is closely related to composite reliability (omega); for
 discriminant validity,
@@ -32,7 +32,8 @@ average_variance_extracted(
   conf_level = 0.95,
   ci_method = c("none", "percentile"),
   B = 1000L,
-  seed = NULL
+  seed = NULL,
+  progress = NULL
 )
 ```
 
@@ -58,8 +59,9 @@ average_variance_extracted(
 
 - conf_level:
 
-  Confidence level for the bootstrap interval (default `0.95`); used
-  when `ci_method = "percentile"`.
+  Nominal confidence level for the bootstrap interval (default `0.95`);
+  used when `ci_method = "percentile"`. A numeric level must be greater
+  than 0 and less than 1.
 
 - ci_method:
 
@@ -73,14 +75,13 @@ average_variance_extracted(
   the interval is computed from those that return a value; a single
   warning reports how many were set aside, and gives the caution
   described under *Details* when it holds. A replication whose solution
-  is improper for a factor is kept and counted (see *Details*). An
-  interval requires that no more than half of the attempted replications
-  were set aside and that at least the number the level requires
-  returned an estimate (400 at the 95 percent level; see `B`). Otherwise
-  the point estimates and counts are retained, with `NA` limits and a
-  warning of class `dmar_bootstrap_insufficient`. These floors limit the
-  error of drawing a finite number of resamples; they are not coverage
-  guarantees.
+  is improper for a factor is kept and counted (see *Details*). At the
+  95 percent level, request at least 400 replications. After a valid
+  request, the percentile limits use the replications that yield all the
+  required estimates, even if fewer than 400 succeed. If more than half
+  of the requested replications fail, the result keeps point estimates
+  and counts and returns `NA` limits with a warning of class
+  `dmar_bootstrap_insufficient`.
 
 - B:
 
@@ -92,6 +93,8 @@ average_variance_extracted(
   does not meet); a smaller or fractional `B` is refused before anything
   is computed (class `dmar_count_invalid`). See *Details* and
   [`dmar_bootstrap`](https://yelleknek.github.io/DMAR/reference/dmar_bootstrap.md).
+  Supplying a count for a method that draws no bootstrap samples gives a
+  `dmar_argument_invalid` error.
 
 - seed:
 
@@ -99,18 +102,32 @@ average_variance_extracted(
   current state of the random number generator; a supplied seed is set
   internally and the prior state restored on exit.
 
+- progress:
+
+  Optional function called as `progress(done, total)` after each
+  attempted bootstrap replication, including a failed one. Both counts
+  are integers and `total` is `B`. Returning exactly `FALSE` stops with
+  a `dmar_bootstrap_cancelled` error carrying `done` and `total`. Any
+  other return value continues the bootstrap. An error in the callback
+  stops the call with a `dmar_progress_error` carrying both counts and
+  the original condition as `parent`. The callback runs with the random
+  seed preserved. With the default `NULL`, or when no bootstrap runs,
+  nothing is called.
+
 ## Value
 
-A `data.frame` (classes `dmar_ave` and `dmar_tbl`) with one row per
-factor: `factor` (label), `ave`, and `ci_lower` / `ci_upper` (the
-percentile bootstrap limits; `NA` when `ci_method = "none"`). All three
-are `NA` for a factor whose solution is improper (see Details). With
-`ci_method = "percentile"` and at least one factor whose solution is
-proper, so that an interval is formed, the table carries the attributes
-`conf_level`, `B` (requested), `B_used` (the replications the intervals
-rest on), `n_dropped`, `B_required`, and `bootstrap_status` (see
-*Bootstrap replications* under Details), and `bootstrap`, the counts in
-the form the reliability family records them (see
+A `data.frame` (classes `dmar_ave` and
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with one row per factor: `factor` (label), `ave`, and `ci_lower` /
+`ci_upper` (the percentile bootstrap limits; `NA` when
+`ci_method = "none"`). All three are `NA` for a factor whose solution is
+improper (see Details). With `ci_method = "percentile"` and at least one
+factor whose solution is proper, so that an interval is formed, the
+table carries the attributes `conf_level`, `B` (requested), `B_used`
+(the replications the intervals rest on), `n_dropped`, `B_required`, and
+`bootstrap_status` (see *Bootstrap replications* under Details), and
+`bootstrap`, the counts in the form the reliability family records them
+(see
 [`reliability_omega`](https://yelleknek.github.io/DMAR/reference/reliability_omega.md)):
 `attempted` (`B`), `returned`, `failed` (the replications whose refit
 failed or did not converge, which lavaan's bootstrap does not tell
@@ -124,6 +141,9 @@ both causes, that the refit failed or did not converge), `improper_rule`
 (`"keep"`), `caution`, and `improper_kept_by_factor`, the improper
 replications kept for each factor, with `factors_with_intervals`
 recording which intervals were eligible.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -243,6 +263,27 @@ two-stage auxiliary variables because the refits do not carry their
 resampled values. Resample and refit items and auxiliaries together
 explicitly when that analysis is needed.
 
+## Coverage When Bootstrap Resamples Fail
+
+Percentile limits use the empirical distribution of the retained
+estimates. A bootstrap standard error uses their spread, and a BCa
+interval adjusts the percentile positions. Each calculation uses only
+the methods offered for the statistic. When all resamples yield an
+estimate, all contribute. When a failed fit or undefined estimate is
+dropped, the calculation describes the resampling distribution
+conditional on obtaining a usable estimate. If failures occur
+preferentially for small or large estimates, increasing the number
+requested can reduce Monte Carlo error while leaving that selection in
+place. The nominal confidence level alone gives no coverage guarantee
+for the unconditional target in this case.
+
+For a method that drops failed resamples, more than half of the
+requested replications lost for an estimate withholds its interval. At
+exactly half, this rule permits an interval. Other requirements of the
+selected method can still withhold or change it, as described on its
+help page. Inspect the returned counts and warnings along with the
+limits.
+
 ## References
 
 Efron, B., & Tibshirani, R. J. (1993). *An introduction to the
@@ -272,24 +313,31 @@ Other multivariate and latent variable methods:
 [`common_method_marker()`](https://yelleknek.github.io/DMAR/reference/common_method_marker.md),
 [`common_method_single_factor()`](https://yelleknek.github.io/DMAR/reference/common_method_single_factor.md),
 [`compare_sem()`](https://yelleknek.github.io/DMAR/reference/compare_sem.md),
+[`cov_sem()`](https://yelleknek.github.io/DMAR/reference/cov_sem.md),
 [`dmacs()`](https://yelleknek.github.io/DMAR/reference/dmacs.md),
 [`ecvi()`](https://yelleknek.github.io/DMAR/reference/ecvi.md),
 [`equivalence_rmsea()`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md),
 [`fa_bifactor()`](https://yelleknek.github.io/DMAR/reference/fa_bifactor.md),
+[`fa_compare_loadings()`](https://yelleknek.github.io/DMAR/reference/fa_compare_loadings.md),
 [`fa_confirmatory()`](https://yelleknek.github.io/DMAR/reference/fa_confirmatory.md),
+[`fa_exploratory()`](https://yelleknek.github.io/DMAR/reference/fa_exploratory.md),
 [`fa_second_order()`](https://yelleknek.github.io/DMAR/reference/fa_second_order.md),
 [`factor_congruence()`](https://yelleknek.github.io/DMAR/reference/factor_congruence.md),
+[`factor_count()`](https://yelleknek.github.io/DMAR/reference/factor_count.md),
 [`factor_scores()`](https://yelleknek.github.io/DMAR/reference/factor_scores.md),
 [`htmt()`](https://yelleknek.github.io/DMAR/reference/htmt.md),
 [`irt_grm()`](https://yelleknek.github.io/DMAR/reference/irt_grm.md),
 [`irt_information()`](https://yelleknek.github.io/DMAR/reference/irt_information.md),
 [`measurement_alignment()`](https://yelleknek.github.io/DMAR/reference/measurement_alignment.md),
 [`measurement_invariance()`](https://yelleknek.github.io/DMAR/reference/measurement_invariance.md),
+[`parallel_analysis()`](https://yelleknek.github.io/DMAR/reference/parallel_analysis.md),
 [`procrustes_phi()`](https://yelleknek.github.io/DMAR/reference/procrustes_phi.md),
 [`sem_exact_fit_bootstrap()`](https://yelleknek.github.io/DMAR/reference/sem_exact_fit_bootstrap.md),
+[`sem_fiml_information()`](https://yelleknek.github.io/DMAR/reference/sem_fiml_information.md),
 [`sem_fit_measures()`](https://yelleknek.github.io/DMAR/reference/sem_fit_measures.md),
 [`sem_information_criteria()`](https://yelleknek.github.io/DMAR/reference/sem_information_criteria.md),
 [`sem_residual_fit()`](https://yelleknek.github.io/DMAR/reference/sem_residual_fit.md),
+[`sem_sam()`](https://yelleknek.github.io/DMAR/reference/sem_sam.md),
 [`simple_structure()`](https://yelleknek.github.io/DMAR/reference/simple_structure.md)
 
 ## Author
@@ -300,7 +348,7 @@ Ken Kelley <kkelley@nd.edu>
 
 ``` r
 # Directly from the standardized loadings a paper reports:
-average_variance_extracted(loadings = c(.8, .7, .6))
+average_variance_extracted(loadings = c(0.8, 0.7, 0.6))
 #>  factor ave   ci_lower ci_upper
 #>  f      0.497 <NA>     <NA>    
 
@@ -311,7 +359,8 @@ fit <- lavaan::cfa(
                 t9_word_meaning
    deduction =~ t20_deduction + t22_problem_reasoning +
                 t23_series_completion",
-  data = holzinger_swineford)
+  data = holzinger_swineford
+)
 ave_tbl <- average_variance_extracted(fit)
 ave_tbl
 #>  factor    ave   ci_lower ci_upper
@@ -323,7 +372,8 @@ ave_tbl
 # factor should account for more of its own indicators' variance than
 # it shares with the other factor. Here the comparison favors verbal
 # and goes against deduction, whose AVE falls below the shared
-# variance. Fitting with fa_confirmatory(..., output = "measurement") puts the
+# variance. Fitting with fa_confirmatory(..., output = "measurement") puts
+# the
 # AVE values and the latent correlations in one table.
 lavaan::lavInspect(fit, "cor.lv")["verbal", "deduction"]^2
 #> [1] 0.5327517

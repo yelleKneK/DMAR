@@ -1,19 +1,18 @@
-# Consequences of a Design: Power, Sign and Magnitude Errors, and Expected Precision
+# Consequences of a Design: Power, Sign and Magnitude Errors, and Confidence Interval Width
 
-Evaluates what a design of a given precision will actually deliver,
-under both of the package's lenses at once. The *significance lens*: the
-`power` of the two-sided test, the `type_s_error` (the probability that
-a statistically significant estimate has the wrong sign), and the
-`exaggeration_ratio` (Type M: the average factor by which significant
-estimates overstate the true effect), following the design analysis of
-Gelman and Carlin (2014). The *precision lens*, in the accuracy in
-parameter estimation (AIPE) tradition: the expected half-width and full
-width of the `conf_level` confidence interval the design will produce,
-the spread of that realized width, and, when a target `width` is
-supplied, `pct_ci_less_width`, the probability that the realized
-interval is no wider than the target, the same quantities the
-`ss_aipe_*_sensitivity()` family estimates by Monte Carlo, here in
-closed form.
+Evaluates what a design with a specified standard error will actually
+deliver, under both of the package's lenses at once. The *significance
+lens*: the `power` of the two-sided test, the `type_s_error` (the
+probability that a statistically significant estimate has the wrong
+sign), and the `exaggeration_ratio` (Type M: the average factor by which
+significant estimates overstate the true effect), following the design
+analysis of Gelman and Carlin (2014). The *accuracy in parameter
+estimation* (AIPE) results give the expected half-width and full width
+of the `conf_level` confidence interval the design will produce, the
+spread of that realized width, and, when a target `width` is supplied,
+`pct_ci_less_width`, the probability that the realized interval is no
+wider than the target, the same quantities the `ss_aipe_*_sensitivity()`
+family estimates by Monte Carlo, here in closed form.
 
 ## Usage
 
@@ -38,8 +37,8 @@ design_consequences(
   The assumed true (population) effect, on the scale of the estimate (a
   mean difference, a regression coefficient, a standardized mean
   difference). May be negative. May be `NULL`, in which case the
-  significance-lens rows are returned as `NA` and only the precision
-  lens (which does not involve the true effect) is informative.
+  significance-lens rows are returned as `NA` and only the AIPE results
+  (which do not involve the true effect) are informative.
 
 - se:
 
@@ -68,8 +67,9 @@ design_consequences(
 
 - conf_level:
 
-  Confidence level of the interval evaluated by the precision lens.
-  Defaults to 0.95.
+  Nominal confidence level of the interval evaluated by the AIPE
+  results. Defaults to 0.95. A numeric level must be greater than 0 and
+  less than 1.
 
 - width:
 
@@ -79,31 +79,34 @@ design_consequences(
 
 ## Value
 
-A `data.frame` (class `dmar_tbl`) with the significance-lens rows
-(`power`, `type_s_error`, `exaggeration_ratio`), the precision-lens rows
-(`expected_half_width`, `mean_ci_width`, `median_ci_width`,
-`sd_ci_width`, `pct_ci_less_width`, `width`; the last two are `NA` when
-no `width` is supplied), and the design rows (`true_effect`, `se`, `df`,
-`alpha_level`). The confidence level is recorded in the `"conf_level"`
-attribute. The schema is constant: rows that do not apply are `NA`,
-never dropped.
+A `data.frame` (class
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with the significance-lens rows (`power`, `type_s_error`,
+`exaggeration_ratio`), the AIPE rows (`expected_half_width`,
+`mean_ci_width`, `median_ci_width`, `sd_ci_width`, `pct_ci_less_width`,
+`width`; the last two are `NA` when no `width` is supplied), and the
+design rows (`true_effect`, `se`, `df`, `alpha_level`). The confidence
+level is recorded in the `"conf_level"` attribute. The schema is
+constant: rows that do not apply are `NA`, never dropped.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
 Together they answer the two questions a chosen design should be
 interrogated with before data collection: *if I run this study and
 filter it through a significance test, what will the published record
-look like?* and *how precisely will I estimate the effect regardless of
-significance?* An underpowered design fails both: its significant
-estimates are exaggerated and possibly sign-reversed, and its confidence
-intervals are too wide to be informative.
+look like?* and *how wide will the interval for the effect be across
+repeated studies?* The power and interval-width targets can require
+different sample sizes.
 
 **Significance lens.** Writing \\\lambda = \theta / \mathrm{se}\\ and
 \\c\\ for the two-sided critical value, the power and the Type S error
 follow from the two tails of the distribution of the test statistic: the
 noncentral *t* with noncentrality \\\lambda\\ when `df` is finite (the
 exact distribution of the *t* statistic when the standard error is
-estimated from the data, the same sampling model the precision lens
+estimated from the data, the same sampling model the AIPE calculation
 uses), and the normal when `df = Inf`. The noncentral *t* probabilities
 are exact, including above a noncentrality of 37.62, where R's
 [`pt()`](https://rdrr.io/r/stats/TDist.html) is a normal approximation.
@@ -122,7 +125,7 @@ errors, so their published finite-`df` values differ from the exact ones
 reported here. When `true_effect = 0` the power equals `alpha_level`,
 the Type S error is 0.5, and the exaggeration ratio is undefined (`NA`).
 
-**Precision lens.** The realized interval half-width is
+**AIPE results.** The realized interval half-width is
 \\t\_{1-\alpha^\*/2,\\\mathit{df}} \cdot \widehat{\mathrm{se}}\\ with
 \\\alpha^\* = 1 - \mathtt{conf\\level}\\, and \\\widehat{\mathrm{se}} =
 \mathrm{se}\sqrt{W/\mathit{df}}\\ with \\W \sim \chi^2\_{\mathit{df}}\\,
@@ -139,10 +142,11 @@ as known, the width is deterministic, and `pct_ci_less_width` is a step:
 
 The function complements the planners rather than replacing them:
 `ss_power_*()` chooses a sample size for detection, `ss_aipe_*()`
-chooses one for precision, and `design_consequences()` interrogates
-whatever design came out (or the design a completed study used). The two
-lenses are the power and accuracy in parameter estimation approaches to
-sample size planning reviewed by Maxwell, Kelley, and Rausch (2008).
+chooses one for accuracy in estimation, and `design_consequences()`
+interrogates whatever design came out (or the design a completed study
+used). The two lenses are the power and accuracy in parameter estimation
+approaches to sample size planning reviewed by Maxwell, Kelley, and
+Rausch (2008).
 
 ## References
 
@@ -180,7 +184,7 @@ Review of Psychology, 59*, 537–563.
 [`ss_power_smd`](https://yelleknek.github.io/DMAR/reference/ss_power_smd.md)
 and
 [`ss_aipe_smd`](https://yelleknek.github.io/DMAR/reference/ss_aipe_smd.md)
-for choosing the sample size by detection or by precision before this
+for choosing the sample size by power or by interval width before this
 function interrogates the choice;
 [`expected_smd`](https://yelleknek.github.io/DMAR/reference/expected_smd.md)
 for the unconditional small-sample bias of the standardized mean
@@ -206,7 +210,8 @@ Ken Kelley <kkelley@nd.edu>
 # about 22 per group, 45 in total): power is 6 percent, a significant
 # result has a 17 percent chance of the wrong sign and overstates the
 # truth seven-fold, and the 95 percent CI is about 1.2 wide, twelve
-# times the effect. Bad for detection, bad for precision.
+# times the effect. Both the detection and estimation targets may be
+# difficult to attain.
 design_consequences(true_effect = 0.1, se = 0.3)
 #>  term                value
 #>  power               0.063
@@ -225,7 +230,7 @@ design_consequences(true_effect = 0.1, se = 0.3)
 #> 
 #> Confidence level: 95%
 
-# ---- The same effect, precisely measured -----------------------------
+# ---- A narrower interval for the same effect -----------------------------
 design_consequences(true_effect = 0.1, se = 0.03)
 #>  term                value
 #>  power               0.915
@@ -269,8 +274,10 @@ design_consequences(true_effect = 0.4, sd = 1, n_1 = 60, n_2 = 60)
 # Same design, asking for the probability the realized 95 percent CI is
 # no wider than 0.7 (the closed-form pct_ci_less_width that the
 # ss_aipe_smd_sensitivity() simulation estimates).
-design_consequences(true_effect = 0.4, sd = 1, n_1 = 60, n_2 = 60,
-                    width = 0.7)
+design_consequences(
+  true_effect = 0.4, sd = 1, n_1 = 60, n_2 = 60,
+  width = 0.7
+)
 #>  term                value
 #>  power               0.584
 #>  type_s_error        0.000
@@ -288,9 +295,11 @@ design_consequences(true_effect = 0.4, sd = 1, n_1 = 60, n_2 = 60,
 #> 
 #> Confidence level: 95%
 
-# ---- Precision lens alone (no effect assumption needed) --------------
-design_consequences(true_effect = NULL, sd = 1, n_1 = 60, n_2 = 60,
-                    width = 0.7)
+# ---- AIPE results alone (no effect assumption needed) --------------
+design_consequences(
+  true_effect = NULL, sd = 1, n_1 = 60, n_2 = 60,
+  width = 0.7
+)
 #>  term                value
 #>  power               <NA> 
 #>  type_s_error        <NA> 
@@ -312,8 +321,10 @@ design_consequences(true_effect = NULL, sd = 1, n_1 = 60, n_2 = 60,
 # Plan for a full width of 0.5 on the SMD at delta = .4, then ask what
 # that design does under the significance filter.
 n_plan <- ss_aipe_smd(true_smd = 0.4, width = 0.5)$value[1]
-design_consequences(true_effect = 0.4, sd = 1,
-                    n_1 = n_plan, n_2 = n_plan, width = 0.5)
+design_consequences(
+  true_effect = 0.4, sd = 1,
+  n_1 = n_plan, n_2 = n_plan, width = 0.5
+)
 #>  term                value
 #>  power               0.885
 #>  type_s_error        0.000

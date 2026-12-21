@@ -21,7 +21,7 @@ target width."><meta property="og:image" content="https://yelleknek.github.io/DM
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -109,7 +109,8 @@ is not currently offered.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Desired confidence level (default <code>0.95</code>).</p></dd>
+<dd><p>Nominal confidence level (default <code>0.95</code>).
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-assurance">assurance<a class="anchor" aria-label="anchor" href="#arg-assurance"></a></dt>
@@ -123,6 +124,8 @@ by the standard chi squared correction (Kelley, 2008).</p></dd>
     <p>A <code>data.frame</code> with rows for the recommended
   <em>total</em> sample size <code>necessary_N</code>, the expected CI width
   at that sample size, and the inputs echoed back.</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -142,9 +145,10 @@ is \(F = 1 + \omega^2 N / [df_{\text{eff}} (1 - \omega^2)]\). This is
 the <em>F</em> value used at each iteration of the search.</p>
 <p><strong>Tolerance behavior at small <em>N</em>.</strong> For small candidate
 <em>N</em> the noncentral <em>F</em> lower limit is often clamped to zero
-(see <code><a href="ci_nc_F.html">?ci_nc_F</a></code>). The search ignores these clamps in the
-iteration and reports the final clamp count, if any, as an informational
-message; this matches the convention in <code><a href="ss_aipe_R2.html">ss_aipe_R2</a></code>.</p>
+(see <code><a href="ci_nc_F.html">?ci_nc_F</a></code>). Those sample sizes do not bear on the plan, and
+the search passes through them silently; a warning of class
+<code>dmar_nc_F_clamp</code> is given only when the interval at the returned
+sample size has a clamped lower limit, as in <code><a href="ss_aipe_R2.html">ss_aipe_R2</a></code>.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -153,7 +157,8 @@ message; this matches the convention in <code><a href="ss_aipe_R2.html">ss_aipe_
   correlation coefficients. <em>Multivariate Behavioral Research,
   37</em>(1), 37–57. <a href="https://doi.org/10.1207/s15327906mbr3701_02" class="external-link">doi:10.1207/s15327906mbr3701_02</a></p>
 <p>Kelley, K. (2007). Confidence intervals for standardized effect
-  sizes: Theory, application, and implementation. <em>Journal of Statistical
+  sizes: Theory, application, and implementation. <em>Journal of
+  Statistical
   Software, 20</em>(8), 1–24. <a href="https://doi.org/10.18637/jss.v020.i08" class="external-link">doi:10.18637/jss.v020.i08</a></p>
 <p>Kelley, K. (2008). Sample size planning for the squared multiple
   correlation coefficient: Accuracy in parameter estimation via narrow
@@ -185,6 +190,7 @@ message; this matches the convention in <code><a href="ss_aipe_R2.html">ss_aipe_
 <code><a href="ss_aipe_composite_sem.html">ss_aipe_composite_sem()</a></code>,
 <code><a href="ss_aipe_crossed.html">ss_aipe_crossed()</a></code>,
 <code><a href="ss_aipe_crossed_sensitivity.html">ss_aipe_crossed_sensitivity()</a></code>,
+<code><a href="ss_aipe_cv_sensitivity.html">ss_aipe_cv_sensitivity()</a></code>,
 <code><a href="ss_aipe_equivalence_r.html">ss_aipe_equivalence_r()</a></code>,
 <code><a href="ss_aipe_equivalence_r_sensitivity.html">ss_aipe_equivalence_r_sensitivity()</a></code>,
 <code><a href="ss_aipe_equivalence_smd.html">ss_aipe_equivalence_smd()</a></code>,
@@ -203,6 +209,7 @@ message; this matches the convention in <code><a href="ss_aipe_R2.html">ss_aipe_
 <code><a href="ss_aipe_r.html">ss_aipe_r()</a></code>,
 <code><a href="ss_aipe_r_sensitivity.html">ss_aipe_r_sensitivity()</a></code>,
 <code><a href="ss_aipe_reliability_sensitivity.html">ss_aipe_reliability_sensitivity()</a></code>,
+<code><a href="ss_aipe_rmsea_sensitivity.html">ss_aipe_rmsea_sensitivity()</a></code>,
 <code><a href="ss_aipe_semipartial_r.html">ss_aipe_semipartial_r()</a></code>,
 <code><a href="ss_aipe_semipartial_r_sensitivity.html">ss_aipe_semipartial_r_sensitivity()</a></code>,
 <code><a href="ss_aipe_two_phase.html">ss_aipe_two_phase()</a></code>,
@@ -219,10 +226,11 @@ message; this matches the convention in <code><a href="ss_aipe_R2.html">ss_aipe_
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># 1. Plan total N so the 95% CI on omega^2 has full width &lt;= 0.10</span></span></span>
 <span class="r-in"><span><span class="co">#        in a 3-group one-way ANOVA (df_effect = 2), anticipated</span></span></span>
 <span class="r-in"><span><span class="co">#        omega^2 = 0.10.</span></span></span>
-<span class="r-in"><span><span class="fu">ss_aipe_omega_squared</span><span class="op">(</span>true_omega_squared <span class="op">=</span> <span class="fl">0.10</span>,</span></span>
-<span class="r-in"><span>                      df_effect <span class="op">=</span> <span class="fl">2</span>,</span></span>
-<span class="r-in"><span>                      width <span class="op">=</span> <span class="fl">0.10</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> During the iterative sample size search, the noncentral F lower-limit clamp in ci_nc_F() fired in 10 intermediate evaluations.</span>
+<span class="r-in"><span><span class="fu">ss_aipe_omega_squared</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  true_omega_squared <span class="op">=</span> <span class="fl">0.10</span>,</span></span>
+<span class="r-in"><span>  df_effect <span class="op">=</span> <span class="fl">2</span>,</span></span>
+<span class="r-in"><span>  width <span class="op">=</span> <span class="fl">0.10</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term               value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  necessary_N        473  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  expected_width     0.100</span>
@@ -234,11 +242,12 @@ message; this matches the convention in <code><a href="ss_aipe_R2.html">ss_aipe_
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 95%</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># 2. Same problem with 80% assurance:</span></span></span>
-<span class="r-in"><span><span class="fu">ss_aipe_omega_squared</span><span class="op">(</span>true_omega_squared <span class="op">=</span> <span class="fl">0.10</span>,</span></span>
-<span class="r-in"><span>                      df_effect <span class="op">=</span> <span class="fl">2</span>,</span></span>
-<span class="r-in"><span>                      width <span class="op">=</span> <span class="fl">0.10</span>,</span></span>
-<span class="r-in"><span>                      assurance <span class="op">=</span> <span class="fl">0.80</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> During the iterative sample size search, the noncentral F lower-limit clamp in ci_nc_F() fired in 10 intermediate evaluations.</span>
+<span class="r-in"><span><span class="fu">ss_aipe_omega_squared</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  true_omega_squared <span class="op">=</span> <span class="fl">0.10</span>,</span></span>
+<span class="r-in"><span>  df_effect <span class="op">=</span> <span class="fl">2</span>,</span></span>
+<span class="r-in"><span>  width <span class="op">=</span> <span class="fl">0.10</span>,</span></span>
+<span class="r-in"><span>  assurance <span class="op">=</span> <span class="fl">0.80</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term               value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  necessary_N        499  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  expected_width     0.097</span>

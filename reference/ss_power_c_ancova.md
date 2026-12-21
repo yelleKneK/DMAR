@@ -69,6 +69,11 @@ result carries the `dmar_ss_power` class, so
 [`glance`](https://generics.r-lib.org/reference/glance.html) summarize
 it in broom convention.
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
 
 This function uses the standard large-sample formulation in which the
@@ -146,18 +151,23 @@ Ken Kelley <kkelley@nd.edu>
 ## Examples
 
 ``` r
-# Same population contrast as in the ANOVA example, with true_cor = 0.5 between
+# Same population contrast as in the ANOVA example, with true_cor = 0.5
+# between
 # outcome and covariate; ANCOVA is more efficient than ANOVA here.
-ss_power_c_ancova(true_contrast = 0.5, c_weights = c(0.5, 0.5, -0.5, -0.5),
-                  true_sd = 1, true_cor = 0.5, desired_power = 0.80)
+ss_power_c_ancova(
+  true_contrast = 0.5, c_weights = c(0.5, 0.5, -0.5, -0.5),
+  true_sd = 1, true_cor = 0.5, desired_power = 0.80
+)
 #>  term                  value
 #>  necessary_n_per_group 25   
 #>  actual_power          0.815
 #>  noncentral_t_parm     2.887
 
 # Realized power for n = 30 per group
-ss_power_c_ancova(true_contrast = 0.5, c_weights = c(0.5, 0.5, -0.5, -0.5),
-                  true_sd = 1, true_cor = 0.5, specified_n_per_group = 30)
+ss_power_c_ancova(
+  true_contrast = 0.5, c_weights = c(0.5, 0.5, -0.5, -0.5),
+  true_sd = 1, true_cor = 0.5, specified_n_per_group = 30
+)
 #>  term                  value
 #>  specified_n_per_group 30   
 #>  actual_power          0.880

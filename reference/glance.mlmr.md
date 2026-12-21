@@ -18,7 +18,8 @@ glance(x, ...)
 
 - x:
 
-  An object of class `"mlmr"`.
+  A regression fit returned by
+  [`mlmr`](https://yelleknek.github.io/DMAR/reference/mlmr.md).
 
 - ...:
 
@@ -35,9 +36,11 @@ Ken Kelley <kkelley@nd.edu>
 ## Examples
 
 ``` r
-fit <- mlmr(t6_paragraph_comprehension ~ t5_general_information +
-              t9_word_meaning,
-            data = holzinger_swineford, ci_method = "wald")
+fit <- mlmr(
+  t6_paragraph_comprehension ~ t5_general_information +
+    t9_word_meaning,
+  data = holzinger_swineford, ci_method = "wald"
+)
 generics::glance(fit)
 #>          R2    adj_R2    sigma       f2 statistic      p_value df   logLik
 #> 1 0.5372996 0.5341942 2.371619 1.161226  231.9733 4.242586e-51  9 -2791.77

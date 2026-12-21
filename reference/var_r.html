@@ -13,7 +13,7 @@ meta-analytic weighting, and Wald-style inference on r."><meta property="og:imag
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -63,7 +63,8 @@ meta-analytic weighting, and Wald-style inference on <em>r</em>.</p>
 
 
 <dl><dt id="arg-true-cor">true_cor<a class="anchor" aria-label="anchor" href="#arg-true-cor"></a></dt>
-<dd><p>Population correlation coefficient \(\rho\). Numeric scalar or
+<dd><p>Population correlation coefficient \(\rho\). Numeric scalar
+or
 vector in \((-1, 1)\).</p></dd>
 
 
@@ -79,7 +80,9 @@ computed. Scalar or vector.</p></dd>
       (Hotelling, 1953, Section 7),</p></li>
 <li><p><code>var_fisher_z</code>, the variance of the Fisher
       \(Z\) transform, \(1/(N - 3)\).</p></li>
-</ul></div>
+</ul><p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
+    </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The variance of <em>r</em> is evaluated at the population correlation
@@ -147,8 +150,11 @@ working scale for CI construction (<code><a href="ci_correlation.html">ci_r</a><
 <code><a href="var_alpha.html">var_alpha()</a></code>,
 <code><a href="var_cv.html">var_cv()</a></code>,
 <code><a href="var_ete.html">var_ete()</a></code>,
+<code><a href="var_icc.html">var_icc()</a></code>,
 <code><a href="var_indirect_effect.html">var_indirect_effect()</a></code>,
 <code><a href="var_omega_squared.html">var_omega_squared()</a></code>,
+<code><a href="var_partial_r.html">var_partial_r()</a></code>,
+<code><a href="var_semipartial_r.html">var_semipartial_r()</a></code>,
 <code><a href="var_smd.html">var_smd()</a></code>,
 <code><a href="var_smd_trimmed.html">var_smd_trimmed()</a></code></p></div>
     </div>

@@ -41,7 +41,7 @@ falls below \(\delta_U\)."><meta property="og:image" content="https://yelleknek.
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -161,7 +161,9 @@ interface.</p></dd>
 <dd><p>The error degrees of freedom. On the
 summary-statistic interface the default is \(N - J\), with
 \(J\) the number of groups; it must be supplied for designs
-with additional factors. Required on the direct interface.</p></dd>
+with additional factors. Required on the direct interface. Set
+<code>df_error = Inf</code> to use a standard normal reference for the
+one-sided tests and confidence limits.</p></dd>
 
 
 <dt id="arg-contrast-lower-contrast-upper">contrast_lower, contrast_upper<a class="anchor" aria-label="anchor" href="#arg-contrast-lower-contrast-upper"></a></dt>
@@ -170,7 +172,9 @@ of the response. Both must be positive; the equivalence region is
 \((-\delta_L, +\delta_U)\), where \(\delta_L\) is
 <code>contrast_lower</code> and \(\delta_U\) is <code>contrast_upper</code>.
 If only <code>contrast_upper</code> is supplied, the bounds are
-symmetric. Noninferiority uses \(-\delta_L\) alone.</p></dd>
+symmetric. Noninferiority uses \(-\delta_L\) alone.
+Supplying only the lower distance requests noninferiority. The
+upper-margin and equivalence entries are then missing.</p></dd>
 
 
 <dt id="arg-benchmark">benchmark<a class="anchor" aria-label="anchor" href="#arg-benchmark"></a></dt>
@@ -215,6 +219,8 @@ read from is the 90% CI.</p></dd>
   <code><a href="dmar_output_helpers.html">results_sentence</a></code> pairs the interval with the test of
   equivalence rather than with <code>p_lower</code>, the first
   <em>p</em>-value row.</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -328,11 +334,13 @@ Dunnett-type adjustment unless <code>adjust = "none"</code> is passed.</p>
 <span class="r-in"><span><span class="co">#    pooled error term from one model across all five groups.</span></span></span>
 <span class="r-in"><span><span class="co">#    Bounds of 5 raw-scale points; alpha_level = .05, so decisions read</span></span></span>
 <span class="r-in"><span><span class="co">#    from the 90% CI.</span></span></span>
-<span class="r-in"><span><span class="fu">equivalence_c</span><span class="op">(</span>means <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">70.40</span>, <span class="fl">55.61</span>, <span class="fl">51.91</span>, <span class="fl">65.66</span>, <span class="fl">65.12</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>       s_anova <span class="op">=</span> <span class="fl">15.67</span>,</span></span>
-<span class="r-in"><span>       c_weights <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>       n_per_group <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">113</span>, <span class="fl">74</span>, <span class="fl">76</span>, <span class="fl">80</span>, <span class="fl">61</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>       contrast_upper <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">equivalence_c</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  means <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">70.40</span>, <span class="fl">55.61</span>, <span class="fl">51.91</span>, <span class="fl">65.66</span>, <span class="fl">65.12</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  s_anova <span class="op">=</span> <span class="fl">15.67</span>,</span></span>
+<span class="r-in"><span>  c_weights <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  n_per_group <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">113</span>, <span class="fl">74</span>, <span class="fl">76</span>, <span class="fl">80</span>, <span class="fl">61</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  contrast_upper <span class="op">=</span> <span class="fl">5</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term             value   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  contrast         -5.280  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  se               2.490   </span>
@@ -361,8 +369,10 @@ Dunnett-type adjustment unless <code>adjust = "none"</code> is passed.</p>
 <span class="r-in"><span><span class="co">#    below 5, so the fifth group's mean is not relevantly above the</span></span></span>
 <span class="r-in"><span><span class="co">#    first's, but its lower limit is below -5, so a relevant shortfall</span></span></span>
 <span class="r-in"><span><span class="co">#    is not ruled out.</span></span></span>
-<span class="r-in"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu">equivalence_c</span><span class="op">(</span>contrast <span class="op">=</span> <span class="op">-</span><span class="fl">5.28</span>, se <span class="op">=</span> <span class="fl">2.49</span>, df_error <span class="op">=</span> <span class="fl">399</span>,</span></span>
-<span class="r-in"><span>              contrast_upper <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu">equivalence_c</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  contrast <span class="op">=</span> <span class="op">-</span><span class="fl">5.28</span>, se <span class="op">=</span> <span class="fl">2.49</span>, df_error <span class="op">=</span> <span class="fl">399</span>,</span></span>
+<span class="r-in"><span>  contrast_upper <span class="op">=</span> <span class="fl">5</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">res</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term             value   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  contrast         -5.280  </span>
@@ -390,11 +400,13 @@ Dunnett-type adjustment unless <code>adjust = "none"</code> is passed.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># 3. A group mean against a fixed benchmark of 68: the constant</span></span></span>
 <span class="r-in"><span><span class="co">#    contributes no sampling variability.</span></span></span>
-<span class="r-in"><span><span class="fu">equivalence_c</span><span class="op">(</span>means <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">70.40</span>, <span class="fl">55.61</span>, <span class="fl">51.91</span>, <span class="fl">65.66</span>, <span class="fl">65.12</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>       s_anova <span class="op">=</span> <span class="fl">15.67</span>,</span></span>
-<span class="r-in"><span>       c_weights <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>       n_per_group <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">113</span>, <span class="fl">74</span>, <span class="fl">76</span>, <span class="fl">80</span>, <span class="fl">61</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>       benchmark <span class="op">=</span> <span class="fl">68</span>, contrast_upper <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">equivalence_c</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  means <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">70.40</span>, <span class="fl">55.61</span>, <span class="fl">51.91</span>, <span class="fl">65.66</span>, <span class="fl">65.12</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  s_anova <span class="op">=</span> <span class="fl">15.67</span>,</span></span>
+<span class="r-in"><span>  c_weights <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  n_per_group <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">113</span>, <span class="fl">74</span>, <span class="fl">76</span>, <span class="fl">80</span>, <span class="fl">61</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  benchmark <span class="op">=</span> <span class="fl">68</span>, contrast_upper <span class="op">=</span> <span class="fl">5</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term             value   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  contrast         2.400   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  se               1.474   </span>
@@ -418,8 +430,10 @@ Dunnett-type adjustment unless <code>adjust = "none"</code> is passed.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 90%</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># 4. Asymmetric bounds: a shortfall of 3 matters, an excess of 8 does.</span></span></span>
-<span class="r-in"><span><span class="fu">equivalence_c</span><span class="op">(</span>contrast <span class="op">=</span> <span class="fl">1.2</span>, se <span class="op">=</span> <span class="fl">1.1</span>, df_error <span class="op">=</span> <span class="fl">120</span>,</span></span>
-<span class="r-in"><span>       contrast_lower <span class="op">=</span> <span class="fl">3</span>, contrast_upper <span class="op">=</span> <span class="fl">8</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">equivalence_c</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  contrast <span class="op">=</span> <span class="fl">1.2</span>, se <span class="op">=</span> <span class="fl">1.1</span>, df_error <span class="op">=</span> <span class="fl">120</span>,</span></span>
+<span class="r-in"><span>  contrast_lower <span class="op">=</span> <span class="fl">3</span>, contrast_upper <span class="op">=</span> <span class="fl">8</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term             value   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  contrast         1.200   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  se               1.100   </span>

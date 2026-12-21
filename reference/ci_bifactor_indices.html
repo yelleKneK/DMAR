@@ -37,7 +37,7 @@ the table says how many."><meta property="og:image" content="https://yelleknek.g
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -101,7 +101,8 @@ the table says how many.</p>
 <span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  ncpus <span class="op">=</span> <span class="fl">1L</span>,</span>
 <span>  improper <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"drop"</span>, <span class="st">"keep"</span><span class="op">)</span>,</span>
-<span>  progress <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  progress <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  cluster <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'dmar_ci_bifactor'</span></span>
@@ -121,8 +122,9 @@ the table says how many.</p>
 two or more orthogonal group factors, each item on one group factor at
 most (an item on none is on the general factor alone). A fit that
 <code><a href="bifactor_indices.html">bifactor_indices()</a></code> refuses is refused here, and so are a
-multiple-group fit, a fit with a cluster
-variable or sampling weights, a fit to a covariance matrix, and a fit
+multiple-group fit, a fit with sampling weights, a cluster-robust
+fit whose cluster memberships are not supplied, a fit to a covariance
+matrix, and a fit
 that did not converge (see <em>Details</em>).</p></dd>
 
 
@@ -146,8 +148,9 @@ interval. See <em>Details</em>.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence level of the intervals. Defaults to
-<code>0.95</code>.</p></dd>
+<dd><p>Nominal confidence level of the intervals. Defaults to
+<code>0.95</code>.
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-b">B<a class="anchor" aria-label="anchor" href="#arg-b"></a></dt>
@@ -181,15 +184,15 @@ on exit.</p></dd>
 <dt id="arg-ncpus">ncpus<a class="anchor" aria-label="anchor" href="#arg-ncpus"></a></dt>
 <dd><p>The number of processes over which the replications are
 spread. The default <code>1</code> runs them in this R session; a larger
-number uses forked workers (<span class="pkg">boot</span>'s
-<code>parallel = "multicore"</code>) or, on Windows, a socket cluster
+number uses forked workers or, on Windows, a socket cluster
 (<code>"snow"</code>), whose workers load the installed <span class="pkg">DMAR</span>.
 <span class="pkg">boot</span> draws every resample before any replication runs, so a
 given <code>seed</code> returns the same intervals, counts, and replicates
 whatever <code>ncpus</code> is. A session that forks workers and also
 starts background processes through <span class="pkg">callr</span> or <span class="pkg">processx</span>
 needs the environment variable <code>PROCESSX_NOTIFY_OLD_SIGCHLD</code> set
-before <span class="pkg">processx</span> is loaded (see <code><a href="sem_exact_fit_bootstrap.html">sem_exact_fit_bootstrap</a></code>).</p></dd>
+before <span class="pkg">processx</span> is loaded (see
+<code><a href="sem_exact_fit_bootstrap.html">sem_exact_fit_bootstrap</a></code>).</p></dd>
 
 
 <dt id="arg-improper">improper<a class="anchor" aria-label="anchor" href="#arg-improper"></a></dt>
@@ -241,6 +244,21 @@ found it. With <code>NULL</code> nothing is called. Ignored unless a
 bootstrap method is selected.</p></dd>
 
 
+<dt id="arg-cluster">cluster<a class="anchor" aria-label="anchor" href="#arg-cluster"></a></dt>
+<dd><p>Optional vector of cluster identifiers, one per input
+row (for a supplied fit, in the row order of
+<code>lavaan::lavInspect(fit, "data")</code>). Choose a bootstrap interval
+to resample independent clusters with replacement, retaining all
+analyzed rows in each selected cluster. BCa estimates influence at
+the cluster level, including any explicit leave-one-cluster-out refits.
+The point estimand uses the pooled item scores with each observation
+contributing once. The bootstrap attribute records the number and
+sizes of clusters. This design assumes exchangeable independent
+clusters and does not model stratification or survey weights. See
+Field and Welsh (2007), <a href="https://doi.org/10.1111/j.1467-9868.2007.00593.x" class="external-link">doi:10.1111/j.1467-9868.2007.00593.x</a>
+.</p></dd>
+
+
 <dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
 <dd><p>A <code>dmar_ci_bifactor</code> table returned by
 <code>ci_bifactor_indices()</code>.</p></dd>
@@ -253,7 +271,7 @@ bootstrap method is selected.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A <code>data.frame</code> (class <code>dmar_ci_bifactor</code>,
-  <code>dmar_tbl</code>) with one row for each index that applies to a
+  <code><a href="dmar_tbl.html">dmar_tbl</a></code>) with one row for each index that applies to a
   factor, the general factor first (ECV, omega, omega_H, PUC, H,
   maximal_reliability) and then each group factor (ECV, omega,
   omega_HS, H, maximal_reliability; its ECV is the general factor's
@@ -373,6 +391,8 @@ bootstrap method is selected.</p></dd>
   <code>ci_lower</code>, <code>ci_upper</code>, and <code>conf_level</code>;
   <code><a href="https://generics.r-lib.org/reference/glance.html" class="external-link">generics::glance()</a></code> returns one row with the counts and the
   settings.</p>
+<p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -380,8 +400,8 @@ bootstrap method is selected.</p></dd>
 decisions they are read for (whether a total score is close enough to
 unidimensional to report alone, whether a subscale carries reliable
 variance beyond the general factor) are decisions about the population
-values. A confidence interval says how precisely the sample has
-located each of them. In the bifactor model of 15 Holzinger and
+values. A confidence interval gives a range of plausible population
+values for each index. In the bifactor model of 15 Holzinger and
 Swineford tests described under <em>Improper replications</em> below,
 omega_H is 0.577 with a 95 percent interval from 0.468 to 0.672
 (<code>B = 1000</code>, <code>seed = 113</code>): 301 cases locate the share of
@@ -476,7 +496,8 @@ so, as in <code><a href="reliability_omega.html">reliability_omega</a></code>. A
 required <code>B</code> therefore loses its intervals to a single
 replication set aside; the default <code>B = 1000</code> leaves room for
 them at the 95 percent level. With
-<code>improper = "keep"</code> an improper replication is used when every index it gives but the
+<code>improper = "keep"</code> an improper replication is used when every index it
+gives but the
 maximal reliability, which is not defined for an improper solution
 (see <em>The maximal reliability</em> below), is a proportion; one
 whose solution gives an index outside [0, 1] (an omega above one
@@ -594,8 +615,8 @@ two group factors, an item on more than one) is refused, with the same
 message. So is
 a multiple-group fit, since resampling the pooled rows would let the
 group sizes vary from replication to replication (fit each group
-separately); a fit with a <code>cluster</code> variable, whose cases are not
-independent and cannot be resampled one at a time; a fit with
+separately); a fit with a <code>cluster</code> variable unless matching
+cluster memberships are supplied for whole-cluster resampling; a fit with
 sampling weights, which a resample of rows does not carry; a fit to a
 covariance matrix, which has no cases to resample; and a fit that did
 not converge.</p>
@@ -605,8 +626,32 @@ carry those values with the items. Use an eligible delta interval
 where available, or explicitly resample and refit them together.</p>
     </div>
     <div class="section level2">
+    <h2 id="coverage-when-bootstrap-resamples-fail">Coverage When Bootstrap Resamples Fail<a class="anchor" aria-label="anchor" href="#coverage-when-bootstrap-resamples-fail"></a></h2>
+
+
+<p>Percentile limits use the empirical distribution of the retained estimates.
+A bootstrap standard error uses their spread, and a BCa interval adjusts
+the percentile positions. Each calculation uses only the methods offered
+for the statistic. When all resamples yield an estimate, all contribute.
+When a failed fit or undefined estimate is dropped, the calculation
+describes the resampling distribution conditional on obtaining a usable
+estimate. If failures occur preferentially for small or large estimates,
+increasing the number requested can reduce Monte Carlo error while leaving
+that selection in place. The nominal confidence level alone gives no
+coverage guarantee for the unconditional target in this case.</p>
+<p>For a method that drops failed resamples, more than half of the requested
+replications lost for an estimate withholds its interval. At exactly half,
+this rule permits an interval. Other requirements of the selected method
+can still withhold or change it, as described on its help page. Inspect the
+returned counts and warnings along with the limits.</p>
+    </div>
+    <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>Aguirre-Urreta, M. I., Rönkkö, M., &amp; McIntosh, C. N. (2019). A
+    <p>Field, C. A., &amp; Welsh, A. H. (2007). Bootstrapping clustered data.
+<em>Journal of the Royal Statistical Society, Series B, 69</em>(3),
+369–390. <a href="https://doi.org/10.1111/j.1467-9868.2007.00593.x" class="external-link">doi:10.1111/j.1467-9868.2007.00593.x</a>
+.</p>
+<p>Aguirre-Urreta, M. I., Rönkkö, M., &amp; McIntosh, C. N. (2019). A
   cautionary note on the finite sample behavior of maximal reliability.
   <em>Psychological Methods, 24</em>(2), 236–252.
   <a href="https://doi.org/10.1037/met0000176" class="external-link">doi:10.1037/met0000176</a></p>
@@ -616,7 +661,8 @@ where available, or explicitly resample and refit them together.</p>
   bootstrap</em>. New York, NY: Chapman &amp; Hall/CRC.</p>
 <p>Hancock, G. R., &amp; Mueller, R. O. (2001). Rethinking construct
   reliability within latent variable systems. In R. Cudeck, S. du Toit,
-  &amp; D. Sörbom (Eds.), <em>Structural equation modeling: Present and
+  &amp; D. Sörbom (Eds.), <em>Structural equation modeling:
+  Present and
   future</em> (pp. 195–216). Scientific Software International.</p>
 <p>Kelley, K., &amp; Pornprasertmanit, S. (2016). Confidence intervals for
   population reliability coefficients: Evaluation of methods,
@@ -654,24 +700,31 @@ where available, or explicitly resample and refit them together.</p>
 <code><a href="common_method_marker.html">common_method_marker()</a></code>,
 <code><a href="common_method_single_factor.html">common_method_single_factor()</a></code>,
 <code><a href="compare_sem.html">compare_sem()</a></code>,
+<code><a href="cov_sem.html">cov_sem()</a></code>,
 <code><a href="dmacs.html">dmacs()</a></code>,
 <code><a href="ecvi.html">ecvi()</a></code>,
 <code><a href="equivalence_rmsea.html">equivalence_rmsea()</a></code>,
 <code><a href="fa_bifactor.html">fa_bifactor()</a></code>,
+<code><a href="fa_compare_loadings.html">fa_compare_loadings()</a></code>,
 <code><a href="fa_confirmatory.html">fa_confirmatory()</a></code>,
+<code><a href="fa_exploratory.html">fa_exploratory()</a></code>,
 <code><a href="fa_second_order.html">fa_second_order()</a></code>,
 <code><a href="factor_congruence.html">factor_congruence()</a></code>,
+<code><a href="factor_count.html">factor_count()</a></code>,
 <code><a href="factor_scores.html">factor_scores()</a></code>,
 <code><a href="htmt.html">htmt()</a></code>,
 <code><a href="irt_grm.html">irt_grm()</a></code>,
 <code><a href="irt_information.html">irt_information()</a></code>,
 <code><a href="measurement_alignment.html">measurement_alignment()</a></code>,
 <code><a href="measurement_invariance.html">measurement_invariance()</a></code>,
+<code><a href="parallel_analysis.html">parallel_analysis()</a></code>,
 <code><a href="procrustes_phi.html">procrustes_phi()</a></code>,
 <code><a href="sem_exact_fit_bootstrap.html">sem_exact_fit_bootstrap()</a></code>,
+<code><a href="sem_fiml_information.html">sem_fiml_information()</a></code>,
 <code><a href="sem_fit_measures.html">sem_fit_measures()</a></code>,
 <code><a href="sem_information_criteria.html">sem_information_criteria()</a></code>,
 <code><a href="sem_residual_fit.html">sem_residual_fit()</a></code>,
+<code><a href="sem_sam.html">sem_sam()</a></code>,
 <code><a href="simple_structure.html">simple_structure()</a></code></p></div>
     </div>
     <div class="section level2">
@@ -688,16 +741,20 @@ where available, or explicitly resample and refit them together.</p>
 <span class="r-in"><span><span class="co"># in a fifth of its resamples, each of which took seconds to fit.)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">113</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">600</span></span></span>
-<span class="r-in"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>; <span class="va">grp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">X</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">9</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="fl">0.5</span> <span class="op">*</span> <span class="va">g</span> <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="va">grp</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">ceiling</a></span><span class="op">(</span><span class="va">i</span> <span class="op">/</span> <span class="fl">3</span><span class="op">)</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fl">0.5</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">grp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">X</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">9</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>  <span class="fl">0.5</span><span class="op">*</span><span class="va">g</span> <span class="op">+</span> <span class="fl">0.5</span><span class="op">*</span><span class="va">grp</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">ceiling</a></span><span class="op">(</span><span class="va">i</span><span class="op">/</span><span class="fl">3</span><span class="op">)</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fl">0.5</span><span class="op">)</span><span class="op">*</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">X</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">9</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="st">"g  =~ x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9</span></span></span>
 <span class="r-in"><span><span class="st">          f1 =~ x1 + x2 + x3</span></span></span>
 <span class="r-in"><span><span class="st">          f2 =~ x4 + x5 + x6</span></span></span>
 <span class="r-in"><span><span class="st">          f3 =~ x7 + x8 + x9"</span></span></span>
-<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">lavaan</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lavaan/man/cfa.html" class="external-link">cfa</a></span><span class="op">(</span><span class="va">model</span>, data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">X</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>                   orthogonal <span class="op">=</span> <span class="cn">TRUE</span>, std.lv <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">lavaan</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lavaan/man/cfa.html" class="external-link">cfa</a></span><span class="op">(</span><span class="va">model</span>,</span></span>
+<span class="r-in"><span>  data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">X</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  orthogonal <span class="op">=</span> <span class="cn">TRUE</span>, std.lv <span class="op">=</span> <span class="cn">TRUE</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Every replication refits the bifactor model. B = 10 keeps the</span></span></span>
 <span class="r-in"><span><span class="co"># example quick and is below the 400 a reported interval needs; the</span></span></span>
@@ -746,8 +803,10 @@ where available, or explicitly resample and refit them together.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Bootstrap: 10 replications attempted, 10 returned a value; at least 400 are required for a reported interval. Exploratory: below the number required for a reported interval</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Every replication's indices, and what happened to it.</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">ci</span>, <span class="st">"bootstrap"</span><span class="op">)</span><span class="op">$</span><span class="va">t</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"g:omega"</span>, <span class="st">"g:omega_H"</span>, <span class="st">"g:H"</span>,</span></span>
-<span class="r-in"><span>                                 <span class="st">"g:maximal_reliability"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">ci</span>, <span class="st">"bootstrap"</span><span class="op">)</span><span class="op">$</span><span class="va">t</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="st">"g:omega"</span>, <span class="st">"g:omega_H"</span>, <span class="st">"g:H"</span>,</span></span>
+<span class="r-in"><span>  <span class="st">"g:maximal_reliability"</span></span></span>
+<span class="r-in"><span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        g:omega g:omega_H       g:H g:maximal_reliability</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 0.8521588 0.6695526 0.7664138             0.6787335</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 0.8507987 0.6567387 0.7573378             0.6661037</span>

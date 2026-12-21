@@ -41,7 +41,9 @@ cv_bonferroni_f(
 
 - verbose:
 
-  Provides extra information about areas under the curve.
+  Logical. The default, `TRUE`, returns and prints the tail
+  probabilities alongside the values. Use `FALSE` to omit those
+  probabilities from the returned table.
 
 ## Value
 
@@ -50,6 +52,11 @@ the format used by
 [`cv_t`](https://yelleknek.github.io/DMAR/reference/cv_t.md)). When
 `verbose = TRUE` the `area_greater` column reports the per-comparison
 error rate \\\alpha/C\\ that the adjustment spends on each test.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -134,20 +141,26 @@ Ken Kelley <kkelley@nd.edu>
 # Five planned contrasts with 20 error degrees of freedom, holding the
 # family-wise error rate at .05. The area_greater column shows the .01
 # per-comparison rate the adjustment spends on each test.
-cv_bonferroni_f(alpha_level = .05, df_denominator = 20, n_comparisons = 5)
+cv_bonferroni_f(alpha_level = 0.05, df_denominator = 20, n_comparisons = 5)
 #>  term     value area_less area_greater
 #>  upper_cv 8.096 0.990     0.010       
 
 # It is the F critical value read at alpha / C.
-cv_bonferroni_f(alpha_level = .05, df_denominator = 20, n_comparisons = 5,
-                verbose = FALSE)$value
+cv_bonferroni_f(
+  alpha_level = 0.05, df_denominator = 20, n_comparisons = 5,
+  verbose = FALSE
+)$value
 #> [1] 8.095958
-cv_f(alpha_level = .05 / 5, df_numerator = 1, df_denominator = 20,
-     verbose = FALSE)$value[2]
+cv_f(
+  alpha_level = 0.05/5, df_numerator = 1, df_denominator = 20,
+  verbose = FALSE
+)$value[2]
 #> [1] 8.095958
 
 # With one comparison there is nothing to adjust.
-cv_bonferroni_f(alpha_level = .05, df_denominator = 20, n_comparisons = 1,
-                verbose = FALSE)$value
+cv_bonferroni_f(
+  alpha_level = 0.05, df_denominator = 20, n_comparisons = 1,
+  verbose = FALSE
+)$value
 #> [1] 4.351244
 ```

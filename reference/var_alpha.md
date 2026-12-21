@@ -37,6 +37,11 @@ A `data.frame` with columns `term` and `value` and two rows:
 Nel (2000), and `var_alpha_bonett`, the variance that follows from
 Bonett (2002).
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
 
 For an interval estimate of alpha from data see
@@ -132,9 +137,12 @@ of the maximum likelihood estimator of Cronbach's alpha. *Psychometrika,
 Other variance utilities:
 [`var_cv()`](https://yelleknek.github.io/DMAR/reference/var_cv.md),
 [`var_ete()`](https://yelleknek.github.io/DMAR/reference/var_ete.md),
+[`var_icc()`](https://yelleknek.github.io/DMAR/reference/var_icc.md),
 [`var_indirect_effect()`](https://yelleknek.github.io/DMAR/reference/var_indirect_effect.md),
 [`var_omega_squared()`](https://yelleknek.github.io/DMAR/reference/var_omega_squared.md),
+[`var_partial_r()`](https://yelleknek.github.io/DMAR/reference/var_partial_r.md),
 [`var_r()`](https://yelleknek.github.io/DMAR/reference/var_r.md),
+[`var_semipartial_r()`](https://yelleknek.github.io/DMAR/reference/var_semipartial_r.md),
 [`var_smd()`](https://yelleknek.github.io/DMAR/reference/var_smd.md),
 [`var_smd_trimmed()`](https://yelleknek.github.io/DMAR/reference/var_smd_trimmed.md)
 
@@ -152,7 +160,7 @@ var_alpha(alpha = 0.80, N = 100, n_items = 10)
 #>  var_alpha_bonett  0.001
 
 # 2. Variance shrinks with N and grows as alpha moves away from 1:
-var_alpha(alpha = 0.90, N = 50,  n_items = 5)
+var_alpha(alpha = 0.90, N = 50, n_items = 5)
 #>  term              value
 #>  var_alpha_van_zyl 0.001
 #>  var_alpha_bonett  0.001

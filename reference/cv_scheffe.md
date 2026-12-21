@@ -26,7 +26,9 @@ cv_scheffe(alpha_level, df_numerator, df_denominator, verbose = TRUE)
 
 - verbose:
 
-  Provides extra information about areas under the curve.
+  Logical. The default, `TRUE`, returns and prints the tail
+  probabilities alongside the values. Use `FALSE` to omit those
+  probabilities from the returned table.
 
 ## Value
 
@@ -34,6 +36,11 @@ Returns the critical value in a output style (a `data.frame` with one
 row per critical value, following the format used by
 [`cv_t`](https://yelleknek.github.io/DMAR/reference/cv_t.md) and
 [`cv_tukey_hsd`](https://yelleknek.github.io/DMAR/reference/cv_tukey_hsd.md)).
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -72,7 +79,7 @@ multiple-comparisons problem.
 
 ## References
 
-Scheffe, H. (1953). A method for judging all contrasts in the analysis
+Scheffé, H. (1953). A method for judging all contrasts in the analysis
 of variance. *Biometrika, 40*, 87–104.
 
 Maxwell, S. E., Delaney, H. D., & Kelley, K. (2027). *Designing
@@ -109,13 +116,13 @@ Ken Kelley <kkelley@nd.edu>
 # of freedom (e.g., n = 10 per group). The Scheffé critical value protects
 # the family-wise error rate over any contrast, including contrasts chosen
 # after looking at the data.
-cv_scheffe(alpha_level = .05, df_numerator = 3, df_denominator = 36)
+cv_scheffe(alpha_level = 0.05, df_numerator = 3, df_denominator = 36)
 #>  term     value area_less area_greater
 #>  upper_cv 2.932 0.950     0.050       
 
 # The price of that protection is a larger multiplier than the unadjusted
 # t critical value at the same error degrees of freedom:
-cv_t(alpha_level = .05, df = 36)
+cv_t(alpha_level = 0.05, df = 36)
 #>  term     value  area_less area_greater
 #>  lower_cv -2.028 0.025     0.975       
 #>  upper_cv 2.028  0.975     0.025       

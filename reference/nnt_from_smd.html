@@ -25,7 +25,7 @@ standardized mean difference includes zero."><meta property="og:image" content="
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -103,15 +103,17 @@ for the population standardized mean difference is computed
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence level of the noncentral <em>t</em> interval
-when <code>n_1</code> and <code>n_2</code> are given. Default <code>0.95</code>. With
-supplied limits, <code>conf_level</code> enters no computation: it is the
-caller's statement of the level of those limits, and it is recorded
-and printed only when it is given in the call.</p></dd>
+<dd><p>Nominal confidence level of the noncentral <em>t</em>
+interval when <code>n_1</code> and <code>n_2</code> are given. Default <code>0.95</code>.
+With supplied limits, <code>conf_level</code> enters no computation: it is the
+caller's statement of the level of those limits, and it is recorded and
+printed only when it is given in the call.
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-smd-ci-lower-smd-ci-upper">smd_ci_lower, smd_ci_upper<a class="anchor" aria-label="anchor" href="#arg-smd-ci-lower-smd-ci-upper"></a></dt>
-<dd><p>Optional confidence limits for the population
+<dd><p>Optional confidence limits for the
+population
 standardized mean difference, computed elsewhere. Supply both or
 neither, with <code>smd_ci_lower</code> not above <code>smd_ci_upper</code>. When
 supplied they are used as given, the noncentral <em>t</em> computation
@@ -121,7 +123,7 @@ outside its limits is accepted with a warning.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A <code>data.frame</code> (class <code>dmar_nnt</code>, a <code>dmar_tbl</code>)
+    <p>A <code>data.frame</code> (class <code>dmar_nnt</code>, a <code><a href="dmar_tbl.html">dmar_tbl</a></code>)
   with columns
   <code>term</code> and <code>value</code>. Without an interval the rows are
   <code>smd</code>, <code>srd</code> (the success rate difference), and <code>nnt</code>.
@@ -172,16 +174,19 @@ outside its limits is accepted with a warning.</p></dd>
   one row per interval of the set, in increasing order: one row for
   <code>"interval"</code>, and for <code>"two_intervals"</code> the rows
   (<code>-Inf</code>, <code>1 / srd_ci_lower</code>) and (<code>1 / srd_ci_upper</code>,
-  <code>Inf</code>). The two attributes belong to the table itself:
-  <code>tidy()</code> and <code>glance()</code> return the rows without them, so
-  for a set of two intervals they show <code>nnt_ci_lower</code> and
-  <code>nnt_ci_upper</code> as <code>NA</code>; its finite ends are
-  <code>1 / srd_ci_lower</code> and <code>1 / srd_ci_upper</code>, which both carry. A
-  table made by <code><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind()</a></code> or by taking rows keeps the attributes of
-  the first table, as every <code>dmar_tbl</code> does, so the line printed
-  beneath it describes that table.</p>
+  <code>Inf</code>). The <code>nnt</code> row of <code>tidy()</code> and the summary
+  from <code>glance()</code> keep the signed estimate in <code>nnt_signed</code>
+  and the outer limits in <code>nnt_set_lower</code> and <code>nnt_set_upper</code>.
+  For a split set, <code>confidence_set</code> is <code>"union of two intervals"</code>.
+  The open gap from <code>excluded_lower</code> to <code>excluded_upper</code>
+  separates the harm and benefit intervals. Both finite endpoints belong
+  to the set. In <code>glance()</code>, these three fields have an
+  <code>nnt_</code> prefix to distinguish them from the intervals on other
+  quantities. Use <code>results_sentence(x, term = "nnt")</code> to report it.</p>
 <p>The NNT of no effect is infinite: <code>nnt</code> is <code>Inf</code> when
   <code>smd</code> is zero, and the sign of that infinity has no meaning.</p>
+<p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -370,6 +375,8 @@ both intervals of the set, or gives the SRD with its interval.</p>
 <p>Other effect size estimates:
 <code><a href="cles.html">cles()</a></code>,
 <code><a href="cliff_delta.html">cliff_delta()</a></code>,
+<code><a href="cohen_f.html">cohen_f()</a></code>,
+<code><a href="cohen_h.html">cohen_h()</a></code>,
 <code><a href="correction_for_attenuation.html">correction_for_attenuation()</a></code>,
 <code><a href="eta_squared.html">eta_squared()</a></code>,
 <code><a href="eta_squared_generalized.html">eta_squared_generalized()</a></code>,
@@ -380,7 +387,9 @@ both intervals of the set, or gives the SRD with its interval.</p>
 <code><a href="probability_of_superiority_paired.html">probability_of_superiority_paired()</a></code>,
 <code><a href="proportion_of_superiority.html">proportion_of_superiority()</a></code>,
 <code><a href="responder_analysis.html">responder_analysis()</a></code>,
-<code><a href="smd_trimmed.html">smd_trimmed()</a></code></p></div>
+<code><a href="smd_trimmed.html">smd_trimmed()</a></code>,
+<code><a href="unbiased_R2.html">unbiased_R2()</a></code>,
+<code><a href="vargha_delaney_A.html">vargha_delaney_A()</a></code></p></div>
     </div>
     <div class="section level2">
     <h2 id="author">Author<a class="anchor" aria-label="anchor" href="#author"></a></h2>

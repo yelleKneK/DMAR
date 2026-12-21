@@ -31,7 +31,7 @@ would need to estimate it as precisely as complete data would."><meta property="
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -88,7 +88,8 @@ would need to estimate it as precisely as complete data would.</p>
 <span>  ci_method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"none"</span>, <span class="st">"percentile"</span><span class="op">)</span>,</span>
 <span>  conf_level <span class="op">=</span> <span class="fl">0.95</span>,</span>
 <span>  B <span class="op">=</span> <span class="fl">1000L</span>,</span>
-<span>  seed <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  progress <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -99,7 +100,8 @@ would need to estimate it as precisely as complete data would.</p>
 <dl><dt id="arg-fit">fit<a class="anchor" aria-label="anchor" href="#arg-fit"></a></dt>
 <dd><p>A converged full information maximum likelihood fit: a
 <span class="pkg">lavaan</span> fit with <code>missing = "ml"</code> (or <code>"ml.x"</code>), for
-example from <code>fa_confirmatory(..., missing = "fiml", output = "fit")</code> or
+example from <code>fa_confirmatory(..., missing = "fiml", output = "fit")</code>
+or
 <code>lavaan::cfa(..., missing = "ml")</code>, or a fit returned by
 <code><a href="mlmr.html">mlmr</a></code> or <code><a href="mlmr_mv.html">mlmr_mv</a></code>, whose <span class="pkg">lavaan</span> fit is
 used. Requires the <span class="pkg">lavaan</span> package.</p></dd>
@@ -125,8 +127,9 @@ percentile bootstrap interval for each FMI. See <em>Details</em>.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence level of the percentile interval (default
-<code>0.95</code>); used when <code>ci_method = "percentile"</code>.</p></dd>
+<dd><p>Nominal confidence level of the percentile interval
+(default <code>0.95</code>); used when <code>ci_method = "percentile"</code>.
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-b">B<a class="anchor" aria-label="anchor" href="#arg-b"></a></dt>
@@ -137,7 +140,9 @@ the model and then makes the two refits behind each FMI. The fewest
 accepted is 400 at the default <code>conf_level</code> (200 at 0.90, and
 2000 at 0.99, which the default does not meet); a smaller <code>B</code> is
 refused before anything is computed (class <code>dmar_count_invalid</code>).
-See <em>Details</em> and <code><a href="dmar_bootstrap.html">dmar_bootstrap</a></code>.</p></dd>
+See <em>Details</em> and <code><a href="dmar_bootstrap.html">dmar_bootstrap</a></code>.
+Supplying a count for a method that draws no bootstrap samples gives a
+<code>dmar_argument_invalid</code> error.</p></dd>
 
 
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
@@ -145,10 +150,23 @@ See <em>Details</em> and <code><a href="dmar_bootstrap.html">dmar_bootstrap</a><
 <code>NULL</code> uses the current state of the random number generator; a
 supplied seed is set internally and the prior state restored on exit.</p></dd>
 
+
+<dt id="arg-progress">progress<a class="anchor" aria-label="anchor" href="#arg-progress"></a></dt>
+<dd><p>Optional function called as <code>progress(done, total)</code>
+after each attempted bootstrap replication, including a failed one.
+Both counts are integers and <code>total</code> is <code>B</code>. Returning
+exactly <code>FALSE</code> stops with a <code>dmar_bootstrap_cancelled</code>
+error carrying <code>done</code> and <code>total</code>. Any other return value
+continues the bootstrap. An error in the callback stops the call with
+a <code>dmar_progress_error</code> carrying both counts and the original
+condition as <code>parent</code>. The callback runs with the random seed
+preserved. With the default <code>NULL</code>, or when no bootstrap runs,
+nothing is called.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A <code>data.frame</code> (class <code>dmar_fmi</code>, <code>dmar_tbl</code>)
+    <p>A <code>data.frame</code> (class <code>dmar_fmi</code>, <code><a href="dmar_tbl.html">dmar_tbl</a></code>)
   with one row per free parameter and per defined (<code>:=</code>)
   parameter, in the order of the <span class="pkg">lavaan</span> parameter table, and the
   same columns for every call: <code>term</code> (<span class="pkg">lavaan</span>'s
@@ -162,7 +180,10 @@ supplied seed is set internally and the prior state restored on exit.</p></dd>
   <code>fit</code>); and <code>se_observed</code> and <code>se_complete</code>
   (\(\mathrm{SE}_O\) and \(\mathrm{SE}_C\), normal theory
   standard errors under
-  <code>information</code>). The attributes record <code>information</code> and
+  <code>information</code>). The columns <code>ci_method</code>, <code>conf_level</code>,
+  and <code>result_id</code> give the interval method, its requested level
+  (<code>NA</code> for point estimates), and the originating result. The attributes
+  record <code>information</code> and
   <code>information_description</code>; <code>source_estimator</code>,
   <code>source_se</code>, and <code>source_missing</code>, the settings of
   <code>fit</code>; <code>basis</code>; <code>N_used</code> (per group);
@@ -176,7 +197,8 @@ supplied seed is set internally and the prior state restored on exit.</p></dd>
   without an interval), shows an FMI within \(10^{-10}\) of zero (a
   fully observed variable's intercept, say) as 0, and states the
   information, the sample size, and the imprecision of the estimate
-  under the table. The object keeps every column at full precision. <code><a href="tidy.dmar_fmi.html">tidy.dmar_fmi</a></code> and
+  under the table. The object keeps every column at full precision.
+  <code><a href="tidy.dmar_fmi.html">tidy.dmar_fmi</a></code> and
   <code><a href="tidy.dmar_fmi.html">glance.dmar_fmi</a></code> give the one row per parameter and the
   one row summary views.</p>
     </div>
@@ -219,14 +241,16 @@ table reports</p><ul><li><p><code>N_effective</code> \(= N(1 - \mathrm{FMI})\), 
     cases with the same pattern and mechanism of missing values that
     would match the precision of <em>N</em> complete cases; and</p></li>
 <li><p><code>width_inflation</code> \(= 1 / \sqrt{1 - \mathrm{FMI}} =
-    \mathrm{SE}_O / \mathrm{SE}_C\), how many times wider the confidence interval is than
+    \mathrm{SE}_O / \mathrm{SE}_C\), how many times wider the confidence
+    interval is than
     it would have been with complete data at the same <em>N</em>. An FMI
     of .5 widens the interval by a factor of 1.41, and an FMI of .75
     doubles it.</p></li>
 </ul><p>These are the statements of accuracy in parameter estimation, which
 plans a sample size for the width of a confidence interval rather than
 for power (Maxwell, Kelley, &amp; Rausch, 2008), applied to the cost of the
-missing values. A sample size planned for a confidence interval width under complete
+missing values. A sample size planned for a confidence interval width under
+complete
 data (by <code><a href="ss_aipe_reliability.html">ss_aipe_reliability</a></code>, <code><a href="ss_aipe_sem_path.html">ss_aipe_sem_path</a></code>,
 or another <code>ss_aipe_*</code> planner) is, to a first approximation,
 divided by one minus the FMI when the study is expected to have the
@@ -239,7 +263,8 @@ off, under normal theory maximum likelihood standard errors and one
 type of information for both, which is how <span class="pkg">lavaan</span> computes the
 FMI since version 0.6-7 (Chen &amp; Savalei, 2021, p. 3).
 \(\mathrm{SE}_O\) comes from the fit's own data under its missing
-data option. \(\mathrm{SE}_C\) comes from a fit to the unrestricted FIML estimates of the means and
+data option. \(\mathrm{SE}_C\) comes from a fit to the unrestricted FIML
+estimates of the means and
 covariances (the saturated model's estimates, found by the EM
 algorithm), with the same <em>N</em> and no rescaling of the covariance
 matrix. Savalei and Rhemtulla (2012) evaluated the complete data
@@ -365,8 +390,14 @@ estimates moved it; the FMIs were then within \(3 \times 10^{-5}\) of
 the maximum's, which passes, or in another such data set
 \(6 \times 10^{-4}\) off, which the warning reports without naming
 units as the cause. The check is not made for a model with an
-inequality constraint or a parameter at a bound, where the gradient
-need not be zero at the maximum.</p>
+inequality constraint. A binding inequality or parameter bound puts the
+fitted value on a nonregular boundary. The regular information-ratio
+calculation refuses this fit with class <code>dmar_fmi_active_bound</code>.
+To obtain FMI conditional on fixing the constrained quantity, refit the
+equality model. A defined quantity fixed by an equality constraint has
+zero first-order sampling variance and undefined FMI. Its row and interval
+limits carry <code>NA</code>, and the <code>fixed_by_constraint</code> attribute names
+the affected rows. Other parameters retain their inference.</p>
 <p>The refits stay in the variables' own metric for a model with
 composites (<code>&lt;~</code>) or product terms, which <span class="pkg">lavaan</span> does not
 rescale either, and for one that shares a label between parameters of
@@ -423,7 +454,8 @@ errors are robust to nonnormality; <code>"MLF"</code>, whose standard
 errors use the outer product of the casewise gradients; or a fit with
 standard errors robust to clustering and no multilevel structure) the
 estimates are the maximum likelihood estimates, and only the standard
-errors differ. The FMI is defined through the information of the likelihood, and the information
+errors differ. The FMI is defined through the information of the likelihood,
+and the information
 of the working normal likelihood is the bread of the sandwich, so the
 FMI reported for such a fit is the normal theory FMI at its estimates,
 the same number the ML fit gives. The source fit's standard errors are
@@ -462,7 +494,8 @@ before anything is estimated; <code>missing = "ml.x"</code>, or
 keeps those cases.</p>
 <p><strong>Auxiliary variables.</strong> A fit with auxiliary variables entered
 as saturated correlates (Graham, 2003), as <span class="pkg">lavaan</span>'s <code>aux</code>
-argument enters them (and <code>fa_confirmatory(..., aux = )</code> passes it on), is
+argument enters them (and <code>fa_confirmatory(..., aux = )</code> passes it on),
+is
 supported, and the table includes the rows of the auxiliaries'
 variances, means, and covariances. An auxiliary that shares a factor
 with the indicators covaries with them through their residuals only,
@@ -483,7 +516,8 @@ and with 30 percent missing it took more than 1,000.
 own options, recomputes every FMI, and takes as the limits the
 quantiles of the replications at <code>(1 - conf_level) / 2</code> and
 <code>(1 + conf_level) / 2</code> (Efron &amp; Tibshirani, 1993). The
-properties of this interval have not been studied (Chen and Savalei, 2021, p. 15, list bootstrap intervals
+properties of this interval have not been studied (Chen and Savalei, 2021, p.
+15, list bootstrap intervals
 for the sample FMI as future work); it shows the sampling variability
 of the estimate, and its upper limit is the conservative value to
 carry into a sample size plan.</p>
@@ -610,6 +644,26 @@ unrestricted model's likelihood do. These stops are errors of classes
 so that a caller can catch them.</p>
     </div>
     <div class="section level2">
+    <h2 id="coverage-when-bootstrap-resamples-fail">Coverage When Bootstrap Resamples Fail<a class="anchor" aria-label="anchor" href="#coverage-when-bootstrap-resamples-fail"></a></h2>
+
+
+<p>Percentile limits use the empirical distribution of the retained estimates.
+A bootstrap standard error uses their spread, and a BCa interval adjusts
+the percentile positions. Each calculation uses only the methods offered
+for the statistic. When all resamples yield an estimate, all contribute.
+When a failed fit or undefined estimate is dropped, the calculation
+describes the resampling distribution conditional on obtaining a usable
+estimate. If failures occur preferentially for small or large estimates,
+increasing the number requested can reduce Monte Carlo error while leaving
+that selection in place. The nominal confidence level alone gives no
+coverage guarantee for the unconditional target in this case.</p>
+<p>For a method that drops failed resamples, more than half of the requested
+replications lost for an estimate withholds its interval. At exactly half,
+this rule permits an interval. Other requirements of the selected method
+can still withhold or change it, as described on its help page. Inspect the
+returned counts and warnings along with the limits.</p>
+    </div>
+    <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Chen, L., &amp; Savalei, V. (2021). Three sample estimates of fraction of
   missing information from full information maximum likelihood.
@@ -646,7 +700,9 @@ so that a caller can catch them.</p>
 <code><a href="df_barnard_rubin.html">df_barnard_rubin()</a></code>,
 <code><a href="df_missing.html">df_missing()</a></code>,
 <code><a href="missing_coverage.html">missing_coverage()</a></code>,
-<code><a href="missing_patterns.html">missing_patterns()</a></code></p></div>
+<code><a href="missing_patterns.html">missing_patterns()</a></code>,
+<code><a href="mlmr.html">mlmr()</a></code>,
+<code><a href="mlmr_mv.html">mlmr_mv()</a></code></p></div>
     </div>
     <div class="section level2">
     <h2 id="author">Author<a class="anchor" aria-label="anchor" href="#author"></a></h2>
@@ -658,16 +714,20 @@ so that a caller can catch them.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># The six spatial tests of the Holzinger and Swineford data. The revised</span></span></span>
 <span class="r-in"><span><span class="co"># paper form board (t25) and the flags test (t26) were given only at</span></span></span>
 <span class="r-in"><span><span class="co"># Grant-White, so both are missing for the 156 Pasteur pupils.</span></span></span>
-<span class="r-in"><span><span class="va">spatial</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"t1_visual_perception"</span>, <span class="st">"t2_cubes"</span>, <span class="st">"t3_paper_form_board"</span>,</span></span>
-<span class="r-in"><span>             <span class="st">"t4_lozenges"</span>, <span class="st">"t25_paper_form_board_r"</span>, <span class="st">"t26_flags"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">spatial</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="st">"t1_visual_perception"</span>, <span class="st">"t2_cubes"</span>, <span class="st">"t3_paper_form_board"</span>,</span></span>
+<span class="r-in"><span>  <span class="st">"t4_lozenges"</span>, <span class="st">"t25_paper_form_board_r"</span>, <span class="st">"t26_flags"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="missing_patterns.html">missing_patterns</a></span><span class="op">(</span><span class="va">holzinger_swineford</span>, items <span class="op">=</span> <span class="va">spatial</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  pattern missing_items                     n   proportion n_observed n_missing</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  111100  t25_paper_form_board_r, t26_flags 156 0.518      4          2        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  111111                                    145 0.482      6          0        </span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="fa_confirmatory.html">fa_confirmatory</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">holzinger_swineford</span>,</span></span>
-<span class="r-in"><span>             factors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>spatial <span class="op">=</span> <span class="va">spatial</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>             missing <span class="op">=</span> <span class="st">"fiml"</span>, output <span class="op">=</span> <span class="st">"fit"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="fa_confirmatory.html">fa_confirmatory</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  data <span class="op">=</span> <span class="va">holzinger_swineford</span>,</span></span>
+<span class="r-in"><span>  factors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>spatial <span class="op">=</span> <span class="va">spatial</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  missing <span class="op">=</span> <span class="st">"fiml"</span>, output <span class="op">=</span> <span class="st">"fit"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">fmi</span> <span class="op">&lt;-</span> <span class="fu">fraction_missing_information</span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">fmi</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                                             fmi   width_inflation N  </span>
@@ -694,30 +754,30 @@ so that a caller can catch them.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  omega_spatial                                    0.244 1.150           301</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  ave_spatial                                      0.221 1.133           301</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  H_spatial                                        0.216 1.130           301</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  N_effective N_target estimate se_observed se_complete</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  267.136     339.157  4.827    0.430       0.405      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  282.009     321.270  2.174    0.302       0.292      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  278.550     325.259  1.475    0.179       0.172      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  267.508     338.685  5.859    0.563       0.530      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  147.001     616.331  1.764    0.267       0.186      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  148.635     609.555  5.313    0.707       0.497      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  236.584     382.955  25.601   3.162       2.803      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  283.633     319.431  17.383   1.556       1.510      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  264.957     341.947  5.809    0.542       0.509      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  239.901     377.660  47.259   5.296       4.728      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  145.518     622.612  6.435    0.848       0.589      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  147.213     615.442  41.656   5.913       4.136      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  301         301      29.615   0.403       0.403      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  301         301      24.352   0.271       0.271      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  301         301      14.229   0.163       0.163      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  301         301      18.003   0.521       0.521      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  167.451     541.060  15.747   0.239       0.178      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  171.448     528.447  36.602   0.643       0.485      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  245.688     368.764  21.412   1.291       1.166      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  196.282     461.586  144.144  7.733       6.244      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  227.492     398.261  0.761    0.026       0.022      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  234.386     386.546  0.352    0.029       0.026      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  235.888     384.085  0.775    0.023       0.020      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  N_effective N_target estimate se_observed se_complete conf_level ci_method</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  267.136     339.157  4.827    0.430       0.405       &lt;NA&gt;       none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  282.009     321.270  2.174    0.302       0.292       &lt;NA&gt;       none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  278.550     325.259  1.475    0.179       0.172       &lt;NA&gt;       none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  267.508     338.685  5.859    0.563       0.530       &lt;NA&gt;       none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  147.001     616.331  1.764    0.267       0.186       &lt;NA&gt;       none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  148.635     609.555  5.313    0.707       0.497       &lt;NA&gt;       none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  236.584     382.955  25.601   3.162       2.803       &lt;NA&gt;       none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  283.633     319.431  17.383   1.556       1.510       &lt;NA&gt;       none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  264.957     341.947  5.809    0.542       0.509       &lt;NA&gt;       none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  239.901     377.660  47.259   5.296       4.728       &lt;NA&gt;       none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  145.518     622.612  6.435    0.848       0.589       &lt;NA&gt;       none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  147.213     615.442  41.656   5.913       4.136       &lt;NA&gt;       none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  301         301      29.615   0.403       0.403       &lt;NA&gt;       none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  301         301      24.352   0.271       0.271       &lt;NA&gt;       none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  301         301      14.229   0.163       0.163       &lt;NA&gt;       none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  301         301      18.003   0.521       0.521       &lt;NA&gt;       none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  167.451     541.060  15.747   0.239       0.178       &lt;NA&gt;       none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  171.448     528.447  36.602   0.643       0.485       &lt;NA&gt;       none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  245.688     368.764  21.412   1.291       1.166       &lt;NA&gt;       none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  196.282     461.586  144.144  7.733       6.244       &lt;NA&gt;       none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  227.492     398.261  0.761    0.026       0.022       &lt;NA&gt;       none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  234.386     386.546  0.352    0.029       0.026       &lt;NA&gt;       none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  235.888     384.085  0.775    0.023       0.020       &lt;NA&gt;       none     </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> FMI under the unstructured information (the third estimator of Chen &amp; Savalei, 2021), from 301 cases.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> The sample FMI is imprecise unless N is several hundred (Chen &amp; Savalei, 2021); ci_method = "percentile" gives an interval.</span>
@@ -728,10 +788,12 @@ so that a caller can catch them.</p>
 <span class="r-in"><span><span class="co"># less, about a quarter of its information: its interval is 1.15 times</span></span></span>
 <span class="r-in"><span><span class="co"># as wide as complete data would give, and the same precision with the</span></span></span>
 <span class="r-in"><span><span class="co"># same missing values would take about 398 cases.</span></span></span>
-<span class="r-in"><span><span class="va">fmi</span><span class="op">[</span><span class="va">fmi</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"omega_spatial"</span>,</span></span>
-<span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"term"</span>, <span class="st">"fmi"</span>, <span class="st">"N_effective"</span>, <span class="st">"N_target"</span>, <span class="st">"width_inflation"</span><span class="op">)</span><span class="op">]</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  term          fmi   N_effective N_target width_inflation</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  omega_spatial 0.244 227.492     398.261  1.150          </span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">fmi</span><span class="op">)</span><span class="op">[</span></span></span>
+<span class="r-in"><span>  <span class="va">fmi</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"omega_spatial"</span>,</span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"term"</span>, <span class="st">"fmi"</span>, <span class="st">"N_effective"</span>, <span class="st">"N_target"</span>, <span class="st">"width_inflation"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">]</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             term       fmi N_effective N_target width_inflation</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 21 omega_spatial 0.2442136    227.4917 398.2607        1.150272</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># The Hessian estimator, lavaan's default, for comparison.</span></span></span>
 <span class="r-in"><span><span class="fu">fraction_missing_information</span><span class="op">(</span><span class="va">fit</span>, information <span class="op">=</span> <span class="st">"hessian"</span><span class="op">)</span><span class="op">$</span><span class="va">fmi</span></span></span>

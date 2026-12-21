@@ -54,3 +54,23 @@ Equation Modeling, 28*(2), 278–291.
 ## Author
 
 Ken Kelley <kkelley@nd.edu>
+
+## Examples
+
+``` r
+factors <- list(
+  verbal = c("t6_paragraph_comprehension", "t7_sentence", "t9_word_meaning"),
+  deduction = c(
+    "t20_deduction", "t22_problem_reasoning",
+    "t23_series_completion"
+  )
+)
+fit <- fa_confirmatory(holzinger_swineford, factors)
+generics::glance(fit)
+#>   chi_square df    p_value       cfi       tli      rmsea rmsea_low rmsea_high
+#> 1   13.76907  8 0.08798665 0.9928478 0.9865897 0.04894684         0 0.09151619
+#>         srmr     AIC      BIC    logLik estimator missing     test fit_indices
+#> 1 0.02341405 11767.5 11837.93 -5864.748        ML    fiml standard      robust
+#>   rmsea_ci_level h1_diagnostic wald_calibration_note
+#> 1            0.9          <NA>                  <NA>
+```

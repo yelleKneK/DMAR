@@ -225,17 +225,17 @@ summary(fit)
 # log scale. The loop assembles a table of d with its 95%
 # confidence interval for each of the three possible pairs.
 groups <- split(drinks_trial$log_drinks, drinks_trial$treatment)
-cmp    <- combn(names(groups), 2)
+cmp <- combn(names(groups), 2)
 smd_table <- do.call(rbind, lapply(seq_len(ncol(cmp)), function(j) {
   g1 <- groups[[cmp[1, j]]]
   g2 <- groups[[cmp[2, j]]]
-  d  <- smd(group_1 = g1, group_2 = g2)$value
+  d <- smd(group_1 = g1, group_2 = g2)[["value"]]
   ci <- ci_smd(smd = d, n_1 = length(g1), n_2 = length(g2))
   data.frame(
     comparison = paste(cmp[1, j], "vs", cmp[2, j]),
     d          = round(d, 3),
-    ci_lower   = round(ci$value[ci$term == "ci_lower"], 3),
-    ci_upper   = round(ci$value[ci$term == "ci_upper"], 3)
+    ci_lower   = round(ci[["value"]][ci[["term"]] == "ci_lower"], 3),
+    ci_upper   = round(ci[["value"]][ci[["term"]] == "ci_upper"], 3)
   )
 }))
 smd_table

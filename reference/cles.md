@@ -41,7 +41,8 @@ cles(
 
 - conf_level:
 
-  Confidence level for the CI. Default `0.95`.
+  Nominal confidence level for the CI. Default `0.95`. A numeric level
+  must be greater than 0 and less than 1.
 
 - smd_ci_lower, smd_ci_upper:
 
@@ -64,11 +65,17 @@ reports CL on the table and on its `tidy()` and `glance()` results, and
 `tidy()` gives the confidence level on the rows of the interval for CL
 alone.
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
 
 The common-language idea extends to other effect sizes; the common
-language effect size for correlations is developed by Liu, Carlson, and
-Kelley (2019).
+language effect size for correlations is computed by
+[`cles_r`](https://yelleknek.github.io/DMAR/reference/cles_r.md) using
+the conditional-probability approach of Liu, Carlson, and Kelley (2019).
 
 **Background.** McGraw & Wong (1992) introduced the CL effect size to
 make Cohen's *d* more interpretable: instead of "the means differ by 0.5
@@ -80,7 +87,7 @@ probability \\\Pr(Y_1 \> Y_2)\\ equals \\\Phi(\delta/\sqrt{2})\\, where
 **Connection to other measures.** CL is identical to the AUC (Area Under
 the Curve) interpretation of *d* in receiver-operating analysis. Vargha
 & Delaney (2000) generalized CL to the nonparametric setting (their *A*
-measure) by replacing the population *p* with its empirical Mann-Whitney
+measure) by replacing the population *p* with its empirical Mann–Whitney
 estimate; under bivariate normality the two coincide. The
 success-rate-difference and number-needed-to- treat scales (Kraemer &
 Kupfer, 2006; see
@@ -138,6 +145,8 @@ of Educational and Behavioral Statistics, 25*(2), 101–132.
 
 Other effect size estimates:
 [`cliff_delta()`](https://yelleknek.github.io/DMAR/reference/cliff_delta.md),
+[`cohen_f()`](https://yelleknek.github.io/DMAR/reference/cohen_f.md),
+[`cohen_h()`](https://yelleknek.github.io/DMAR/reference/cohen_h.md),
 [`correction_for_attenuation()`](https://yelleknek.github.io/DMAR/reference/correction_for_attenuation.md),
 [`eta_squared()`](https://yelleknek.github.io/DMAR/reference/eta_squared.md),
 [`eta_squared_generalized()`](https://yelleknek.github.io/DMAR/reference/eta_squared_generalized.md),
@@ -149,7 +158,9 @@ Other effect size estimates:
 [`probability_of_superiority_paired()`](https://yelleknek.github.io/DMAR/reference/probability_of_superiority_paired.md),
 [`proportion_of_superiority()`](https://yelleknek.github.io/DMAR/reference/proportion_of_superiority.md),
 [`responder_analysis()`](https://yelleknek.github.io/DMAR/reference/responder_analysis.md),
-[`smd_trimmed()`](https://yelleknek.github.io/DMAR/reference/smd_trimmed.md)
+[`smd_trimmed()`](https://yelleknek.github.io/DMAR/reference/smd_trimmed.md),
+[`unbiased_R2()`](https://yelleknek.github.io/DMAR/reference/unbiased_R2.md),
+[`vargha_delaney_A()`](https://yelleknek.github.io/DMAR/reference/vargha_delaney_A.md)
 
 ## Author
 

@@ -27,7 +27,7 @@ fixed and random parts of the model account for."><meta property="og:image" cont
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -80,7 +80,7 @@ fixed and random parts of the model account for.</p>
 <span>  <span class="va">model</span>,</span>
 <span>  conf_level <span class="op">=</span> <span class="fl">0.95</span>,</span>
 <span>  ci_method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"none"</span>, <span class="st">"boot"</span><span class="op">)</span>,</span>
-<span>  B <span class="op">=</span> <span class="fl">1000</span>,</span>
+<span>  B <span class="op">=</span> <span class="fl">1000L</span>,</span>
 <span>  seed <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -96,8 +96,9 @@ fit (class <code>lmerMod</code>) is the primary target; an
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence level. Default <code>0.95</code>. Used only
-when a bootstrap interval is requested (see <code>ci_method</code>).</p></dd>
+<dd><p>Nominal confidence level. Default <code>0.95</code>. Used only
+when a bootstrap interval is requested (see <code>ci_method</code>).
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-ci-method">ci_method<a class="anchor" aria-label="anchor" href="#arg-ci-method"></a></dt>
@@ -115,7 +116,9 @@ accepted is 400 at the default <code>conf_level</code> (200 at 0.90, and
 2000 at 0.99, which the default does not meet); a smaller <code>B</code> is
 refused before anything is computed (class <code>dmar_count_invalid</code>).
 See <em>Bootstrap replications</em> under <em>Details</em> and
-<code><a href="dmar_bootstrap.html">dmar_bootstrap</a></code>.</p></dd>
+<code><a href="dmar_bootstrap.html">dmar_bootstrap</a></code>.
+Supplying a count for a method that draws no bootstrap samples gives a
+<code>dmar_argument_invalid</code> error.</p></dd>
 
 
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
@@ -138,6 +141,8 @@ on exit.</p></dd>
   <code>n_dropped</code>, <code>B_required</code>, and <code>bootstrap_status</code>
   record the replications (see <em>Bootstrap replications</em> under
   Details).</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -149,7 +154,8 @@ $$R^2_{\mathrm{marginal}} \;=\;
   \frac{\sigma^2_f}{\sigma^2_f + \sigma^2_r + \sigma^2_\varepsilon},
   \qquad
   R^2_{\mathrm{conditional}} \;=\;
-  \frac{\sigma^2_f + \sigma^2_r}{\sigma^2_f + \sigma^2_r + \sigma^2_\varepsilon}.$$
+  \frac{\sigma^2_f + \sigma^2_r}{\sigma^2_f + \sigma^2_r +
+  \sigma^2_\varepsilon}.$$
 The fixed-effect variance is
 \(\sigma^2_f = \mathrm{var}(\mathbf{X}\boldsymbol{\beta})\), the
 variance of the fitted fixed-effect linear predictor across the
@@ -221,6 +227,26 @@ result is not one to report. See <code><a href="dmar_bootstrap.html">dmar_bootst
 rule and its reasons.</p>
     </div>
     <div class="section level2">
+    <h2 id="coverage-when-bootstrap-resamples-fail">Coverage When Bootstrap Resamples Fail<a class="anchor" aria-label="anchor" href="#coverage-when-bootstrap-resamples-fail"></a></h2>
+
+
+<p>Percentile limits use the empirical distribution of the retained estimates.
+A bootstrap standard error uses their spread, and a BCa interval adjusts
+the percentile positions. Each calculation uses only the methods offered
+for the statistic. When all resamples yield an estimate, all contribute.
+When a failed fit or undefined estimate is dropped, the calculation
+describes the resampling distribution conditional on obtaining a usable
+estimate. If failures occur preferentially for small or large estimates,
+increasing the number requested can reduce Monte Carlo error while leaving
+that selection in place. The nominal confidence level alone gives no
+coverage guarantee for the unconditional target in this case.</p>
+<p>For a method that drops failed resamples, more than half of the requested
+replications lost for an estimate withholds its interval. At exactly half,
+this rule permits an interval. Other requirements of the selected method
+can still withhold or change it, as described on its help page. Inspect the
+returned counts and warnings along with the limits.</p>
+    </div>
+    <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Efron, B., &amp; Tibshirani, R. J. (1993). <em>An introduction to the
   bootstrap</em>. New York, NY: Chapman &amp; Hall/CRC.</p>
@@ -262,7 +288,8 @@ rule and its reasons.</p>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">lme4</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lmer</a></span><span class="op">(</span><span class="va">Reaction</span> <span class="op">~</span> <span class="va">Days</span> <span class="op">+</span> <span class="op">(</span><span class="va">Days</span> <span class="op">|</span> <span class="va">Subject</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>                  data <span class="op">=</span> <span class="fu">lme4</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/lme4/man/sleepstudy.html" class="external-link">sleepstudy</a></span><span class="op">)</span></span></span>
+<span class="r-in"><span>  data <span class="op">=</span> <span class="fu">lme4</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/lme4/man/sleepstudy.html" class="external-link">sleepstudy</a></span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Marginal R2 is the proportion of variance the fixed effects account for;</span></span></span>
 <span class="r-in"><span><span class="co"># conditional R2 adds what the random effects account for, so the gap</span></span></span>

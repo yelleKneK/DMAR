@@ -51,7 +51,8 @@ ss_aipe_omega_squared(
 
 - conf_level:
 
-  Desired confidence level (default `0.95`).
+  Nominal confidence level (default `0.95`). A numeric level must be
+  greater than 0 and less than 1.
 
 - assurance:
 
@@ -64,6 +65,11 @@ ss_aipe_omega_squared(
 A `data.frame` with rows for the recommended *total* sample size
 `necessary_N`, the expected CI width at that sample size, and the inputs
 echoed back.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -86,9 +92,10 @@ each iteration of the search.
 **Tolerance behavior at small *N*.** For small candidate *N* the
 noncentral *F* lower limit is often clamped to zero (see
 [`?ci_nc_F`](https://yelleknek.github.io/DMAR/reference/ci_nc_F.md)).
-The search ignores these clamps in the iteration and reports the final
-clamp count, if any, as an informational message; this matches the
-convention in
+Those sample sizes do not bear on the plan, and the search passes
+through them silently; a warning of class `dmar_nc_F_clamp` is given
+only when the interval at the returned sample size has a clamped lower
+limit, as in
 [`ss_aipe_R2`](https://yelleknek.github.io/DMAR/reference/ss_aipe_R2.md).
 
 ## References
@@ -142,6 +149,7 @@ Other AIPE sample size planning:
 [`ss_aipe_composite_sem()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_composite_sem.md),
 [`ss_aipe_crossed()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_crossed.md),
 [`ss_aipe_crossed_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_crossed_sensitivity.md),
+[`ss_aipe_cv_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_cv_sensitivity.md),
 [`ss_aipe_equivalence_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_r.md),
 [`ss_aipe_equivalence_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_r_sensitivity.md),
 [`ss_aipe_equivalence_smd()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_smd.md),
@@ -160,6 +168,7 @@ Other AIPE sample size planning:
 [`ss_aipe_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_r.md),
 [`ss_aipe_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_r_sensitivity.md),
 [`ss_aipe_reliability_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_reliability_sensitivity.md),
+[`ss_aipe_rmsea_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_rmsea_sensitivity.md),
 [`ss_aipe_semipartial_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_semipartial_r.md),
 [`ss_aipe_semipartial_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_semipartial_r_sensitivity.md),
 [`ss_aipe_two_phase()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_two_phase.md),
@@ -176,10 +185,11 @@ Ken Kelley <kkelley@nd.edu>
 # 1. Plan total N so the 95% CI on omega^2 has full width <= 0.10
 #        in a 3-group one-way ANOVA (df_effect = 2), anticipated
 #        omega^2 = 0.10.
-ss_aipe_omega_squared(true_omega_squared = 0.10,
-                      df_effect = 2,
-                      width = 0.10)
-#> During the iterative sample size search, the noncentral F lower-limit clamp in ci_nc_F() fired in 10 intermediate evaluations.
+ss_aipe_omega_squared(
+  true_omega_squared = 0.10,
+  df_effect = 2,
+  width = 0.10
+)
 #>  term               value
 #>  necessary_N        473  
 #>  expected_width     0.100
@@ -191,11 +201,12 @@ ss_aipe_omega_squared(true_omega_squared = 0.10,
 #> Confidence level: 95%
 
 # 2. Same problem with 80% assurance:
-ss_aipe_omega_squared(true_omega_squared = 0.10,
-                      df_effect = 2,
-                      width = 0.10,
-                      assurance = 0.80)
-#> During the iterative sample size search, the noncentral F lower-limit clamp in ci_nc_F() fired in 10 intermediate evaluations.
+ss_aipe_omega_squared(
+  true_omega_squared = 0.10,
+  df_effect = 2,
+  width = 0.10,
+  assurance = 0.80
+)
 #>  term               value
 #>  necessary_N        499  
 #>  expected_width     0.097

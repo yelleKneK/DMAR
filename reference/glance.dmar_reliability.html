@@ -19,7 +19,7 @@ Inf for the normal reference or another interval)."><meta property="og:image" co
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -89,6 +89,18 @@ degrees of freedom of the <em>t</em> reference of a Wald interval,
     <p>Ken Kelley <a href="mailto:kkelley@nd.edu">kkelley@nd.edu</a></p>
     </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">items</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"t6_paragraph_comprehension"</span>, <span class="st">"t7_sentence"</span>, <span class="st">"t9_word_meaning"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="reliability.html">reliability</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">holzinger_swineford</span><span class="op">[</span><span class="va">items</span><span class="op">]</span>, type <span class="op">=</span> <span class="st">"alpha"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">generics</span><span class="fu">::</span><span class="fu"><a href="https://generics.r-lib.org/reference/glance.html" class="external-link">glance</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   coefficient  estimate         se  ci_lower  ci_upper conf_level nobs n_items</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1       alpha 0.8305929 0.01696902 0.7938449 0.8607903       0.95  301       3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ci_method wald_df h1_diagnostic wald_calibration_note</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1    bonett     Inf          &lt;NA&gt;                  &lt;NA&gt;</span>
+<span class="r-in"><span></span></span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

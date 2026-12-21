@@ -13,7 +13,7 @@ glance() returns a one-row summary of the table."><meta property="og:image" cont
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -96,11 +96,15 @@ estimate, its percentile limits, and the effective sample size;
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="fa_confirmatory.html">fa_confirmatory</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">holzinger_swineford</span>,</span></span>
-<span class="r-in"><span>             factors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>spatial <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"t1_visual_perception"</span>,</span></span>
-<span class="r-in"><span>               <span class="st">"t2_cubes"</span>, <span class="st">"t3_paper_form_board"</span>, <span class="st">"t4_lozenges"</span>,</span></span>
-<span class="r-in"><span>               <span class="st">"t25_paper_form_board_r"</span>, <span class="st">"t26_flags"</span><span class="op">)</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>             missing <span class="op">=</span> <span class="st">"fiml"</span>, output <span class="op">=</span> <span class="st">"fit"</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="fa_confirmatory.html">fa_confirmatory</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  data <span class="op">=</span> <span class="va">holzinger_swineford</span>,</span></span>
+<span class="r-in"><span>  factors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>spatial <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="st">"t1_visual_perception"</span>,</span></span>
+<span class="r-in"><span>    <span class="st">"t2_cubes"</span>, <span class="st">"t3_paper_form_board"</span>, <span class="st">"t4_lozenges"</span>,</span></span>
+<span class="r-in"><span>    <span class="st">"t25_paper_form_board_r"</span>, <span class="st">"t26_flags"</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  missing <span class="op">=</span> <span class="st">"fiml"</span>, output <span class="op">=</span> <span class="st">"fit"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">fmi</span> <span class="op">&lt;-</span> <span class="fu"><a href="fraction_missing_information.html">fraction_missing_information</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">generics</span><span class="fu">::</span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></span><span class="op">(</span><span class="va">fmi</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                                term group      estimate</span>
@@ -116,10 +120,10 @@ estimate, its percentile limits, and the effective sample size;
 <span class="r-out co"><span class="r-pr">#&gt;</span> 10                       t4_lozenges ~~ t4_lozenges  &lt;NA&gt;  2.029862e-01</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 11 t25_paper_form_board_r ~~ t25_paper_form_board_r  &lt;NA&gt;  5.165528e-01</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 12                           t26_flags ~~ t26_flags  &lt;NA&gt;  5.109202e-01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 13                          t1_visual_perception ~1  &lt;NA&gt;  0.000000e+00</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 14                                      t2_cubes ~1  &lt;NA&gt; -4.440892e-16</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 15                           t3_paper_form_board ~1  &lt;NA&gt;  4.440892e-16</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 16                                   t4_lozenges ~1  &lt;NA&gt; -8.881784e-16</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 13                          t1_visual_perception ~1  &lt;NA&gt; -4.440892e-16</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 14                                      t2_cubes ~1  &lt;NA&gt;  0.000000e+00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 15                           t3_paper_form_board ~1  &lt;NA&gt;  0.000000e+00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 16                                   t4_lozenges ~1  &lt;NA&gt; -1.332268e-15</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 17                        t25_paper_form_board_r ~1  &lt;NA&gt;  4.436849e-01</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 18                                     t26_flags ~1  &lt;NA&gt;  4.304065e-01</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 19                              loading_sum_spatial  &lt;NA&gt;  1.837593e-01</span>

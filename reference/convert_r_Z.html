@@ -27,7 +27,7 @@ confidence intervals."><meta property="og:image" content="https://yelleknek.gith
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -93,14 +93,21 @@ confidence intervals.</p>
   <code>value</code>. The <code>term</code> is <code>"Z_from_r"</code> and <code>value</code>
   is Fisher's <em>Z</em> corresponding to the supplied correlation
   coefficient. The inverse direction is <code><a href="convert_Z_r.html">convert_Z_r</a></code>.</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>This function is typically used in the context of forming a confidence interval for a population correlation coefficient. Note that, in that situation, the two variables are assumed to follow a bivariate normal distribution (e.g., Hays, 1994).</p>
+    <p>This function is typically used in the context of forming a
+confidence interval for a population correlation coefficient. Note that, in
+that situation, the two variables are assumed to follow a bivariate normal
+distribution (e.g., Hays, 1994).</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>Kelley, K. (2007). Confidence intervals for standardized effect sizes: Theory, application, and implementation. <em>Journal of Statistical Software, 20</em>(8), 1–24.
+    <p>Kelley, K. (2007). Confidence intervals for standardized effect sizes:
+Theory, application, and implementation. <em>Journal of Statistical
+Software, 20</em>(8), 1–24.
   <a href="https://doi.org/10.18637/jss.v020.i08" class="external-link">doi:10.18637/jss.v020.i08</a></p>
 <p>Hays, W. L. (1994). <em>Statistics</em> (5th ed.). Fort Worth, TX:
   Harcourt Brace College Publishers.</p>
@@ -126,10 +133,9 @@ confidence intervals.</p>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># From Hays (1994, pp. 649--650)</span></span></span>
-<span class="r-in"><span><span class="fu">convert_r_Z</span><span class="op">(</span><span class="fl">.35</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">convert_r_Z</span><span class="op">(</span><span class="fl">0.35</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term     value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  Z_from_r 0.365</span>
-<span class="r-in"><span></span></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

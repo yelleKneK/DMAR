@@ -27,7 +27,7 @@ is the power-oriented sibling of ss_aipe_reg_coef_sensitivity
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -88,8 +88,8 @@ is the power-oriented sibling of <code><a href="ss_aipe_reg_coef_sensitivity.htm
 <span>  desired_power <span class="op">=</span> <span class="fl">0.85</span>,</span>
 <span>  alpha_level <span class="op">=</span> <span class="fl">0.05</span>,</span>
 <span>  directional <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  G <span class="op">=</span> <span class="fl">1000</span>,</span>
-<span>  print_iter <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  G <span class="op">=</span> <span class="fl">1000L</span>,</span>
+<span>  progress <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  filename <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  seed <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -104,31 +104,41 @@ is the power-oriented sibling of <code><a href="ss_aipe_reg_coef_sensitivity.htm
 
 
 <dt id="arg-true-cov-yx">true_cov_YX<a class="anchor" aria-label="anchor" href="#arg-true-cov-yx"></a></dt>
-<dd><p>Population covariance vector between the <code>p</code> predictor variables and the dependent variable (<em>Y</em>)</p></dd>
+<dd><p>Population covariance vector between the <code>p</code>
+predictor variables and the dependent variable (<em>Y</em>)</p></dd>
 
 
 <dt id="arg-true-cov-xx">true_cov_XX<a class="anchor" aria-label="anchor" href="#arg-true-cov-xx"></a></dt>
-<dd><p>Population covariance matrix of the <code>p</code> predictor variables</p></dd>
+<dd><p>Population covariance matrix of the <code>p</code> predictor
+variables</p></dd>
 
 
 <dt id="arg-supposed-var-y">supposed_var_Y<a class="anchor" aria-label="anchor" href="#arg-supposed-var-y"></a></dt>
-<dd><p>Supposed variance of the dependent variable (<em>Y</em>), the planning value used in sample size planning. Defaults to <code>true_var_Y</code>.</p></dd>
+<dd><p>Supposed variance of the dependent variable (<em>Y</em>),
+the planning value used in sample size planning. Defaults to
+<code>true_var_Y</code>.</p></dd>
 
 
 <dt id="arg-supposed-cov-yx">supposed_cov_YX<a class="anchor" aria-label="anchor" href="#arg-supposed-cov-yx"></a></dt>
-<dd><p>Supposed covariance vector between the predictor variables and the dependent variable, the planning values used in sample size planning. Defaults to <code>true_cov_YX</code>.</p></dd>
+<dd><p>Supposed covariance vector between the predictor
+variables and the dependent variable, the planning values used in sample
+size planning. Defaults to <code>true_cov_YX</code>.</p></dd>
 
 
 <dt id="arg-supposed-cov-xx">supposed_cov_XX<a class="anchor" aria-label="anchor" href="#arg-supposed-cov-xx"></a></dt>
-<dd><p>Supposed covariance matrix of the predictor variables, the planning values used in sample size planning. Defaults to <code>true_cov_XX</code>.</p></dd>
+<dd><p>Supposed covariance matrix of the predictor variables,
+the planning values used in sample size planning. Defaults to
+<code>true_cov_XX</code>.</p></dd>
 
 
 <dt id="arg-specified-n">specified_N<a class="anchor" aria-label="anchor" href="#arg-specified-n"></a></dt>
-<dd><p>Directly specified sample size; if supplied, sample size planning is skipped.</p></dd>
+<dd><p>Directly specified sample size; if supplied, sample size
+planning is skipped.</p></dd>
 
 
 <dt id="arg-which-predictor">which_predictor<a class="anchor" aria-label="anchor" href="#arg-which-predictor"></a></dt>
-<dd><p>Index identifying which of the <code>p</code> predictors is the targeted predictor for the power test.</p></dd>
+<dd><p>Index identifying which of the <code>p</code> predictors is
+the targeted predictor for the power test.</p></dd>
 
 
 <dt id="arg-desired-power">desired_power<a class="anchor" aria-label="anchor" href="#arg-desired-power"></a></dt>
@@ -144,10 +154,10 @@ is the power-oriented sibling of <code><a href="ss_aipe_reg_coef_sensitivity.htm
 
 
 <dt id="arg-g">G<a class="anchor" aria-label="anchor" href="#arg-g"></a></dt>
-<dd><p>Number of Monte Carlo replications</p></dd>
+<dd><p>The number of data sets generated for the run.</p></dd>
 
 
-<dt id="arg-print-iter">print_iter<a class="anchor" aria-label="anchor" href="#arg-print-iter"></a></dt>
+<dt id="arg-progress">progress<a class="anchor" aria-label="anchor" href="#arg-progress"></a></dt>
 <dd><p>Whether to print the iteration number during the simulation</p></dd>
 
 
@@ -177,7 +187,8 @@ entries are: <code>total_N</code> (the sample size evaluated),
 realized \(\hat b_j\) (<code>mean_reg_coef_j</code>, <code>median_reg_coef_j</code>,
 <code>sd_reg_coef_j</code>), of its standard error (<code>mean_se_reg_coef_j</code>,
 <code>median_se_reg_coef_j</code>, <code>sd_se_reg_coef_j</code>), of the test statistic
-(<code>mean_t_value</code>, <code>median_t_value</code>, <code>sd_t_value</code>), and of the squared
+(<code>mean_t_value</code>, <code>median_t_value</code>, <code>sd_t_value</code>), and of the
+squared
 multiple correlation coefficient (<code>mean_R2</code>, <code>median_R2</code>,
 <code>sd_R2</code>), <code>t_crit</code> (the critical value), and the input
 echoes <code>p</code>, <code>which_predictor</code>, <code>true_reg_coef_j</code> and
@@ -189,6 +200,8 @@ instead), and <code>alpha_level</code>. The result carries the
 reports the planned sample size beside the empirical and analytic power,
 and <code><a href="https://generics.r-lib.org/reference/glance.html" class="external-link">glance</a></code> adds the simulated estimator
 distribution beside the echoed inputs.</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -248,7 +261,7 @@ a list read with <code>attr(x, "simulation")</code>:</p><dl><dt><code>attempted<
 
   <dt><code>width_target_mc_ci</code></dt>
 <dd><p>the exact binomial
-    (Clopper-Pearson) limits for that proportion, at the confidence
+    (Clopper–Pearson) limits for that proportion, at the confidence
     level of the table. They describe the error of the simulation, which
     shrinks as <code>G</code> grows, and nothing else.</p></dd>
 
@@ -330,12 +343,12 @@ so <code>failed</code> is to be reported beside them.</p>
 <span class="r-in"><span><span class="co"># default G = 1000 replications is used in practice; G is reduced here</span></span></span>
 <span class="r-in"><span><span class="co"># so the example runs quickly.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">113</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">cov_XX</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0.3</span>, <span class="fl">0.3</span>, <span class="fl">1</span><span class="op">)</span>, nrow <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">cov_YX</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.4</span>, <span class="fl">0.3</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">cov_XX</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0.3</span>, <span class="fl">0.3</span>, <span class="fl">1</span><span class="op">)</span>, nrow <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">cov_YX</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.4</span>, <span class="fl">0.3</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">ss_power_reg_coef_sensitivity</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  true_var_Y <span class="op">=</span> <span class="fl">1</span>, true_cov_YX <span class="op">=</span> <span class="va">cov_YX</span>, true_cov_XX <span class="op">=</span> <span class="va">cov_XX</span>,</span></span>
 <span class="r-in"><span>  which_predictor <span class="op">=</span> <span class="fl">1</span>, desired_power <span class="op">=</span> <span class="fl">0.80</span>,</span></span>
-<span class="r-in"><span>  G <span class="op">=</span> <span class="fl">100</span>, print_iter <span class="op">=</span> <span class="cn">FALSE</span></span></span>
+<span class="r-in"><span>  G <span class="op">=</span> <span class="fl">100</span>, progress <span class="op">=</span> <span class="cn">FALSE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                 value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  total_N              62   </span>

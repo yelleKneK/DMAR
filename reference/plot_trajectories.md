@@ -103,7 +103,7 @@ plot_trajectories(
   Character string naming the color palette used to color the
   trajectories when `group` is a discrete (factor, character, or
   logical) variable. Defaults to `"okabe_ito"`, base R's colorblind-safe
-  Okabe-Ito palette; `"tableau"` is also available. Ignored when `group`
+  Okabe–Ito palette; `"tableau"` is also available. Ignored when `group`
   is `NULL` or numeric.
 
 - title, xlab, ylab:
@@ -168,17 +168,21 @@ Ken Kelley <kkelley@nd.edu>
 d <- nlme::Orthodont
 
 # Overlay all trajectories, colored by sex.
-plot_trajectories(d, id = "Subject", time = "age",
-                  outcome = "distance", group = "Sex")
+plot_trajectories(d,
+  id = "Subject", time = "age",
+  outcome = "distance", group = "Sex"
+)
 
 
 # One panel per child, for six children drawn at random, few enough
 # that the figure is quick to draw; drop n_random to get a panel for
 # every child. The seed makes the draw reproducible, and the session's
 # generator state is left as it was.
-plot_trajectories(d, id = "Subject", time = "age",
-                  outcome = "distance",
-                  n_random = 6, facet = TRUE, ncol = 3,
-                  seed = 113)
+plot_trajectories(d,
+  id = "Subject", time = "age",
+  outcome = "distance",
+  n_random = 6, facet = TRUE, ncol = 3,
+  seed = 113
+)
 
 ```

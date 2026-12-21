@@ -66,22 +66,26 @@ bifactor_indices(
 
 ## Value
 
-A `data.frame` (class `dmar_tbl`) with one row per factor (the general
-factor first, then each group factor) and columns `factor`, `ECV`,
-`omega`, `omega_H`, `omega_HS`, `PUC`, and `H`. Quantities that do not
-apply to a row are `NA` (for example omega_H and PUC on a group factor).
-On a group factor's row, ECV is the general factor's share of the common
-variance of that factor's items and omega is the reliability of their
-total score (see *Details*); H is the index of Rodriguez, Reise, and
-Haviland (2016) on every row. The `"improper"` attribute flags a Heywood
-solution, the `"maximal_reliability"` attribute holds the maximal
-reliability the fitted model implies for each factor (a vector named by
-factor, in the order of the rows; `NA` for an improper solution), the
-`"denominator"` attribute records the `denominator` setting, and the
-`"metric"` attribute records the metric of the items the indices
-describe: `"observed"` for continuous items, `"latent_response"` for
-ordered items, whose coefficients describe the sum of the latent
-responses.
+A `data.frame` (class
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with one row per factor (the general factor first, then each group
+factor) and columns `factor`, `ECV`, `omega`, `omega_H`, `omega_HS`,
+`PUC`, and `H`. Quantities that do not apply to a row are `NA` (for
+example omega_H and PUC on a group factor). On a group factor's row, ECV
+is the general factor's share of the common variance of that factor's
+items and omega is the reliability of their total score (see *Details*);
+H is the index of Rodriguez, Reise, and Haviland (2016) on every row.
+The `"improper"` attribute flags a Heywood solution, the
+`"maximal_reliability"` attribute holds the maximal reliability the
+fitted model implies for each factor (a vector named by factor, in the
+order of the rows; `NA` for an improper solution), the `"denominator"`
+attribute records the `denominator` setting, and the `"metric"`
+attribute records the metric of the items the indices describe:
+`"observed"` for continuous items, `"latent_response"` for ordered
+items, whose coefficients describe the sum of the latent responses.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -374,24 +378,31 @@ Other multivariate and latent variable methods:
 [`common_method_marker()`](https://yelleknek.github.io/DMAR/reference/common_method_marker.md),
 [`common_method_single_factor()`](https://yelleknek.github.io/DMAR/reference/common_method_single_factor.md),
 [`compare_sem()`](https://yelleknek.github.io/DMAR/reference/compare_sem.md),
+[`cov_sem()`](https://yelleknek.github.io/DMAR/reference/cov_sem.md),
 [`dmacs()`](https://yelleknek.github.io/DMAR/reference/dmacs.md),
 [`ecvi()`](https://yelleknek.github.io/DMAR/reference/ecvi.md),
 [`equivalence_rmsea()`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md),
 [`fa_bifactor()`](https://yelleknek.github.io/DMAR/reference/fa_bifactor.md),
+[`fa_compare_loadings()`](https://yelleknek.github.io/DMAR/reference/fa_compare_loadings.md),
 [`fa_confirmatory()`](https://yelleknek.github.io/DMAR/reference/fa_confirmatory.md),
+[`fa_exploratory()`](https://yelleknek.github.io/DMAR/reference/fa_exploratory.md),
 [`fa_second_order()`](https://yelleknek.github.io/DMAR/reference/fa_second_order.md),
 [`factor_congruence()`](https://yelleknek.github.io/DMAR/reference/factor_congruence.md),
+[`factor_count()`](https://yelleknek.github.io/DMAR/reference/factor_count.md),
 [`factor_scores()`](https://yelleknek.github.io/DMAR/reference/factor_scores.md),
 [`htmt()`](https://yelleknek.github.io/DMAR/reference/htmt.md),
 [`irt_grm()`](https://yelleknek.github.io/DMAR/reference/irt_grm.md),
 [`irt_information()`](https://yelleknek.github.io/DMAR/reference/irt_information.md),
 [`measurement_alignment()`](https://yelleknek.github.io/DMAR/reference/measurement_alignment.md),
 [`measurement_invariance()`](https://yelleknek.github.io/DMAR/reference/measurement_invariance.md),
+[`parallel_analysis()`](https://yelleknek.github.io/DMAR/reference/parallel_analysis.md),
 [`procrustes_phi()`](https://yelleknek.github.io/DMAR/reference/procrustes_phi.md),
 [`sem_exact_fit_bootstrap()`](https://yelleknek.github.io/DMAR/reference/sem_exact_fit_bootstrap.md),
+[`sem_fiml_information()`](https://yelleknek.github.io/DMAR/reference/sem_fiml_information.md),
 [`sem_fit_measures()`](https://yelleknek.github.io/DMAR/reference/sem_fit_measures.md),
 [`sem_information_criteria()`](https://yelleknek.github.io/DMAR/reference/sem_information_criteria.md),
 [`sem_residual_fit()`](https://yelleknek.github.io/DMAR/reference/sem_residual_fit.md),
+[`sem_sam()`](https://yelleknek.github.io/DMAR/reference/sem_sam.md),
 [`simple_structure()`](https://yelleknek.github.io/DMAR/reference/simple_structure.md)
 
 ## Author
@@ -404,16 +415,20 @@ Ken Kelley <kkelley@nd.edu>
 # Nine items: one general factor and three orthogonal group factors.
 set.seed(113)
 n <- 600
-g <- rnorm(n); grp <- list(rnorm(n), rnorm(n), rnorm(n))
-X <- vapply(1:9, function(i)
-  0.5 * g + 0.5 * grp[[ceiling(i / 3)]] + sqrt(0.5) * rnorm(n), numeric(n))
+g <- rnorm(n)
+grp <- list(rnorm(n), rnorm(n), rnorm(n))
+X <- vapply(1:9, function(i) {
+  0.5*g + 0.5*grp[[ceiling(i/3)]] + sqrt(0.5)*rnorm(n)
+}, numeric(n))
 colnames(X) <- paste0("x", 1:9)
 model <- "g  =~ x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9
           f1 =~ x1 + x2 + x3
           f2 =~ x4 + x5 + x6
           f3 =~ x7 + x8 + x9"
-fit <- lavaan::cfa(model, data = as.data.frame(X),
-                   orthogonal = TRUE, std.lv = TRUE)
+fit <- lavaan::cfa(model,
+  data = as.data.frame(X),
+  orthogonal = TRUE, std.lv = TRUE
+)
 bifactor_indices(fit)
 #>  factor ECV   omega omega_H omega_HS PUC   H    
 #>  g      0.547 0.858 0.673   <NA>     0.750 0.769

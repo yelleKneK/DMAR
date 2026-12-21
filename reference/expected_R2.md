@@ -1,7 +1,8 @@
 # Expected Value of the Squared Multiple Correlation Coefficient
 
 Computes the expected value of the observed squared multiple correlation
-coefficient given the population squared multiple correlation
+coefficient under joint multivariate normal sampling of the outcome and
+predictors, given the population squared multiple correlation
 coefficient, the sample size, and the number of predictors. The sample
 \\R^2\\ is a positively biased estimator of its population value, and
 the expected value quantifies how large that bias is for a particular
@@ -36,13 +37,19 @@ random sampling, as
 [`var_R2`](https://yelleknek.github.io/DMAR/reference/var_R2.md) reports
 its variance in the row `var_R2`.
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
 
-Uses the hypergeometric function as discussed in section 28 of Stuart,
-Ord, and Arnold (1999) in order to obtain the *correct* value for the
-squared multiple correlation coefficient. Many times an exact value is
-given that ignores the hypergeometric function. This function yields the
-correct value.
+The expectation uses the Gauss hypergeometric function described by
+Stuart, Ord, and Arnold (1999, section 28).
+[`ss_aipe_R2`](https://yelleknek.github.io/DMAR/reference/ss_aipe_R2.md)
+uses this value to locate the interval when it plans for either
+predictor design. The conditional mean given a fixed predictor matrix
+depends on the noncentrality of its regression test.
 
 ## References
 
@@ -77,22 +84,22 @@ Ken Kelley <kkelley@nd.edu>
 ## Examples
 
 ``` r
-expected_R2(.5, 10, 5)
+expected_R2(0.5, 10, 5)
 #>  term        value
 #>  expected_R2 0.754
-expected_R2(.5, 25, 5)
+expected_R2(0.5, 25, 5)
 #>  term        value
 #>  expected_R2 0.588
-expected_R2(.5, 50, 5)
+expected_R2(0.5, 50, 5)
 #>  term        value
 #>  expected_R2 0.542
-expected_R2(.5, 100, 5)
+expected_R2(0.5, 100, 5)
 #>  term        value
 #>  expected_R2 0.520
-expected_R2(.5, 1000, 5)
+expected_R2(0.5, 1000, 5)
 #>  term        value
 #>  expected_R2 0.502
-expected_R2(.5, 10000, 5)
+expected_R2(0.5, 10000, 5)
 #>  term        value
 #>  expected_R2 0.500
 ```

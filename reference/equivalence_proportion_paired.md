@@ -66,22 +66,27 @@ equivalence_proportion_paired(
 
 ## Value
 
-A `data.frame` (class `dmar_tbl`) with rows `difference` (\\\hat\psi\\);
-the counts `n_10`, `n_01`, and `N`; the score statistics `z_lower`
-(\\Z(-\delta_L)\\) and `z_upper` (\\Z(\delta_U)\\) and their one-sided
-*p*-values `p_lower` and `p_upper`; the TOST *p*-value `p_tost`; the
-noninferiority *p*-value `p_noninferiority` (equal to `p_lower` by
-construction); the 100(1 - 2\\\alpha\\)% score limits `ci_lower` and
-`ci_upper`; the bounds `prop_diff_lower` (stored signed, as
-\\-\delta_L\\) and `prop_diff_upper`; and the flags `equivalent`,
-`noninferior`, `superior`, `inferior`, and `nonsuperior` (1 = declared,
-0 = not). A noninferiority test alone, with no `prop_diff_upper`, has
-the same rows, with `NA` in those that would need an upper bound. The
-attributes are `conf_level` (\\1 - 2\alpha\\), the `verdict`, and
-`p_sentence`, which names the *p*-value
+A `data.frame` (class
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with rows `difference` (\\\hat\psi\\); the counts `n_10`, `n_01`, and
+`N`; the score statistics `z_lower` (\\Z(-\delta_L)\\) and `z_upper`
+(\\Z(\delta_U)\\) and their one-sided *p*-values `p_lower` and
+`p_upper`; the TOST *p*-value `p_tost`; the noninferiority *p*-value
+`p_noninferiority` (equal to `p_lower` by construction); the 100(1 -
+2\\\alpha\\)% score limits `ci_lower` and `ci_upper`; the bounds
+`prop_diff_lower` (stored signed, as \\-\delta_L\\) and
+`prop_diff_upper`; and the flags `equivalent`, `noninferior`,
+`superior`, `inferior`, and `nonsuperior` (1 = declared, 0 = not). A
+noninferiority test alone, with no `prop_diff_upper`, has the same rows,
+with `NA` in those that would need an upper bound. The attributes are
+`conf_level` (\\1 - 2\alpha\\), the `verdict`, and `p_sentence`, which
+names the *p*-value
 [`results_sentence`](https://yelleknek.github.io/DMAR/reference/dmar_output_helpers.md)
 reports beside the interval: `p_tost`, or `p_noninferiority` for a
 noninferiority test alone.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -214,6 +219,7 @@ Other hypothesis tests:
 [`compare_cov_structures()`](https://yelleknek.github.io/DMAR/reference/compare_cov_structures.md),
 [`contrast_test()`](https://yelleknek.github.io/DMAR/reference/contrast_test.md),
 [`correlations_test()`](https://yelleknek.github.io/DMAR/reference/correlations_test.md),
+[`dunn_test()`](https://yelleknek.github.io/DMAR/reference/dunn_test.md),
 [`equivalence_r()`](https://yelleknek.github.io/DMAR/reference/equivalence_r.md),
 [`equivalence_rmsea()`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md),
 [`equivalence_smd()`](https://yelleknek.github.io/DMAR/reference/equivalence_smd.md),
@@ -245,8 +251,10 @@ Ken Kelley <kkelley@nd.edu>
 # prop_diff_lower is given, and the rows that would need an upper bound
 # are NA. z_lower is the score statistic Nam reports, 2.795; the table
 # rounds it for display and stores the full value.
-res <- equivalence_proportion_paired(n_10 = 32, n_01 = 27, N = 344,
-                                     prop_diff_lower = 0.05)
+res <- equivalence_proportion_paired(
+  n_10 = 32, n_01 = 27, N = 344,
+  prop_diff_lower = 0.05
+)
 res
 #>  term             value 
 #>  difference       0.015 
@@ -278,9 +286,11 @@ attr(res, "verdict")
 # Agreement within five points in both directions is a stronger
 # claim. The interval rules out a shortfall of five points but not an
 # excess of five, so the verdict is noninferiority only.
-res <- equivalence_proportion_paired(n_10 = 32, n_01 = 27, N = 344,
-                                     prop_diff_lower = 0.05,
-                                     prop_diff_upper = 0.05)
+res <- equivalence_proportion_paired(
+  n_10 = 32, n_01 = 27, N = 344,
+  prop_diff_lower = 0.05,
+  prop_diff_upper = 0.05
+)
 attr(res, "verdict")
 #> [1] "Noninferior only"
 
@@ -288,9 +298,11 @@ attr(res, "verdict")
 # the same 400 respondents: 38 screen positive on the short form only
 # and 52 on the full form only. A shortfall of five points is not ruled
 # out, but an excess of five is.
-res <- equivalence_proportion_paired(n_10 = 38, n_01 = 52, N = 400,
-                                     prop_diff_lower = 0.05,
-                                     prop_diff_upper = 0.05)
+res <- equivalence_proportion_paired(
+  n_10 = 38, n_01 = 52, N = 400,
+  prop_diff_lower = 0.05,
+  prop_diff_upper = 0.05
+)
 res
 #>  term             value 
 #>  difference       -0.035

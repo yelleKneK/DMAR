@@ -21,7 +21,7 @@ variance that follows from Bonett (2002),
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -94,6 +94,8 @@ coefficient (\(J\) in the formulas); at least 2.</p></dd>
   and two rows: <code>var_alpha_van_zyl</code>, the asymptotic variance of
   van Zyl, Neudecker, and Nel (2000), and <code>var_alpha_bonett</code>, the
   variance that follows from Bonett (2002).</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -175,9 +177,12 @@ forms, and the form with \(N - 2\) is the closer of the two: with
 <p>Other variance utilities:
 <code><a href="var_cv.html">var_cv()</a></code>,
 <code><a href="var_ete.html">var_ete()</a></code>,
+<code><a href="var_icc.html">var_icc()</a></code>,
 <code><a href="var_indirect_effect.html">var_indirect_effect()</a></code>,
 <code><a href="var_omega_squared.html">var_omega_squared()</a></code>,
+<code><a href="var_partial_r.html">var_partial_r()</a></code>,
 <code><a href="var_r.html">var_r()</a></code>,
+<code><a href="var_semipartial_r.html">var_semipartial_r()</a></code>,
 <code><a href="var_smd.html">var_smd()</a></code>,
 <code><a href="var_smd_trimmed.html">var_smd_trimmed()</a></code></p></div>
     </div>
@@ -195,7 +200,7 @@ forms, and the form with \(N - 2\) is the closer of the two: with
 <span class="r-out co"><span class="r-pr">#&gt;</span>  var_alpha_bonett  0.001</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># 2. Variance shrinks with N and grows as alpha moves away from 1:</span></span></span>
-<span class="r-in"><span><span class="fu">var_alpha</span><span class="op">(</span>alpha <span class="op">=</span> <span class="fl">0.90</span>, N <span class="op">=</span> <span class="fl">50</span>,  n_items <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">var_alpha</span><span class="op">(</span>alpha <span class="op">=</span> <span class="fl">0.90</span>, N <span class="op">=</span> <span class="fl">50</span>, n_items <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term              value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  var_alpha_van_zyl 0.001</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  var_alpha_bonett  0.001</span>

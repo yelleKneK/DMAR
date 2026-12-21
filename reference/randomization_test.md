@@ -22,7 +22,7 @@ randomization_test(
   statistic = c("mean", "t"),
   alternative = c("two_sided", "less", "greater"),
   exact = NULL,
-  n_resamples = 10000L,
+  R = 10000L,
   seed = NULL,
   conf_level = 0.95,
   shift_ci = TRUE
@@ -80,10 +80,13 @@ randomization_test(
   otherwise. If `TRUE`, enumeration is forced (refused above 1,000,000
   reassignments). If `FALSE`, Monte Carlo is forced.
 
-- n_resamples:
+- R:
 
-  A single whole number of at least 1: the number of randomly drawn
-  reassignments when enumeration is not used. Default `10000L`.
+  Number of permutation replicates. Each replicate randomly reassigns
+  the observed scores to groups of the original sizes. Supply a positive
+  whole number. The default is `10000L`. Omit `R` for exhaustive
+  enumeration. To request a fixed number of random draws on a small
+  sample, set `exact = FALSE`.
 
 - seed:
 
@@ -95,8 +98,9 @@ randomization_test(
 
 - conf_level:
 
-  Confidence level for every interval reported, the inverted
-  randomization interval included. Default `0.95`.
+  Nominal confidence level for every interval reported, the inverted
+  randomization interval included. Default `0.95`. A numeric level must
+  be greater than 0 and less than 1.
 
 - shift_ci:
 
@@ -154,6 +158,11 @@ of class `dmar_studentized_statistic_undefined`, carries `reason`
 (`"constant_groups"`), `alternative`, `n_1`, `n_2`, and `p_value_mean`,
 the exact *p*-value `statistic = "mean"` gives for the same data and
 alternative.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -256,18 +265,17 @@ about a millionth of one of two values.
 **Exact or Monte Carlo.** When `choose(N, n_1)` is at most 50,000 every
 reassignment is enumerated and the *p*-value is exact: it is a count
 divided by a known total, with no approximation anywhere. Above that
-threshold `n_resamples` reassignments are drawn at random and the
-*p*-value is \\(r + 1) / (m + 1)\\, where *r* counts the sampled
-reassignments at least as extreme as the observed one and *m* is
-`n_resamples`. Adding one to each part counts the observed assignment,
-which is itself a legitimate reassignment; without it a *p*-value of
-exactly zero could be reported for a hypothesis the data cannot rule
-out, and the test would be anticonservative (Phipson & Smyth, 2010). The
-reported `p_value_se` is \\\sqrt{\hat p (1 - \hat p) / m}\\, the
-standard error of the resampling itself. It describes how much the
-*p*-value would move if the reassignments were drawn again, not how much
-it would move in a new experiment. Raising `n_resamples` shrinks it at
-the usual \\1/\sqrt{m}\\ rate.
+threshold `R` reassignments are drawn at random and the *p*-value is
+\\(r + 1) / (m + 1)\\, where *r* counts the sampled reassignments at
+least as extreme as the observed one and *m* is `R`. Adding one to each
+part counts the observed assignment, which is itself a legitimate
+reassignment; without it a *p*-value of exactly zero could be reported
+for a hypothesis the data cannot rule out, and the test would be
+anticonservative (Phipson & Smyth, 2010). The reported `p_value_se` is
+\\\sqrt{\hat p (1 - \hat p) / m}\\, the standard error of the resampling
+itself. It describes how much the *p*-value would move if the
+reassignments were drawn again, not how much it would move in a new
+experiment. Raising `R` shrinks it at the usual \\1/\sqrt{m}\\ rate.
 
 **The randomization interval, and how it differs from the normal theory
 one.** Suppose the treatment adds a constant \\\delta\\ to every score
@@ -391,6 +399,7 @@ Other hypothesis tests:
 [`compare_cov_structures()`](https://yelleknek.github.io/DMAR/reference/compare_cov_structures.md),
 [`contrast_test()`](https://yelleknek.github.io/DMAR/reference/contrast_test.md),
 [`correlations_test()`](https://yelleknek.github.io/DMAR/reference/correlations_test.md),
+[`dunn_test()`](https://yelleknek.github.io/DMAR/reference/dunn_test.md),
 [`equivalence_proportion_paired()`](https://yelleknek.github.io/DMAR/reference/equivalence_proportion_paired.md),
 [`equivalence_r()`](https://yelleknek.github.io/DMAR/reference/equivalence_r.md),
 [`equivalence_rmsea()`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md),
@@ -417,7 +426,7 @@ Ken Kelley <kkelley@nd.edu>
 # 1. Ten observations, so every one of the choose(10, 5) = 252
 #    reassignments is enumerated and the p-value is exact.
 treatment <- c(80, 84, 79, 88, 83)
-control   <- c(72, 75, 68, 81, 74)
+control <- c(72, 75, 68, 81, 74)
 randomization_test(group_1 = treatment, group_2 = control)
 #>  term                   value 
 #>  mean_difference        8.800 
@@ -448,8 +457,10 @@ randomization_test(group_1 = treatment, group_2 = control)
 # 2. The studentized statistic. The groups are the same size here, so it
 #    gives the same p-value as the difference in means; the two differ
 #    when the groups are unequal in size.
-randomization_test(group_1 = treatment, group_2 = control,
-                   statistic = "t")
+randomization_test(
+  group_1 = treatment, group_2 = control,
+  statistic = "t"
+)
 #>  term                   value 
 #>  mean_difference        8.800 
 #>  statistic              3.317 
@@ -481,12 +492,14 @@ randomization_test(group_1 = treatment, group_2 = control,
 #    where a distribution-free test earns its keep. With 37 and 32
 #    participants there are far too many reassignments to enumerate, so
 #    they are drawn at random and the p-value carries a Monte Carlo
-#    standard error. n_resamples = 2000 keeps the example quick; a
+#    standard error. R = 2000 keeps the example quick; a
 #    reported p-value deserves the default of 10,000.
 cra <- droplevels(subset(drinks_trial, treatment != "CRA + Disulfiram"))
 set.seed(113)
-randomization_test(drinks_per_week ~ treatment, data = cra,
-                   n_resamples = 2000, seed = 113)
+randomization_test(drinks_per_week ~ treatment,
+  data = cra,
+  R = 2000, seed = 113
+)
 #>  term                   value  
 #>  mean_difference        24.474 
 #>  statistic              24.474 
@@ -514,8 +527,10 @@ randomization_test(drinks_per_week ~ treatment, data = cra,
 #> Confidence level: 95%
 
 # 4. A one-sided test, and the one-sided interval that goes with it.
-randomization_test(group_1 = treatment, group_2 = control,
-                   alternative = "greater")
+randomization_test(
+  group_1 = treatment, group_2 = control,
+  alternative = "greater"
+)
 #>  term                   value 
 #>  mean_difference        8.800 
 #>  statistic              8.800 

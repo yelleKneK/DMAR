@@ -1,7 +1,6 @@
-# Provides the Critical Value(s) for the Standard Normal Distribution (the *z*-distribution, With Mean 0 and Variance 1)
+# Critical Values of the Standard Normal Distribution
 
-Provides the Critical Value(s) for the Standard Normal Distribution (the
-*z*-distribution, With Mean 0 and Variance 1)
+Critical Values of the Standard Normal Distribution
 
 ## Usage
 
@@ -35,12 +34,19 @@ cv_z(
 
 - verbose:
 
-  Provides extra information about areas under the curve.
+  Logical. The default, `TRUE`, returns and prints the tail
+  probabilities alongside the values. Use `FALSE` to omit those
+  probabilities from the returned table.
 
 ## Value
 
 Returns the critical value(s), based on the input specifications, in a
 output style.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## See also
 
@@ -63,25 +69,27 @@ Ken Kelley <kkelley@nd.edu>
 
 ``` r
 # A basic call for finding critical values with equal area in the two tails.
-cv_z(alpha_level = .05)
+cv_z(alpha_level = 0.05)
 #>  term     value  area_less area_greater
 #>  lower_cv -1.960 0.025     0.975       
 #>  upper_cv 1.960  0.975     0.025       
 
-# A basic call for a single-sided confidence interval (for "a greater than" alternative hypothesis)
-cv_z(alpha_level = .05, alternative = "greater")
+# A basic call for a single-sided confidence interval (for "a greater than"
+# alternative hypothesis)
+cv_z(alpha_level = 0.05, alternative = "greater")
 #>  term     value area_less area_greater
 #>  lower_cv -Inf  0.000     1.000       
 #>  upper_cv 1.645 0.950     0.050       
 
-# A single-sided confidence interval (for "a greater than" alternative hypothesis); simple output.
-cv_z(alpha_lower = 0, alpha_upper = .05, verbose = FALSE)
+# A single-sided confidence interval (for "a greater than" alternative
+# hypothesis); simple output.
+cv_z(alpha_lower = 0, alpha_upper = 0.05, verbose = FALSE)
 #>  term     value
 #>  lower_cv -Inf 
 #>  upper_cv 1.645
 
 # For a nonsymmetric 95% confidence interval.
-cv_z(alpha_lower = .01, alpha_upper = .04)
+cv_z(alpha_lower = 0.01, alpha_upper = 0.04)
 #>  term     value  area_less area_greater
 #>  lower_cv -2.326 0.010     0.990       
 #>  upper_cv 1.751  0.960     0.040       

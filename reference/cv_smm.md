@@ -27,12 +27,19 @@ cv_smm(alpha_level, df, n_comparisons, verbose = TRUE)
 
 - verbose:
 
-  Provides extra information about areas under the curve.
+  Logical. The default, `TRUE`, returns and prints the tail
+  probabilities alongside the values. Use `FALSE` to omit those
+  probabilities from the returned table.
 
 ## Value
 
 Returns the critical value as a `data.frame`, following the format used
 by [`cv_t`](https://yelleknek.github.io/DMAR/reference/cv_t.md).
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -135,14 +142,14 @@ Ken Kelley <kkelley@nd.edu>
 # Kelley (2027, Chapter 5): a researcher forms m = 5 comparisons and wants
 # all five confidence intervals to hold simultaneously at the .05 level,
 # with 36 error degrees of freedom.
-cv_smm(alpha_level = .05, df = 36, n_comparisons = 5)
+cv_smm(alpha_level = 0.05, df = 36, n_comparisons = 5)
 #>  term     value area_less area_greater
 #>  upper_cv 2.704 0.950     0.050       
 
 # When m = 1, the SMM critical value reduces to the two-sided
 # t critical value:
-cv_smm(alpha_level = .05, df = 36, n_comparisons = 1)$value
+cv_smm(alpha_level = 0.05, df = 36, n_comparisons = 1)$value
 #> [1] 2.028094
-cv_t(alpha_level = .05, df = 36)$value[2]   # upper_cv from cv_t
+cv_t(alpha_level = 0.05, df = 36)$value[2] # upper_cv from cv_t
 #> [1] 2.028094
 ```

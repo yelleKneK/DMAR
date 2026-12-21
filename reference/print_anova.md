@@ -1,4 +1,4 @@
-# Print a Model Comparison or ANOVA Table With DMAR *p*-value Formatting
+# Print a Model Comparison or ANOVA Table With Formatted *p* Values
 
 Pretty-print an ANOVA-like object (the output of
 [`stats::anova`](https://rdrr.io/r/stats/anova.html),
@@ -53,6 +53,12 @@ column. Other columns print at whatever `getOption("digits")` dictates
 [`format_p`](https://yelleknek.github.io/DMAR/reference/format_p.md),
 [`print_summary`](https://yelleknek.github.io/DMAR/reference/print_summary.md).
 
+Other reporting utilities:
+[`dmar_metadata()`](https://yelleknek.github.io/DMAR/reference/dmar_metadata.md),
+[`format_p()`](https://yelleknek.github.io/DMAR/reference/format_p.md),
+[`now()`](https://yelleknek.github.io/DMAR/reference/now.md),
+[`print_summary()`](https://yelleknek.github.io/DMAR/reference/print_summary.md)
+
 ## Author
 
 Ken Kelley
@@ -93,6 +99,6 @@ print_anova(a)
 #> Time        1 2042343.7 2042343.749 1576.45969 < 0.0001
 #> Diet        3  129876.1   43292.019   33.41657 < 0.0001
 #> Residuals 573  742336.1    1295.526         NA     <NA>
-a[["Pr(>F)"]]   # full-precision doubles
+a[["Pr(>F)"]] # full-precision doubles
 #> [1] 1.226523e-166  6.473189e-20            NA
 ```

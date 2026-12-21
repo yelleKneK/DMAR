@@ -80,8 +80,10 @@ anova(fit)
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 
 # The covariate-adjusted group means at the pretest grand mean.
-ancova(depression_bdi, outcome = "bdi_post", treatment = "condition",
-       covariates = "bdi_pre")
+ancova(depression_bdi,
+  outcome = "bdi_post", treatment = "condition",
+  covariates = "bdi_pre"
+)
 #> Warning: The observed F_value is below the alpha_lower critical value of the central F-distribution, so the lower confidence limit on partial eta squared is 0.
 #> Warning: The observed F_value is below the alpha_lower critical value of the central F-distribution, so the lower confidence limit on partial omega squared is 0.
 #>  term                           value 

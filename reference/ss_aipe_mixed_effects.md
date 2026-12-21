@@ -63,7 +63,8 @@ ss_aipe_mixed_effects(
 
 - conf_level:
 
-  Confidence level. Default `0.95`.
+  Nominal confidence level. Default `0.95`. A numeric level must be
+  greater than 0 and less than 1.
 
 - predictor_level:
 
@@ -97,6 +98,11 @@ A `data.frame` with rows for the necessary number of clusters
 freedom `df` of the interval's *t* quantile, and the inputs `true_icc`,
 `true_icc_X`, `cluster_size`, and `predictor_level`. The centering is
 recorded in `attr(x, "centering")`.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -136,9 +142,9 @@ of squares of a balanced design.
   of the cluster means of the outcome on the predictor, and for a
   normally distributed predictor the expected standard error is exactly
   \$\$E\[\widehat{SE}(\hat\beta)\] = \frac{\sqrt{\tau^2 + \sigma^2 /
-  m}}{\sigma_X \sqrt{K - 2}}.\$\$ Here the number of clusters is what
-  buys precision: as \\m\\ grows the numerator approaches \\\tau\\ and
-  not 0.
+  m}}{\sigma_X \sqrt{K - 2}}.\$\$ Additional clusters reduce the
+  expected standard error. As \\m\\ grows the numerator approaches
+  \\\tau\\ and not 0.
 
 - *Individual-level predictor centered at its grand mean, or not
   centered.* The estimate pools the within-cluster and the
@@ -243,8 +249,10 @@ Ken Kelley <kkelley@nd.edu>
 # 1. An individual-level predictor centered at its cluster mean (the
 #    default): clusters of 20, intraclass correlation .10, unit
 #    variances, and a desired width of .20.
-ss_aipe_mixed_effects(true_total_var = 1, true_var_X = 1, true_icc = 0.10,
-                      width = 0.20, cluster_size = 20)
+ss_aipe_mixed_effects(
+  true_total_var = 1, true_var_X = 1, true_icc = 0.10,
+  width = 0.20, cluster_size = 20
+)
 #>  term                 value
 #>  necessary_n_clusters 19   
 #>  total_N              380  
@@ -260,9 +268,11 @@ ss_aipe_mixed_effects(true_total_var = 1, true_var_X = 1, true_icc = 0.10,
 
 # 2. The same predictor not centered, when 30 percent of its variance
 #    lies between clusters.
-ss_aipe_mixed_effects(true_total_var = 1, true_var_X = 1, true_icc = 0.10,
-                      width = 0.20, cluster_size = 20,
-                      centering = "none", true_icc_X = 0.30)
+ss_aipe_mixed_effects(
+  true_total_var = 1, true_var_X = 1, true_icc = 0.10,
+  width = 0.20, cluster_size = 20,
+  centering = "none", true_icc_X = 0.30
+)
 #>  term                 value
 #>  necessary_n_clusters 23   
 #>  total_N              460  
@@ -278,9 +288,11 @@ ss_aipe_mixed_effects(true_total_var = 1, true_var_X = 1, true_icc = 0.10,
 
 # 3. A cluster-level predictor: far more clusters are needed for the
 #    same width, because each cluster supplies one value of it.
-ss_aipe_mixed_effects(true_total_var = 1, true_var_X = 1, true_icc = 0.10,
-                      width = 0.20, cluster_size = 20,
-                      predictor_level = 2, centering = "grand_mean")
+ss_aipe_mixed_effects(
+  true_total_var = 1, true_var_X = 1, true_icc = 0.10,
+  width = 0.20, cluster_size = 20,
+  predictor_level = 2, centering = "grand_mean"
+)
 #>  term                 value
 #>  necessary_n_clusters 61   
 #>  total_N              1220 

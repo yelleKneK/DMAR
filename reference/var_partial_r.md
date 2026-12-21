@@ -11,7 +11,7 @@ transformation and back-transformation.
 ## Usage
 
 ``` r
-var_partial_r(r, N, p = 2, fisher_z = FALSE)
+var_partial_r(r, N, p = 2L, fisher_z = FALSE)
 ```
 
 ## Arguments
@@ -54,6 +54,11 @@ var_partial_r(r, N, p = 2, fisher_z = FALSE)
 
 A one-row `data.frame` with columns `term` (either `"var_partial_r"` or
 `"var_fisher_z_partial_r"`) and `value` (the requested variance).
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -117,6 +122,18 @@ Bulletin, 118*(1), 155–164.
 [`var_R2`](https://yelleknek.github.io/DMAR/reference/var_R2.md),
 [`convert_r_Z`](https://yelleknek.github.io/DMAR/reference/convert_r_Z.md),
 [`ci_r`](https://yelleknek.github.io/DMAR/reference/ci_correlation.md)
+
+Other variance utilities:
+[`var_alpha()`](https://yelleknek.github.io/DMAR/reference/var_alpha.md),
+[`var_cv()`](https://yelleknek.github.io/DMAR/reference/var_cv.md),
+[`var_ete()`](https://yelleknek.github.io/DMAR/reference/var_ete.md),
+[`var_icc()`](https://yelleknek.github.io/DMAR/reference/var_icc.md),
+[`var_indirect_effect()`](https://yelleknek.github.io/DMAR/reference/var_indirect_effect.md),
+[`var_omega_squared()`](https://yelleknek.github.io/DMAR/reference/var_omega_squared.md),
+[`var_r()`](https://yelleknek.github.io/DMAR/reference/var_r.md),
+[`var_semipartial_r()`](https://yelleknek.github.io/DMAR/reference/var_semipartial_r.md),
+[`var_smd()`](https://yelleknek.github.io/DMAR/reference/var_smd.md),
+[`var_smd_trimmed()`](https://yelleknek.github.io/DMAR/reference/var_smd_trimmed.md)
 
 ## Author
 

@@ -56,13 +56,19 @@ summary_t_test(
 
 - conf_level:
 
-  Confidence level for the CI on the mean difference. Default `0.95`.
+  Nominal confidence level for the CI on the mean difference. Default
+  `0.95`. A numeric level must be greater than 0 and less than 1.
 
 ## Value
 
 A `data.frame` with rows for the mean difference, the *t* statistic,
 degrees of freedom, *p*-value, and the CI lower and upper limits on the
 mean difference.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -121,6 +127,7 @@ Other hypothesis tests:
 [`compare_cov_structures()`](https://yelleknek.github.io/DMAR/reference/compare_cov_structures.md),
 [`contrast_test()`](https://yelleknek.github.io/DMAR/reference/contrast_test.md),
 [`correlations_test()`](https://yelleknek.github.io/DMAR/reference/correlations_test.md),
+[`dunn_test()`](https://yelleknek.github.io/DMAR/reference/dunn_test.md),
 [`equivalence_proportion_paired()`](https://yelleknek.github.io/DMAR/reference/equivalence_proportion_paired.md),
 [`equivalence_r()`](https://yelleknek.github.io/DMAR/reference/equivalence_r.md),
 [`equivalence_rmsea()`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md),
@@ -147,8 +154,10 @@ Ken Kelley <kkelley@nd.edu>
 # 1. Re-analysis from published summary statistics:
 #        Group A: M = 100, SD = 15, n = 30
 #        Group B: M = 108, SD = 18, n = 25
-summary_t_test(mean_1 = 100, sd_1 = 15, n_1 = 30,
-               mean_2 = 108, sd_2 = 18, n_2 = 25)
+summary_t_test(
+  mean_1 = 100, sd_1 = 15, n_1 = 30,
+  mean_2 = 108, sd_2 = 18, n_2 = 25
+)
 #>  term            value  
 #>  mean_difference -8.000 
 #>  t_value         -1.798 
@@ -160,9 +169,11 @@ summary_t_test(mean_1 = 100, sd_1 = 15, n_1 = 30,
 #> Confidence level: 95%
 
 # 2. Welch version for the same data:
-summary_t_test(mean_1 = 100, sd_1 = 15, n_1 = 30,
-               mean_2 = 108, sd_2 = 18, n_2 = 25,
-               var_equal = FALSE)
+summary_t_test(
+  mean_1 = 100, sd_1 = 15, n_1 = 30,
+  mean_2 = 108, sd_2 = 18, n_2 = 25,
+  var_equal = FALSE
+)
 #>  term            value  
 #>  mean_difference -8.000 
 #>  t_value         -1.769 

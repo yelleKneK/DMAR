@@ -21,7 +21,7 @@ pre-computed \(D^2\) with sample sizes can be supplied."><meta property="og:imag
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -103,7 +103,8 @@ one-sample mode against <code>null_mean</code>.</p></dd>
 
 
 <dt id="arg-null-mean">null_mean<a class="anchor" aria-label="anchor" href="#arg-null-mean"></a></dt>
-<dd><p>Optional hypothesized population mean for the one-sample case
+<dd><p>Optional hypothesized population mean for the one-sample
+case
 (length-\(p\) numeric vector), the mean vector of the null hypothesis
 the sample centroid is compared with, \(\boldsymbol{\mu}_0\) in the
 formulas of Details. Defaults to a vector of zeros.</p></dd>
@@ -125,9 +126,10 @@ directly.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence coverage for a symmetric interval (default
-<code>0.95</code>). Set it to <code>NULL</code> to specify the tails directly
-through <code>alpha_lower</code> and <code>alpha_upper</code>.</p></dd>
+<dd><p>Nominal confidence level for a symmetric interval (default
+<code>0.95</code>). Set it to <code>NULL</code> to specify the tails directly through
+<code>alpha_lower</code> and <code>alpha_upper</code>.
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-alpha-lower-alpha-upper">alpha_lower, alpha_upper<a class="anchor" aria-label="anchor" href="#arg-alpha-lower-alpha-upper"></a></dt>
@@ -137,8 +139,9 @@ upper tail. To use them, set <code>conf_level = NULL</code> and supply both
 <code>1 - alpha_lower - alpha_upper</code>); supplying either alongside a
 non-<code>NULL</code> <code>conf_level</code> is an error, as in
 <code><a href="ci_nc_F.html">ci_nc_F</a></code>, to which they are passed.
-The table records the coverage, <code>1 - alpha_lower - alpha_upper</code>,
-as its level and, when the two tail areas differ, the areas
+The table records the nominal level,
+<code>1 - alpha_lower - alpha_upper</code>, and, when the two tail areas differ,
+the areas
 themselves, which the line beneath the printed table,
 <code><a href="dmar_output_helpers.html">results_sentence</a></code>, and the <code>alpha_lower</code> and
 <code>alpha_upper</code> columns of <code>tidy()</code> state; with a tail area
@@ -164,6 +167,8 @@ anything is computed.</p></dd>
   confidence limits on the population squared distance \(\Delta^2\)),
   <code>F_value</code>, <code>df_1</code>, <code>df_2</code>, <code>n_1</code>, <code>n_2</code>
   (<code>NA</code> in one-sample mode), and <code>p</code>.</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -268,12 +273,16 @@ but the point estimate reported is the standard plug-in \(D^2\).</p>
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Two-sample distance between the two schools of the holzinger_swineford</span></span></span>
 <span class="r-in"><span><span class="co">#     data on a four-test cognitive battery.</span></span></span>
-<span class="r-in"><span><span class="va">battery</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"t1_visual_perception"</span>, <span class="st">"t2_cubes"</span>, <span class="st">"t4_lozenges"</span>,</span></span>
-<span class="r-in"><span>             <span class="st">"t6_paragraph_comprehension"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">battery</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="st">"t1_visual_perception"</span>, <span class="st">"t2_cubes"</span>, <span class="st">"t4_lozenges"</span>,</span></span>
+<span class="r-in"><span>  <span class="st">"t6_paragraph_comprehension"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">g1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">holzinger_swineford</span><span class="op">[</span></span></span>
-<span class="r-in"><span>  <span class="va">holzinger_swineford</span><span class="op">$</span><span class="va">school</span> <span class="op">==</span> <span class="st">"Grant-White"</span>, <span class="va">battery</span><span class="op">]</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="va">holzinger_swineford</span><span class="op">$</span><span class="va">school</span> <span class="op">==</span> <span class="st">"Grant-White"</span>, <span class="va">battery</span></span></span>
+<span class="r-in"><span><span class="op">]</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">g2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">holzinger_swineford</span><span class="op">[</span></span></span>
-<span class="r-in"><span>  <span class="va">holzinger_swineford</span><span class="op">$</span><span class="va">school</span> <span class="op">==</span> <span class="st">"Pasteur"</span>, <span class="va">battery</span><span class="op">]</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="va">holzinger_swineford</span><span class="op">$</span><span class="va">school</span> <span class="op">==</span> <span class="st">"Pasteur"</span>, <span class="va">battery</span></span></span>
+<span class="r-in"><span><span class="op">]</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">ci_mahalanobis</span><span class="op">(</span>group_1 <span class="op">=</span> <span class="va">g1</span>, group_2 <span class="op">=</span> <span class="va">g2</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  sample_type D2    ci_lower ci_upper F_value df_1 df_2 n_1 n_2 p</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  two-sample  0.608 0.259    0.975    11.314  4    296  145 156 4</span>

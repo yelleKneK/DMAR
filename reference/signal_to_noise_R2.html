@@ -19,7 +19,7 @@ numbers of predictors."><meta property="og:image" content="https://yelleknek.git
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -90,6 +90,8 @@ coefficient (no degrees of freedom adjustment). Numeric scalar in
     <p>A <code>data.frame</code> with columns <code>term</code> and <code>value</code> and
 one row per estimator: <code>phi2_hat</code>, <code>phi2_adj_hat</code>,
 <code>phi2_umvue</code>, <code>phi2_umvue_l</code>, and <code>phi2_umvue_nl</code>.</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -143,7 +145,8 @@ block illustrates that convergence.</p>
   experiments and analyzing data: A model comparison perspective</em>
   (4th ed.). Routledge. (See Chapter 3 on \(R^2\) as a model comparison
   effect size.)</p>
-<p>Muirhead, R. J. (1985). Estimating a particular function of the multiple correlation coefficient.
+<p>Muirhead, R. J. (1985). Estimating a particular function of the multiple
+correlation coefficient.
 <em>Journal of the American Statistical Association,  80</em>, 923–925.</p>
 <p>Stuart, A., Ord, J. K., &amp; Arnold, S. (1999). <em>Kendall's advanced
   theory of statistics, volume 2A: Classical inference and the linear
@@ -163,21 +166,21 @@ block illustrates that convergence.</p>
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># 1. Fixed R^2 = 0.5 and p = 2, growing N: the five estimators agree</span></span></span>
 <span class="r-in"><span><span class="co">#    to within a small fraction once N is moderate.</span></span></span>
-<span class="r-in"><span><span class="fu">signal_to_noise_R2</span><span class="op">(</span>R2 <span class="op">=</span> <span class="fl">.5</span>, N <span class="op">=</span> <span class="fl">50</span>,   p <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">signal_to_noise_R2</span><span class="op">(</span>R2 <span class="op">=</span> <span class="fl">0.5</span>, N <span class="op">=</span> <span class="fl">50</span>, p <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term          value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  phi2_hat      1    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  phi2_adj_hat  0.918</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  phi2_umvue    0.878</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  phi2_umvue_l  0.806</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  phi2_umvue_nl &lt;NA&gt; </span>
-<span class="r-in"><span><span class="fu">signal_to_noise_R2</span><span class="op">(</span>R2 <span class="op">=</span> <span class="fl">.5</span>, N <span class="op">=</span> <span class="fl">100</span>,  p <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">signal_to_noise_R2</span><span class="op">(</span>R2 <span class="op">=</span> <span class="fl">0.5</span>, N <span class="op">=</span> <span class="fl">100</span>, p <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term          value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  phi2_hat      1    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  phi2_adj_hat  0.960</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  phi2_umvue    0.939</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  phi2_umvue_l  0.901</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  phi2_umvue_nl &lt;NA&gt; </span>
-<span class="r-in"><span><span class="fu">signal_to_noise_R2</span><span class="op">(</span>R2 <span class="op">=</span> <span class="fl">.5</span>, N <span class="op">=</span> <span class="fl">500</span>,  p <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">signal_to_noise_R2</span><span class="op">(</span>R2 <span class="op">=</span> <span class="fl">0.5</span>, N <span class="op">=</span> <span class="fl">500</span>, p <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term          value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  phi2_hat      1    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  phi2_adj_hat  0.992</span>
@@ -187,14 +190,14 @@ block illustrates that convergence.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># 2. With p = 5 the nonlinear estimator is available; it differs</span></span></span>
 <span class="r-in"><span><span class="co">#    most from the plug-in at small N.</span></span></span>
-<span class="r-in"><span><span class="fu">signal_to_noise_R2</span><span class="op">(</span>R2 <span class="op">=</span> <span class="fl">.5</span>, N <span class="op">=</span> <span class="fl">50</span>,  p <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">signal_to_noise_R2</span><span class="op">(</span>R2 <span class="op">=</span> <span class="fl">0.5</span>, N <span class="op">=</span> <span class="fl">50</span>, p <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term          value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  phi2_hat      1    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  phi2_adj_hat  0.796</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  phi2_umvue    0.755</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  phi2_umvue_l  0.691</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  phi2_umvue_nl 0.692</span>
-<span class="r-in"><span><span class="fu">signal_to_noise_R2</span><span class="op">(</span>R2 <span class="op">=</span> <span class="fl">.5</span>, N <span class="op">=</span> <span class="fl">500</span>, p <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">signal_to_noise_R2</span><span class="op">(</span>R2 <span class="op">=</span> <span class="fl">0.5</span>, N <span class="op">=</span> <span class="fl">500</span>, p <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term          value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  phi2_hat      1    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  phi2_adj_hat  0.980</span>

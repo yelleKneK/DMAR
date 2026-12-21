@@ -25,10 +25,10 @@ ss_aipe_rc_sensitivity(
   noncentral = FALSE,
   conf_level = 0.95,
   assurance = NULL,
-  G = 1000,
-  print_iter = TRUE,
+  G = 1000L,
+  progress = TRUE,
   filename = NULL,
-  assurance_method = c("analytic", "simulation"),
+  method = "analytic",
   seed = NULL
 )
 ```
@@ -79,17 +79,17 @@ ss_aipe_rc_sensitivity(
 
 - noncentral:
 
-  specify with a `TRUE` or `FALSE` statement whether or not the
-  noncentral approach to sample size planning should be used; the
-  noncentral plan is for a standardized coefficient, so a plan from the
-  supposed values with `noncentral = TRUE` needs supposed variances of 1
-  for *Y* and the targeted predictor and is refused otherwise (see
-  [`ss_aipe_reg_coef_sensitivity`](https://yelleknek.github.io/DMAR/reference/ss_aipe_reg_coef_sensitivity.md))
+  Whether to evaluate the noncentral interval for the raw coefficient.
+  The default, `FALSE`, uses a central interval and can select the
+  sample size. For a noncentral interval, supply `specified_N` to
+  evaluate the raw coefficient, or use
+  [`ss_aipe_src_sensitivity`](https://yelleknek.github.io/DMAR/reference/ss_aipe_src_sensitivity.md)
+  to plan and evaluate the coefficient standardized within each sample.
 
 - conf_level:
 
-  desired level of confidence for the computed interval (i.e., 1 - the
-  Type I error rate)
+  Nominal confidence level (default `0.95`) for the computed interval. A
+  numeric level must be greater than 0 and less than 1.
 
 - assurance:
 
@@ -99,10 +99,9 @@ ss_aipe_rc_sensitivity(
 
 - G:
 
-  the number of generations (i.e., replications) of the simulation
-  within the function
+  The number of data sets generated for the run.
 
-- print_iter:
+- progress:
 
   specify with a `TRUE/FALSE` statement if the iteration number should
   be printed as the simulation within the function runs
@@ -117,22 +116,13 @@ ss_aipe_rc_sensitivity(
   default `NULL` writes nothing, and a throwaway run that wants the file
   should point it at `tempfile(fileext = ".csv")`.
 
-- assurance_method:
+- method:
 
-  Passed to
-  [`ss_aipe_reg_coef`](https://yelleknek.github.io/DMAR/reference/ss_aipe_reg_coef.md),
-  which plans the sample size from the supposed values with `assurance`:
-  `"analytic"` (the default) for the smallest sample size at which the
-  exact probability of an interval no wider than `width` is at least
-  `assurance` with the central interval, and for the published
-  approximation of MBESS, which does not compute that probability, with
-  `noncentral = TRUE`; `"simulation"`, offered with `noncentral = TRUE`
-  only, for the smallest sample size at which a simulated estimate of
-  the probability (made by the planner from its default `G` of 20000
-  samples with the random number stream that `seed` sets) is at least
-  `assurance`. With `noncentral = FALSE` `"simulation"` is refused with
-  a condition of class `dmar_argument_invalid`. Not used with
-  `specified_N` or without `assurance`.
+  Computation used to select the sample size from the supposed design,
+  `"analytic"` (default) or `"simulation"`. The `planning_method`
+  attribute records the method when N is selected. Omit this argument
+  with `specified_N`, which supplies the size directly. The sensitivity
+  assessment itself always simulates studies.
 
 - seed:
 
@@ -158,6 +148,11 @@ input echoes (`total_N`, `p`, `which_predictor`, `true_reg_coef_j`,
 supplied, `assurance`). See
 [`ss_aipe_reg_coef_sensitivity`](https://yelleknek.github.io/DMAR/reference/ss_aipe_reg_coef_sensitivity.md)
 for the full row list and the scale of each value.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -214,7 +209,7 @@ read with `attr(x, "simulation")`:
 
 - `width_target_mc_ci`:
 
-  the exact binomial (Clopper-Pearson) limits for that proportion, at
+  the exact binomial (Clopper–Pearson) limits for that proportion, at
   the confidence level of the table. They describe the error of the
   simulation, which shrinks as `G` grows, and nothing else.
 
@@ -267,7 +262,7 @@ ss_aipe_rc_sensitivity(
   true_var_Y = 1, true_cov_YX = cov_YX, true_cov_XX = cov_XX,
   supposed_var_Y = 1, supposed_cov_YX = cov_YX, supposed_cov_XX = cov_XX,
   which_predictor = 1, width = 0.20, conf_level = 0.95,
-  G = 20, print_iter = FALSE
+  G = 20, progress = FALSE
 )
 #>  term                value
 #>  mean_reg_coef_j     0.351

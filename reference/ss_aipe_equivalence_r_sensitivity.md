@@ -21,10 +21,10 @@ ss_aipe_equivalence_r_sensitivity(
   cor_lower = NULL,
   cor_upper = NULL,
   specified_N = NULL,
-  conf_level = 0.95,
+  conf_level = 0.9,
   assurance = NULL,
-  G = 1000,
-  print_iter = FALSE,
+  G = 1000L,
+  progress = FALSE,
   filename = NULL,
   seed = NULL
 )
@@ -63,9 +63,11 @@ ss_aipe_equivalence_r_sensitivity(
 
 - conf_level:
 
-  Confidence level (default `0.95`). A level above .999999998, whose
-  tail areas are below 1e-9, is refused (see "Small tail areas" in
-  [`ci_nc_t`](https://yelleknek.github.io/DMAR/reference/ci_nc_t.md)).
+  Confidence level of the interval planned for and simulated, a single
+  number strictly between 0 and 1. The interval decides the two
+  one-sided tests at level (1 - `conf_level`) / 2. Default `0.90`, the
+  interval of tests at .05, as in
+  [`ss_aipe_equivalence_r`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_r.md).
 
 - assurance:
 
@@ -73,9 +75,9 @@ ss_aipe_equivalence_r_sensitivity(
 
 - G:
 
-  Number of Monte Carlo replications.
+  The number of data sets generated for the run.
 
-- print_iter:
+- progress:
 
   Logical.
 
@@ -105,6 +107,11 @@ correlation and CI width, the proportion of intervals at or below
 proportion of intervals classified as `equivalent` (CI fully inside the
 bounds), and the input echoes, including `assurance` (present only when
 an assurance was supplied).
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## The record of the simulation
 
@@ -144,7 +151,7 @@ read with `attr(x, "simulation")`:
 
 - `width_target_mc_ci`:
 
-  the exact binomial (Clopper-Pearson) limits for that proportion, at
+  the exact binomial (Clopper–Pearson) limits for that proportion, at
   the confidence level of the table. They describe the error of the
   simulation, which shrinks as `G` grows, and nothing else.
 
@@ -181,6 +188,7 @@ Other AIPE sample size planning:
 [`ss_aipe_composite_sem()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_composite_sem.md),
 [`ss_aipe_crossed()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_crossed.md),
 [`ss_aipe_crossed_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_crossed_sensitivity.md),
+[`ss_aipe_cv_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_cv_sensitivity.md),
 [`ss_aipe_equivalence_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_r.md),
 [`ss_aipe_equivalence_smd()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_smd.md),
 [`ss_aipe_equivalence_smd_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_smd_sensitivity.md),
@@ -199,6 +207,7 @@ Other AIPE sample size planning:
 [`ss_aipe_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_r.md),
 [`ss_aipe_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_r_sensitivity.md),
 [`ss_aipe_reliability_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_reliability_sensitivity.md),
+[`ss_aipe_rmsea_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_rmsea_sensitivity.md),
 [`ss_aipe_semipartial_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_semipartial_r.md),
 [`ss_aipe_semipartial_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_semipartial_r_sensitivity.md),
 [`ss_aipe_two_phase()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_two_phase.md),
@@ -215,33 +224,33 @@ Ken Kelley <kkelley@nd.edu>
 # Reduced Monte Carlo sweep (small G) for a fast, illustrative run.
 set.seed(113)
 ss_aipe_equivalence_r_sensitivity(
-  true_cor     = 0.0,
+  true_cor = 0.0,
   supposed_cor = 0.0,
-  width        = 0.30,
-  cor_upper    = 0.20,
-  G = 50, print_iter = FALSE
+  width = 0.30,
+  cor_upper = 0.20,
+  G = 50, progress = FALSE
 )
 #>  term               value 
-#>  mean_r             0.009 
-#>  median_r           0.004 
-#>  sd_r               0.076 
-#>  mean_ci_width      0.298 
+#>  mean_r             -0.012
+#>  median_r           -0.007
+#>  sd_r               0.095 
+#>  mean_ci_width      0.297 
 #>  median_ci_width    0.298 
-#>  sd_ci_width        0.002 
+#>  sd_ci_width        0.003 
 #>  pct_ci_less_width  1.000 
-#>  pct_equivalent     0.500 
-#>  pct_ci_miss_low    0.020 
-#>  pct_ci_miss_high   0.000 
-#>  total_type_I_error 0.020 
-#>  total_N            172   
+#>  pct_equivalent     0.420 
+#>  pct_ci_miss_low    0.080 
+#>  pct_ci_miss_high   0.080 
+#>  total_type_I_error 0.160 
+#>  total_N            122   
 #>  true_cor           0     
 #>  supposed_cor       0     
 #>  width              0.300 
-#>  conf_level         0.950 
+#>  conf_level         0.900 
 #>  cor_lower          -0.200
 #>  cor_upper          0.200 
 #> 
 #> Replications: 50
 #> 
-#> Confidence level: 95%
+#> Confidence level: 90%
 ```

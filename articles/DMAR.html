@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -66,7 +66,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Introduction to DMAR</h1>
                         <h4 data-toc-skip class="author">Ken Kelley</h4>
             
-            <h4 data-toc-skip class="date">November 2026</h4>
+            <h4 data-toc-skip class="date">December 2026</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/yelleKneK/DMAR/blob/main/vignettes/DMAR.Rmd" class="external-link"><code>vignettes/DMAR.Rmd</code></a></small>
       <div class="d-none name"><code>DMAR.Rmd</code></div>
@@ -102,17 +102,17 @@ effectiveness, longitudinal achievement gains), sociology (program
 evaluation, attitudinal surveys), and the methodological literature
 itself share the same three tasks: estimating effect sizes, constructing
 confidence intervals for them, and planning the sample size of future
-studies, for power or for the precision of an estimate.</p>
+studies for power or for accuracy in parameter estimation.</p>
 <p>What DMAR keeps from MBESS is the philosophy, that is, the same
 insistence on <em>effect sizes with uncertainty quantified</em>, and on
 planning studies for <em>accurate estimation</em> rather than only for
 sufficient power. What DMAR changes is the implementation: a uniform
 <code>snake_case</code> interface, tidy <code>data.frame</code> returns
 with consistently named columns, native <code>ggplot2</code>
-visualization, heavier dependencies kept in Suggests and loaded only by
-the functions that use them, and a test suite that checks results
-against published values and reference implementations. The function
-families have also been broadened, particularly the
+visualization, and heavier dependencies kept in Suggests and loaded only
+by the functions that use them. The README identifies the published
+values and reference implementations used for numerical comparisons. The
+function families have also been broadened, particularly the
 <code>ss_power_*</code> family, which now covers between-subjects,
 within-subjects, mixed, and multilevel designs across the chapters of
 MDK.</p>
@@ -120,20 +120,18 @@ MDK.</p>
 <div class="section level2">
 <h2 id="why-effect-size-confidence-intervals">Why Effect Size Confidence Intervals?<a class="anchor" aria-label="anchor" href="#why-effect-size-confidence-intervals"></a>
 </h2>
-<p>A <em>p</em>-value tells you whether an effect is plausibly nonzero
-in the direction you tested. It does not tell you how <em>large</em> the
-effect is, and it does not tell you how <em>precisely</em> you have
-estimated it. Both of those questions matter scientifically: a study can
-produce a “significant” but trivially small effect, or a
-“nonsignificant” effect whose confidence interval is so wide that it is
-consistent with both a small and a large true value. Reporting an effect
-size <em>and</em> a confidence interval for it addresses both
-shortcomings. The <em>Publication Manual</em> of the American
-Psychological Association calls for effect sizes and confidence
-intervals, and the reporting standards of the American Educational
-Research Association call for effect sizes and an indication of their
-uncertainty, such as a confidence interval (see the review by Kelley
-&amp; Preacher, 2012).</p>
+<p>A <em>p</em>-value measures the incompatibility of the observations
+with the null hypothesis under the model assumptions. An effect estimate
+and its interval address the magnitude. A study can produce a
+“significant” but trivially small effect, or a “nonsignificant” effect
+whose confidence interval is so wide that it is consistent with both a
+small and a large true value. Reporting an effect size <em>and</em> a
+confidence interval for it addresses both shortcomings. The
+<em>Publication Manual</em> of the American Psychological Association
+calls for effect sizes and confidence intervals, and the reporting
+standards of the American Educational Research Association call for
+effect sizes and an indication of their uncertainty, such as a
+confidence interval (see the review by Kelley &amp; Preacher, 2012).</p>
 <p>For most standardized effect sizes, the sampling distribution is
 <em>noncentral</em> (e.g., the noncentral <em>t</em> underlying Cohen’s
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>,
@@ -174,22 +172,20 @@ AIPE is appropriate when estimation is the primary goal, for example,
 when an effect is already known to be nonzero and the next study should
 pin down its magnitude rather than re-establish significance.</li>
 </ul>
-<p><em>Accuracy</em> has a specific meaning in this framework, and the
-term is sometimes used loosely. Accuracy considers precision and bias
-together: an accurate estimator is one whose sampling distribution is
-concentrated <em>and</em> centered on the target parameter. Precision
-alone, in contrast, can always be improved by trading bias for
-precision. A trivial estimator that returns the same constant value for
-every sample has zero variance and is therefore arbitrarily “precise,”
-but it is biased unless the constant happens to equal the population
-parameter. The AIPE framing asks for sample sizes that buy narrow
-confidence intervals (a precision target) <em>without</em> trading bias
-to get there. The confidence interval width target
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math>
-in <code>ss_aipe_*</code> is shorthand for that joint accuracy goal: a
-CI that is informative because it is both narrow and centered on the
-parameter (Kelley &amp; Rausch, 2006; Kelley &amp; Maxwell, 2003;
-Maxwell, Kelley, &amp; Rausch, 2008).</p>
+<p>At a specified confidence level, a narrower interval distinguishes
+population values that a wider interval would leave unresolved. AIPE
+uses this relationship to plan for accuracy in estimating the parameter.
+An estimator can vary little across studies and still be biased. An
+interval procedure that routinely misses the population value can yield
+short intervals with poor coverage. A researcher can target the expected
+full width or specify how often the realized full width must meet a
+target. For example, a study can aim for 95% confidence intervals whose
+full width is at most .20 in 80% of repeated studies. The 95% refers to
+coverage of the population parameter. The 80% refers to attaining the
+width target. When the analysis assumptions are uncertain, check both
+actual coverage and width under plausible alternative populations
+(Kelley &amp; Maxwell, 2003; Kelley &amp; Rausch, 2006; Maxwell, Kelley,
+&amp; Rausch, 2008).</p>
 <p>The two perspectives often imply different sample sizes for the same
 study, and which is larger depends on the width chosen and on the size
 of the effect. DMAR provides both side by side so that the choice can be
@@ -209,8 +205,10 @@ Size and a CI for It?</em><a class="anchor" aria-label="anchor" href="#i-just-ra
 <code class="sourceCode R"><span><span class="co"># Confidence interval for omega squared (proportion of variance accounted</span></span>
 <span><span class="co"># for) from a one-way ANOVA with F = 11.221 on (4, 50) df, total N = 55.</span></span>
 <span><span class="co"># F determines the partial value, which in a one-way design is the total.</span></span>
-<span><span class="fu"><a href="../reference/ci_omega_squared.html">ci_omega_squared</a></span><span class="op">(</span>F_value <span class="op">=</span> <span class="fl">11.221</span>, df_effect <span class="op">=</span> <span class="fl">4</span>, df_error <span class="op">=</span> <span class="fl">50</span>, N <span class="op">=</span> <span class="fl">55</span>,</span>
-<span>                 estimand <span class="op">=</span> <span class="st">"partial"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/ci_omega_squared.html">ci_omega_squared</a></span><span class="op">(</span></span>
+<span>  F_value <span class="op">=</span> <span class="fl">11.221</span>, df_effect <span class="op">=</span> <span class="fl">4</span>, df_error <span class="op">=</span> <span class="fl">50</span>, N <span class="op">=</span> <span class="fl">55</span>,</span>
+<span>  estimand <span class="op">=</span> <span class="st">"partial"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
 <table style="width:100%;" class="table">
 <colgroup>
 <col width="6%">
@@ -290,6 +288,7 @@ Size and a CI for It?</em><a class="anchor" aria-label="anchor" href="#i-just-ra
 <td align="left">88</td>
 </tr></tbody>
 </table>
+<p>Sum of squares: Type III</p>
 <p>Confidence level: 95%</p>
 <p>The fitted model is a one-way ANOVA of the <code>drinks_trial</code>
 data, from the randomized clinical trial of the Community Reinforcement
@@ -329,19 +328,19 @@ others.</p>
 <div class="section level3">
 <h3 id="im-planning-a-study--how-many-subjects-do-i-need">2. <em>I’m Planning a Study. How Many Subjects Do I Need?</em><a class="anchor" aria-label="anchor" href="#im-planning-a-study--how-many-subjects-do-i-need"></a>
 </h3>
-<p>Use <code>ss_power_*</code> for sufficient power, or
-<code>ss_aipe_*</code> for sufficient precision. The same effect can be
-approached from either angle.</p>
+<p>Use <code>ss_power_*</code> to plan for power or
+<code>ss_aipe_*</code> to plan for accuracy in parameter estimation. The
+same effect can be approached from either angle.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Power-based: per-group n needed for 90% power to detect a contrast among</span></span>
 <span><span class="co"># 4 groups with population means (90, 92, 88, 81) and within-group</span></span>
 <span><span class="co"># variance 144. The contrast compares the average of the first three</span></span>
 <span><span class="co"># groups against the fourth.</span></span>
 <span><span class="fu"><a href="../reference/ss_power_contrast.html">ss_power_contrast</a></span><span class="op">(</span></span>
-<span>  c_weights           <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span><span class="op">/</span><span class="fl">3</span>, <span class="fl">1</span><span class="op">/</span><span class="fl">3</span>, <span class="fl">1</span><span class="op">/</span><span class="fl">3</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span>,</span>
-<span>  true_means          <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">90</span>, <span class="fl">92</span>, <span class="fl">88</span>, <span class="fl">81</span><span class="op">)</span>,</span>
+<span>  c_weights <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span><span class="op">/</span><span class="fl">3</span>, <span class="fl">1</span><span class="op">/</span><span class="fl">3</span>, <span class="fl">1</span><span class="op">/</span><span class="fl">3</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span>,</span>
+<span>  true_means <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">90</span>, <span class="fl">92</span>, <span class="fl">88</span>, <span class="fl">81</span><span class="op">)</span>,</span>
 <span>  true_var_error <span class="op">=</span> <span class="fl">144</span>,</span>
-<span>  desired_power       <span class="op">=</span> <span class="fl">0.90</span></span>
+<span>  desired_power <span class="op">=</span> <span class="fl">0.90</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">
@@ -497,7 +496,7 @@ hand-checking textbook examples.</p>
 within-subjects <em>F</em> test with a sphericity diagnostic (Mauchly’s
 <em>W</em>) and the three standard
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ε</mi><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math>-corrected
-<em>p</em>-values (Greenhouse-Geisser, Huynh-Feldt, lower-bound). The
+<em>p</em>-values (Greenhouse–Geisser, Huynh–Feldt, lower-bound). The
 motivation is that an uncorrected within-subjects <em>F</em> test can be
 substantially anticonservative when the sphericity assumption fails, and
 <code><a href="../reference/anova_within.html">anova_within()</a></code> puts the diagnostic and the correction in
@@ -516,7 +515,7 @@ long form, one row per child per occasion, with a column that identifies
 the child:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">n_children</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">pygmalion</span><span class="op">)</span></span>
-<span><span class="va">occasions</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"pretest"</span>, <span class="st">"intermediate"</span>, <span class="st">"end_of_study"</span><span class="op">)</span></span>
+<span><span class="va">occasions</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"pretest"</span>, <span class="st">"intermediate"</span>, <span class="st">"end_of_study"</span><span class="op">)</span></span>
 <span><span class="va">iq_long</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  id       <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">n_children</span><span class="op">)</span>, times <span class="op">=</span> <span class="fl">3</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  occasion <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="va">occasions</span>, each <span class="op">=</span> <span class="va">n_children</span><span class="op">)</span>, levels <span class="op">=</span> <span class="va">occasions</span><span class="op">)</span>,</span>
@@ -601,7 +600,7 @@ the child:</p>
 </table>
 <p>With 310 children, Mauchly’s test is sensitive to small departures
 from sphericity (<em>W</em> = 0.963, <em>p</em> = 0.0029), and the
-departure here is small: the Greenhouse-Geisser and Huynh-Feldt
+departure here is small: the Greenhouse–Geisser and Huynh–Feldt
 estimates of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ε</mi><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math>
 are 0.964 and 0.970, near their upper bound of 1, so the corrected tests
@@ -615,7 +614,7 @@ analysis fitted by <code><a href="https://rdrr.io/r/stats/aov.html" class="exter
 for the children and returns one row per effect, naming the error
 stratum that the row’s <em>F</em> was tested against:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit_rm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/aov.html" class="external-link">aov</a></span><span class="op">(</span><span class="va">iq</span> <span class="op">~</span> <span class="va">occasion</span> <span class="op">+</span> <span class="fu">Error</span><span class="op">(</span><span class="va">id</span> <span class="op">/</span> <span class="va">occasion</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">iq_long</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">fit_rm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/aov.html" class="external-link">aov</a></span><span class="op">(</span><span class="va">iq</span> <span class="op">~</span> <span class="va">occasion</span> <span class="op">+</span> <span class="fu">Error</span><span class="op">(</span><span class="va">id</span><span class="op">/</span><span class="va">occasion</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">iq_long</span><span class="op">)</span></span>
 <span><span class="va">ci_occasion</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ci_eta_squared.html">ci_eta_squared</a></span><span class="op">(</span><span class="va">fit_rm</span>, estimand <span class="op">=</span> <span class="st">"partial"</span><span class="op">)</span></span>
 <span><span class="va">ci_occasion</span></span></code></pre></div>
 <table class="table">
@@ -653,6 +652,7 @@ stratum that the row’s <em>F</em> was tested against:</p>
 <td align="left">930</td>
 </tr></tbody>
 </table>
+<p>Sum of squares: Type I</p>
 <p>Confidence level: 95%</p>
 <p>The interval is built from the uncorrected <em>F</em> on 2 and 618
 degrees of freedom (the <code>none</code> row of the
@@ -666,7 +666,7 @@ is the proportion of the within-child variance in IQ that the occasions
 account for, since its denominator leaves out the variation due to
 stable differences among the children.</p>
 <p>Mean IQ rose from 98.5 at the pretest to 101.7 at the intermediate
-follow-up and 107.9 at the end of the study, Huynh-Feldt corrected
+follow-up and 107.9 at the end of the study, Huynh–Feldt corrected
 <em>F</em>(1.94, 599.48) = 83.11, <em>p</em> &lt; 0.0001, partial
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>η</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\eta^2</annotation></semantics></math>
 = 0.212, 95% CI [0.157, 0.265].</p>
@@ -694,9 +694,11 @@ ones, the six that the measurement model of the next section takes up.
 Short names for the tests keep the correlation table below narrow.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ability_tests</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span></span>
-<span>  <span class="va">holzinger_swineford</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"t1_visual_perception"</span>, <span class="st">"t2_cubes"</span>, <span class="st">"t4_lozenges"</span>,</span>
-<span>                          <span class="st">"t6_paragraph_comprehension"</span>, <span class="st">"t7_sentence"</span>,</span>
-<span>                          <span class="st">"t9_word_meaning"</span><span class="op">)</span><span class="op">]</span>,</span>
+<span>  <span class="va">holzinger_swineford</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>    <span class="st">"t1_visual_perception"</span>, <span class="st">"t2_cubes"</span>, <span class="st">"t4_lozenges"</span>,</span>
+<span>    <span class="st">"t6_paragraph_comprehension"</span>, <span class="st">"t7_sentence"</span>,</span>
+<span>    <span class="st">"t9_word_meaning"</span></span>
+<span>  <span class="op">)</span><span class="op">]</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"visual"</span>, <span class="st">"cubes"</span>, <span class="st">"lozenges"</span>, <span class="st">"paragraph"</span>, <span class="st">"sentence"</span>, <span class="st">"word_meaning"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/descriptives.html">descriptives</a></span><span class="op">(</span><span class="va">ability_tests</span><span class="op">)</span><span class="op">$</span><span class="va">descriptives</span></span>
@@ -781,10 +783,14 @@ the other intervals are at 95 percent. With continuous incomplete
 observations it fits the raw data by FIML, rather than treating an
 estimated correlation matrix as a complete-data sample covariance.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">measurement_items</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"t1_visual_perception"</span>, <span class="st">"t2_cubes"</span>, <span class="st">"t4_lozenges"</span>,</span>
-<span>  <span class="st">"t6_paragraph_comprehension"</span>, <span class="st">"t7_sentence"</span>, <span class="st">"t9_word_meaning"</span><span class="op">)</span></span>
-<span><span class="va">exploratory</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fa_exploratory.html">fa_exploratory</a></span><span class="op">(</span><span class="va">holzinger_swineford</span>, nfactors <span class="op">=</span> <span class="fl">2</span>,</span>
-<span>                              items <span class="op">=</span> <span class="va">measurement_items</span>, seed <span class="op">=</span> <span class="fl">113</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">measurement_items</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  <span class="st">"t1_visual_perception"</span>, <span class="st">"t2_cubes"</span>, <span class="st">"t4_lozenges"</span>,</span>
+<span>  <span class="st">"t6_paragraph_comprehension"</span>, <span class="st">"t7_sentence"</span>, <span class="st">"t9_word_meaning"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">exploratory</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fa_exploratory.html">fa_exploratory</a></span><span class="op">(</span><span class="va">holzinger_swineford</span>,</span>
+<span>  nfactors <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>  items <span class="op">=</span> <span class="va">measurement_items</span>, seed <span class="op">=</span> <span class="fl">113</span></span>
+<span><span class="op">)</span></span>
 <span><span class="va">exploratory</span></span></code></pre></div>
 <p>Exploratory factor analysis: 2 factors, 6 items, N = 301</p>
 <p>Estimator: ML; missing data: FIML; rotation: oblimin (oblique); SE:
@@ -891,28 +897,31 @@ parallel analysis reference percentile is a null threshold, not a
 sampling confidence interval for an observed eigenvalue or for the
 count, and the table applies no cutoff.</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/factor_count.html">factor_count</a></span><span class="op">(</span><span class="va">holzinger_swineford</span>, items <span class="op">=</span> <span class="va">measurement_items</span>, B <span class="op">=</span> <span class="fl">200</span>,</span>
-<span>             seed <span class="op">=</span> <span class="fl">113</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/factor_count.html">factor_count</a></span><span class="op">(</span><span class="va">holzinger_swineford</span>,</span>
+<span>  items <span class="op">=</span> <span class="va">measurement_items</span>, G <span class="op">=</span> <span class="fl">200</span>,</span>
+<span>  seed <span class="op">=</span> <span class="fl">113</span></span>
+<span><span class="op">)</span></span></code></pre></div>
 <p>Factor counts 1 to 2 for 6 items, N = 301</p>
 <p>Estimator: ML; missing data: FIML; unrotated solutions (the fit of a
 count does not depend on the rotation)</p>
-<table style="width:100%;" class="table">
+<table class="table">
 <colgroup>
 <col width="5%">
 <col width="6%">
-<col width="8%">
+<col width="7%">
 <col width="2%">
 <col width="6%">
-<col width="15%">
+<col width="14%">
 <col width="4%">
 <col width="4%">
 <col width="4%">
-<col width="5%">
-<col width="4%">
-<col width="5%">
-<col width="6%">
 <col width="8%">
+<col width="5%">
+<col width="4%">
+<col width="4%">
+<col width="6%">
 <col width="7%">
+<col width="6%">
 <col width="4%">
 </colgroup>
 <thead><tr class="header">
@@ -925,6 +934,7 @@ count does not depend on the rotation)</p>
 <th align="left">cfi</th>
 <th align="left">tli</th>
 <th align="left">srmr</th>
+<th align="left">delta_rmsea</th>
 <th align="left">bic</th>
 <th align="left">delta</th>
 <th align="left">weight</th>
@@ -944,6 +954,7 @@ count does not depend on the rotation)</p>
 <td align="left">0.856</td>
 <td align="left">0.760</td>
 <td align="left">0.114</td>
+<td align="left">NA</td>
 <td align="left">11054.5</td>
 <td align="left">72.6</td>
 <td align="left">0.000</td>
@@ -962,6 +973,7 @@ count does not depend on the rotation)</p>
 <td align="left">1.000</td>
 <td align="left">1.011</td>
 <td align="left">0.008</td>
+<td align="left">0.187</td>
 <td align="left">10981.9</td>
 <td align="left">0.0</td>
 <td align="left">1.000</td>
@@ -978,12 +990,14 @@ relative weight among the proper solutions); p_delta: the test of the
 previous count against this one; eigenvalue: of the reduced correlation
 matrix, with its parallel analysis 95th percentile; map: Velicer’s
 average squared partial correlation after this many components)</p>
+<p>RMSEA last decreased by at least .015 from 1 to 2 factors
+(descriptive last gain).</p>
 <p>Information criteria over the proper solutions: lowest AIC at 2
 factors, lowest BIC at 2 factors, lowest SABIC at 2 factors.</p>
 <p>BIC comparison over the proper solutions (compare_sem()): lowest at 2
 factors, weight 1.000; the nearest other count, 1 factor, is 72.6 higher
 (weight 0.000, log Bayes factor 36.3 for 2 factors over it).</p>
-<p>Parallel analysis (normal reference, B = 200, 95th percentile,
+<p>Parallel analysis (normal reference, G = 200, 95th percentile,
 reference N = 301): the reduced eigenvalues exceed their reference
 through rank 2.</p>
 <p>Velicer’s MAP: the average squared partial correlation is smallest
@@ -1296,24 +1310,29 @@ in identifiers are reserved for two uses. The first is statistically
 meaningful symbols, for example <code>R2</code> for the squared multiple
 correlation, <code>N</code> for total sample size, <code>S</code> for a
 covariance matrix, <code>F_value</code> for an <em>F</em> statistic,
-<code>B</code> and <code>G</code> for the numbers of bootstrap and Monte
-Carlo replications, and <code>M</code> for item means. The second is the
-labels of variables, factors, and groups, for example <code>X</code>,
-<code>Y</code>, and <code>Z</code> (as in <code>true_mean_Y</code> and
-<code>true_cor_YX</code>), <code>A</code> and <code>B</code> for the
-factors of a two-factor design (as in <code>factor_A</code>), and
-<code>C</code> for a control group (as in <code>mean_C</code>). A
-population value given to a planner carries the prefix
-<code>true_</code> and an English name for the quantity, and the
+<code>B</code> for bootstrap replications, <code>R</code> for
+permutation replicates, <code>G</code> for generated data sets,
+<code>D</code> for Monte Carlo coefficient draws, and <code>M</code> for
+item means. The second is the labels of variables, factors, and groups,
+for example <code>X</code>, <code>Y</code>, and <code>Z</code> (as in
+<code>true_mean_Y</code> and <code>true_cor_YX</code>), <code>A</code>
+and <code>B</code> for the factors of a two-factor design (as in
+<code>factor_A</code>), and <code>C</code> for a control group (as in
+<code>mean_C</code>). A population value given to a planner carries the
+prefix <code>true_</code> and an English name for the quantity, and the
 planning value a sensitivity function chooses its design under carries
 the prefix <code>supposed_</code>, so examples read consistently
 regardless of discipline:</p>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ci_R2.html">ci_R2</a></span><span class="op">(</span>R2 <span class="op">=</span> <span class="fl">0.25</span>, N <span class="op">=</span> <span class="fl">100</span>, p <span class="op">=</span> <span class="fl">5</span>, random_predictors <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/ss_power_reg_coef.html">ss_power_reg_coef</a></span><span class="op">(</span>true_R2_Y_X <span class="op">=</span> <span class="fl">0.78</span>, true_R2_Y_X_without_j <span class="op">=</span> <span class="fl">0.74</span>,</span>
-<span>                  p <span class="op">=</span> <span class="fl">5</span>, desired_power <span class="op">=</span> <span class="fl">0.85</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/ss_aipe_cv_sensitivity.html">ss_aipe_cv_sensitivity</a></span><span class="op">(</span>true_cv <span class="op">=</span> <span class="fl">0.25</span>, supposed_cv <span class="op">=</span> <span class="fl">0.25</span>,</span>
-<span>                       width <span class="op">=</span> <span class="fl">0.10</span>, conf_level <span class="op">=</span> <span class="fl">0.95</span>, G <span class="op">=</span> <span class="fl">200</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/ss_power_reg_coef.html">ss_power_reg_coef</a></span><span class="op">(</span></span>
+<span>  true_R2_Y_X <span class="op">=</span> <span class="fl">0.78</span>, true_R2_Y_X_without_j <span class="op">=</span> <span class="fl">0.74</span>,</span>
+<span>  p <span class="op">=</span> <span class="fl">5</span>, desired_power <span class="op">=</span> <span class="fl">0.85</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/ss_aipe_cv_sensitivity.html">ss_aipe_cv_sensitivity</a></span><span class="op">(</span></span>
+<span>  true_cv <span class="op">=</span> <span class="fl">0.25</span>, supposed_cv <span class="op">=</span> <span class="fl">0.25</span>,</span>
+<span>  width <span class="op">=</span> <span class="fl">0.10</span>, conf_level <span class="op">=</span> <span class="fl">0.95</span>, G <span class="op">=</span> <span class="fl">200</span></span>
+<span><span class="op">)</span></span></code></pre></div>
 <p>DMAR does not accept the MBESS dot.case style
 (<code>conf.level</code>, <code>Random.Predictors</code>,
 <code>Specified.N</code>). Scripts written against MBESS will need to
@@ -1395,7 +1414,7 @@ approach to structural equation modeling. <em>Psychological Methods,
 community reinforcement approach with homeless alcohol-dependent
 individuals. <em>Journal of Consulting and Clinical Psychology,
 66</em>(3), 541–548. <a href="https://doi.org/10.1037/0022-006X.66.3.541" class="external-link uri">https://doi.org/10.1037/0022-006X.66.3.541</a></p>
-<!-- precomputed by tools/precompute_vignettes.R from DMAR.Rmd.orig, md5 9edccbc73a55dbd47ef32328650ea7c5. Edit the .Rmd.orig and re-knit; do not edit this file. -->
+<!-- precomputed by tools/precompute_vignettes.R from DMAR.Rmd.orig, md5 b28b12089da5475ce3c26de13057c009. Edit the .Rmd.orig and re-knit; do not edit this file. -->
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

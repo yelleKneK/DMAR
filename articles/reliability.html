@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -66,7 +66,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Reliability in DMAR: Choosing the Coefficient, Choosing the Interval</h1>
                         <h4 data-toc-skip class="author">Ken Kelley</h4>
             
-            <h4 data-toc-skip class="date">November 2026</h4>
+            <h4 data-toc-skip class="date">December 2026</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/yelleKneK/DMAR/blob/main/vignettes/reliability.Rmd" class="external-link"><code>vignettes/reliability.Rmd</code></a></small>
       <div class="d-none name"><code>reliability.Rmd</code></div>
@@ -167,7 +167,7 @@ normal state of real items:</p>
 <span><span class="va">lambda</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.4</span>, <span class="fl">0.5</span>, <span class="fl">0.6</span>, <span class="fl">0.7</span>, <span class="fl">0.75</span>, <span class="fl">0.8</span><span class="op">)</span></span>
 <span><span class="va">eta</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">N</span><span class="op">)</span></span>
 <span><span class="va">items</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sweep.html" class="external-link">sweep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="va">eta</span>, <span class="fl">6</span><span class="op">)</span>, <span class="va">N</span>, <span class="fl">6</span><span class="op">)</span>, <span class="fl">2</span>, <span class="va">lambda</span>, <span class="va">`*`</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">N</span> <span class="op">*</span> <span class="fl">6</span><span class="op">)</span>, <span class="va">N</span>, <span class="fl">6</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html" class="external-link">%*%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">lambda</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">N</span><span class="op">*</span><span class="fl">6</span><span class="op">)</span>, <span class="va">N</span>, <span class="fl">6</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html" class="external-link">%*%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">lambda</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">items</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"y"</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fl">6</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -180,11 +180,15 @@ running example the loadings range from .4 to .8, so alpha sits a little
 below omega:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">res_alpha</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reliability_alpha.html">reliability_alpha</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">items</span>, ci_method <span class="op">=</span> <span class="st">"none"</span><span class="op">)</span></span>
-<span><span class="va">res_omega</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reliability_omega.html">reliability_omega</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">items</span>,</span>
-<span>                               denominator <span class="op">=</span> <span class="st">"model_implied"</span>,</span>
-<span>                               ci_method <span class="op">=</span> <span class="st">"none"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>alpha <span class="op">=</span> <span class="va">res_alpha</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">res_alpha</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"estimate"</span><span class="op">]</span>,</span>
-<span>  omega <span class="op">=</span> <span class="va">res_omega</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">res_omega</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"estimate"</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">res_omega</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reliability_omega.html">reliability_omega</a></span><span class="op">(</span></span>
+<span>  data <span class="op">=</span> <span class="va">items</span>,</span>
+<span>  denominator <span class="op">=</span> <span class="st">"model_implied"</span>,</span>
+<span>  ci_method <span class="op">=</span> <span class="st">"none"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  alpha <span class="op">=</span> <span class="va">res_alpha</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">res_alpha</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"estimate"</span><span class="op">]</span>,</span>
+<span>  omega <span class="op">=</span> <span class="va">res_omega</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">res_omega</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"estimate"</span><span class="op">]</span></span>
+<span><span class="op">)</span></span>
 <span><span class="co">#&gt;     alpha     omega </span></span>
 <span><span class="co">#&gt; 0.7976157 0.8067366</span></span></code></pre></div>
 <p>The gap here is modest because the loadings, though unequal, are of
@@ -201,8 +205,10 @@ composite alpha and omega describe here, carries that inequality.
 congeneric model behind omega, and with the loadings constrained to be
 equal, the essentially tau-equivalent model behind alpha:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">spatial</span> <span class="op">&lt;-</span> <span class="va">holzinger_swineford</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"t1_visual_perception"</span>, <span class="st">"t2_cubes"</span>,</span>
-<span>                                   <span class="st">"t3_paper_form_board"</span>, <span class="st">"t4_lozenges"</span><span class="op">)</span><span class="op">]</span></span>
+<code class="sourceCode R"><span><span class="va">spatial</span> <span class="op">&lt;-</span> <span class="va">holzinger_swineford</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  <span class="st">"t1_visual_perception"</span>, <span class="st">"t2_cubes"</span>,</span>
+<span>  <span class="st">"t3_paper_form_board"</span>, <span class="st">"t4_lozenges"</span></span>
+<span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">d_spatial</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/descriptives.html">descriptives</a></span><span class="op">(</span><span class="va">spatial</span><span class="op">)</span><span class="op">$</span><span class="va">descriptives</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">d_spatial</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"variable"</span>, <span class="st">"mean"</span>, <span class="st">"sd"</span><span class="op">)</span><span class="op">]</span>, digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="co">#&gt;               variable mean   sd</span></span>
@@ -211,75 +217,36 @@ equal, the essentially tau-equivalent model behind alpha:</p>
 <span><span class="co">#&gt; 3  t3_paper_form_board 14.2 2.83</span></span>
 <span><span class="co">#&gt; 4          t4_lozenges 18.0 9.05</span></span>
 <span><span class="va">congeneric</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cfa_1.html">cfa_1</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">spatial</span><span class="op">)</span></span>
-<span><span class="va">congeneric</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/startsWith.html" class="external-link">startsWith</a></span><span class="op">(</span><span class="va">congeneric</span><span class="op">$</span><span class="va">term</span>, <span class="st">"lambda"</span><span class="op">)</span> <span class="op">|</span></span>
-<span>             <span class="va">congeneric</span><span class="op">$</span><span class="va">term</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"chi_square"</span>, <span class="st">"df"</span><span class="op">)</span>,</span>
-<span>           <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"syntax"</span>, <span class="st">"term"</span>, <span class="st">"estimate"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left">syntax</th>
-<th align="left">term</th>
-<th align="left">estimate</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">f1 =~ t1_visual_perception</td>
-<td align="left">lambda_f1_1</td>
-<td align="left">4.728</td>
-</tr>
-<tr class="even">
-<td align="left">f1 =~ t2_cubes</td>
-<td align="left">lambda_f1_2</td>
-<td align="left">2.240</td>
-</tr>
-<tr class="odd">
-<td align="left">f1 =~ t3_paper_form_board</td>
-<td align="left">lambda_f1_3</td>
-<td align="left">1.427</td>
-</tr>
-<tr class="even">
-<td align="left">f1 =~ t4_lozenges</td>
-<td align="left">lambda_f1_4</td>
-<td align="left">5.898</td>
-</tr>
-<tr class="odd">
-<td align="left"></td>
-<td align="left">chi_square</td>
-<td align="left">1.855</td>
-</tr>
-<tr class="even">
-<td align="left"></td>
-<td align="left">df</td>
-<td align="left">2</td>
-</tr>
-</tbody>
-</table>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">tau_equivalent</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cfa_1.html">cfa_1</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">spatial</span>, equal_loading <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="va">tau_equivalent</span><span class="op">[</span><span class="va">tau_equivalent</span><span class="op">$</span><span class="va">term</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"chi_square"</span>, <span class="st">"df"</span><span class="op">)</span>,</span>
-<span>               <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"term"</span>, <span class="st">"estimate"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left">term</th>
-<th align="left">estimate</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">chi_square</td>
-<td align="left">69.658</td>
-</tr>
-<tr class="even">
-<td align="left">df</td>
-<td align="left">5</td>
-</tr>
-</tbody>
-</table>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">a_spatial</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reliability_alpha.html">reliability_alpha</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">spatial</span>, ci_method <span class="op">=</span> <span class="st">"none"</span><span class="op">)</span></span>
-<span><span class="va">o_spatial</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reliability_omega.html">reliability_omega</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">spatial</span>,</span>
-<span>                               denominator <span class="op">=</span> <span class="st">"model_implied"</span>,</span>
-<span>                               ci_method <span class="op">=</span> <span class="st">"none"</span><span class="op">)</span></span>
-<span><span class="va">est_spatial</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>alpha <span class="op">=</span> <span class="va">a_spatial</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">a_spatial</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"estimate"</span><span class="op">]</span>,</span>
-<span>                 omega <span class="op">=</span> <span class="va">o_spatial</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">o_spatial</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"estimate"</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">congeneric</span><span class="op">)</span><span class="op">[</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/startsWith.html" class="external-link">startsWith</a></span><span class="op">(</span><span class="va">congeneric</span><span class="op">$</span><span class="va">term</span>, <span class="st">"lambda"</span><span class="op">)</span> <span class="op">|</span></span>
+<span>    <span class="va">congeneric</span><span class="op">$</span><span class="va">term</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"chi_square"</span>, <span class="st">"df"</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"syntax"</span>, <span class="st">"term"</span>, <span class="st">"estimate"</span><span class="op">)</span></span>
+<span><span class="op">]</span></span>
+<span><span class="co">#&gt;                        syntax        term estimate</span></span>
+<span><span class="co">#&gt; 1  f1 =~ t1_visual_perception lambda_f1_1 4.727737</span></span>
+<span><span class="co">#&gt; 2              f1 =~ t2_cubes lambda_f1_2 2.240480</span></span>
+<span><span class="co">#&gt; 3   f1 =~ t3_paper_form_board lambda_f1_3 1.426960</span></span>
+<span><span class="co">#&gt; 4           f1 =~ t4_lozenges lambda_f1_4 5.898089</span></span>
+<span><span class="co">#&gt; 19                             chi_square 1.854543</span></span>
+<span><span class="co">#&gt; 20                                     df 2.000000</span></span>
+<span><span class="va">tau_equivalent</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cfa_1.html">cfa_1</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">spatial</span>, equal_loading <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">tau_equivalent</span><span class="op">)</span><span class="op">[</span></span>
+<span>  <span class="va">tau_equivalent</span><span class="op">$</span><span class="va">term</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"chi_square"</span>, <span class="st">"df"</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"term"</span>, <span class="st">"estimate"</span><span class="op">)</span></span>
+<span><span class="op">]</span></span>
+<span><span class="co">#&gt;          term estimate</span></span>
+<span><span class="co">#&gt; 19 chi_square 69.65804</span></span>
+<span><span class="co">#&gt; 20         df  5.00000</span></span>
+<span><span class="va">a_spatial</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reliability_alpha.html">reliability_alpha</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">spatial</span>, ci_method <span class="op">=</span> <span class="st">"none"</span><span class="op">)</span></span>
+<span><span class="va">o_spatial</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reliability_omega.html">reliability_omega</a></span><span class="op">(</span></span>
+<span>  data <span class="op">=</span> <span class="va">spatial</span>,</span>
+<span>  denominator <span class="op">=</span> <span class="st">"model_implied"</span>,</span>
+<span>  ci_method <span class="op">=</span> <span class="st">"none"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">est_spatial</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  alpha <span class="op">=</span> <span class="va">a_spatial</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">a_spatial</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"estimate"</span><span class="op">]</span>,</span>
+<span>  omega <span class="op">=</span> <span class="va">o_spatial</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">o_spatial</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"estimate"</span><span class="op">]</span></span>
+<span><span class="op">)</span></span>
 <span><span class="va">est_spatial</span></span>
 <span><span class="co">#&gt;     alpha     omega </span></span>
 <span><span class="co">#&gt; 0.6220163 0.6794339</span></span></code></pre></div>
@@ -294,47 +261,28 @@ violates.</p>
 tests alone. Standardizing each test before summing gives every test the
 same variance and makes a different composite, the sum of the
 <em>z</em>-scores:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">spatial_z</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/scale.html" class="external-link">scale</a></span><span class="op">(</span><span class="va">spatial</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">congeneric_z</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cfa_1.html">cfa_1</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">spatial_z</span><span class="op">)</span></span>
-<span><span class="va">congeneric_z</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/startsWith.html" class="external-link">startsWith</a></span><span class="op">(</span><span class="va">congeneric_z</span><span class="op">$</span><span class="va">term</span>, <span class="st">"lambda"</span><span class="op">)</span>,</span>
-<span>             <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"syntax"</span>, <span class="st">"term"</span>, <span class="st">"estimate"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left">syntax</th>
-<th align="left">term</th>
-<th align="left">estimate</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">f1 =~ t1_visual_perception</td>
-<td align="left">lambda_f1_1</td>
-<td align="left">0.675</td>
-</tr>
-<tr class="even">
-<td align="left">f1 =~ t2_cubes</td>
-<td align="left">lambda_f1_2</td>
-<td align="left">0.476</td>
-</tr>
-<tr class="odd">
-<td align="left">f1 =~ t3_paper_form_board</td>
-<td align="left">lambda_f1_3</td>
-<td align="left">0.504</td>
-</tr>
-<tr class="even">
-<td align="left">f1 =~ t4_lozenges</td>
-<td align="left">lambda_f1_4</td>
-<td align="left">0.652</td>
-</tr>
-</tbody>
-</table>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">a_z</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reliability_alpha.html">reliability_alpha</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">spatial_z</span>, ci_method <span class="op">=</span> <span class="st">"none"</span><span class="op">)</span></span>
-<span><span class="va">o_z</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reliability_omega.html">reliability_omega</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">spatial_z</span>,</span>
-<span>                         denominator <span class="op">=</span> <span class="st">"model_implied"</span>,</span>
-<span>                         ci_method <span class="op">=</span> <span class="st">"none"</span><span class="op">)</span></span>
-<span><span class="va">est_z</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>alpha <span class="op">=</span> <span class="va">a_z</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">a_z</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"estimate"</span><span class="op">]</span>,</span>
-<span>           omega <span class="op">=</span> <span class="va">o_z</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">o_z</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"estimate"</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">congeneric_z</span><span class="op">)</span><span class="op">[</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/startsWith.html" class="external-link">startsWith</a></span><span class="op">(</span><span class="va">congeneric_z</span><span class="op">$</span><span class="va">term</span>, <span class="st">"lambda"</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"syntax"</span>, <span class="st">"term"</span>, <span class="st">"estimate"</span><span class="op">)</span></span>
+<span><span class="op">]</span></span>
+<span><span class="co">#&gt;                       syntax        term  estimate</span></span>
+<span><span class="co">#&gt; 1 f1 =~ t1_visual_perception lambda_f1_1 0.6749482</span></span>
+<span><span class="co">#&gt; 2             f1 =~ t2_cubes lambda_f1_2 0.4757056</span></span>
+<span><span class="co">#&gt; 3  f1 =~ t3_paper_form_board lambda_f1_3 0.5041725</span></span>
+<span><span class="co">#&gt; 4          f1 =~ t4_lozenges lambda_f1_4 0.6518787</span></span>
+<span><span class="va">a_z</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reliability_alpha.html">reliability_alpha</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">spatial_z</span>, ci_method <span class="op">=</span> <span class="st">"none"</span><span class="op">)</span></span>
+<span><span class="va">o_z</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reliability_omega.html">reliability_omega</a></span><span class="op">(</span></span>
+<span>  data <span class="op">=</span> <span class="va">spatial_z</span>,</span>
+<span>  denominator <span class="op">=</span> <span class="st">"model_implied"</span>,</span>
+<span>  ci_method <span class="op">=</span> <span class="st">"none"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">est_z</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  alpha <span class="op">=</span> <span class="va">a_z</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">a_z</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"estimate"</span><span class="op">]</span>,</span>
+<span>  omega <span class="op">=</span> <span class="va">o_z</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">o_z</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"estimate"</span><span class="op">]</span></span>
+<span><span class="op">)</span></span>
 <span><span class="va">est_z</span></span>
 <span><span class="co">#&gt;     alpha     omega </span></span>
 <span><span class="co">#&gt; 0.6643619 0.6695794</span></span></code></pre></div>
@@ -358,15 +306,17 @@ constructed to show the point: six items, each with population variance
 1, three loading .9 on the factor and three loading .1, as in a scale
 where half of the items barely track the construct. The population alpha
 and omega follow from the loadings:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lambda_hyp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.9</span>, <span class="fl">0.9</span>, <span class="fl">0.9</span>, <span class="fl">0.1</span>, <span class="fl">0.1</span>, <span class="fl">0.1</span><span class="op">)</span></span>
 <span><span class="va">k_hyp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">lambda_hyp</span><span class="op">)</span></span>
 <span><span class="va">Sigma_hyp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/crossprod.html" class="external-link">tcrossprod</a></span><span class="op">(</span><span class="va">lambda_hyp</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">lambda_hyp</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span></span>
 <span><span class="co"># Alpha from the item variances and the variance of the sum; omega as</span></span>
 <span><span class="co"># the share of the variance of the sum that the factor accounts for.</span></span>
-<span><span class="va">pop_hyp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>alpha <span class="op">=</span> <span class="va">k_hyp</span> <span class="op">/</span> <span class="op">(</span><span class="va">k_hyp</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">*</span></span>
-<span>               <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="va">Sigma_hyp</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">Sigma_hyp</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>             omega <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">lambda_hyp</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">Sigma_hyp</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">pop_hyp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  alpha <span class="op">=</span> <span class="op">(</span><span class="va">k_hyp</span><span class="op">/</span><span class="op">(</span><span class="va">k_hyp</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">*</span></span>
+<span>    <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="va">Sigma_hyp</span><span class="op">)</span><span class="op">)</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">Sigma_hyp</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  omega <span class="op">=</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">lambda_hyp</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">Sigma_hyp</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
 <span><span class="va">pop_hyp</span></span>
 <span><span class="co">#&gt;     alpha     omega </span></span>
 <span><span class="co">#&gt; 0.6258373 0.7177033</span></span></code></pre></div>
@@ -375,23 +325,27 @@ coefficients are estimated as before. The draws reuse the running
 example’s seed, so the factor scores and the normal deviates behind the
 errors are those of the running example, and only the loadings
 differ:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># withr::with_seed() restores the generator state afterward, so drawing</span></span>
 <span><span class="co"># these items does not change the random numbers the later examples use.</span></span>
 <span><span class="va">N_hyp</span> <span class="op">&lt;-</span> <span class="fl">300</span></span>
 <span><span class="va">items_hyp</span> <span class="op">&lt;-</span> <span class="fu">withr</span><span class="fu">::</span><span class="fu"><a href="https://withr.r-lib.org/reference/with_seed.html" class="external-link">with_seed</a></span><span class="op">(</span><span class="fl">113</span>, <span class="op">{</span></span>
 <span>  <span class="va">eta_hyp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">N_hyp</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/sweep.html" class="external-link">sweep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="va">eta_hyp</span>, <span class="va">k_hyp</span><span class="op">)</span>, <span class="va">N_hyp</span>, <span class="va">k_hyp</span><span class="op">)</span>, <span class="fl">2</span>, <span class="va">lambda_hyp</span>, <span class="va">`*`</span><span class="op">)</span> <span class="op">+</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">N_hyp</span> <span class="op">*</span> <span class="va">k_hyp</span><span class="op">)</span>, <span class="va">N_hyp</span>, <span class="va">k_hyp</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html" class="external-link">%*%</a></span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">lambda_hyp</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">N_hyp</span><span class="op">*</span><span class="va">k_hyp</span><span class="op">)</span>, <span class="va">N_hyp</span>, <span class="va">k_hyp</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html" class="external-link">%*%</a></span></span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">lambda_hyp</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">items_hyp</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"y"</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">k_hyp</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">a_hyp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reliability_alpha.html">reliability_alpha</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">items_hyp</span>, ci_method <span class="op">=</span> <span class="st">"none"</span><span class="op">)</span></span>
-<span><span class="va">o_hyp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reliability_omega.html">reliability_omega</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">items_hyp</span>,</span>
-<span>                           denominator <span class="op">=</span> <span class="st">"model_implied"</span>,</span>
-<span>                           ci_method <span class="op">=</span> <span class="st">"none"</span><span class="op">)</span></span>
-<span><span class="va">est_hyp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>alpha <span class="op">=</span> <span class="va">a_hyp</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">a_hyp</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"estimate"</span><span class="op">]</span>,</span>
-<span>             omega <span class="op">=</span> <span class="va">o_hyp</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">o_hyp</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"estimate"</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">o_hyp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reliability_omega.html">reliability_omega</a></span><span class="op">(</span></span>
+<span>  data <span class="op">=</span> <span class="va">items_hyp</span>,</span>
+<span>  denominator <span class="op">=</span> <span class="st">"model_implied"</span>,</span>
+<span>  ci_method <span class="op">=</span> <span class="st">"none"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">est_hyp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  alpha <span class="op">=</span> <span class="va">a_hyp</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">a_hyp</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"estimate"</span><span class="op">]</span>,</span>
+<span>  omega <span class="op">=</span> <span class="va">o_hyp</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">o_hyp</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"estimate"</span><span class="op">]</span></span>
+<span><span class="op">)</span></span>
 <span><span class="va">est_hyp</span></span>
 <span><span class="co">#&gt;     alpha     omega </span></span>
 <span><span class="co">#&gt; 0.6516687 0.7383066</span></span></code></pre></div>
@@ -432,30 +386,38 @@ robust maximum-likelihood standard errors available through
 <code>ci_method</code>.</p>
 <p>When the one-factor model holds, the two agree, as on the running
 example:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">o_mi</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reliability_omega.html">reliability_omega</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">items</span>,</span>
-<span>                          denominator <span class="op">=</span> <span class="st">"model_implied"</span>,</span>
-<span>                          ci_method <span class="op">=</span> <span class="st">"none"</span><span class="op">)</span></span>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">o_mi</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reliability_omega.html">reliability_omega</a></span><span class="op">(</span></span>
+<span>  data <span class="op">=</span> <span class="va">items</span>,</span>
+<span>  denominator <span class="op">=</span> <span class="st">"model_implied"</span>,</span>
+<span>  ci_method <span class="op">=</span> <span class="st">"none"</span></span>
+<span><span class="op">)</span></span>
 <span><span class="va">o_ob</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reliability_omega.html">reliability_omega</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">items</span>, ci_method <span class="op">=</span> <span class="st">"none"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>model_implied <span class="op">=</span> <span class="va">o_mi</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">o_mi</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"estimate"</span><span class="op">]</span>,</span>
-<span>  observed      <span class="op">=</span> <span class="va">o_ob</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">o_ob</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"estimate"</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  model_implied <span class="op">=</span> <span class="va">o_mi</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">o_mi</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"estimate"</span><span class="op">]</span>,</span>
+<span>  observed <span class="op">=</span> <span class="va">o_ob</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">o_ob</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"estimate"</span><span class="op">]</span></span>
+<span><span class="op">)</span></span>
 <span><span class="co">#&gt; model_implied      observed </span></span>
 <span><span class="co">#&gt;     0.8067366     0.8056993</span></span></code></pre></div>
 <p>Now contaminate the scale with a nuisance doublet, a shared specific
 factor on the first two items, the sort of minor structure real item
 sets carry:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">doublet</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">N</span><span class="op">)</span></span>
 <span><span class="va">items_d</span> <span class="op">&lt;-</span> <span class="va">items</span></span>
-<span><span class="va">items_d</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">items</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span> <span class="op">+</span> <span class="fl">0.6</span> <span class="op">*</span> <span class="va">doublet</span></span>
-<span><span class="va">items_d</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">items</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span> <span class="op">+</span> <span class="fl">0.6</span> <span class="op">*</span> <span class="va">doublet</span></span>
+<span><span class="va">items_d</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">items</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span> <span class="op">+</span> <span class="fl">0.6</span><span class="op">*</span><span class="va">doublet</span></span>
+<span><span class="va">items_d</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">items</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span> <span class="op">+</span> <span class="fl">0.6</span><span class="op">*</span><span class="va">doublet</span></span>
 <span></span>
-<span><span class="va">o_mi_d</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reliability_omega.html">reliability_omega</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">items_d</span>,</span>
-<span>                            denominator <span class="op">=</span> <span class="st">"model_implied"</span>,</span>
-<span>                            ci_method <span class="op">=</span> <span class="st">"none"</span><span class="op">)</span></span>
+<span><span class="va">o_mi_d</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reliability_omega.html">reliability_omega</a></span><span class="op">(</span></span>
+<span>  data <span class="op">=</span> <span class="va">items_d</span>,</span>
+<span>  denominator <span class="op">=</span> <span class="st">"model_implied"</span>,</span>
+<span>  ci_method <span class="op">=</span> <span class="st">"none"</span></span>
+<span><span class="op">)</span></span>
 <span><span class="va">o_ob_d</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reliability_omega.html">reliability_omega</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">items_d</span>, ci_method <span class="op">=</span> <span class="st">"none"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>model_implied <span class="op">=</span> <span class="va">o_mi_d</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">o_mi_d</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"estimate"</span><span class="op">]</span>,</span>
-<span>  observed      <span class="op">=</span> <span class="va">o_ob_d</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">o_ob_d</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"estimate"</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  model_implied <span class="op">=</span> <span class="va">o_mi_d</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">o_mi_d</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"estimate"</span><span class="op">]</span>,</span>
+<span>  observed <span class="op">=</span> <span class="va">o_ob_d</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">o_ob_d</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"estimate"</span><span class="op">]</span></span>
+<span><span class="op">)</span></span>
 <span><span class="co">#&gt; model_implied      observed </span></span>
 <span><span class="co">#&gt;     0.7846721     0.7693093</span></span></code></pre></div>
 <p>The two now diverge, and only robust omega still answers the question
@@ -476,52 +438,61 @@ numerator. The residual correlations of the single-factor fit are the
 more direct check, and every omega carries them: the printed table names
 the denominator and the largest residual correlation, and the full
 matrix is in the <code>residual_cor</code> attribute.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">o_ob_d</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">
 <th align="left">term</th>
 <th align="left">value</th>
+<th align="left">ci_method</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
 <td align="left">estimate</td>
 <td align="left">0.769</td>
+<td align="left">none</td>
 </tr>
 <tr class="even">
 <td align="left">se</td>
 <td align="left">NA</td>
+<td align="left">none</td>
 </tr>
 <tr class="odd">
 <td align="left">ci_lower</td>
 <td align="left">NA</td>
+<td align="left">none</td>
 </tr>
 <tr class="even">
 <td align="left">ci_upper</td>
 <td align="left">NA</td>
+<td align="left">none</td>
 </tr>
 <tr class="odd">
 <td align="left">conf_level</td>
 <td align="left">0.950</td>
+<td align="left">none</td>
 </tr>
 <tr class="even">
 <td align="left">N</td>
 <td align="left">300</td>
+<td align="left">none</td>
 </tr>
 <tr class="odd">
 <td align="left">N_complete</td>
 <td align="left">300</td>
+<td align="left">none</td>
 </tr>
 <tr class="even">
 <td align="left">n_items</td>
 <td align="left">6</td>
+<td align="left">none</td>
 </tr>
 </tbody>
 </table>
 <p>Denominator: observed composite variance (robust omega)</p>
 <p>Largest residual correlation under the single-factor model: 0.228 (y1
 with y2)</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">o_ob_d</span>, <span class="st">"residual_cor"</span><span class="op">)</span><span class="op">$</span><span class="va">items</span></span>
 <span><span class="co">#&gt; [1] "y1" "y2"</span></span></code></pre></div>
 <p>Here the largest residual sits on the doublet pair. The residuals
@@ -540,15 +511,18 @@ model and returns the reliability of the categorical sum score on its
 own metric. The threshold configuration decides how much this matters
 relative to treating the items as continuous. First the benign case,
 every item cut at the same thresholds:</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">items_same</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="va">items</span>, <span class="fl">2</span>, <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut</a></span><span class="op">(</span><span class="va">x</span>, breaks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="cn">Inf</span>, <span class="op">-</span><span class="fl">1</span>, <span class="op">-</span><span class="fl">0.2</span>, <span class="fl">0.6</span>, <span class="cn">Inf</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">items_same</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="va">items</span>, <span class="fl">2</span>, <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut</a></span><span class="op">(</span><span class="va">x</span>, breaks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="cn">Inf</span>, <span class="op">-</span><span class="fl">1</span>, <span class="op">-</span><span class="fl">0.2</span>, <span class="fl">0.6</span>, <span class="cn">Inf</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">items_same</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">items</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">oc_same</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reliability_omega_categorical.html">reliability_omega_categorical</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">items_same</span>, ci_method <span class="op">=</span> <span class="st">"none"</span><span class="op">)</span></span>
-<span><span class="va">o_same</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reliability_omega.html">reliability_omega</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">items_same</span>, ci_method <span class="op">=</span> <span class="st">"none"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>categorical_omega     <span class="op">=</span> <span class="va">oc_same</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">oc_same</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"estimate"</span><span class="op">]</span>,</span>
-<span>  treated_as_continuous <span class="op">=</span> <span class="va">o_same</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">o_same</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"estimate"</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">o_same</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reliability_omega.html">reliability_omega</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">items_same</span>, ci_method <span class="op">=</span> <span class="st">"none"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  categorical_omega <span class="op">=</span> <span class="va">oc_same</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">oc_same</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"estimate"</span><span class="op">]</span>,</span>
+<span>  treated_as_continuous <span class="op">=</span> <span class="va">o_same</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">o_same</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"estimate"</span><span class="op">]</span></span>
+<span><span class="op">)</span></span>
 <span><span class="co">#&gt;     categorical_omega treated_as_continuous </span></span>
 <span><span class="co">#&gt;             0.7820753             0.7755024</span></span></code></pre></div>
 <p>With similar threshold patterns across items the two approaches
@@ -558,19 +532,24 @@ interval coverage. In real item sets the threshold patterns typically
 differ across items: some items skew one way, some the other. Cutting
 the same underlying responses with threshold patterns that differ across
 items:</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">breaks_hi</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="cn">Inf</span>,  <span class="fl">0.5</span>,  <span class="fl">1.2</span>,  <span class="fl">1.9</span>, <span class="cn">Inf</span><span class="op">)</span></span>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">breaks_hi</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="cn">Inf</span>, <span class="fl">0.5</span>, <span class="fl">1.2</span>, <span class="fl">1.9</span>, <span class="cn">Inf</span><span class="op">)</span></span>
 <span><span class="va">breaks_lo</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="cn">Inf</span>, <span class="op">-</span><span class="fl">1.9</span>, <span class="op">-</span><span class="fl">1.2</span>, <span class="op">-</span><span class="fl">0.5</span>, <span class="cn">Inf</span><span class="op">)</span></span>
-<span><span class="va">breaks_by_item</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">breaks_hi</span>, <span class="va">breaks_hi</span>, <span class="va">breaks_hi</span>,</span>
-<span>                       <span class="va">breaks_lo</span>, <span class="va">breaks_lo</span>, <span class="va">breaks_lo</span><span class="op">)</span></span>
-<span><span class="va">items_cat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fl">6</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">j</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut</a></span><span class="op">(</span><span class="va">items</span><span class="op">[</span>, <span class="va">j</span><span class="op">]</span>, breaks <span class="op">=</span> <span class="va">breaks_by_item</span><span class="op">[[</span><span class="va">j</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">breaks_by_item</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>  <span class="va">breaks_hi</span>, <span class="va">breaks_hi</span>, <span class="va">breaks_hi</span>,</span>
+<span>  <span class="va">breaks_lo</span>, <span class="va">breaks_lo</span>, <span class="va">breaks_lo</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">items_cat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fl">6</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">j</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut</a></span><span class="op">(</span><span class="va">items</span><span class="op">[</span>, <span class="va">j</span><span class="op">]</span>, breaks <span class="op">=</span> <span class="va">breaks_by_item</span><span class="op">[[</span><span class="va">j</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span>, FUN.VALUE <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">integer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">items</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">items_cat</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">items</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">oc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reliability_omega_categorical.html">reliability_omega_categorical</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">items_cat</span>, ci_method <span class="op">=</span> <span class="st">"none"</span><span class="op">)</span></span>
 <span><span class="va">o_as_cont</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reliability_omega.html">reliability_omega</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">items_cat</span>, ci_method <span class="op">=</span> <span class="st">"none"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>categorical_omega     <span class="op">=</span> <span class="va">oc</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">oc</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"estimate"</span><span class="op">]</span>,</span>
-<span>  treated_as_continuous <span class="op">=</span> <span class="va">o_as_cont</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">o_as_cont</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"estimate"</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  categorical_omega <span class="op">=</span> <span class="va">oc</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">oc</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"estimate"</span><span class="op">]</span>,</span>
+<span>  treated_as_continuous <span class="op">=</span> <span class="va">o_as_cont</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">o_as_cont</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"estimate"</span><span class="op">]</span></span>
+<span><span class="op">)</span></span>
 <span><span class="co">#&gt;     categorical_omega treated_as_continuous </span></span>
 <span><span class="co">#&gt;             0.7190046             0.6755575</span></span></code></pre></div>
 <p>The two now diverge, here by about 0.04, with the continuous
@@ -598,12 +577,16 @@ correlation matrix” as the input to the denominator, so the original
 categorical omega is the model implied version, and correlated errors
 enter its total variance only when they are specified in the model.
 <code>denominator = "model_implied"</code> reproduces it:</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">oc_mi</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reliability_omega_categorical.html">reliability_omega_categorical</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">items_cat</span>,</span>
-<span>                                       ci_method <span class="op">=</span> <span class="st">"none"</span>,</span>
-<span>                                       denominator <span class="op">=</span> <span class="st">"model_implied"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>unrestricted  <span class="op">=</span> <span class="va">oc</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">oc</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"estimate"</span><span class="op">]</span>,</span>
-<span>  model_implied <span class="op">=</span> <span class="va">oc_mi</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">oc_mi</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"estimate"</span><span class="op">]</span><span class="op">)</span></span>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">oc_mi</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reliability_omega_categorical.html">reliability_omega_categorical</a></span><span class="op">(</span></span>
+<span>  data <span class="op">=</span> <span class="va">items_cat</span>,</span>
+<span>  ci_method <span class="op">=</span> <span class="st">"none"</span>,</span>
+<span>  denominator <span class="op">=</span> <span class="st">"model_implied"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  unrestricted <span class="op">=</span> <span class="va">oc</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">oc</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"estimate"</span><span class="op">]</span>,</span>
+<span>  model_implied <span class="op">=</span> <span class="va">oc_mi</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">oc_mi</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"estimate"</span><span class="op">]</span></span>
+<span><span class="op">)</span></span>
 <span><span class="co">#&gt;  unrestricted model_implied </span></span>
 <span><span class="co">#&gt;     0.7190046     0.7171456</span></span></code></pre></div>
 <p>With a single factor generating these items the two nearly agree, as
@@ -617,36 +600,38 @@ bivariate table can have empty cells that leave the correlation without
 a finite standard error: every respondent below the top category of one
 item sits in the bottom category of the other. In Green and Yang’s own
 mixed-skew design (two items piled into the top category, two into the
-bottom), most samples of 500 have such a pair. The default then stops
-with an error naming the pair rather than filling the correlation with
-an arbitrary value, and <code>denominator = "model_implied"</code>
-remains available, since the fitted model gives that correlation no
-weight and supplies its own value for it. It does so only while the
-correlations the data do determine identify the loadings, which takes a
-link from every item to the others, directly or through other items, and
-at least one cycle of an odd number of items (three items whose three
-correlations are all determined, for example). When every correlation
-between the two top-piled items and the two bottom-piled ones is
-undetermined, the determined ones fix only the products of the loadings
-within each pair: the relative sign of the pairs is free, and the fit
-can return loadings of opposite signs and a categorical omega near 0.05
-against a population value of 0.716. Both denominators then stop with an
-error naming the pairs and the unlinked blocks of items. A bootstrap of
-the default meets the problem more often still: the few respondents in
-the sparse cells are what determine the correlation, and a resample
-often leaves some of them out, so in Green and Yang’s design at a sample
-size of 1,000 about half the replications of a bootstrap of the default
-are set aside even when the sample itself determines every correlation.
-The printed bootstrap line and a warning count them, and the model
-implied denominator keeps all but those whose remaining correlations
-leave the loadings unidentified or whose solution is improper: 1 of 200
-in a bootstrap of the help page’s complete data, of 1,000 respondents,
-but a median of 42% in samples of 300 from the same design. When fewer
-than half of the replications return a value, no interval is reported,
-since the rest would be a minority of the resamples, chosen by whether
-they returned one; a larger sample is the remedy. The help page of
-<code><a href="../reference/reliability_omega_categorical.html">reliability_omega_categorical()</a></code> works through that
-design.</p>
+bottom), 1,044 of 2,000 independently generated samples of 500 had at
+least one undetermined pair. All fits converged. The rate was 52.2
+percent (exact 95 percent Monte Carlo interval 50.0 to 54.4 percent).
+The default then stops with an error naming the pair rather than filling
+the correlation with an arbitrary value, and
+<code>denominator = "model_implied"</code> remains available, since the
+fitted model gives that correlation no weight and supplies its own value
+for it. It does so only while the correlations the data do determine
+identify the loadings, which takes a link from every item to the others,
+directly or through other items, and at least one cycle of an odd number
+of items (three items whose three correlations are all determined, for
+example). When every correlation between the two top-piled items and the
+two bottom-piled ones is undetermined, the determined ones fix only the
+products of the loadings within each pair: the relative sign of the
+pairs is free, and the fit can return loadings of opposite signs and a
+categorical omega near 0.05 against a population value of 0.716. Both
+denominators then stop with an error naming the pairs and the unlinked
+blocks of items. A bootstrap of the default meets the problem more often
+still: the few respondents in the sparse cells are what determine the
+correlation, and a resample often leaves some of them out, so in Green
+and Yang’s design at a sample size of 1,000 about half the replications
+of a bootstrap of the default are set aside even when the sample itself
+determines every correlation. The printed bootstrap line and a warning
+count them, and the model implied denominator keeps all but those whose
+remaining correlations leave the loadings unidentified or whose solution
+is improper: 1 of 200 in a bootstrap of the help page’s complete data,
+of 1,000 respondents, but a median of 42% in samples of 300 from the
+same design. When fewer than half of the replications return a value, no
+interval is reported, since the rest would be a minority of the
+resamples, chosen by whether they returned one; a larger sample is the
+remedy. The help page of <code><a href="../reference/reliability_omega_categorical.html">reliability_omega_categorical()</a></code>
+works through that design.</p>
 </div>
 <div class="section level2">
 <h2 id="coefficient-h-a-different-composite">Coefficient H: A Different Composite<a class="anchor" aria-label="anchor" href="#coefficient-h-a-different-composite"></a>
@@ -657,52 +642,63 @@ claim as omega but changes the composite: it is the reliability of the
 composite the items can form, rather than the unit-weighted sum. The two
 coincide when loadings are equal and diverge as loadings spread, because
 optimal weights exploit the stronger items:</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">res_H</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reliability_H.html">reliability_H</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">items</span><span class="op">)</span></span>
 <span><span class="va">res_H</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">
 <th align="left">term</th>
 <th align="left">value</th>
+<th align="left">ci_method</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
 <td align="left">estimate</td>
 <td align="left">0.847</td>
+<td align="left">mlr_logistic</td>
 </tr>
 <tr class="even">
 <td align="left">se</td>
 <td align="left">0.014</td>
+<td align="left">mlr_logistic</td>
 </tr>
 <tr class="odd">
 <td align="left">ci_lower</td>
 <td align="left">0.817</td>
+<td align="left">mlr_logistic</td>
 </tr>
 <tr class="even">
 <td align="left">ci_upper</td>
 <td align="left">0.873</td>
+<td align="left">mlr_logistic</td>
 </tr>
 <tr class="odd">
 <td align="left">conf_level</td>
 <td align="left">0.950</td>
+<td align="left">mlr_logistic</td>
 </tr>
 <tr class="even">
 <td align="left">N</td>
 <td align="left">300</td>
+<td align="left">mlr_logistic</td>
 </tr>
 <tr class="odd">
 <td align="left">N_complete</td>
 <td align="left">300</td>
+<td align="left">mlr_logistic</td>
 </tr>
 <tr class="even">
 <td align="left">n_items</td>
 <td align="left">6</td>
+<td align="left">mlr_logistic</td>
 </tr>
 </tbody>
 </table>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>omega <span class="op">=</span> <span class="va">res_omega</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">res_omega</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"estimate"</span><span class="op">]</span>,</span>
-<span>  H     <span class="op">=</span> <span class="va">res_H</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">res_H</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"estimate"</span><span class="op">]</span><span class="op">)</span></span>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  omega <span class="op">=</span> <span class="va">res_omega</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">res_omega</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"estimate"</span><span class="op">]</span>,</span>
+<span>  H <span class="op">=</span> <span class="va">res_H</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">res_H</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"estimate"</span><span class="op">]</span></span>
+<span><span class="op">)</span></span>
 <span><span class="co">#&gt;     omega         H </span></span>
 <span><span class="co">#&gt; 0.8067366 0.8472086</span></span></code></pre></div>
 <p>From raw data, <code><a href="../reference/reliability_H.html">reliability_H()</a></code> fits the single-factor
@@ -760,7 +756,7 @@ for omega described below the table:</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td>alpha</td>
+<td>alpha, analytic estimator with complete items</td>
 <td>Bonett (2002) interval</td>
 <td>well behaved among the closed forms under normality</td>
 </tr>
@@ -774,31 +770,29 @@ later study</td>
 </tr>
 <tr class="odd">
 <td>robust omega</td>
-<td>point estimate; a message names the bootstrap call</td>
+<td>point estimate with a stored note naming the bootstrap call</td>
 <td>percentile or BCa bootstrap, the pairing recommended when
 unidimensionality is approximate; no closed form exists for the observed
 denominator</td>
 </tr>
 <tr class="even">
 <td>categorical omega</td>
-<td>point estimate; a message names the bootstrap call</td>
+<td>point estimate with a stored note naming the bootstrap call</td>
 <td>BCa bootstrap, which held coverage across threshold patterns,
 category counts, and sample sizes</td>
 </tr>
 </tbody>
 </table>
-<p>The logit form for omega comes from a Monte Carlo study run for DMAR
-(in the package’s source repository,
-<code>methodology/reliability_limits</code>), which compared the two
-forms of the Wald limits from the same standard error: the normal theory
-maximum likelihood one for normal data and the Huber-White one of MLR
-for nonnormal data. With normal data the limits on the scale of omega
-missed mostly on one side, the population value falling below the lower
-limit, and covered from .910 to .952; formed on the logit scale and
-transformed back (Browne, 1982; Kelley, 2007), they covered from .939 to
-.956 in every cell. With complete data the default takes lavaan’s
-<code>robust.sem</code> standard error, which no cell used; it estimates
-the same asymptotic variance as the Huber-White one.
+<p>The logit form for omega comes from a Monte Carlo study run for DMAR,
+which compared the two forms of the Wald limits from the same standard
+error: the normal theory maximum likelihood one for normal data and the
+Huber–White one of MLR for nonnormal data. With normal data the limits
+on the scale of omega missed mostly on one side, the population value
+falling below the lower limit, and covered from .910 to .952; formed on
+the logit scale and transformed back (Browne, 1982; Kelley, 2007), they
+covered from .939 to .956 in every cell. With complete data the default
+takes lavaan’s <code>robust.sem</code> standard error, which no cell
+used; it estimates the same asymptotic variance as the Huber–White one.
 <code><a href="../reference/fa_confirmatory.html">fa_confirmatory()</a></code> forms the limits of its omega row on the
 logit scale too. <code>ci_method = "mlr"</code> forms the limits on the
 scale of omega. The examples below name the default,
@@ -812,7 +806,7 @@ reported analysis.</p>
 <p>A bootstrap is never run unless it is requested. When one is
 requested, <code>B = 10000</code> replications is the default.</p>
 <p>Every reliability function offers its interval methods through
-<code>ci_method</code> (Feldt, Fisher, Bonett, Hakstian-Whalen, ML,
+<code>ci_method</code> (Feldt, Fisher, Bonett, Hakstian–Whalen, ML,
 robust ML, ADF, their logistic transformed variants, and the bootstrap
 family, as applicable). Except for coefficient H, the default is the
 method with simulation evidence behind it. Two practical notes. The
@@ -822,97 +816,120 @@ on the categorical coefficient refits an ordinal factor model per
 replicate, so it is the slowest interval in the family; the default
 <code>B = 10000</code> is a deliberate accuracy choice, worth the wait
 for a final analysis and worth reducing while exploring.</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># The default: robust omega, point estimate, with the message naming</span></span>
-<span><span class="co"># the bootstrap call.</span></span>
-<span><span class="fu"><a href="../reference/reliability_omega.html">reliability_omega</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">items</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Robust omega is reported without a confidence interval by default because its interval is bootstrap based. Request it with ci_method = "percentile" (or "bca"); B = 10000 replications is the default when you do.</span></span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># The robust omega default returns the point estimate. Its printed note</span></span>
+<span><span class="co"># names the bootstrap call.</span></span>
+<span><span class="fu"><a href="../reference/reliability_omega.html">reliability_omega</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">items</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">
 <th align="left">term</th>
 <th align="left">value</th>
+<th align="left">ci_method</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
 <td align="left">estimate</td>
 <td align="left">0.806</td>
+<td align="left">none</td>
 </tr>
 <tr class="even">
 <td align="left">se</td>
 <td align="left">NA</td>
+<td align="left">none</td>
 </tr>
 <tr class="odd">
 <td align="left">ci_lower</td>
 <td align="left">NA</td>
+<td align="left">none</td>
 </tr>
 <tr class="even">
 <td align="left">ci_upper</td>
 <td align="left">NA</td>
+<td align="left">none</td>
 </tr>
 <tr class="odd">
 <td align="left">conf_level</td>
 <td align="left">0.950</td>
+<td align="left">none</td>
 </tr>
 <tr class="even">
 <td align="left">N</td>
 <td align="left">300</td>
+<td align="left">none</td>
 </tr>
 <tr class="odd">
 <td align="left">N_complete</td>
 <td align="left">300</td>
+<td align="left">none</td>
 </tr>
 <tr class="even">
 <td align="left">n_items</td>
 <td align="left">6</td>
+<td align="left">none</td>
 </tr>
 </tbody>
 </table>
+<p>Robust omega is reported without a confidence interval by default
+because its interval is bootstrap based. Request it with ci_method =
+“percentile” (or “bca”); B = 10000 replications is the default when you
+do.</p>
 <p>Denominator: observed composite variance (robust omega)</p>
 <p>Largest residual correlation under the single-factor model: -0.096
 (y1 with y3)</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
 <span><span class="co"># The recommended interval, requested explicitly (B reduced here to</span></span>
 <span><span class="co"># keep the vignette fast; the default is B = 10000).</span></span>
-<span><span class="fu"><a href="../reference/reliability_omega.html">reliability_omega</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">items</span>, ci_method <span class="op">=</span> <span class="st">"percentile"</span>,</span>
-<span>                  B <span class="op">=</span> <span class="fl">500</span>, seed <span class="op">=</span> <span class="fl">113</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/reliability_omega.html">reliability_omega</a></span><span class="op">(</span></span>
+<span>  data <span class="op">=</span> <span class="va">items</span>, ci_method <span class="op">=</span> <span class="st">"percentile"</span>,</span>
+<span>  B <span class="op">=</span> <span class="fl">500</span>, seed <span class="op">=</span> <span class="fl">113</span></span>
+<span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">
 <th align="left">term</th>
 <th align="left">value</th>
+<th align="left">ci_method</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
 <td align="left">estimate</td>
 <td align="left">0.806</td>
+<td align="left">percentile</td>
 </tr>
 <tr class="even">
 <td align="left">se</td>
 <td align="left">0.017</td>
+<td align="left">percentile</td>
 </tr>
 <tr class="odd">
 <td align="left">ci_lower</td>
 <td align="left">0.771</td>
+<td align="left">percentile</td>
 </tr>
 <tr class="even">
 <td align="left">ci_upper</td>
 <td align="left">0.838</td>
+<td align="left">percentile</td>
 </tr>
 <tr class="odd">
 <td align="left">conf_level</td>
 <td align="left">0.950</td>
+<td align="left">percentile</td>
 </tr>
 <tr class="even">
 <td align="left">N</td>
 <td align="left">300</td>
+<td align="left">percentile</td>
 </tr>
 <tr class="odd">
 <td align="left">N_complete</td>
 <td align="left">300</td>
+<td align="left">percentile</td>
 </tr>
 <tr class="even">
 <td align="left">n_items</td>
 <td align="left">6</td>
+<td align="left">percentile</td>
 </tr>
 </tbody>
 </table>
@@ -920,51 +937,62 @@ for a final analysis and worth reducing while exploring.</p>
 <p>Largest residual correlation under the single-factor model: -0.096
 (y1 with y3)</p>
 <p>Bootstrap: 500 replications attempted, 500 returned a value</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
 <span><span class="co"># The model implied denominator has a closed form and reports its</span></span>
 <span><span class="co"># robust ML Wald interval by default, with the limits formed on the</span></span>
 <span><span class="co"># logit scale. The call names that default, ci_method = "mlr_logistic";</span></span>
 <span><span class="co"># leaving it out gives the same interval.</span></span>
-<span><span class="fu"><a href="../reference/reliability_omega.html">reliability_omega</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">items</span>, denominator <span class="op">=</span> <span class="st">"model_implied"</span>,</span>
-<span>                  ci_method <span class="op">=</span> <span class="st">"mlr_logistic"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/reliability_omega.html">reliability_omega</a></span><span class="op">(</span></span>
+<span>  data <span class="op">=</span> <span class="va">items</span>, denominator <span class="op">=</span> <span class="st">"model_implied"</span>,</span>
+<span>  ci_method <span class="op">=</span> <span class="st">"mlr_logistic"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">
 <th align="left">term</th>
 <th align="left">value</th>
+<th align="left">ci_method</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
 <td align="left">estimate</td>
 <td align="left">0.807</td>
+<td align="left">mlr_logistic</td>
 </tr>
 <tr class="even">
 <td align="left">se</td>
 <td align="left">0.017</td>
+<td align="left">mlr_logistic</td>
 </tr>
 <tr class="odd">
 <td align="left">ci_lower</td>
 <td align="left">0.772</td>
+<td align="left">mlr_logistic</td>
 </tr>
 <tr class="even">
 <td align="left">ci_upper</td>
 <td align="left">0.837</td>
+<td align="left">mlr_logistic</td>
 </tr>
 <tr class="odd">
 <td align="left">conf_level</td>
 <td align="left">0.950</td>
+<td align="left">mlr_logistic</td>
 </tr>
 <tr class="even">
 <td align="left">N</td>
 <td align="left">300</td>
+<td align="left">mlr_logistic</td>
 </tr>
 <tr class="odd">
 <td align="left">N_complete</td>
 <td align="left">300</td>
+<td align="left">mlr_logistic</td>
 </tr>
 <tr class="even">
 <td align="left">n_items</td>
 <td align="left">6</td>
+<td align="left">mlr_logistic</td>
 </tr>
 </tbody>
 </table>
@@ -1015,12 +1043,12 @@ that depends on the auxiliary becomes MAR once the auxiliary is
 conditioned on (Collins, Schafer, &amp; Kam, 2001). Supplying
 <code>aux</code> implies <code>missing = "fiml"</code>.</li>
 </ul>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Missingness on y2 that depends on an auxiliary z (MAR given z):</span></span>
 <span><span class="co"># listwise deletion is biased here, FIML with z is not.</span></span>
 <span><span class="va">z</span> <span class="op">&lt;-</span> <span class="va">eta</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">N</span>, sd <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
 <span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span><span class="va">items</span>, z <span class="op">=</span> <span class="va">z</span><span class="op">)</span></span>
-<span><span class="va">d</span><span class="op">$</span><span class="va">y2</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">N</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span> <span class="op">+</span> <span class="fl">1.5</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/scale.html" class="external-link">scale</a></span><span class="op">(</span><span class="va">z</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span>
+<span><span class="va">d</span><span class="op">$</span><span class="va">y2</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">N</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span> <span class="op">+</span> <span class="fl">1.5</span><span class="op">*</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/scale.html" class="external-link">scale</a></span><span class="op">(</span><span class="va">z</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span>
 <span></span>
 <span><span class="co"># Listwise, asked for by name: the analysis drops the incomplete rows.</span></span>
 <span><span class="fu"><a href="../reference/reliability_alpha.html">reliability_alpha</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">d</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"y"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">6</span><span class="op">)</span><span class="op">]</span>, missing <span class="op">=</span> <span class="st">"listwise"</span><span class="op">)</span></span></code></pre></div>
@@ -1028,47 +1056,57 @@ conditioned on (Collins, Schafer, &amp; Kam, 2001). Supplying
 <thead><tr class="header">
 <th align="left">term</th>
 <th align="left">value</th>
+<th align="left">ci_method</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
 <td align="left">estimate</td>
 <td align="left">0.762</td>
+<td align="left">bonett</td>
 </tr>
 <tr class="even">
 <td align="left">se</td>
 <td align="left">0.025</td>
+<td align="left">bonett</td>
 </tr>
 <tr class="odd">
 <td align="left">se_transformed</td>
 <td align="left">0.106</td>
+<td align="left">bonett</td>
 </tr>
 <tr class="even">
 <td align="left">ci_lower</td>
 <td align="left">0.707</td>
+<td align="left">bonett</td>
 </tr>
 <tr class="odd">
 <td align="left">ci_upper</td>
 <td align="left">0.807</td>
+<td align="left">bonett</td>
 </tr>
 <tr class="even">
 <td align="left">conf_level</td>
 <td align="left">0.950</td>
+<td align="left">bonett</td>
 </tr>
 <tr class="odd">
 <td align="left">N</td>
 <td align="left">215</td>
+<td align="left">bonett</td>
 </tr>
 <tr class="even">
 <td align="left">N_complete</td>
 <td align="left">215</td>
+<td align="left">bonett</td>
 </tr>
 <tr class="odd">
 <td align="left">n_items</td>
 <td align="left">6</td>
+<td align="left">bonett</td>
 </tr>
 </tbody>
 </table>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
 <span><span class="co"># FIML with the auxiliary: every case with an observed item or an</span></span>
 <span><span class="co"># observed z contributes, and z informs the estimation.</span></span>
@@ -1077,39 +1115,48 @@ conditioned on (Collins, Schafer, &amp; Kam, 2001). Supplying
 <thead><tr class="header">
 <th align="left">term</th>
 <th align="left">value</th>
+<th align="left">ci_method</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
 <td align="left">estimate</td>
 <td align="left">0.796</td>
+<td align="left">ml</td>
 </tr>
 <tr class="even">
 <td align="left">se</td>
 <td align="left">0.019</td>
+<td align="left">ml</td>
 </tr>
 <tr class="odd">
 <td align="left">ci_lower</td>
 <td align="left">0.759</td>
+<td align="left">ml</td>
 </tr>
 <tr class="even">
 <td align="left">ci_upper</td>
 <td align="left">0.833</td>
+<td align="left">ml</td>
 </tr>
 <tr class="odd">
 <td align="left">conf_level</td>
 <td align="left">0.950</td>
+<td align="left">ml</td>
 </tr>
 <tr class="even">
 <td align="left">N</td>
 <td align="left">300</td>
+<td align="left">ml</td>
 </tr>
 <tr class="odd">
 <td align="left">N_complete</td>
 <td align="left">215</td>
+<td align="left">ml</td>
 </tr>
 <tr class="even">
 <td align="left">n_items</td>
 <td align="left">6</td>
+<td align="left">ml</td>
 </tr>
 </tbody>
 </table>
@@ -1161,10 +1208,12 @@ otherwise omega) and forwards <code>denominator</code> and
 <code>ci_method</code> (here the default of the model implied omega,
 named); every family member returns the same tidy shape with
 <code>tidy()</code> and <code>glance()</code> methods:</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reliability.html">reliability</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">items</span>, type <span class="op">=</span> <span class="st">"omega"</span>,</span>
-<span>                   denominator <span class="op">=</span> <span class="st">"model_implied"</span>,</span>
-<span>                   ci_method <span class="op">=</span> <span class="st">"mlr_logistic"</span><span class="op">)</span></span>
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reliability.html">reliability</a></span><span class="op">(</span></span>
+<span>  data <span class="op">=</span> <span class="va">items</span>, type <span class="op">=</span> <span class="st">"omega"</span>,</span>
+<span>  denominator <span class="op">=</span> <span class="st">"model_implied"</span>,</span>
+<span>  ci_method <span class="op">=</span> <span class="st">"mlr_logistic"</span></span>
+<span><span class="op">)</span></span>
 <span><span class="fu">generics</span><span class="fu">::</span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    term  estimate         se  ci_lower  ci_upper conf_level wald_df</span></span>
 <span><span class="co">#&gt; 1 omega 0.8067366 0.01652757 0.7722706 0.8370868       0.95     Inf</span></span>
@@ -1285,7 +1334,7 @@ Statistical Psychology, 65</em>, 371–401.</p>
 <p>van Zyl, J. M., Neudecker, H., &amp; Nel, D. G. (2000). On the
 distribution of the maximum likelihood estimator of Cronbach’s alpha.
 <em>Psychometrika, 65</em>, 271–280.</p>
-<!-- precomputed by tools/precompute_vignettes.R from reliability.Rmd.orig, md5 c819fd0ad423e55226be5679cd43cad6. Edit the .Rmd.orig and re-knit; do not edit this file. -->
+<!-- precomputed by tools/precompute_vignettes.R from reliability.Rmd.orig, md5 18dfe109dc87eabf2bc21257fcf78e49. Edit the .Rmd.orig and re-knit; do not edit this file. -->
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

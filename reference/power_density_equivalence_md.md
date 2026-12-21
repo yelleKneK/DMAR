@@ -128,18 +128,20 @@ Ken Kelley <kkelley@nd.edu>
 
 ``` r
 # Density at a single value of true_sd:
-power_density_equivalence_md(sd_values = 0.10, alpha_level = .05,
-                             lower_bound = -.2, upper_bound = .2,
-                             true_effect = .05, true_sd = .20,
-                             n_per_treatment = 24, df_error = 22)
+power_density_equivalence_md(
+  sd_values = 0.10, alpha_level = 0.05,
+  lower_bound = -0.2, upper_bound = 0.2,
+  true_effect = 0.05, true_sd = 0.20,
+  n_per_treatment = 24, df_error = 22
+)
 #>   sd_values power_density
 #> 1       0.1    0.02297896
 
 # Vectorized over a grid:
 grid <- power_density_equivalence_md(
   sd_values = seq(0.01, 0.40, length.out = 50),
-  alpha_level = .05, lower_bound = -.2, upper_bound = .2,
-  true_effect = .05, true_sd = .20, n_per_treatment = 24, df_error = 22
+  alpha_level = 0.05, lower_bound = -0.2, upper_bound = 0.2,
+  true_effect = 0.05, true_sd = 0.20, n_per_treatment = 24, df_error = 22
 )
 head(grid)
 #>    sd_values power_density
@@ -153,10 +155,12 @@ head(grid)
 # On the log scale the bounds and the true effect are logarithms of the
 # ratios: the ratios .8, 1.25, and 1.05 of power_equivalence_md(logscale =
 # TRUE) are given here as their logarithms.
-power_density_equivalence_md(sd_values = 0.10, alpha_level = .05,
-                             lower_bound = log(.8), upper_bound = log(1.25),
-                             true_effect = log(1.05), true_sd = .20,
-                             n_per_treatment = 18, df_error = 16)
+power_density_equivalence_md(
+  sd_values = 0.10, alpha_level = 0.05,
+  lower_bound = log(0.8), upper_bound = log(1.25),
+  true_effect = log(1.05), true_sd = 0.20,
+  n_per_treatment = 18, df_error = 16
+)
 #>   sd_values power_density
 #> 1       0.1     0.1317922
 ```

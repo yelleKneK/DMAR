@@ -129,6 +129,11 @@ and its power, and `glance()` keeps the `approximate_` names on the
 columns it carries through. Nothing changes when the correlations are
 equal in absolute value, which is the exact case.
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
 
 This is the two-group special case, kept under its own name for the
@@ -432,8 +437,10 @@ Ken Kelley <kkelley@nd.edu>
 # interaction to detect; nothing had to be assumed about that in advance.
 # They also differ in absolute value, so the groups' residual variances
 # differ, the powers are approximations, and the rows are named to say so.
-ss_power_composite_ancova_2group(true_smd = 0.20, true_cor = c(0.10, 0.40),
-                                 specified_n_per_group = 100)
+ss_power_composite_ancova_2group(
+  true_smd = 0.20, true_cor = c(0.10, 0.40),
+  specified_n_per_group = 100
+)
 #> Warning: The group correlations differ in absolute value, so the groups' residual variances differ and the shared-error composite power is an approximation whose error grows with the gap between the correlations. The powers are reported as approximate_* rows, and a planned sample size as approximate_n_per_group, because neither is exact; confirm a final design by simulation.
 #>  term                                 value
 #>  specified_n_per_group                100  
@@ -461,8 +468,10 @@ ss_power_composite_ancova_2group(true_smd = 0.20, true_cor = c(0.10, 0.40),
 # Equal correlations mean equal slopes, so the interaction is zero and its
 # test rejects only at the Type I error rate. Asking for a composite that
 # includes it therefore asks for something that cannot happen often.
-ss_power_composite_ancova_2group(true_smd = 0.20, true_cor = 0.10,
-                                 specified_n_per_group = 100)
+ss_power_composite_ancova_2group(
+  true_smd = 0.20, true_cor = 0.10,
+  specified_n_per_group = 100
+)
 #>  term                                 value
 #>  specified_n_per_group                100  
 #>  total_N                              200  
@@ -483,9 +492,11 @@ ss_power_composite_ancova_2group(true_smd = 0.20, true_cor = 0.10,
 #>  tails                                2    
 
 # The composite of the two effects that are actually present.
-ss_power_composite_ancova_2group(true_smd = 0.20, true_cor = 0.10,
-                                 specified_n_per_group = 100,
-                                 composite_terms = c("group", "covariate"))
+ss_power_composite_ancova_2group(
+  true_smd = 0.20, true_cor = 0.10,
+  specified_n_per_group = 100,
+  composite_terms = c("group", "covariate")
+)
 #>  term                        value
 #>  specified_n_per_group       100  
 #>  total_N                     200  
@@ -505,9 +516,11 @@ ss_power_composite_ancova_2group(true_smd = 0.20, true_cor = 0.10,
 
 # Per-group sample size for composite power of 0.80 on the group effect and
 # the interaction together.
-ss_power_composite_ancova_2group(true_smd = 0.50, true_cor = c(0.10, 0.50),
-                          composite_terms = c("group", "group_by_covariate"),
-                          desired_power = 0.80)
+ss_power_composite_ancova_2group(
+  true_smd = 0.50, true_cor = c(0.10, 0.50),
+  composite_terms = c("group", "group_by_covariate"),
+  desired_power = 0.80
+)
 #> Warning: The group correlations differ in absolute value, so the groups' residual variances differ and the shared-error composite power is an approximation whose error grows with the gap between the correlations. The powers are reported as approximate_* rows, and a planned sample size as approximate_n_per_group, because neither is exact; confirm a final design by simulation.
 #>  term                                 value
 #>  approximate_n_per_group              95   
@@ -534,12 +547,15 @@ ss_power_composite_ancova_2group(true_smd = 0.50, true_cor = c(0.10, 0.50),
 # prefix; see the section on unequal residual variances for what that means.
 plan <- ss_power_composite_ancova_2group(
   true_smd = 0.50, true_cor = c(0.10, 0.50), specified_n_per_group = 95,
-  composite_terms = c("group", "group_by_covariate"))
+  composite_terms = c("group", "group_by_covariate")
+)
 #> Warning: The group correlations differ in absolute value, so the groups' residual variances differ and the shared-error composite power is an approximation whose error grows with the gap between the correlations. The powers are reported as approximate_* rows, and a planned sample size as approximate_n_per_group, because neither is exact; confirm a final design by simulation.
 plan$value[plan$term == "approximate_composite_power"]
 #> [1] 0.8006971
-prod(plan$value[plan$term %in% c("approximate_power_group",
-                                 "approximate_power_group_by_covariate")])
+prod(plan$value[plan$term %in% c(
+  "approximate_power_group",
+  "approximate_power_group_by_covariate"
+)])
 #> [1] 0.8004597
 
 # Correlations of equal magnitude and opposite sign leave the residual
@@ -547,24 +563,29 @@ prod(plan$value[plan$term %in% c("approximate_power_group",
 # even though the two slopes could hardly differ more.
 exact <- ss_power_composite_ancova_2group(
   true_smd = 0.50, true_cor = c(0.40, -0.40), specified_n_per_group = 95,
-  composite_terms = c("group", "group_by_covariate"))
+  composite_terms = c("group", "group_by_covariate")
+)
 exact$value[exact$term == "composite_power"]
 #> [1] 0.9624723
 
 # Draw the population effects a result was planned on. The figure needs only
 # the effect sizes, and nothing is simulated to draw it.
-plot(ss_power_composite_ancova_2group(true_smd = 0.20,
-                                      true_cor = c(0.10, 0.40),
-                                      specified_n_per_group = 100))
+plot(ss_power_composite_ancova_2group(
+  true_smd = 0.20,
+  true_cor = c(0.10, 0.40),
+  specified_n_per_group = 100
+))
 #> Warning: The group correlations differ in absolute value, so the groups' residual variances differ and the shared-error composite power is an approximation whose error grows with the gap between the correlations. The powers are reported as approximate_* rows, and a planned sample size as approximate_n_per_group, because neither is exact; confirm a final design by simulation.
 
 
 # Planning without the composite: one term returns that test's ordinary
 # power, and reproduces ss_power_c_ancova once the interaction is dropped.
-ss_power_composite_ancova_2group(true_smd = 0.50, true_cor = 0.30,
-                                 specified_n_per_group = 30,
-                                 composite_terms = "group",
-                                 include_interaction = FALSE)
+ss_power_composite_ancova_2group(
+  true_smd = 0.50, true_cor = 0.30,
+  specified_n_per_group = 30,
+  composite_terms = "group",
+  include_interaction = FALSE
+)
 #>  term                    value
 #>  specified_n_per_group   30   
 #>  total_N                 60   
@@ -579,8 +600,10 @@ ss_power_composite_ancova_2group(true_smd = 0.50, true_cor = 0.30,
 #>  true_sd_X               1    
 #>  alpha_level             0.050
 #>  tails                   2    
-ss_power_c_ancova(true_contrast = 0.50, c_weights = c(1, -1), true_sd = 1,
-                  true_cor = 0.30, specified_n_per_group = 30)
+ss_power_c_ancova(
+  true_contrast = 0.50, c_weights = c(1, -1), true_sd = 1,
+  true_cor = 0.30, specified_n_per_group = 30
+)
 #>  term                  value
 #>  specified_n_per_group 30   
 #>  actual_power          0.514
@@ -601,7 +624,8 @@ ss_power_smd(true_smd = 0.50, n_1 = 30)
 generics::tidy(ss_power_composite_ancova_2group(
   true_smd = 0.50, true_cor = c(0.10, 0.50),
   composite_terms = c("group", "group_by_covariate"),
-  desired_power = 0.80))
+  desired_power = 0.80
+))
 #> Warning: The group correlations differ in absolute value, so the groups' residual variances differ and the shared-error composite power is an approximation whose error grows with the gap between the correlations. The powers are reported as approximate_* rows, and a planned sample size as approximate_n_per_group, because neither is exact; confirm a final design by simulation.
 #>          term estimate     power
 #> 1 sample_size       95 0.8006971

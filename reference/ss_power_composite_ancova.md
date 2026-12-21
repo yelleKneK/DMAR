@@ -19,7 +19,7 @@ ss_power_composite_ancova(
   true_means = NULL,
   true_sd = NULL,
   true_covariate_R2 = 0,
-  n_covariates = 0,
+  n_covariates = 0L,
   true_cor = NULL,
   true_sd_X = 1,
   desired_power = 0.85,
@@ -118,6 +118,11 @@ columns and the `dmar_ss_power` class for
 [`ss_power_composite_factorial_ancova`](https://yelleknek.github.io/DMAR/reference/ss_power_composite_factorial_ancova.md)
 for the row-by-row description. With `slopes = "heterogeneous"` the
 result carries the cell correlations as the attribute `true_cor`.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -232,10 +237,13 @@ Ken Kelley <kkelley@nd.edu>
 # differs across the groups, so the design is planned against all three.
 ss_power_composite_ancova(
   factor_levels = 4, slopes = "heterogeneous",
-  effects = list(list(type = "mean",      factors = 1, true_f = 0.30),
-                 list(type = "covariate",              true_f = 0.40),
-                 list(type = "slope",      factors = 1, true_f = 0.20)),
-  desired_power = 0.80)
+  effects = list(
+    list(type = "mean", factors = 1, true_f = 0.30),
+    list(type = "covariate", true_f = 0.40),
+    list(type = "slope", factors = 1, true_f = 0.20)
+  ),
+  desired_power = 0.80
+)
 #>  term                        value 
 #>  necessary_n_per_cell        71    
 #>  total_N                     284   
@@ -261,10 +269,13 @@ ss_power_composite_ancova(
 # hold; the covariate explains 25 percent of the within-cell variance.
 ss_power_composite_ancova(
   factor_levels = c(2, 3),
-  effects = list(list(factors = 1, true_f = 0.25),
-                 list(factors = 2, true_f = 0.20)),
+  effects = list(
+    list(factors = 1, true_f = 0.25),
+    list(factors = 2, true_f = 0.20)
+  ),
   true_covariate_R2 = 0.25, n_covariates = 1,
-  desired_power = 0.80)
+  desired_power = 0.80
+)
 #>  term                 value 
 #>  necessary_n_per_cell 32    
 #>  total_N              192   
@@ -286,13 +297,18 @@ ss_power_composite_ancova(
 
 # The population effects can instead be a full pattern of cell means with a
 # common within-cell SD; plot() then draws the mean pattern itself.
-cell_means <- matrix(c(10, 12, 11,
-                       13, 12, 16), nrow = 2, byrow = TRUE)
+cell_means <- matrix(c(
+  10, 12, 11,
+  13, 12, 16
+), nrow = 2, byrow = TRUE)
 fit <- ss_power_composite_ancova(
   factor_levels = c(2, 3), true_means = cell_means, true_sd = 4,
-  effects = list(list(factors = 1, label = "A"),
-                 list(factors = 2, label = "B")),
-  specified_n_per_cell = 30)
+  effects = list(
+    list(factors = 1, label = "A"),
+    list(factors = 2, label = "B")
+  ),
+  specified_n_per_cell = 30
+)
 fit
 #>  term                 value 
 #>  specified_n_per_cell 30    
@@ -317,9 +333,12 @@ plot(fit)
 # A one-row broom summary of a plan.
 generics::tidy(ss_power_composite_ancova(
   factor_levels = c(2, 3),
-  effects = list(list(factors = 1, true_f = 0.25),
-                 list(factors = 2, true_f = 0.20)),
-  desired_power = 0.80))
+  effects = list(
+    list(factors = 1, true_f = 0.25),
+    list(factors = 2, true_f = 0.20)
+  ),
+  desired_power = 0.80
+))
 #>          term estimate     power
 #> 1 sample_size       43 0.8064647
 
@@ -329,10 +348,13 @@ generics::tidy(ss_power_composite_ancova(
 ss_power_composite_ancova(
   factor_levels = 2, slopes = "heterogeneous",
   true_means = c(0, 0.5), true_cor = c(0.1, 0.5), true_sd = 1,
-  effects = list(list(type = "mean", factors = 1),
-                 list(type = "covariate"),
-                 list(type = "slope", factors = 1)),
-  specified_n_per_cell = 95)
+  effects = list(
+    list(type = "mean", factors = 1),
+    list(type = "covariate"),
+    list(type = "slope", factors = 1)
+  ),
+  specified_n_per_cell = 95
+)
 #> Warning: The cell correlations differ in absolute value, so the cells' residual variances differ and the shared-error composite power is an approximation whose error grows with the spread of the correlations. The powers are reported as approximate_* rows, and a planned sample size as approximate_n_per_cell, because neither is exact; confirm a final design by simulation.
 #>  term                        value 
 #>  specified_n_per_cell        95    
@@ -353,8 +375,10 @@ ss_power_composite_ancova(
 #>  noncentral_f_parm_cov_x_1   8.736 
 #>  cells                       2     
 #>  alpha_level                 0.050 
-ss_power_composite_ancova_2group(true_smd = 0.5, true_cor = c(0.1, 0.5),
-                                 specified_n_per_group = 95)
+ss_power_composite_ancova_2group(
+  true_smd = 0.5, true_cor = c(0.1, 0.5),
+  specified_n_per_group = 95
+)
 #> Warning: The group correlations differ in absolute value, so the groups' residual variances differ and the shared-error composite power is an approximation whose error grows with the gap between the correlations. The powers are reported as approximate_* rows, and a planned sample size as approximate_n_per_group, because neither is exact; confirm a final design by simulation.
 #>  term                                 value
 #>  specified_n_per_group                95   

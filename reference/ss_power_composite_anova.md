@@ -89,6 +89,11 @@ result carries the `dmar_ss_power` class for
 [`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws the
 figure.
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
 
 The population effects can be stated two ways: as effect sizes, a
@@ -174,9 +179,12 @@ Ken Kelley <kkelley@nd.edu>
 # design is planned against their composite.
 ss_power_composite_anova(
   factor_levels = c(2, 3),
-  effects = list(list(factors = 1, true_f = 0.25),
-                 list(factors = 2, true_f = 0.20)),
-  desired_power = 0.80)
+  effects = list(
+    list(factors = 1, true_f = 0.25),
+    list(factors = 2, true_f = 0.20)
+  ),
+  desired_power = 0.80
+)
 #>  term                 value 
 #>  necessary_n_per_cell 43    
 #>  total_N              258   
@@ -198,9 +206,12 @@ ss_power_composite_anova(
 # interaction of a 2 by 2 design, sizes given as partial eta squared.
 ss_power_composite_anova(
   factor_levels = c(2, 2),
-  effects = list(list(factors = 1,       true_eta_squared_partial = 0.06),
-                 list(factors = c(1, 2), true_eta_squared_partial = 0.04)),
-  specified_n_per_cell = 40)
+  effects = list(
+    list(factors = 1, true_eta_squared_partial = 0.06),
+    list(factors = c(1, 2), true_eta_squared_partial = 0.04)
+  ),
+  specified_n_per_cell = 40
+)
 #>  term                  value 
 #>  specified_n_per_cell  40    
 #>  total_N               160   
@@ -219,13 +230,18 @@ ss_power_composite_anova(
 
 # The effects can instead be a full pattern of population cell means with a
 # common within-cell SD; plot() then draws the mean pattern itself.
-cell_means <- matrix(c(10, 12, 11,
-                       13, 12, 16), nrow = 2, byrow = TRUE)
+cell_means <- matrix(c(
+  10, 12, 11,
+  13, 12, 16
+), nrow = 2, byrow = TRUE)
 fit <- ss_power_composite_anova(
   factor_levels = c(2, 3), true_means = cell_means, true_sd = 4,
-  effects = list(list(factors = 1, label = "A"),
-                 list(factors = 2, label = "B")),
-  specified_n_per_cell = 30)
+  effects = list(
+    list(factors = 1, label = "A"),
+    list(factors = 2, label = "B")
+  ),
+  specified_n_per_cell = 30
+)
 fit
 #>  term                 value 
 #>  specified_n_per_cell 30    

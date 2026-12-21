@@ -13,7 +13,15 @@ cutoff in the validity literature.
 ## Usage
 
 ``` r
-htmt(data, blocks, B = 0, conf_level = 0.95, seed = NULL)
+htmt(
+  data,
+  blocks,
+  B = 10000L,
+  conf_level = 0.95,
+  seed = NULL,
+  ci_method = c("none", "percentile"),
+  progress = NULL
+)
 ```
 
 ## Arguments
@@ -32,36 +40,55 @@ htmt(data, blocks, B = 0, conf_level = 0.95, seed = NULL)
 
 - B:
 
-  Number of bootstrap resamples for the upper confidence bound, a single
-  whole number; `0` (default) skips the bootstrap and reports the point
-  estimates only. When positive it must be at least 200 at the default
-  `conf_level` (100 at 0.90, 1000 at 0.99): the bound is one quantile of
-  the resamples, reported only when at least 10 of them lie beyond it
-  and never from fewer than 100. A smaller positive `B` is refused
-  before anything is computed (class `dmar_count_invalid`). See
-  *Bootstrap replications* under *Details* and
-  [`dmar_bootstrap`](https://yelleknek.github.io/DMAR/reference/dmar_bootstrap.md).
+  Number of bootstrap resamples when `ci_method = "percentile"`.
+  Defaults to 10000. At a nominal 95 percent level at least 200
+  resamples are required. See
+  [`dmar_bootstrap`](https://yelleknek.github.io/DMAR/reference/dmar_bootstrap.md)
+  for the resampling rule.
 
 - conf_level:
 
-  Confidence level for the one-sided upper bound. Defaults to 0.95.
+  Nominal confidence level for the one-sided upper bound. Defaults to
+  0.95. A numeric level must be greater than 0 and less than 1.
 
 - seed:
 
   Optional integer seed for the bootstrap, used locally (the caller's
   random number generator state is restored on exit).
 
+- ci_method:
+
+  Interval method. The default, `"none"`, reports the HTMT estimates
+  alone. Select `"percentile"` for a one-sided upper percentile bound
+  from resampled participants.
+
+- progress:
+
+  Optional function called as `progress(done, total)` after each
+  attempted bootstrap replication, including a failed one. Both counts
+  are integers and `total` is `B`. Returning exactly `FALSE` stops with
+  a `dmar_bootstrap_cancelled` error carrying `done` and `total`. Any
+  other return value continues the bootstrap. An error in the callback
+  stops the call with a `dmar_progress_error` carrying both counts and
+  the original condition as `parent`. The callback runs with the random
+  seed preserved. With the default `NULL`, or when no bootstrap runs,
+  nothing is called.
+
 ## Value
 
-A `data.frame` (class `dmar_tbl`) with one row per construct pair and
-the same four columns whatever `B`: `construct_1`, `construct_2`,
-`htmt`, and `ci_upper`, the one-sided `conf_level` bootstrap percentile
-bound, which is `NA` when `B = 0` (no bootstrap was run). Both are `NA`
-for a pair whose ratio is undefined on the data (see Details). With
-`B > 0` the table also carries the attributes `conf_level`, `B`
-(requested), `B_used` (the number of resamples the bound was computed
-from), `n_dropped`, `B_required`, and `bootstrap_status` (see *Bootstrap
-replications* under Details).
+A `data.frame` (class
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with one row per construct pair. The pair is named by `construct_1` and
+`construct_2`. Its ratio is `htmt` and its upper bound is `ci_upper`,
+the one-sided `conf_level` bootstrap percentile bound, which is `NA`
+with `ci_method = "none"` (no bootstrap was run). Both are `NA` for a
+pair whose ratio is undefined on the data (see Details). The columns
+`ci_method`, `conf_level`, and `result_id` record the interval method,
+its requested level (`NA` for point estimates), and the originating
+result. With `ci_method = "percentile"` the table also carries the
+attributes `conf_level`, `B` (requested), `B_used` (the number of
+resamples the bound was computed from), `n_dropped`, `B_required`, and
+`bootstrap_status` (see *Bootstrap replications* under Details).
 
 ## Details
 
@@ -116,18 +143,18 @@ of two blocks to different respondents. That pair's `htmt` (and
 `ci_upper`) is `NA`, with a warning that names it, and the other pairs
 are reported; the call stops only when no pair is defined.
 
-The bootstrap, when requested (`B > 0`), resamples the rows of `data`
-with replacement `B` times and recomputes every pairwise HTMT on each
-resample; the reported `ci_upper` is the `conf_level` empirical quantile
-of each pair's bootstrap distribution, a one-sided upper percentile
-bound (Efron & Tibshirani, 1993). That bound is the only interval
-offered, matching how the validity literature uses HTMT (the question is
-whether the ratio credibly exceeds the cutoff); no two-sided or
-bias-corrected and accelerated (BCa) variant is provided. The ratio of
-each resample is the one reported, with every correlation an absolute
-value, so a resample that draws a negative correlation within a block
-enters with its size. Bootstrap results vary from run to run; supply
-`seed` for reproducibility.
+The bootstrap, when requested (`ci_method = "percentile"`), resamples
+the rows of `data` with replacement `B` times and recomputes every
+pairwise HTMT on each resample; the reported `ci_upper` is the
+`conf_level` empirical quantile of each pair's bootstrap distribution, a
+one-sided upper percentile bound (Efron & Tibshirani, 1993). That bound
+is the only interval offered, matching how the validity literature uses
+HTMT (the question is whether the ratio credibly exceeds the cutoff); no
+two-sided or bias-corrected and accelerated (BCa) variant is provided.
+The ratio of each resample is the one reported, with every correlation
+an absolute value, so a resample that draws a negative correlation
+within a block enters with its size. Bootstrap results vary from run to
+run; supply `seed` for reproducibility.
 
 **Bootstrap replications.** The bound of each pair is the `conf_level`
 quantile of its `B` resampled ratios, so it is run only when `B` puts at
@@ -154,6 +181,27 @@ warning of class `dmar_bootstrap_exploratory` and the result is not one
 to report. See
 [`dmar_bootstrap`](https://yelleknek.github.io/DMAR/reference/dmar_bootstrap.md)
 for the rule and its reasons.
+
+## Coverage When Bootstrap Resamples Fail
+
+Percentile limits use the empirical distribution of the retained
+estimates. A bootstrap standard error uses their spread, and a BCa
+interval adjusts the percentile positions. Each calculation uses only
+the methods offered for the statistic. When all resamples yield an
+estimate, all contribute. When a failed fit or undefined estimate is
+dropped, the calculation describes the resampling distribution
+conditional on obtaining a usable estimate. If failures occur
+preferentially for small or large estimates, increasing the number
+requested can reduce Monte Carlo error while leaving that selection in
+place. The nominal confidence level alone gives no coverage guarantee
+for the unconditional target in this case.
+
+For a method that drops failed resamples, more than half of the
+requested replications lost for an estimate withholds its interval. At
+exactly half, this rule permits an interval. Other requirements of the
+selected method can still withhold or change it, as described on its
+help page. Inspect the returned counts and warnings along with the
+limits.
 
 ## References
 
@@ -185,23 +233,30 @@ Other multivariate and latent variable methods:
 [`common_method_marker()`](https://yelleknek.github.io/DMAR/reference/common_method_marker.md),
 [`common_method_single_factor()`](https://yelleknek.github.io/DMAR/reference/common_method_single_factor.md),
 [`compare_sem()`](https://yelleknek.github.io/DMAR/reference/compare_sem.md),
+[`cov_sem()`](https://yelleknek.github.io/DMAR/reference/cov_sem.md),
 [`dmacs()`](https://yelleknek.github.io/DMAR/reference/dmacs.md),
 [`ecvi()`](https://yelleknek.github.io/DMAR/reference/ecvi.md),
 [`equivalence_rmsea()`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md),
 [`fa_bifactor()`](https://yelleknek.github.io/DMAR/reference/fa_bifactor.md),
+[`fa_compare_loadings()`](https://yelleknek.github.io/DMAR/reference/fa_compare_loadings.md),
 [`fa_confirmatory()`](https://yelleknek.github.io/DMAR/reference/fa_confirmatory.md),
+[`fa_exploratory()`](https://yelleknek.github.io/DMAR/reference/fa_exploratory.md),
 [`fa_second_order()`](https://yelleknek.github.io/DMAR/reference/fa_second_order.md),
 [`factor_congruence()`](https://yelleknek.github.io/DMAR/reference/factor_congruence.md),
+[`factor_count()`](https://yelleknek.github.io/DMAR/reference/factor_count.md),
 [`factor_scores()`](https://yelleknek.github.io/DMAR/reference/factor_scores.md),
 [`irt_grm()`](https://yelleknek.github.io/DMAR/reference/irt_grm.md),
 [`irt_information()`](https://yelleknek.github.io/DMAR/reference/irt_information.md),
 [`measurement_alignment()`](https://yelleknek.github.io/DMAR/reference/measurement_alignment.md),
 [`measurement_invariance()`](https://yelleknek.github.io/DMAR/reference/measurement_invariance.md),
+[`parallel_analysis()`](https://yelleknek.github.io/DMAR/reference/parallel_analysis.md),
 [`procrustes_phi()`](https://yelleknek.github.io/DMAR/reference/procrustes_phi.md),
 [`sem_exact_fit_bootstrap()`](https://yelleknek.github.io/DMAR/reference/sem_exact_fit_bootstrap.md),
+[`sem_fiml_information()`](https://yelleknek.github.io/DMAR/reference/sem_fiml_information.md),
 [`sem_fit_measures()`](https://yelleknek.github.io/DMAR/reference/sem_fit_measures.md),
 [`sem_information_criteria()`](https://yelleknek.github.io/DMAR/reference/sem_information_criteria.md),
 [`sem_residual_fit()`](https://yelleknek.github.io/DMAR/reference/sem_residual_fit.md),
+[`sem_sam()`](https://yelleknek.github.io/DMAR/reference/sem_sam.md),
 [`simple_structure()`](https://yelleknek.github.io/DMAR/reference/simple_structure.md)
 
 ## Author
@@ -214,22 +269,26 @@ Ken Kelley <kkelley@nd.edu>
 # Two clean constructs and their six items.
 set.seed(113)
 n <- 300
-f1 <- rnorm(n); f2 <- 0.3 * f1 + sqrt(1 - 0.09) * rnorm(n)
+f1 <- rnorm(n)
+f2 <- 0.3*f1 + sqrt(1 - 0.09)*rnorm(n)
 d <- data.frame(
-  a1 = .8 * f1 + rnorm(n, 0, .6), a2 = .7 * f1 + rnorm(n, 0, .7),
-  a3 = .6 * f1 + rnorm(n, 0, .8),
-  b1 = .8 * f2 + rnorm(n, 0, .6), b2 = .7 * f2 + rnorm(n, 0, .7),
-  b3 = .6 * f2 + rnorm(n, 0, .8))
-h <- htmt(d, blocks = list(A = c("a1", "a2", "a3"),
-                           B = c("b1", "b2", "b3")))
+  a1 = 0.8*f1 + rnorm(n, 0, 0.6), a2 = 0.7*f1 + rnorm(n, 0, 0.7),
+  a3 = 0.6*f1 + rnorm(n, 0, 0.8),
+  b1 = 0.8*f2 + rnorm(n, 0, 0.6), b2 = 0.7*f2 + rnorm(n, 0, 0.7),
+  b3 = 0.6*f2 + rnorm(n, 0, 0.8)
+)
+h <- htmt(d, blocks = list(
+  A = c("a1", "a2", "a3"),
+  B = c("b1", "b2", "b3")
+))
 h
-#>  construct_1 construct_2 htmt  ci_upper
-#>  A           B           0.269 <NA>    
+#>  construct_1 construct_2 htmt  ci_upper ci_method conf_level
+#>  A           B           0.269 <NA>     none      <NA>      
 
 # The broom verbs: one row per construct pair.
 generics::tidy(h)
-#>   term  estimate ci_upper
-#> 1  A:B 0.2691979       NA
+#>   term  estimate ci_upper conf_level ci_method
+#> 1  A:B 0.2691979       NA         NA      none
 generics::glance(h)
 #>   n_terms conf_level B_used
 #> 1       1         NA     NA
@@ -240,11 +299,15 @@ generics::glance(h)
 # fills the ci_upper column, NA above. B = 500 keeps the example
 # quick; a claim about discriminant validity deserves the bound at
 # B = 10000 rather than the point estimate alone.
-htmt(d, blocks = list(A = c("a1", "a2", "a3"),
-                      B = c("b1", "b2", "b3")),
-     B = 500, seed = 113)
-#>  construct_1 construct_2 htmt  ci_upper
-#>  A           B           0.269 0.378   
+htmt(d,
+  blocks = list(
+    A = c("a1", "a2", "a3"),
+    B = c("b1", "b2", "b3")
+  ),
+  ci_method = "percentile", B = 500, seed = 113
+)
+#>  construct_1 construct_2 htmt  ci_upper ci_method  conf_level
+#>  A           B           0.269 0.378    percentile 0.950     
 #> 
 #> Confidence level: 95%
 #> 

@@ -33,7 +33,8 @@ mlmr(
   effect_sizes = TRUE,
   enforce_es_bounds = FALSE,
   ...,
-  wald_df = Inf
+  wald_df = Inf,
+  point_estimates_only = FALSE
 )
 ```
 
@@ -80,8 +81,9 @@ mlmr(
 
 - conf_level:
 
-  Desired level of confidence (the complement of the Type I error rate).
-  Defaults to `0.95`.
+  Nominal confidence level (the complement of the Type I error rate).
+  Defaults to `0.95`. A numeric level must be greater than 0 and less
+  than 1.
 
 - B:
 
@@ -92,6 +94,8 @@ mlmr(
   refused before anything is computed (class `dmar_count_invalid`). See
   *Bootstrap replications* under *Details* and
   [`dmar_bootstrap`](https://yelleknek.github.io/DMAR/reference/dmar_bootstrap.md).
+  A count supplied for another interval method or a point-only fit gives
+  a `dmar_argument_invalid` error.
 
 - boot_type:
 
@@ -113,7 +117,7 @@ mlmr(
   Character; the lavaan estimator. One of `"ML"` (default), `"MLR"`,
   `"MLM"`, or `"GLS"`. `ML` is standard maximum likelihood under
   conditional normality of *Y*. `MLR` is robust maximum likelihood with
-  Yuan-Bentler scaled standard errors and a Yuan-Bentler scaled test
+  Yuan–Bentler scaled standard errors and a Yuan–Bentler scaled test
   statistic, recommended when the conditional distribution of *Y*
   departs from normality and FIML is in use (Yuan & Bentler, 2000).
   `MLM` is Satorra- Bentler scaled \\\chi^2\\ statistics under complete
@@ -127,10 +131,12 @@ mlmr(
   Character or `NULL`; the standard error type passed to lavaan. When
   `NULL` (default), the standard error type is chosen automatically from
   `estimator`: `"ML"` and `"GLS"` use `"standard"`, `"MLR"` uses
-  `"robust.huber.white"` (Huber-White heteroskedasticity consistent),
-  and `"MLM"` uses `"robust.sem"` (Satorra-Bentler). Override only when
+  `"robust.huber.white"` (Huber–White heteroskedasticity consistent),
+  and `"MLM"` uses `"robust.sem"` (Satorra–Bentler). Override only when
   the default does not match the desired analysis. Other values include
-  `"robust"`, `"first.order"`, and `"none"`.
+  `"robust"` and `"first.order"`. `"none"` is refused (class
+  `dmar_argument_invalid`): the estimates without standard errors are
+  what `point_estimates_only = TRUE` gives.
 
 - fixed_x:
 
@@ -195,15 +201,25 @@ mlmr(
   or the keyword requires `ci_method = "wald"`. The keyword is an error
   where, with values missing, lavaan fit the complete cases in place of
   the FIML fit that `missing = "fiml"` asks for, as it does for
-  `se = "robust.sem"` or a test statistic of the Satorra-Bentler kind
+  `se = "robust.sem"` or a test statistic of the Satorra–Bentler kind
   passed through `...`; with no value missing that fit is the FIML fit,
   and the keyword gives \\N - k\\. It follows `...`, so it must be named
   in full. See *Details*.
 
+- point_estimates_only:
+
+  `FALSE` (default) for the full analysis; `TRUE` for the same estimates
+  without their standard errors, tests, and intervals, which are then
+  not computed (see *Point estimates only* under *Details*). It follows
+  `...`, so it must be named in full.
+
 ## Value
 
-An object of class `"mlmr"`, a list with components modeled on the
-structure of an `lm` fit:
+A regression fit of class `"dmar_mlmr"` that inherits from `"mlmr"`. The
+[`summary()`](https://rdrr.io/r/base/summary.html) method returns a
+`"dmar_summary_mlmr"` object that inherits from `"summary.mlmr"`. Models
+saved with the earlier class continue to dispatch to the same methods.
+The fit is a list with components modeled on an `lm` fit:
 
 - `call`:
 
@@ -230,7 +246,8 @@ structure of an `lm` fit:
 - `vcov`:
 
   The variance-covariance matrix of the regression coefficients,
-  returned by [`vcov()`](https://rdrr.io/r/stats/vcov.html).
+  returned by [`vcov()`](https://rdrr.io/r/stats/vcov.html) (`NA` with
+  `point_estimates_only = TRUE`).
 
 - `ci`:
 
@@ -239,7 +256,12 @@ structure of an `lm` fit:
 
 - `ci_method`:
 
-  Which method was used to compute `ci`.
+  Which method was used to compute `ci`: `"none"` with
+  `point_estimates_only = TRUE`.
+
+- `point_estimates_only`:
+
+  `TRUE` or `FALSE`, as called.
 
 - `B`, `B_used`, `n_dropped`, `B_required`, `bootstrap_status`:
 
@@ -257,10 +279,9 @@ structure of an `lm` fit:
 - `coef_table`:
 
   A `data.frame` with columns `term`, `estimate`, `se`,
-  `test_statistic`, `p_value`, `ci_lower`, `ci_upper`, carrying the
-  confidence level in its `conf_level` attribute, so that
-  [`results_sentence`](https://yelleknek.github.io/DMAR/reference/dmar_output_helpers.md)
-  on a row reports it.
+  `test_statistic`, `p_value`, `std_estimate`, `ci_lower`, and
+  `ci_upper`. Each row records its fitted `conf_level`, `ci_method`, and
+  `result_id`.
 
 - `sigma2`:
 
@@ -504,6 +525,40 @@ not one to report. See
 [`dmar_bootstrap`](https://yelleknek.github.io/DMAR/reference/dmar_bootstrap.md)
 for the rule and its reasons.
 
+**When the standard errors cannot be computed.** lavaan forms the
+standard errors from the information matrix of the estimates, and when
+that matrix cannot be inverted it returns none. The tests, the intervals
+of every `ci_method`, and [`vcov()`](https://rdrr.io/r/stats/vcov.html)
+rest on them, so the call is then refused with an error of class
+`dmar_computation_failed`, which carries lavaan's message as
+`lavaan_message`. The usual cause is a predictor that lies far from zero
+relative to its standard deviation (of the order of 10,000 standard
+deviations), where the intercept and that predictor's coefficient are
+nearly collinear in the information matrix. The message names such a
+predictor, at 1,000 or more standard deviations from zero under the
+model implied moments, only when the same model fit with it centered has
+standard errors; centering it changes no slope, only what the intercept
+refers to. Otherwise it names standard deviations that lavaan would call
+badly scaled, or says to check the predictors for a linear dependence.
+
+**Point estimates only.** With `point_estimates_only = TRUE` the model
+is fitted with lavaan's `se = "none"`, so no information matrix is
+inverted. The result has the estimates, the standardized estimates, the
+effect sizes and the omnibus likelihood ratio test, \\R^2\\, and the log
+likelihood of the full analysis, but no standard error, test of a
+coefficient, or interval: the `se`, `test_statistic`, `p_value`,
+`ci_lower`, and `ci_upper` columns of `coef_table`, the `ci` matrix, and
+[`vcov()`](https://rdrr.io/r/stats/vcov.html) are `NA`; `ci_method` is
+`"none"`; and [`print()`](https://rdrr.io/r/base/print.html) and
+[`summary()`](https://rdrr.io/r/base/summary.html) say that they were
+not computed. A supplied `B` is refused because no bootstrap runs.
+`ci_method`, `conf_level`, `boot_type`, `boot_seed`, `se`, and `wald_df`
+then set nothing, and a call that supplies any of them gets one warning
+of class `dmar_argument_ignored` that names them.
+[`anova()`](https://rdrr.io/r/stats/anova.html) compares such fits as it
+compares others, since the likelihood ratio test does not use the
+standard errors.
+
 **Model representation.** Internally the model is fit through lavaan as
 a structural equation model in which *Y* is regressed on the predictors
 and (when `fixed_x = FALSE`) the predictor distribution is also
@@ -519,6 +574,27 @@ scope of this function. Factor predictors and interactions are expanded
 through [`model.matrix`](https://rdrr.io/r/stats/model.matrix.html) and
 entered as numeric covariates, so the same caveats about dummy variable
 encoding that apply to `lm` apply here as well.
+
+## Coverage When Bootstrap Resamples Fail
+
+Percentile limits use the empirical distribution of the retained
+estimates. A bootstrap standard error uses their spread, and a BCa
+interval adjusts the percentile positions. Each calculation uses only
+the methods offered for the statistic. When all resamples yield an
+estimate, all contribute. When a failed fit or undefined estimate is
+dropped, the calculation describes the resampling distribution
+conditional on obtaining a usable estimate. If failures occur
+preferentially for small or large estimates, increasing the number
+requested can reduce Monte Carlo error while leaving that selection in
+place. The nominal confidence level alone gives no coverage guarantee
+for the unconditional target in this case.
+
+For a method that drops failed resamples, more than half of the
+requested replications lost for an estimate withholds its interval. At
+exactly half, this rule permits an interval. Other requirements of the
+selected method can still withhold or change it, as described on its
+help page. Inspect the returned counts and warnings along with the
+limits.
 
 ## References
 
@@ -583,6 +659,15 @@ mean and covariance structure analysis with nonnormal missing data.
 [`ci_rc`](https://yelleknek.github.io/DMAR/reference/ci_rc.md),
 [`ci_src`](https://yelleknek.github.io/DMAR/reference/ci_src.md).
 
+Other missing data:
+[`cov_fiml()`](https://yelleknek.github.io/DMAR/reference/cov_fiml.md),
+[`df_barnard_rubin()`](https://yelleknek.github.io/DMAR/reference/df_barnard_rubin.md),
+[`df_missing()`](https://yelleknek.github.io/DMAR/reference/df_missing.md),
+[`fraction_missing_information()`](https://yelleknek.github.io/DMAR/reference/fraction_missing_information.md),
+[`missing_coverage()`](https://yelleknek.github.io/DMAR/reference/missing_coverage.md),
+[`missing_patterns()`](https://yelleknek.github.io/DMAR/reference/missing_patterns.md),
+[`mlmr_mv()`](https://yelleknek.github.io/DMAR/reference/mlmr_mv.md)
+
 ## Author
 
 Ken Kelley <kkelley@nd.edu>
@@ -593,12 +678,16 @@ Ken Kelley <kkelley@nd.edu>
 # Complete data: the maximum likelihood estimates agree with lm() to
 # working precision. The fit asks for the Wald interval; the choice
 # among the intervals is taken up below.
-fit_mlmr <- mlmr(t6_paragraph_comprehension ~ t5_general_information +
-                   t9_word_meaning,
-                 data = holzinger_swineford, ci_method = "wald")
-fit_lm   <- lm(t6_paragraph_comprehension ~ t5_general_information +
-                 t9_word_meaning,
-               data = holzinger_swineford)
+fit_mlmr <- mlmr(
+  t6_paragraph_comprehension ~ t5_general_information +
+    t9_word_meaning,
+  data = holzinger_swineford, ci_method = "wald"
+)
+fit_lm <- lm(
+  t6_paragraph_comprehension ~ t5_general_information +
+    t9_word_meaning,
+  data = holzinger_swineford
+)
 cbind(mlmr = coef(fit_mlmr), lm = coef(fit_lm))
 #>                              mlmr         lm
 #> (Intercept)            2.38038350 2.38038350
@@ -673,10 +762,13 @@ summary(fit_mlmr)
 # effect_sizes = FALSE skips the effect size refits, which
 # summary() above already showed.
 old <- options(dmar.bootstrap_exploratory = TRUE)
-fit_boot <- mlmr(t6_paragraph_comprehension ~ t5_general_information +
-                   t9_word_meaning, data = holzinger_swineford,
-                 ci_method = "boot", B = 10, boot_seed = 113,
-                 effect_sizes = FALSE)
+fit_boot <- mlmr(
+  t6_paragraph_comprehension ~ t5_general_information +
+    t9_word_meaning,
+  data = holzinger_swineford,
+  ci_method = "boot", B = 10, boot_seed = 113,
+  effect_sizes = FALSE
+)
 #> Warning: mlmr(): B = 10 is below the 400 replications a 95% interval is reported from (10 beyond each limit). The limits are shown because options(dmar.bootstrap_exploratory = TRUE) is set. With 10 replications each limit rests on about 0.3 of them and will move from seed to seed; use the result to explore or to demonstrate, and report an interval only from B of at least 400. B, B_used, and B_required are recorded in the result.
 options(old)
 confint(fit_boot)
@@ -695,13 +787,19 @@ confint(fit_boot)
 # deletion while the full information fit keeps all 301 rows. Notice
 # the two sample sizes, and that the two fits do not agree on the
 # intercept.
-fit_fiml <- mlmr(t6_paragraph_comprehension ~ t7_sentence +
-                   t26_flags, data = holzinger_swineford,
-                 ci_method = "wald", effect_sizes = FALSE)
-fit_lwd  <- mlmr(t6_paragraph_comprehension ~ t7_sentence +
-                   t26_flags, data = holzinger_swineford,
-                 missing = "listwise",
-                 ci_method = "wald", effect_sizes = FALSE)
+fit_fiml <- mlmr(
+  t6_paragraph_comprehension ~ t7_sentence +
+    t26_flags,
+  data = holzinger_swineford,
+  ci_method = "wald", effect_sizes = FALSE
+)
+fit_lwd <- mlmr(
+  t6_paragraph_comprehension ~ t7_sentence +
+    t26_flags,
+  data = holzinger_swineford,
+  missing = "listwise",
+  ci_method = "wald", effect_sizes = FALSE
+)
 rbind(FIML = coef(fit_fiml), listwise = coef(fit_lwd))
 #>          (Intercept) t7_sentence  t26_flags
 #> FIML      -0.4335481   0.4719182 0.04019371
@@ -720,18 +818,23 @@ c(N_fiml = nobs(fit_fiml), N_listwise = nobs(fit_lwd))
 # t26_flags its correlation with t13 is .34, so the auxiliary
 # restores only part of the information the missing scores would
 # have carried.
-fit_aux <- mlmr(t6_paragraph_comprehension ~ t7_sentence +
-                  t26_flags, data = holzinger_swineford,
-                ci_method = "wald",
-                auxiliary = "t13_straight_and_curved_capitals",
-                effect_sizes = FALSE)
+fit_aux <- mlmr(
+  t6_paragraph_comprehension ~ t7_sentence +
+    t26_flags,
+  data = holzinger_swineford,
+  ci_method = "wald",
+  auxiliary = "t13_straight_and_curved_capitals",
+  effect_sizes = FALSE
+)
 cbind(no_aux = coef(fit_fiml), aux = coef(fit_aux))
 #>                  no_aux         aux
-#> (Intercept) -0.43354809 -0.43606955
-#> t7_sentence  0.47191824  0.47561312
+#> (Intercept) -0.43354809 -0.43606937
+#> t7_sentence  0.47191824  0.47561311
 #> t26_flags    0.04019371  0.03811271
-cbind(se_no_aux = sqrt(diag(vcov(fit_fiml))),
-      se_aux = sqrt(diag(vcov(fit_aux))))
+cbind(
+  se_no_aux = sqrt(diag(vcov(fit_fiml))),
+  se_aux = sqrt(diag(vcov(fit_aux)))
+)
 #>              se_no_aux     se_aux
 #> (Intercept) 0.79537553 0.81583455
 #> t7_sentence 0.03046276 0.02967365
@@ -745,8 +848,9 @@ cbind(se_no_aux = sqrt(diag(vcov(fit_fiml))),
 # data would give. The summary lists each coefficient's fraction of
 # missing information and degrees of freedom under the intervals.
 fit_t <- mlmr(t26_flags ~ t1_visual_perception + t4_lozenges,
-              data = holzinger_swineford, ci_method = "wald",
-              wald_df = "missing_information", effect_sizes = FALSE)
+  data = holzinger_swineford, ci_method = "wald",
+  wald_df = "missing_information", effect_sizes = FALSE
+)
 summary(fit_t)
 #> 
 #> Call:

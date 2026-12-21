@@ -24,10 +24,10 @@ ss_aipe_sm(true_sm, width, conf_level = 0.95, assurance = NULL)
 
 - conf_level:
 
-  The desired confidence interval coverage, (i.e., 1 - Type I error
-  rate). A level above .999999998, whose tail areas are below 1e-9, is
-  refused (see "Small tail areas" in
-  [`ci_nc_t`](https://yelleknek.github.io/DMAR/reference/ci_nc_t.md))
+  Nominal confidence level (default `0.95`). A level above .999999998,
+  whose tail areas are below 1e-9, is refused (see "Small tail areas" in
+  [`ci_nc_t`](https://yelleknek.github.io/DMAR/reference/ci_nc_t.md)). A
+  numeric level must be greater than 0 and less than 1.
 
 - assurance:
 
@@ -50,6 +50,11 @@ A 1-row `data.frame` with columns `term` and `value`:
 
   The necessary total sample size in order to achieve the desired degree
   of accuracy (i.e., the sufficiently narrow confidence interval)
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -142,7 +147,7 @@ Ken Kelley <kkelley@nd.edu>
 # obtained in the study will be, with 90% assurance, no wider than 2.5,
 # the function should be specified as follows.
 
-ss_aipe_sm(true_sm = 10, width = 2.5, conf_level = .95, assurance = .90)
+ss_aipe_sm(true_sm = 10, width = 2.5, conf_level = 0.95, assurance = 0.90)
 #>  term        value
 #>  necessary_N 150  
 #> 
@@ -156,7 +161,7 @@ ss_aipe_sm(true_sm = 1, width = 0.5)
 #>  necessary_N 93   
 #> 
 #> Confidence level: 95%
-ss_aipe_sm(true_sm = 1, width = 0.5, assurance = .50)
+ss_aipe_sm(true_sm = 1, width = 0.5, assurance = 0.50)
 #>  term        value
 #>  necessary_N 93   
 #> 

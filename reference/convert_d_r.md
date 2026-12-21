@@ -12,9 +12,9 @@ differences and others report correlations (Borenstein, Hedges, Higgins,
 ## Usage
 
 ``` r
-convert_d_r(d, n_1 = NULL, n_2 = NULL)
+convert_d_r(d, n_1 = NULL, n_2 = NULL, type = c("population", "sample"))
 
-convert_r_d(r, n_1 = NULL, n_2 = NULL)
+convert_r_d(r, n_1 = NULL, n_2 = NULL, type = c("population", "sample"))
 ```
 
 ## Arguments
@@ -29,14 +29,26 @@ convert_r_d(r, n_1 = NULL, n_2 = NULL)
   the unequal-group factor \\a = (n_1 + n_2)^2 / (n_1 n_2)\\; when
   omitted, equal group sizes are assumed, for which \\a = 4\\.
 
+- type:
+
+  Use `"population"` for the conventional conversion. Use `"sample"`
+  with the group sizes to reproduce the observed point-biserial
+  correlation from a pooled-sample standardized difference. The latter
+  uses N(N - 2) in place of N squared.
+
 - r:
 
   The point-biserial correlation, in \\(-1, 1)\\.
 
 ## Value
 
-A `data.frame` (class `dmar_tbl`) with a single row: term `r` (for
-`convert_d_r`) or `smd` (for `convert_r_d`) and its `value`.
+A `data.frame` (class
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with a single row: term `r` (for `convert_d_r`) or `smd` (for
+`convert_r_d`) and its `value`.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 

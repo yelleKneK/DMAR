@@ -15,7 +15,7 @@ matters when the treatment may alter variability as well as the mean."><meta pro
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -76,11 +76,14 @@ matters when the treatment may alter variability as well as the mean.</p>
 
 
 <dl><dt id="arg-ncp">ncp<a class="anchor" aria-label="anchor" href="#arg-ncp"></a></dt>
-<dd><p>The estimated noncentrality parameter, this is generally the observed <em>t</em>-statistic from comparing the control and experimental group (assuming homogeneity of variance)</p></dd>
+<dd><p>The estimated noncentrality parameter, this is generally the
+observed <em>t</em>-statistic from comparing the control and experimental
+group (assuming homogeneity of variance)</p></dd>
 
 
 <dt id="arg-smd-c">smd_c<a class="anchor" aria-label="anchor" href="#arg-smd-c"></a></dt>
-<dd><p>The standardized mean difference (using the control group standard deviation in the denominator)</p></dd>
+<dd><p>The standardized mean difference (using the control group
+standard deviation in the denominator)</p></dd>
 
 
 <dt id="arg-n-c">n_C<a class="anchor" aria-label="anchor" href="#arg-n-c"></a></dt>
@@ -92,8 +95,9 @@ matters when the treatment may alter variability as well as the mean.</p>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>The confidence level (1-Type I error rate). A level above .999999998, whose tail areas are
-below 1e-9, is refused</p></dd>
+<dd><p>Nominal confidence level (default <code>0.95</code>). A level
+above .999999998, whose tail areas are below 1e-9, is refused.
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-alpha-lower">alpha_lower<a class="anchor" aria-label="anchor" href="#arg-alpha-lower"></a></dt>
@@ -101,19 +105,19 @@ below 1e-9, is refused</p></dd>
 
 
 <dt id="arg-alpha-upper">alpha_upper<a class="anchor" aria-label="anchor" href="#arg-alpha-upper"></a></dt>
-<dd><p>The Type I error rate for the upper tail.
-The table records the coverage, <code>1 - alpha_lower - alpha_upper</code>,
-as its level and, when the two tail areas differ, the areas
-themselves, which the line beneath the printed table,
-<code><a href="dmar_output_helpers.html">results_sentence</a></code>, and the <code>alpha_lower</code> and
-<code>alpha_upper</code> columns of <code>tidy()</code> state; with a tail area
-of 0 the interval is a one-sided confidence bound. A nonzero tail
-area below 1e-9 is refused (see "Small tail areas" in
+<dd><p>The Type I error rate for the upper tail. The table
+records <code>1 - alpha_lower - alpha_upper</code> as the nominal level. When the
+two tail areas differ, it also records both areas, which the line beneath
+the printed table, <code><a href="dmar_output_helpers.html">results_sentence</a></code>, and the
+<code>alpha_lower</code> and <code>alpha_upper</code> columns of <code>tidy()</code> state;
+with a tail area of 0 the interval is a one-sided confidence bound. A
+nonzero tail area below 1e-9 is refused (see "Small tail areas" in
 <code><a href="ci_nc_t.html">ci_nc_t</a></code>).</p></dd>
 
 
 <dt id="arg-tol">tol<a class="anchor" aria-label="anchor" href="#arg-tol"></a></dt>
-<dd><p>The tolerance of the iterative method for determining the critical values</p></dd>
+<dd><p>The tolerance of the iterative method for determining the critical
+values</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -127,14 +131,32 @@ area below 1e-9 is refused (see "Small tail areas" in
 confidence interval), <code>"smd_c"</code> (the standardized mean difference
 standardized by the control group standard deviation), and
 <code>"ci_upper"</code> (the upper bound).</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>Exact coverage requires independent normal groups with equal population
+variances. Under these assumptions the difference in group means is normal
+and independent of the control sample standard deviation. Standardizing by
+the control group alone gives a noncentral <em>t</em> statistic with <code>n_C
+- 1</code> degrees of freedom. When treatment changes the population variance,
+Glass's effect still has a control-based scale, but this interval can depart
+from its nominal coverage.</p>
     </div>
     <div class="section level2">
     <h2 id="warning">Warning<a class="anchor" aria-label="anchor" href="#warning"></a></h2>
 
 
-<p>This function uses <code>ci_nc_t</code>, which has as one of its arguments <code>tol</code> (and can be modified with <code>tol</code> of the present function).
-If the present function fails to converge (i.e., if it runs but does not report a solution), it is likely that the <code>tol</code> value is too restrictive and should be increased by a factor of 10, but probably by no more than 100.
-Running the function <code>ci_nc_t</code> directly will report the actual probability values of the limits found. This should be done if any modification to <code>tol</code> is necessary in order to ensure acceptable confidence limits for the noncentral <em>t</em> parameter have been achieved.</p>
+<p>This function uses <code>ci_nc_t</code>, which has as one of its arguments
+<code>tol</code> (and can be modified with <code>tol</code> of the present function).
+If the present function fails to converge (i.e., if it runs but does not
+report a solution), it is likely that the <code>tol</code> value is too restrictive
+and should be increased by a factor of 10, but probably by no more than 100.
+Running the function <code>ci_nc_t</code> directly will report the actual
+probability values of the limits found. This should be done if any
+modification to <code>tol</code> is necessary in order to ensure acceptable
+confidence limits for the noncentral <em>t</em> parameter have been achieved.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -144,9 +166,14 @@ Running the function <code>ci_nc_t</code> directly will report the actual probab
   calculation of confidence intervals that are based on central and
   noncentral distributions. <em>Educational and Psychological
   Measurement, 61</em>(4), 532–574. <a href="https://doi.org/10.1177/0013164401614002" class="external-link">doi:10.1177/0013164401614002</a></p>
-<p>Glass, G. V. (1976). Primary, secondary, and meta-analysis of research. <em>Educational Researcher, 5</em>, 3–8.</p>
-<p>Hedges, L. V. (1981). Distribution theory for Glass's Estimator of effect size and related estimators. <em>Journal of Educational Statistics, 6</em>(2), 107–128.</p>
-<p>Kelley, K. (2007). Confidence intervals for standardized effect sizes: Theory, application, and implementation. <em>Journal of Statistical Software, 20</em>(8), 1–24.
+<p>Glass, G. V. (1976). Primary, secondary, and meta-analysis of research.
+<em>Educational Researcher, 5</em>, 3–8.</p>
+<p>Hedges, L. V. (1981). Distribution theory for Glass's Estimator of effect
+size and related estimators. <em>Journal of Educational Statistics, 6</em>(2),
+107–128.</p>
+<p>Kelley, K. (2007). Confidence intervals for standardized effect sizes:
+Theory, application, and implementation. <em>Journal of Statistical
+Software, 20</em>(8), 1–24.
   <a href="https://doi.org/10.18637/jss.v020.i08" class="external-link">doi:10.18637/jss.v020.i08</a></p>
 <p>Kelley, K., &amp; Rausch, J. R. (2006). Sample size planning for the
   standardized mean difference: Accuracy in parameter estimation via
@@ -163,7 +190,8 @@ Running the function <code>ci_nc_t</code> directly will report the actual probab
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="smd_c.html">smd_c</a></code>, <code><a href="smd.html">smd</a></code>, <code><a href="ci_smd.html">ci_smd</a></code>, <code><a href="ci_nc_t.html">ci_nc_t</a></code></p>
+    <div class="dont-index"><p><code><a href="smd_c.html">smd_c</a></code>, <code><a href="smd.html">smd</a></code>, <code><a href="ci_smd.html">ci_smd</a></code>,
+<code><a href="ci_nc_t.html">ci_nc_t</a></code></p>
 <p>Other confidence intervals for effect sizes:
 <code><a href="ci_R2.html">ci_R2()</a></code>,
 <code><a href="ci_c.html">ci_c()</a></code>,
@@ -198,7 +226,7 @@ Running the function <code>ci_nc_t</code> directly will report the actual probab
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">ci_smd_c</span><span class="op">(</span>smd_c <span class="op">=</span> <span class="fl">.5</span>, n_C <span class="op">=</span> <span class="fl">100</span>, n_E <span class="op">=</span> <span class="fl">100</span>, conf_level <span class="op">=</span> <span class="fl">.95</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">ci_smd_c</span><span class="op">(</span>smd_c <span class="op">=</span> <span class="fl">0.5</span>, n_C <span class="op">=</span> <span class="fl">100</span>, n_E <span class="op">=</span> <span class="fl">100</span>, conf_level <span class="op">=</span> <span class="fl">0.95</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term     value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower 0.213</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  smd_c    0.500</span>

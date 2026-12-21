@@ -37,7 +37,7 @@ a noncentral distribution based CI on a standardized effect size
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -111,7 +111,8 @@ a noncentral distribution based CI on a standardized effect size
 
 
 <dl><dt id="arg-r-">R2<a class="anchor" aria-label="anchor" href="#arg-r-"></a></dt>
-<dd><p>Observed value of the sample squared multiple correlation coefficient</p></dd>
+<dd><p>Observed value of the sample squared multiple correlation
+coefficient</p></dd>
 
 
 <dt id="arg-df-">df_1<a class="anchor" aria-label="anchor" href="#arg-df-"></a></dt>
@@ -123,11 +124,13 @@ a noncentral distribution based CI on a standardized effect size
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence interval coverage; 1-Type I error rate</p></dd>
+<dd><p>Nominal confidence level (default <code>0.95</code>).
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-random-predictors">random_predictors<a class="anchor" aria-label="anchor" href="#arg-random-predictors"></a></dt>
-<dd><p>Whether or not the predictor variables are random or fixed (random is default)</p></dd>
+<dd><p>Whether or not the predictor variables are random or
+fixed (random is default)</p></dd>
 
 
 <dt id="arg-f-value">F_value<a class="anchor" aria-label="anchor" href="#arg-f-value"></a></dt>
@@ -147,13 +150,12 @@ a noncentral distribution based CI on a standardized effect size
 
 
 <dt id="arg-alpha-upper">alpha_upper<a class="anchor" aria-label="anchor" href="#arg-alpha-upper"></a></dt>
-<dd><p>Type I error for the upper confidence limit.
-The table records the coverage, <code>1 - alpha_lower - alpha_upper</code>,
-as its level and, when the two tail areas differ, the areas
-themselves, which the line beneath the printed table,
-<code><a href="dmar_output_helpers.html">results_sentence</a></code>, and the <code>alpha_lower</code> and
-<code>alpha_upper</code> columns of <code>tidy()</code> state; with a tail area
-of 0 the interval is a one-sided confidence bound.</p></dd>
+<dd><p>Type I error for the upper confidence limit. The table
+records <code>1 - alpha_lower - alpha_upper</code> as the nominal level. When the
+two tail areas differ, it also records both areas, which the line beneath
+the printed table, <code><a href="dmar_output_helpers.html">results_sentence</a></code>, and the
+<code>alpha_lower</code> and <code>alpha_upper</code> columns of <code>tidy()</code> state;
+with a tail area of 0 the interval is a one-sided confidence bound.</p></dd>
 
 
 <dt id="arg-tol">tol<a class="anchor" aria-label="anchor" href="#arg-tol"></a></dt>
@@ -161,13 +163,17 @@ of 0 the interval is a one-sided confidence bound.</p></dd>
 when <code>random_predictors = FALSE</code> and the confidence limits are found
 by inverting the noncentral <em>F</em> distribution (see
 <code><a href="ci_nc_F.html">ci_nc_F</a></code>); ignored when
-<code>random_predictors = TRUE</code>, where the Lee (1971) bisection uses its
-own fixed tolerance</p></dd>
+<code>random_predictors = TRUE</code>, where each limit is found to about 12
+significant digits (see Details). The search can extend to the limit
+at 1.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A 3-row <code>data.frame</code> with columns <code>term</code>, <code>value</code>,
+    <p>With fixed predictors, <code>endpoint_diagnostics</code> distinguishes
+inverted endpoints, a lower limit clamped to zero, a one-sided open
+limit, and an unavailable upper limit (see <code><a href="ci_pvaf.html">ci_pvaf</a></code>).
+A 3-row <code>data.frame</code> with columns <code>term</code>, <code>value</code>,
 <code>prob_less</code>, and <code>prob_greater</code>. The rows are ordered
 <code>"ci_lower"</code> (lower confidence limit on the population
 \(\rho^2\)), <code>"R2"</code> (the sample squared multiple correlation
@@ -200,11 +206,10 @@ columns hold the requested tail areas in the same arrangement,
 the complement of <code>alpha_upper</code> and <code>alpha_upper</code> on the
 <code>"ci_upper"</code> row, whatever the limits are, except when the upper
 limit is undefined.</p>
-<p>For random-predictor mode
-(<code>random_predictors = TRUE</code>) the limits are computed via the Lee
-(1971) bisection over the multiple-correlation sampling distribution; for
-fixed-predictor mode they are computed by inversion of the noncentral
-<em>F</em> distribution.</p>
+<p>With random predictors (<code>random_predictors = TRUE</code>) each limit is
+found by Newton's method on the exact distribution of the sample
+\(R^2\), to about 12 significant digits; with fixed predictors the
+limits are found by inversion of the noncentral <em>F</em> distribution.</p>
 <p><strong>An undefined upper limit.</strong> The upper limit is the population
 value at which the probability of a sample \(R^2\) at or below the
 observed one falls to <code>alpha_upper</code>. That probability is largest at
@@ -218,10 +223,19 @@ for fixed predictors alike. With a 95 percent interval it happens in 2.5
 percent of samples when \(\rho^2 = 0\) and less often for a larger
 \(\rho^2\); for example, \(R^2 = .003\) with \(N = 50\) and
 \(p = 3\) is below the .025 quantile, .0046.</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p><strong>Fixed vs.\ random predictors.</strong> The two regression models give
+    <p>In a nearly perfect regression the two limits can differ from one by
+less than one part per million; with random predictors the distribution
+is then evaluated from its characteristic function (see below). For a
+fixed design, very large noncentralities may exceed
+the Poisson summation limit of <code><a href="ci_nc_F.html">ci_nc_F</a></code>. The calculation
+then stops with a numerical condition. For example, this occurs at a
+sample R-squared of .99999999 with five predictors and 50 cases.</p>
+<p><strong>Fixed vs.\ random predictors.</strong> The two regression models give
 <em>different</em> sampling distributions for the sample \(R^2\), and
 so different confidence intervals. Under fixed predictors the design
 matrix is treated as constant in hypothetical replications of the
@@ -233,11 +247,18 @@ CI is obtained by inverting that distribution at the supplied
 confidence level (see <code><a href="ci_nc_F.html">ci_nc_F</a></code>). Under random
 predictors the design matrix is itself a draw from a joint multivariate
 normal distribution and the unconditional sampling distribution of the
-sample \(R^2\) is due to Fisher (1928); <code>ci_R2</code> inverts the
-three-moment noncentral <em>F</em> approximation of Lee (1971,
-Section 5.1) to that distribution by bisection (the same construction
-Algina and Olejnik 2000 implemented in SAS). Gatsonis and Sampson
-(1989) document the comparison and show that treating random predictors
+sample \(R^2\) is due to Fisher (1928). <code>ci_R2</code> inverts that
+exact distribution, which it evaluates as a negative binomial mixture of
+beta distributions (Gurland, 1968, p. 280, Equations 38 and 39) or, for a
+population value near 1 or a very large \(N\), by numerical inversion
+of its characteristic function (Gurland, 1968, Theorem 1; Gil-Pelaez,
+1951). This improves upon the three-moment noncentral <em>F</em>
+approximation of Lee (1971, Section 5.1), which Algina and Olejnik (2000)
+inverted by bisection: with 1 to 8 predictors and 90 to 99 percent
+confidence, the approximate limits differ from the exact ones by up to
+about .06 with 10 cases and by less than .001 with 50 or more. Gatsonis
+and Sampson (1989) document the comparison of random and fixed
+predictors and show that treating random predictors
 as fixed tends to over-state precision (and so under-state the CI
 width); the discrepancy is modest at moderate to large \(N\) but
 non-trivial at small \(N\) with moderate-to-large effects. In the
@@ -248,7 +269,9 @@ for designs in which the predictor variables are fixed by design.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>Algina, J. &amp; Olejnik, S. (2000). Determining sample size for accurate estimation of the squared multiple correlation coefficient. <em>Multivariate Behavioral Research, 35</em>, 119–137.
+    <p>Algina, J. &amp; Olejnik, S. (2000). Determining sample size for accurate
+estimation of the squared multiple correlation coefficient.
+<em>Multivariate Behavioral Research, 35</em>, 119–137.
   <a href="https://doi.org/10.1207/s15327906mbr3501_5" class="external-link">doi:10.1207/s15327906mbr3501_5</a></p>
 <p>Cohen, J. (1988). <em>Statistical power analysis for the behavioral
   sciences</em> (2nd ed.). Hillsdale, NJ: Lawrence Erlbaum.</p>
@@ -258,20 +281,30 @@ for designs in which the predictor variables are fixed by design.</p>
 <p>Gatsonis, C., &amp; Sampson, A. R. (1989). Multiple correlation: Exact
   power and sample size calculations. <em>Psychological Bulletin,
   106</em>(3), 516–524.</p>
-<p>Kelley, K. (2007). Confidence intervals for standardized effect sizes: Theory, application, and implementation. <em>Journal of Statistical Software, 20</em>(8), 1–24.
+<p>Gil-Pelaez, J. (1951). Note on the inversion theorem. <em>Biometrika,
+  38</em>(3–4), 481–482. <a href="https://doi.org/10.1093/biomet/38.3-4.481" class="external-link">doi:10.1093/biomet/38.3-4.481</a></p>
+<p>Gurland, J. (1968). A relatively simple form of the distribution of the
+  multiple correlation coefficient. <em>Journal of the Royal
+  Statistical Society, Series B, 30</em>(2), 276–283.
+  <a href="https://doi.org/10.1111/j.2517-6161.1968.tb00726.x" class="external-link">doi:10.1111/j.2517-6161.1968.tb00726.x</a></p>
+<p>Kelley, K. (2007). Confidence intervals for standardized effect sizes:
+Theory, application, and implementation. <em>Journal of Statistical
+Software, 20</em>(8), 1–24.
   <a href="https://doi.org/10.18637/jss.v020.i08" class="external-link">doi:10.18637/jss.v020.i08</a></p>
 <p>Kelley, K. (2008). Sample size planning for the squared multiple
   correlation coefficient: Accuracy in parameter estimation via narrow
   confidence intervals. <em>Multivariate Behavioral Research, 43</em>,
   524–555. <a href="https://doi.org/10.1080/00273170802490632" class="external-link">doi:10.1080/00273170802490632</a></p>
-<p>Lee, Y. S. (1971). Some results on the sampling distribution of the
+<p>Lee, Y.-S. (1971). Some results on the sampling distribution of the
   multiple correlation coefficient. <em>Journal of the Royal
-  Statistical Society, Series B, 33</em>(1), 117–130.</p>
+  Statistical Society, Series B, 33</em>(1), 117–130.
+  <a href="https://doi.org/10.1111/j.2517-6161.1971.tb00863.x" class="external-link">doi:10.1111/j.2517-6161.1971.tb00863.x</a></p>
 <p>Maxwell, S. E., Delaney, H. D., &amp; Kelley, K. (2027). <em>Designing
   experiments and analyzing data: A model comparison perspective</em>
   (4th ed.). Routledge. (See Chapter 3 on \(R^2\) as a model comparison
   effect size.)</p>
-<p>Smithson, M. (2003). <em>Confidence intervals</em>. Thousand Oaks, CA: Sage Publications.</p>
+<p>Smithson, M. (2003). <em>Confidence intervals</em>. Thousand Oaks, CA: Sage
+Publications.</p>
 <p>Steiger, J. H., &amp; Fouladi, R. T. (1992). R2: A computer program for
   interval estimation, power calculations, sample size estimation, and
   hypothesis testing in multiple regression. <em>Behavior Research
@@ -280,7 +313,8 @@ for designs in which the predictor variables are fixed by design.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="ss_aipe_R2.html">ss_aipe_R2</a></code>, <code><a href="ci_nc_F.html">ci_nc_F</a></code></p>
+    <div class="dont-index"><p><code><a href="ss_aipe_R2.html">ss_aipe_R2</a></code>, <code><a href="ci_nc_F.html">ci_nc_F</a></code>, and
+<code><a href="ci_sem_R2.html">ci_sem_R2</a></code> for a latent outcome in a fitted SEM.</p>
 <p>Other confidence intervals for effect sizes:
 <code><a href="ci_c.html">ci_c()</a></code>,
 <code><a href="ci_c_ancova.html">ci_c_ancova()</a></code>,
@@ -316,7 +350,7 @@ for designs in which the predictor variables are fixed by design.</p>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># For random predictor variables.</span></span></span>
-<span class="r-in"><span><span class="fu">ci_R2</span><span class="op">(</span>R2 <span class="op">=</span> <span class="fl">.25</span>, N <span class="op">=</span> <span class="fl">100</span>, p <span class="op">=</span> <span class="fl">5</span>, conf_level <span class="op">=</span> <span class="fl">.95</span>, random_predictors <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ci_R2</span><span class="op">(</span>R2 <span class="op">=</span> <span class="fl">0.25</span>, N <span class="op">=</span> <span class="fl">100</span>, p <span class="op">=</span> <span class="fl">5</span>, conf_level <span class="op">=</span> <span class="fl">0.95</span>, random_predictors <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term     value prob_less prob_greater</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower 0.080 0.025     0.975       </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  R2       0.250 &lt;NA&gt;      &lt;NA&gt;        </span>
@@ -324,7 +358,10 @@ for designs in which the predictor variables are fixed by design.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 95%</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="fu">ci_R2</span><span class="op">(</span>F_value <span class="op">=</span> <span class="fl">6.266667</span>, N <span class="op">=</span> <span class="fl">100</span>, p <span class="op">=</span> <span class="fl">5</span>, conf_level <span class="op">=</span> <span class="fl">.95</span>, random_predictors <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ci_R2</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  F_value <span class="op">=</span> <span class="fl">6.266667</span>, N <span class="op">=</span> <span class="fl">100</span>, p <span class="op">=</span> <span class="fl">5</span>, conf_level <span class="op">=</span> <span class="fl">0.95</span>,</span></span>
+<span class="r-in"><span>  random_predictors <span class="op">=</span> <span class="cn">TRUE</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term     value prob_less prob_greater</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower 0.080 0.025     0.975       </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  R2       0.250 &lt;NA&gt;      &lt;NA&gt;        </span>
@@ -333,7 +370,10 @@ for designs in which the predictor variables are fixed by design.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 95%</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># For fixed predictor variables.</span></span></span>
-<span class="r-in"><span><span class="fu">ci_R2</span><span class="op">(</span>R2 <span class="op">=</span> <span class="fl">.25</span>, N <span class="op">=</span> <span class="fl">100</span>, p <span class="op">=</span> <span class="fl">5</span>, conf_level <span class="op">=</span> <span class="fl">.95</span>, random_predictors <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ci_R2</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  R2 <span class="op">=</span> <span class="fl">0.25</span>, N <span class="op">=</span> <span class="fl">100</span>, p <span class="op">=</span> <span class="fl">5</span>, conf_level <span class="op">=</span> <span class="fl">0.95</span>, random_predictors <span class="op">=</span></span></span>
+<span class="r-in"><span>    <span class="cn">FALSE</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term     value prob_less prob_greater</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower 0.081 0.025     0.975       </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  R2       0.250 &lt;NA&gt;      &lt;NA&gt;        </span>
@@ -341,7 +381,10 @@ for designs in which the predictor variables are fixed by design.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 95%</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="fu">ci_R2</span><span class="op">(</span>F_value <span class="op">=</span> <span class="fl">6.266667</span>, N <span class="op">=</span> <span class="fl">100</span>, p <span class="op">=</span> <span class="fl">5</span>, conf_level <span class="op">=</span> <span class="fl">.95</span>, random_predictors <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ci_R2</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  F_value <span class="op">=</span> <span class="fl">6.266667</span>, N <span class="op">=</span> <span class="fl">100</span>, p <span class="op">=</span> <span class="fl">5</span>, conf_level <span class="op">=</span> <span class="fl">0.95</span>,</span></span>
+<span class="r-in"><span>  random_predictors <span class="op">=</span> <span class="cn">FALSE</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term     value prob_less prob_greater</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower 0.081 0.025     0.975       </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  R2       0.250 &lt;NA&gt;      &lt;NA&gt;        </span>
@@ -350,8 +393,10 @@ for designs in which the predictor variables are fixed by design.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 95%</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># One sided confidence intervals when predictors are random.</span></span></span>
-<span class="r-in"><span><span class="fu">ci_R2</span><span class="op">(</span>R2 <span class="op">=</span> <span class="fl">.25</span>, N <span class="op">=</span> <span class="fl">100</span>, p <span class="op">=</span> <span class="fl">5</span>, alpha_lower <span class="op">=</span> <span class="fl">.05</span>, alpha_upper <span class="op">=</span> <span class="fl">0</span>,</span></span>
-<span class="r-in"><span>      conf_level <span class="op">=</span> <span class="cn">NULL</span>, random_predictors <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ci_R2</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  R2 <span class="op">=</span> <span class="fl">0.25</span>, N <span class="op">=</span> <span class="fl">100</span>, p <span class="op">=</span> <span class="fl">5</span>, alpha_lower <span class="op">=</span> <span class="fl">0.05</span>, alpha_upper <span class="op">=</span> <span class="fl">0</span>,</span></span>
+<span class="r-in"><span>  conf_level <span class="op">=</span> <span class="cn">NULL</span>, random_predictors <span class="op">=</span> <span class="cn">TRUE</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term     value prob_less prob_greater</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower 0.099 0.050     0.950       </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  R2       0.250 &lt;NA&gt;      &lt;NA&gt;        </span>
@@ -359,8 +404,10 @@ for designs in which the predictor variables are fixed by design.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 95% (one-sided: the lower limit is the 95% lower confidence bound, with tail area 0.05 below it and none above the upper limit)</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="fu">ci_R2</span><span class="op">(</span>R2 <span class="op">=</span> <span class="fl">.25</span>, N <span class="op">=</span> <span class="fl">100</span>, p <span class="op">=</span> <span class="fl">5</span>, alpha_lower <span class="op">=</span> <span class="fl">0</span>, alpha_upper <span class="op">=</span> <span class="fl">.05</span>,</span></span>
-<span class="r-in"><span>      conf_level <span class="op">=</span> <span class="cn">NULL</span>, random_predictors <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ci_R2</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  R2 <span class="op">=</span> <span class="fl">0.25</span>, N <span class="op">=</span> <span class="fl">100</span>, p <span class="op">=</span> <span class="fl">5</span>, alpha_lower <span class="op">=</span> <span class="fl">0</span>, alpha_upper <span class="op">=</span> <span class="fl">0.05</span>,</span></span>
+<span class="r-in"><span>  conf_level <span class="op">=</span> <span class="cn">NULL</span>, random_predictors <span class="op">=</span> <span class="cn">TRUE</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term     value prob_less prob_greater</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower 0.000 0.000     1.000       </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  R2       0.250 &lt;NA&gt;      &lt;NA&gt;        </span>
@@ -369,8 +416,10 @@ for designs in which the predictor variables are fixed by design.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 95% (one-sided: the upper limit is the 95% upper confidence bound, with tail area 0.05 above it and none below the lower limit)</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># One sided confidence intervals when predictors are fixed.</span></span></span>
-<span class="r-in"><span><span class="fu">ci_R2</span><span class="op">(</span>R2 <span class="op">=</span> <span class="fl">.25</span>, N <span class="op">=</span> <span class="fl">100</span>, p <span class="op">=</span> <span class="fl">5</span>, alpha_lower <span class="op">=</span> <span class="fl">.05</span>, alpha_upper <span class="op">=</span> <span class="fl">0</span>,</span></span>
-<span class="r-in"><span>      conf_level <span class="op">=</span> <span class="cn">NULL</span>, random_predictors <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ci_R2</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  R2 <span class="op">=</span> <span class="fl">0.25</span>, N <span class="op">=</span> <span class="fl">100</span>, p <span class="op">=</span> <span class="fl">5</span>, alpha_lower <span class="op">=</span> <span class="fl">0.05</span>, alpha_upper <span class="op">=</span> <span class="fl">0</span>,</span></span>
+<span class="r-in"><span>  conf_level <span class="op">=</span> <span class="cn">NULL</span>, random_predictors <span class="op">=</span> <span class="cn">FALSE</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term     value prob_less prob_greater</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower 0.100 0.050     0.950       </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  R2       0.250 &lt;NA&gt;      &lt;NA&gt;        </span>
@@ -378,8 +427,10 @@ for designs in which the predictor variables are fixed by design.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 95% (one-sided: the lower limit is the 95% lower confidence bound, with tail area 0.05 below it and none above the upper limit)</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="fu">ci_R2</span><span class="op">(</span>R2 <span class="op">=</span> <span class="fl">.25</span>, N <span class="op">=</span> <span class="fl">100</span>, p <span class="op">=</span> <span class="fl">5</span>, alpha_lower <span class="op">=</span> <span class="fl">0</span>, alpha_upper <span class="op">=</span> <span class="fl">.05</span>,</span></span>
-<span class="r-in"><span>      conf_level <span class="op">=</span> <span class="cn">NULL</span>, random_predictors <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ci_R2</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  R2 <span class="op">=</span> <span class="fl">0.25</span>, N <span class="op">=</span> <span class="fl">100</span>, p <span class="op">=</span> <span class="fl">5</span>, alpha_lower <span class="op">=</span> <span class="fl">0</span>, alpha_upper <span class="op">=</span> <span class="fl">0.05</span>,</span></span>
+<span class="r-in"><span>  conf_level <span class="op">=</span> <span class="cn">NULL</span>, random_predictors <span class="op">=</span> <span class="cn">FALSE</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term     value prob_less prob_greater</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower 0.000 0.000     1.000       </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  R2       0.250 &lt;NA&gt;      &lt;NA&gt;        </span>

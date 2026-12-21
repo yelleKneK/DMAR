@@ -23,7 +23,7 @@ correlation per group is the one-factor, two-level case here."><meta property="o
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -103,7 +103,8 @@ average covariate slope), or <code>"slope"</code> (a factor-by-covariate slope
 heterogeneity). A <code>"mean"</code> or <code>"slope"</code> effect also gives
 <code>factors</code>, the factor indices it spans; a <code>"covariate"</code> effect
 spans none. Each element carries its effect size, <code>true_f</code> or
-<code>true_eta_squared_partial</code>, unless the population values (<code>true_means</code> and
+<code>true_eta_squared_partial</code>, unless the population values
+(<code>true_means</code> and
 <code>true_cor</code>) are supplied, in which case the sizes come from them.
 An optional <code>label</code> names the effect; defaults are the factor indices
 joined by <code>x</code> for a mean effect, <code>"covariate"</code>, and
@@ -136,7 +137,8 @@ required with the population-values interface.</p></dd>
 
 <dt id="arg-true-sd-x">true_sd_X<a class="anchor" aria-label="anchor" href="#arg-true-sd-x"></a></dt>
 <dd><p>Population standard deviation of the covariate. Default 1. A
-correlation is scale free, so <code>true_sd_X</code> does not change any power; it
+correlation is scale free, so <code>true_sd_X</code> does not change any power;
+it
 sets the units the slopes and the figure are drawn in.</p></dd>
 
 
@@ -150,12 +152,14 @@ only when <code>specified_n_per_cell</code> is <code>NULL</code>.</p></dd>
 
 
 <dt id="arg-specified-n-per-cell">specified_n_per_cell<a class="anchor" aria-label="anchor" href="#arg-specified-n-per-cell"></a></dt>
-<dd><p>Per-cell sample size (balanced); if supplied, the realized
+<dd><p>Per-cell sample size (balanced); if supplied, the
+realized
 composite power is returned rather than a sample size planned.</p></dd>
 
 
 <dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
-<dd><p>An object returned by <code>ss_power_composite_factorial_ancova_het</code>.</p></dd>
+<dd><p>An object returned by
+<code>ss_power_composite_factorial_ancova_het</code>.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -183,6 +187,8 @@ SDs either side of the mean, default 2).</p></dd>
   <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></code> and <code><a href="https://generics.r-lib.org/reference/glance.html" class="external-link">glance</a></code> read both
   sets of names, so a relabeled table still summarizes to its per-cell size
   and its composite power.</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -201,7 +207,8 @@ and the composite is the shared-error integral of
 set \(S\) has numerator df \(\prod(a - 1)\) and is read from the cell
 means against the pooled adjusted error \(\sigma^2(1 - \bar{\rho^2})\); a
 "covariate" effect is the grand slope on 1 df; a "slope" effect on \(S\) is
-the slope heterogeneity across those factors, with the same df as the matching
+the slope heterogeneity across those factors, with the same df as the
+matching
 mean effect, read from the cell slopes.</p>
 <p>The two approximations are those of
 <code><a href="ss_power_composite_ancova_2group.html">ss_power_composite_ancova_2group</a></code>. The covariate-related tests
@@ -216,7 +223,8 @@ section below.</p>
     <h2 id="functions">Functions<a class="anchor" aria-label="anchor" href="#functions"></a></h2>
 
 <ul><li><p><code>plot(dmar_composite_power_factorial_het)</code>: Draw the purported
-population values: the per-cell regression lines when population values were
+population values: the per-cell regression lines when population values
+were
 supplied, or the effect size lollipop otherwise.</p></li>
 </ul></div>
     <div class="section level2">
@@ -240,7 +248,8 @@ not independent even given the error estimate.</p>
 says so. <code>composite_power</code> is reported as
 <code>approximate_composite_power</code>, each <code>power_&lt;label&gt;</code> as
 <code>approximate_power_&lt;label&gt;</code>, and a planned sample size as
-<code>approximate_n_per_cell</code> and <code>approximate_total_N</code>, because that size is
+<code>approximate_n_per_cell</code> and <code>approximate_total_N</code>, because that
+size is
 the smallest one at which the approximation reaches <code>desired_power</code>
 rather than a size known to attain it. The numbers do not change; the names
 do, and only in this case. Equal absolute cell correlations, including cells
@@ -254,8 +263,10 @@ each cell's errors with its own residual standard deviation
 replications in which every effect in the composite is significant. The
 two-group help page reports the size of the departure over a range of
 correlation gaps.</p>
-<p>The effect size interface is a special case worth naming. Supplying <code>true_f</code>
-or <code>true_eta_squared_partial</code> for each effect states the effects directly and
+<p>The effect size interface is a special case worth naming. Supplying
+<code>true_f</code>
+or <code>true_eta_squared_partial</code> for each effect states the effects
+directly and
 says nothing about the cell correlations, so the function has nothing to
 detect unequal residual variances from and labels the table exact. If the
 design those effect sizes came from has cell correlations that differ in
@@ -279,13 +290,16 @@ power is in the subtitle. Requires <span class="pkg">ggplot2</span>.</p>
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Maxwell, S. E., Delaney, H. D., &amp; Kelley, K. (2027). <em>Designing
   experiments and analyzing data: A model comparison perspective</em> (4th ed.).
-  Routledge. (See Chapter 9 on the analysis of covariance and heterogeneity of
+  Routledge. (See Chapter 9 on the analysis of covariance and heterogeneity
+  of
   regression, and Chapter 7 on factorial designs.)</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="ss_power_composite_factorial_ancova.html">ss_power_composite_factorial_ancova</a></code> for the common-slope
-  version; <code><a href="ss_power_composite_ancova_2group.html">ss_power_composite_ancova_2group</a></code> for the two-group case</p>
+    <div class="dont-index"><p><code><a href="ss_power_composite_factorial_ancova.html">ss_power_composite_factorial_ancova</a></code> for the
+common-slope
+  version; <code><a href="ss_power_composite_ancova_2group.html">ss_power_composite_ancova_2group</a></code> for the two-group
+  case</p>
 <p>Other sample size for power:
 <code><a href="power_fisher_exact.html">power_fisher_exact()</a></code>,
 <code><a href="ss_aipe_mixed_effects.html">ss_aipe_mixed_effects()</a></code>,
@@ -338,10 +352,13 @@ power is in the subtitle. Requires <span class="pkg">ggplot2</span>.</p>
 <span class="r-in"><span><span class="co"># factor 1 by covariate slope heterogeneity.</span></span></span>
 <span class="r-in"><span><span class="fu">ss_power_composite_factorial_ancova_het</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  factor_levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">2</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  effects <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"mean"</span>,      factors <span class="op">=</span> <span class="fl">1</span>,  true_f <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>                 <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"covariate"</span>,               true_f <span class="op">=</span> <span class="fl">0.40</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>                 <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"slope"</span>,      factors <span class="op">=</span> <span class="fl">1</span>,  true_f <span class="op">=</span> <span class="fl">0.20</span><span class="op">)</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  desired_power <span class="op">=</span> <span class="fl">0.80</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  effects <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"mean"</span>, factors <span class="op">=</span> <span class="fl">1</span>, true_f <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"covariate"</span>, true_f <span class="op">=</span> <span class="fl">0.40</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"slope"</span>, factors <span class="op">=</span> <span class="fl">1</span>, true_f <span class="op">=</span> <span class="fl">0.20</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span>,</span></span>
+<span class="r-in"><span>  desired_power <span class="op">=</span> <span class="fl">0.80</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                        value </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  necessary_n_per_cell        55    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  total_N                     220   </span>
@@ -366,17 +383,24 @@ power is in the subtitle. Requires <span class="pkg">ggplot2</span>.</p>
 <span class="r-in"><span><span class="co"># The same design from population values: cell means, a covariate-outcome</span></span></span>
 <span class="r-in"><span><span class="co"># correlation per cell (they differ across factor 1, so the slopes do), and a</span></span></span>
 <span class="r-in"><span><span class="co"># common within-cell SD. plot() then draws the per-cell regression lines.</span></span></span>
-<span class="r-in"><span><span class="va">cell_means</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">12</span>,</span></span>
-<span class="r-in"><span>                       <span class="fl">11</span>, <span class="fl">13</span><span class="op">)</span>, nrow <span class="op">=</span> <span class="fl">2</span>, byrow <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">cell_rho</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.55</span>, <span class="fl">0.55</span>,</span></span>
-<span class="r-in"><span>                       <span class="fl">0.15</span>, <span class="fl">0.20</span><span class="op">)</span>, nrow <span class="op">=</span> <span class="fl">2</span>, byrow <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">cell_means</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="fl">10</span>, <span class="fl">12</span>,</span></span>
+<span class="r-in"><span>  <span class="fl">11</span>, <span class="fl">13</span></span></span>
+<span class="r-in"><span><span class="op">)</span>, nrow <span class="op">=</span> <span class="fl">2</span>, byrow <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">cell_rho</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="fl">0.55</span>, <span class="fl">0.55</span>,</span></span>
+<span class="r-in"><span>  <span class="fl">0.15</span>, <span class="fl">0.20</span></span></span>
+<span class="r-in"><span><span class="op">)</span>, nrow <span class="op">=</span> <span class="fl">2</span>, byrow <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">ss_power_composite_factorial_ancova_het</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  factor_levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">2</span><span class="op">)</span>, true_means <span class="op">=</span> <span class="va">cell_means</span>, true_cor <span class="op">=</span> <span class="va">cell_rho</span>,</span></span>
 <span class="r-in"><span>  true_sd <span class="op">=</span> <span class="fl">4</span>, true_sd_X <span class="op">=</span> <span class="fl">2</span>,</span></span>
-<span class="r-in"><span>  effects <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"mean"</span>,      factors <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>                 <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"covariate"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>                 <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"slope"</span>,      factors <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  specified_n_per_cell <span class="op">=</span> <span class="fl">40</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  effects <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"mean"</span>, factors <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"covariate"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"slope"</span>, factors <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span>,</span></span>
+<span class="r-in"><span>  specified_n_per_cell <span class="op">=</span> <span class="fl">40</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>The cell correlations differ in absolute value, so the cells' residual variances differ and the shared-error composite power is an approximation whose error grows with the spread of the correlations. The powers are reported as approximate_* rows, and a planned sample size as approximate_n_per_cell, because neither is exact; confirm a final design by simulation.</span>
 <span class="r-in"><span><span class="va">fit</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                        value </span>
@@ -405,9 +429,12 @@ power is in the subtitle. Requires <span class="pkg">ggplot2</span>.</p>
 <span class="r-in"><span><span class="fu">ss_power_composite_factorial_ancova_het</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  factor_levels <span class="op">=</span> <span class="fl">2</span>,</span></span>
 <span class="r-in"><span>  true_means <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.25</span>, <span class="fl">0.25</span><span class="op">)</span>, true_cor <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">0.5</span><span class="op">)</span>, true_sd <span class="op">=</span> <span class="fl">1</span>,</span></span>
-<span class="r-in"><span>  effects <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"mean"</span>, factors <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>                 <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"slope"</span>, factors <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  specified_n_per_cell <span class="op">=</span> <span class="fl">100</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  effects <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"mean"</span>, factors <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"slope"</span>, factors <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span>,</span></span>
+<span class="r-in"><span>  specified_n_per_cell <span class="op">=</span> <span class="fl">100</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>The cell correlations differ in absolute value, so the cells' residual variances differ and the shared-error composite power is an approximation whose error grows with the spread of the correlations. The powers are reported as approximate_* rows, and a planned sample size as approximate_n_per_cell, because neither is exact; confirm a final design by simulation.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                        value </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  specified_n_per_cell        100   </span>

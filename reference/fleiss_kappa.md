@@ -32,7 +32,8 @@ fleiss_kappa(
 
 - conf_level:
 
-  Confidence level for the interval (default `0.95`).
+  Nominal confidence level for the interval (default `0.95`). A numeric
+  level must be greater than 0 and less than 1.
 
 - ci_method:
 
@@ -52,15 +53,17 @@ fleiss_kappa(
 - B:
 
   Number of bootstrap replications when `ci_method` is `"percentile"` or
-  `"bca"`, a single whole number (ignored for `"wald"`). Default
-  `10000`, because kappa is cheap to recompute on a resample. The fewest
-  accepted at the default `conf_level` is 400 for the percentile
-  interval (200 at 0.90, 2000 at 0.99) and 2000 for the BCa interval
-  (1000 at 0.90, 10000 at 0.99), whose adjustment moves the working
-  quantiles into the tails; a smaller or fractional `B` is refused
-  before anything is computed (class `dmar_count_invalid`). See
-  *Bootstrap replications* under *Details* and
+  `"bca"`, a single whole number. Default `10000`, because kappa is
+  cheap to recompute on a resample. The fewest accepted at the default
+  `conf_level` is 400 for the percentile interval (200 at 0.90, 2000 at
+  0.99) and 2000 for the BCa interval (1000 at 0.90, 10000 at 0.99),
+  whose adjustment moves the working quantiles into the tails; a smaller
+  or fractional `B` is refused before anything is computed (class
+  `dmar_count_invalid`). See *Bootstrap replications* under *Details*
+  and
   [`dmar_bootstrap`](https://yelleknek.github.io/DMAR/reference/dmar_bootstrap.md).
+  Supplying a count for a method that draws no bootstrap samples gives a
+  `dmar_argument_invalid` error.
 
 - seed:
 
@@ -70,15 +73,20 @@ fleiss_kappa(
 
 ## Value
 
-A one-row `data.frame` (class `dmar_tbl`) with columns `kappa`, `se`
-(asymptotic standard error of \\\hat\kappa_F\\ used for the interval),
-`ci_lower`, `ci_upper`, `z_value`, `p_value` (Wald test of \\H_0\\:
-\kappa = 0\\), `n_subjects`, `n_raters` (\\m\\), and `n_categories`
-(\\k\\). With a bootstrap interval the result carries the attributes
-`B`, `B_used`, `n_dropped`, `B_required`, and `bootstrap_status` (see
-*Bootstrap replications* under Details), which
+A one-row `data.frame` (class
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with columns `kappa`, `se` (asymptotic standard error of
+\\\hat\kappa_F\\ used for the interval), `ci_lower`, `ci_upper`,
+`z_value`, `p_value` (Wald test of \\H_0\\: \kappa = 0\\), `n_subjects`,
+`n_raters` (\\m\\), and `n_categories` (\\k\\). With a bootstrap
+interval the result carries the attributes `B`, `B_used`, `n_dropped`,
+`B_required`, and `bootstrap_status` (see *Bootstrap replications* under
+Details), which
 [`dmar_metadata`](https://yelleknek.github.io/DMAR/reference/dmar_metadata.md)
 reads.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -168,6 +176,27 @@ raters, an extension based on the intraclass correlation
 ([`icc`](https://yelleknek.github.io/DMAR/reference/icc.md)) is more
 appropriate.
 
+## Coverage When Bootstrap Resamples Fail
+
+Percentile limits use the empirical distribution of the retained
+estimates. A bootstrap standard error uses their spread, and a BCa
+interval adjusts the percentile positions. Each calculation uses only
+the methods offered for the statistic. When all resamples yield an
+estimate, all contribute. When a failed fit or undefined estimate is
+dropped, the calculation describes the resampling distribution
+conditional on obtaining a usable estimate. If failures occur
+preferentially for small or large estimates, increasing the number
+requested can reduce Monte Carlo error while leaving that selection in
+place. The nominal confidence level alone gives no coverage guarantee
+for the unconditional target in this case.
+
+For a method that drops failed resamples, more than half of the
+requested replications lost for an estimate withholds its interval. At
+exactly half, this rule permits an interval. Other requirements of the
+selected method can still withhold or change it, as described on its
+help page. Inspect the returned counts and warnings along with the
+limits.
+
 ## References
 
 Fleiss, J. L. (1971). Measuring nominal scale agreement among many
@@ -254,8 +283,8 @@ fleiss_1971 <- matrix(c(
 fleiss_kappa(fleiss_1971)
 #>  kappa se    ci_lower ci_upper z_value p_value  n_subjects n_raters
 #>  0.430 0.054 0.324    0.536    17.652  < 0.0001 30         6       
-#>  n_categories
-#>  5           
+#>  n_categories ci_method
+#>  5            wald     
 #> 
 #> Confidence level: 95%
 
@@ -264,12 +293,14 @@ fleiss_kappa(fleiss_1971)
 # limits with the Wald interval above; z_value and p_value keep their
 # asymptotic definitions. B = 2000 keeps the example quick; a reported
 # interval deserves the default B = 10000.
-fleiss_kappa(fleiss_1971, ci_method = "percentile", B = 2000,
-             seed = 113)
+fleiss_kappa(fleiss_1971,
+  ci_method = "percentile", B = 2000,
+  seed = 113
+)
 #>  kappa se    ci_lower ci_upper z_value p_value  n_subjects n_raters
 #>  0.430 0.054 0.316    0.532    17.652  < 0.0001 30         6       
-#>  n_categories
-#>  5           
+#>  n_categories ci_method 
+#>  5            percentile
 #> 
 #> Confidence level: 95%
 #> 

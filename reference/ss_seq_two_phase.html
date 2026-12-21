@@ -45,7 +45,7 @@ variance must be estimated before the rule can be trusted."><meta property="og:i
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -103,7 +103,7 @@ variance must be estimated before the rule can be trusted.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">ss_seq_two_phase</span><span class="op">(</span><span class="va">y</span>, <span class="va">x</span>, <span class="va">x_unlabeled</span>, <span class="va">half_width</span>, alpha_level <span class="op">=</span> <span class="fl">0.05</span>, m0 <span class="op">=</span> <span class="fl">30</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">ss_seq_two_phase</span><span class="op">(</span><span class="va">y</span>, <span class="va">x</span>, <span class="va">x_unlabeled</span>, <span class="va">half_width</span>, alpha_level <span class="op">=</span> <span class="fl">0.05</span>, m0 <span class="op">=</span> <span class="fl">30L</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -145,13 +145,15 @@ and a rule allowed to stop on them stops too early too often.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A <code>data.frame</code> (class <code>dmar_tbl</code>) with rows
+    <p>A <code>data.frame</code> (class <code><a href="dmar_tbl.html">dmar_tbl</a></code>) with rows
   <code>stop</code> (1 when the rule is met, so labeling stops; 0 to continue),
   <code>half_width_current</code> (the half-width of the interval now),
   <code>half_width_target</code>, <code>n_labeled_current</code> (the labeled units
   used, after any with a missing value are set aside, as in
   <code><a href="ci_two_phase.html">ci_two_phase</a></code>), <code>n_labeled_projected</code>, and
   <code>n_pool</code> (\(M\)).</p>
+<p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -232,12 +234,14 @@ procedure in a plausible population is the check for a given design.</p>
 <span class="r-in"><span><span class="co"># measured on a random 40 of them so far. Is a 90% interval with</span></span></span>
 <span class="r-in"><span><span class="co"># half-width 1 reached?</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">113</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">proxy</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">5000</span>, mean <span class="op">=</span> <span class="fl">50</span>, sd <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">target</span> <span class="op">&lt;-</span> <span class="fl">20</span> <span class="op">+</span> <span class="fl">0.6</span> <span class="op">*</span> <span class="va">proxy</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">5000</span>, sd <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">order</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fl">5000</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">first</span>  <span class="op">&lt;-</span> <span class="va">order</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">40</span><span class="op">]</span></span></span>
-<span class="r-in"><span><span class="fu">ss_seq_two_phase</span><span class="op">(</span>y <span class="op">=</span> <span class="va">target</span><span class="op">[</span><span class="va">first</span><span class="op">]</span>, x <span class="op">=</span> <span class="va">proxy</span><span class="op">[</span><span class="va">first</span><span class="op">]</span>,</span></span>
-<span class="r-in"><span>                 x_unlabeled <span class="op">=</span> <span class="va">proxy</span><span class="op">[</span><span class="op">-</span><span class="va">first</span><span class="op">]</span>, half_width <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">proxy</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">5000</span>, mean <span class="op">=</span> <span class="fl">50</span>, sd <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">target</span> <span class="op">&lt;-</span> <span class="fl">20</span> <span class="op">+</span> <span class="fl">0.6</span><span class="op">*</span><span class="va">proxy</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">5000</span>, sd <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">order</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fl">5000</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">first</span> <span class="op">&lt;-</span> <span class="va">order</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">40</span><span class="op">]</span></span></span>
+<span class="r-in"><span><span class="fu">ss_seq_two_phase</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  y <span class="op">=</span> <span class="va">target</span><span class="op">[</span><span class="va">first</span><span class="op">]</span>, x <span class="op">=</span> <span class="va">proxy</span><span class="op">[</span><span class="va">first</span><span class="op">]</span>,</span></span>
+<span class="r-in"><span>  x_unlabeled <span class="op">=</span> <span class="va">proxy</span><span class="op">[</span><span class="op">-</span><span class="va">first</span><span class="op">]</span>, half_width <span class="op">=</span> <span class="fl">1</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  stop                0    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  half_width_current  1.124</span>
@@ -251,8 +255,10 @@ procedure in a plausible population is the check for a given design.</p>
 <span class="r-in"><span><span class="co"># Not yet; the projection suggests about 50. After labeling the next 30</span></span></span>
 <span class="r-in"><span><span class="co"># units at random:</span></span></span>
 <span class="r-in"><span><span class="va">first</span> <span class="op">&lt;-</span> <span class="va">order</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">70</span><span class="op">]</span></span></span>
-<span class="r-in"><span><span class="fu">ss_seq_two_phase</span><span class="op">(</span>y <span class="op">=</span> <span class="va">target</span><span class="op">[</span><span class="va">first</span><span class="op">]</span>, x <span class="op">=</span> <span class="va">proxy</span><span class="op">[</span><span class="va">first</span><span class="op">]</span>,</span></span>
-<span class="r-in"><span>                 x_unlabeled <span class="op">=</span> <span class="va">proxy</span><span class="op">[</span><span class="op">-</span><span class="va">first</span><span class="op">]</span>, half_width <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ss_seq_two_phase</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  y <span class="op">=</span> <span class="va">target</span><span class="op">[</span><span class="va">first</span><span class="op">]</span>, x <span class="op">=</span> <span class="va">proxy</span><span class="op">[</span><span class="va">first</span><span class="op">]</span>,</span></span>
+<span class="r-in"><span>  x_unlabeled <span class="op">=</span> <span class="va">proxy</span><span class="op">[</span><span class="op">-</span><span class="va">first</span><span class="op">]</span>, half_width <span class="op">=</span> <span class="fl">1</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  stop                1    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  half_width_current  0.896</span>

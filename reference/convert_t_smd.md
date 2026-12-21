@@ -1,4 +1,4 @@
-# Conversion Functions for Noncentral *t*-distribution
+# Standardized Mean Differences and Noncentral *t* Parameters
 
 Functions useful for converting a standardized mean difference to a
 noncentrality parameter, and vice versa.
@@ -37,6 +37,11 @@ Each function returns a 1-row `data.frame` with columns `term` and
 `value`. The `term` entry identifies the conversion (`"delta_lambda"` or
 `"lambda_delta"`) and `value` is the converted scalar. The two functions
 are exact inverses given the *per-group* sample sizes `n_1` and `n_2`.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -81,7 +86,7 @@ Ken Kelley <kkelley@nd.edu>
 convert_lambda_delta(ncp = 2, n_1 = 113, n_2 = 113)
 #>  term         value
 #>  lambda_delta 0.266
-convert_delta_lambda(smd = .266076, n_1 = 113, n_2 = 113)
+convert_delta_lambda(smd = 0.266076, n_1 = 113, n_2 = 113)
 #>  term         value
 #>  delta_lambda 2.000
 ```

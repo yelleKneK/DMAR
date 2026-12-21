@@ -23,7 +23,7 @@ planning)."><meta property="og:image" content="https://yelleknek.github.io/DMAR/
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -78,10 +78,11 @@ planning).</p>
 <span>  true_mean <span class="op">=</span> <span class="fl">100</span>,</span>
 <span>  specified_N <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  conf_level <span class="op">=</span> <span class="fl">0.95</span>,</span>
-<span>  G <span class="op">=</span> <span class="fl">1000</span>,</span>
-<span>  print_iter <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  G <span class="op">=</span> <span class="fl">1000L</span>,</span>
+<span>  progress <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  filename <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  seed <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  assurance_method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"kelley_2007"</span>, <span class="st">"exact"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -90,59 +91,79 @@ planning).</p>
 
 
 <dl><dt id="arg-true-cv">true_cv<a class="anchor" aria-label="anchor" href="#arg-true-cv"></a></dt>
-<dd><p>Population coefficient of variation (the data generating value); a single positive number</p></dd>
+<dd><p>Population coefficient of variation (the data generating
+value); a single positive number</p></dd>
 
 
 <dt id="arg-supposed-cv">supposed_cv<a class="anchor" aria-label="anchor" href="#arg-supposed-cv"></a></dt>
-<dd><p>The supposed coefficient of variation, the planning value from which
-<code><a href="ss_aipe_cv.html">ss_aipe_cv</a></code> plans the study (a value the researcher supposes, not an estimate
-computed from data); must be positive. Supply this or <code>specified_N</code> but not both.</p></dd>
+<dd><p>The supposed coefficient of variation, the planning value
+from which
+<code><a href="ss_aipe_cv.html">ss_aipe_cv</a></code> plans the study (a value the researcher supposes,
+not an estimate
+computed from data); must be positive. Supply this or <code>specified_N</code>
+but not both.</p></dd>
 
 
 <dt id="arg-width">width<a class="anchor" aria-label="anchor" href="#arg-width"></a></dt>
-<dd><p>Desired (full) width of the two-sided confidence interval for the population coefficient
-of variation; a single positive number. With <code>specified_N</code> it may be left <code>NULL</code>, and
+<dd><p>Desired (full) width of the two-sided confidence interval for
+the population coefficient
+of variation; a single positive number. With <code>specified_N</code> it may be
+left <code>NULL</code>, and
 <code>pct_ci_less_width</code> is then <code>NaN</code>.</p></dd>
 
 
 <dt id="arg-assurance">assurance<a class="anchor" aria-label="anchor" href="#arg-assurance"></a></dt>
-<dd><p>Probability with which the realized interval should be no wider than <code>width</code>,
-passed to <code><a href="ss_aipe_cv.html">ss_aipe_cv</a></code>: <code>NULL</code> (plan for the expected width) or a single number
-strictly between 0 and 1; see <code><a href="ss_aipe_cv.html">ss_aipe_cv</a></code> for how the procedure behaves near .50.
+<dd><p>Probability with which the realized interval should be no
+wider than <code>width</code>,
+passed to <code><a href="ss_aipe_cv.html">ss_aipe_cv</a></code>: <code>NULL</code> (plan for the expected
+width) or a single number
+strictly between 0 and 1; see <code><a href="ss_aipe_cv.html">ss_aipe_cv</a></code> for how the
+procedure behaves near .50.
 With <code>specified_N</code> it is only echoed.</p></dd>
 
 
 <dt id="arg-true-mean">true_mean<a class="anchor" aria-label="anchor" href="#arg-true-mean"></a></dt>
-<dd><p>Population mean used by the simulator to generate data, a single positive number
-(the standard deviation is determined by <code>true_mean</code> and <code>true_cv</code>, since
+<dd><p>Population mean used by the simulator to generate data, a
+single positive number
+(the standard deviation is determined by <code>true_mean</code> and
+<code>true_cv</code>, since
 CV = sigma/mu). Default 100.</p></dd>
 
 
 <dt id="arg-specified-n">specified_N<a class="anchor" aria-label="anchor" href="#arg-specified-n"></a></dt>
-<dd><p>Pre-specified sample size to evaluate, a whole number of at least 4 (use this
-when you want the sensitivity results at a fixed <em>N</em> rather than at the <em>N</em> that
-<code><a href="ss_aipe_cv.html">ss_aipe_cv</a></code> would recommend); incompatible with <code>supposed_cv</code>.</p></dd>
+<dd><p>Pre-specified sample size to evaluate, a whole number of
+at least 4 (use this
+when you want the sensitivity results at a fixed <em>N</em> rather than at
+the <em>N</em> that
+<code><a href="ss_aipe_cv.html">ss_aipe_cv</a></code> would recommend); incompatible with
+<code>supposed_cv</code>.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Desired confidence level (i.e., 1 - Type I error rate); default 0.95</p></dd>
+<dd><p>Nominal confidence level; default 0.95.
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-g">G<a class="anchor" aria-label="anchor" href="#arg-g"></a></dt>
-<dd><p>Number of Monte Carlo replications; defaults to 1000. Increase (e.g., 5000 or 10000) for
-stable Type I error estimates.</p></dd>
+<dd><p>The number of data sets generated for the run. The default is
+1000. Increase (e.g., 5000 or 10000) for stable Type I error estimates.</p></dd>
 
 
-<dt id="arg-print-iter">print_iter<a class="anchor" aria-label="anchor" href="#arg-print-iter"></a></dt>
-<dd><p>Logical. If <code>TRUE</code> the simulation prints the iteration index after each
+<dt id="arg-progress">progress<a class="anchor" aria-label="anchor" href="#arg-progress"></a></dt>
+<dd><p>Logical. If <code>TRUE</code> the simulation prints the iteration
+index after each
 replication (helpful for long runs); default <code>FALSE</code>.</p></dd>
 
 
 <dt id="arg-filename">filename<a class="anchor" aria-label="anchor" href="#arg-filename"></a></dt>
-<dd><p>An optional path for a comma separated file recording every replication (the two
-confidence limits, the realized coefficient of variation, a coverage indicator, and the interval
-width): nothing is written when <code>filename</code> is <code>NULL</code> (the default), a new file with a
-header row is created otherwise, an existing file at that path is appended to, and a throwaway
+<dd><p>An optional path for a comma separated file recording every
+replication (the two
+confidence limits, the realized coefficient of variation, a coverage
+indicator, and the interval
+width): nothing is written when <code>filename</code> is <code>NULL</code> (the
+default), a new file with a
+header row is created otherwise, an existing file at that path is appended
+to, and a throwaway
 run should point it at <code>tempfile(fileext = ".csv")</code>.</p></dd>
 
 
@@ -151,6 +172,14 @@ run should point it at <code>tempfile(fileext = ".csv")</code>.</p></dd>
 number stream, or a single number that makes the run reproducible; a
 supplied seed is set for this call only, and the caller's random
 number state is restored when the function returns.</p></dd>
+
+
+<dt id="arg-assurance-method">assurance_method<a class="anchor" aria-label="anchor" href="#arg-assurance-method"></a></dt>
+<dd><p>Planning procedure passed to
+<code><a href="ss_aipe_cv.html">ss_aipe_cv</a></code>.
+With <code>"exact"</code>, the simulation record also reports
+<code>unconditional_width_probability</code>, counting every generated sample
+in the denominator. With a specified N, this evaluates that size directly.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -172,7 +201,9 @@ instead), <code>"width"</code>, <code>"conf_level"</code>, and
 <code>"assurance"</code> (present only when an assurance was supplied). The
 proportion rows are on the 0 to 1 scale, not percentages, so
 <code>total_type_I_error</code> is the sum of <code>pct_ci_miss_low</code> and
-<code>pct_ci_miss_high</code>.</p>
+<code>pct_ci_miss_high</code>. An endpoint equal to the population
+coefficient of variation counts as covered, as in the saved replication
+record.</p>
 <p><strong>Which replications each row describes.</strong> Three rules decide it.</p><ol><li><p>A replication whose sample mean is not positive has no
     confidence interval for the coefficient of variation
     (<code><a href="ci_cv.html">ci_cv</a></code> requires a positive mean), and its sample
@@ -201,29 +232,49 @@ proportion rows are on the 0 to 1 scale, not percentages, so
     number of replications as <code>G</code>.</p></li>
 </ol><p>The attribute <code>simulation</code> (see the section on the record of the
 simulation) has one element more here, <code>n_infinite_width</code>.</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Sample size planning for the coefficient of variation under the Accuracy in Parameter Estimation
-framework chooses <em>N</em> so that the expected (or, with assurance, the high-probability) confidence
-interval width is no larger than <code>width</code> (Kelley, 2007). Because the procedure assumes the
-planning value <code>supposed_cv</code> matches the population value <code>true_cv</code>, in practice
-the realized width will deviate from the planned width whenever the planning value is wrong. This
-sensitivity analysis quantifies the deviation by Monte Carlo simulation: the planned <em>N</em> is
-obtained from <code><a href="ss_aipe_cv.html">ss_aipe_cv</a></code> with <code>supposed_cv</code>, then samples are drawn from the
-<em>true</em> population (with coefficient of variation <code>true_cv</code>) and the realized confidence
+    <p>Sample size planning for the coefficient of variation under the Accuracy in
+Parameter Estimation
+framework chooses <em>N</em> so that the expected (or, with assurance, the
+high-probability) confidence
+interval width is no larger than <code>width</code> (Kelley, 2007). Because the
+procedure assumes the
+planning value <code>supposed_cv</code> matches the population value
+<code>true_cv</code>, in practice
+the realized width will deviate from the planned width whenever the planning
+value is wrong. This
+sensitivity analysis quantifies the deviation by Monte Carlo simulation: the
+planned <em>N</em> is
+obtained from <code><a href="ss_aipe_cv.html">ss_aipe_cv</a></code> with <code>supposed_cv</code>, then samples
+are drawn from the
+<em>true</em> population (with coefficient of variation <code>true_cv</code>) and the
+realized confidence
 interval widths are summarized.</p>
-<p>For planning a sample size so that a confidence interval is sufficiently narrow, see Maxwell, Delaney,
+<p>For planning a sample size so that a confidence interval is sufficiently
+narrow, see Maxwell, Delaney,
 &amp; Kelley (2027, Section 3.9.1.5, and Section 4.9 on assurance).</p>
-<p>The samples are drawn from a normal population, which the interval and the plan assume, so the
-function does not show what a plan delivers for a population that is not normal. With a skewed
-population the coverage of the interval departs from the stated level: in 40,000 samples at each of
-the three plans for a coefficient of variation of .50, a width of .20, and 95 percent confidence (79
-without <code>assurance</code>, 97 with an assurance of .80, and 142 with .99), coverage was .97 for a gamma
-population with that coefficient of variation, and for a lognormal one it was .915, .913, and .905,
-lowest at the largest plan. The proportion of intervals no wider than <code>width</code> was .55, .88, and
-1.00 for the gamma population and .59, .84, and .99 for the lognormal one. For a normal population
-that probability, computed from the noncentral <em>t</em> distribution, is .53, .84, and 1.00 (see
+<p>The samples are drawn from a normal population, which the interval and the
+plan assume, so the
+function does not show what a plan delivers for a population that is not
+normal. With a skewed
+population the coverage of the interval departs from the stated level: in
+40,000 samples at each of
+the three plans for a coefficient of variation of .50, a width of .20, and 95
+percent confidence (79
+without <code>assurance</code>, 97 with an assurance of .80, and 142 with .99),
+coverage was .97 for a gamma
+population with that coefficient of variation, and for a lognormal one it was
+.915, .913, and .905,
+lowest at the largest plan. The proportion of intervals no wider than
+<code>width</code> was .55, .88, and
+1.00 for the gamma population and .59, .84, and .99 for the lognormal one.
+For a normal population
+that probability, computed from the noncentral <em>t</em> distribution, is .53,
+.84, and 1.00 (see
 <code><a href="ss_aipe_cv.html">ss_aipe_cv</a></code> and <code><a href="ci_cv.html">ci_cv</a></code>).</p>
     </div>
     <div class="section level2">
@@ -263,7 +314,7 @@ a list read with <code>attr(x, "simulation")</code>:</p><dl><dt><code>attempted<
 
   <dt><code>width_target_mc_ci</code></dt>
 <dd><p>the exact binomial
-    (Clopper-Pearson) limits for that proportion, at the confidence
+    (Clopper–Pearson) limits for that proportion, at the confidence
     level of the table. They describe the error of the simulation, which
     shrinks as <code>G</code> grows, and nothing else.</p></dd>
 
@@ -277,11 +328,15 @@ so <code>failed</code> is to be reported beside them.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>Chattopadhyay, B., &amp; Kelley, K. (2016). Estimation of the coefficient of variation with minimum
-risk: A sequential method for minimizing sampling error and study cost. <em>Multivariate
+    <p>Chattopadhyay, B., &amp; Kelley, K. (2016). Estimation of the coefficient of
+variation with minimum
+risk: A sequential method for minimizing sampling error and study cost.
+<em>Multivariate
 Behavioral Research, 51</em>(5), 627–648. <a href="https://doi.org/10.1080/00273171.2016.1203279" class="external-link">doi:10.1080/00273171.2016.1203279</a></p>
-<p>Kelley, K. (2007). Sample size planning for the coefficient of variation from the accuracy in
-parameter estimation approach. <em>Behavior Research Methods, 39</em>(4), 755–766.
+<p>Kelley, K. (2007). Sample size planning for the coefficient of variation from
+the accuracy in
+parameter estimation approach. <em>Behavior Research Methods, 39</em>(4),
+755–766.
   <a href="https://doi.org/10.3758/BF03192966" class="external-link">doi:10.3758/BF03192966</a></p>
 <p>Maxwell, S. E., Delaney, H. D., &amp; Kelley, K. (2027). <em>Designing
   experiments and analyzing data: A model comparison perspective</em>
@@ -293,7 +348,39 @@ parameter estimation approach. <em>Behavior Research Methods, 39</em>(4), 755–
     <div class="dont-index"><p><code><a href="ss_aipe_cv.html">ss_aipe_cv</a></code>, <code><a href="ci_cv.html">ci_cv</a></code>, <code><a href="cv.html">cv</a></code></p>
 <p><code><a href="design_consequences.html">design_consequences</a></code> for what a chosen design delivers:
   power, the Type S (sign) and Type M (exaggeration) errors of the
-  significance filter, and the expected confidence interval width.</p></div>
+  significance filter, and the expected confidence interval width.</p>
+<p>Other AIPE sample size planning:
+<code><a href="ss_aipe_c_sensitivity.html">ss_aipe_c_sensitivity()</a></code>,
+<code><a href="ss_aipe_cliff_delta.html">ss_aipe_cliff_delta()</a></code>,
+<code><a href="ss_aipe_cliff_delta_sensitivity.html">ss_aipe_cliff_delta_sensitivity()</a></code>,
+<code><a href="ss_aipe_composite_sem.html">ss_aipe_composite_sem()</a></code>,
+<code><a href="ss_aipe_crossed.html">ss_aipe_crossed()</a></code>,
+<code><a href="ss_aipe_crossed_sensitivity.html">ss_aipe_crossed_sensitivity()</a></code>,
+<code><a href="ss_aipe_equivalence_r.html">ss_aipe_equivalence_r()</a></code>,
+<code><a href="ss_aipe_equivalence_r_sensitivity.html">ss_aipe_equivalence_r_sensitivity()</a></code>,
+<code><a href="ss_aipe_equivalence_smd.html">ss_aipe_equivalence_smd()</a></code>,
+<code><a href="ss_aipe_equivalence_smd_sensitivity.html">ss_aipe_equivalence_smd_sensitivity()</a></code>,
+<code><a href="ss_aipe_icc.html">ss_aipe_icc()</a></code>,
+<code><a href="ss_aipe_icc_sensitivity.html">ss_aipe_icc_sensitivity()</a></code>,
+<code><a href="ss_aipe_indirect_effect.html">ss_aipe_indirect_effect()</a></code>,
+<code><a href="ss_aipe_indirect_effect_sensitivity.html">ss_aipe_indirect_effect_sensitivity()</a></code>,
+<code><a href="ss_aipe_mean.html">ss_aipe_mean()</a></code>,
+<code><a href="ss_aipe_mean_sensitivity.html">ss_aipe_mean_sensitivity()</a></code>,
+<code><a href="ss_aipe_mixed_effects_sensitivity.html">ss_aipe_mixed_effects_sensitivity()</a></code>,
+<code><a href="ss_aipe_omega_squared.html">ss_aipe_omega_squared()</a></code>,
+<code><a href="ss_aipe_omega_squared_sensitivity.html">ss_aipe_omega_squared_sensitivity()</a></code>,
+<code><a href="ss_aipe_partial_r.html">ss_aipe_partial_r()</a></code>,
+<code><a href="ss_aipe_partial_r_sensitivity.html">ss_aipe_partial_r_sensitivity()</a></code>,
+<code><a href="ss_aipe_pcm_sensitivity.html">ss_aipe_pcm_sensitivity()</a></code>,
+<code><a href="ss_aipe_r.html">ss_aipe_r()</a></code>,
+<code><a href="ss_aipe_r_sensitivity.html">ss_aipe_r_sensitivity()</a></code>,
+<code><a href="ss_aipe_reliability_sensitivity.html">ss_aipe_reliability_sensitivity()</a></code>,
+<code><a href="ss_aipe_rmsea_sensitivity.html">ss_aipe_rmsea_sensitivity()</a></code>,
+<code><a href="ss_aipe_semipartial_r.html">ss_aipe_semipartial_r()</a></code>,
+<code><a href="ss_aipe_semipartial_r_sensitivity.html">ss_aipe_semipartial_r_sensitivity()</a></code>,
+<code><a href="ss_aipe_two_phase.html">ss_aipe_two_phase()</a></code>,
+<code><a href="ss_aipe_two_phase_cost.html">ss_aipe_two_phase_cost()</a></code>,
+<code><a href="ss_aipe_two_phase_sensitivity.html">ss_aipe_two_phase_sensitivity()</a></code></p></div>
     </div>
     <div class="section level2">
     <h2 id="author">Author<a class="anchor" aria-label="anchor" href="#author"></a></h2>
@@ -302,9 +389,12 @@ parameter estimation approach. <em>Behavior Research Methods, 39</em>(4), 755–
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Textbook scenario (Kelley, 2007). A researcher plans a study to estimate the</span></span></span>
-<span class="r-in"><span><span class="co"># coefficient of variation of reaction times with a 95% confidence interval no</span></span></span>
-<span class="r-in"><span><span class="co"># wider than .10. They guess from prior work that the population coefficient of</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Textbook scenario (Kelley, 2007). A researcher plans a study to estimate</span></span></span>
+<span class="r-in"><span><span class="co"># the</span></span></span>
+<span class="r-in"><span><span class="co"># coefficient of variation of reaction times with a 95% confidence interval</span></span></span>
+<span class="r-in"><span><span class="co"># no</span></span></span>
+<span class="r-in"><span><span class="co"># wider than .10. They guess from prior work that the population coefficient</span></span></span>
+<span class="r-in"><span><span class="co"># of</span></span></span>
 <span class="r-in"><span><span class="co"># variation is around .25 and apply ss_aipe_cv() to obtain a planned N.</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Question 1: how does the realized interval width behave when the planning</span></span></span>
@@ -312,13 +402,13 @@ parameter estimation approach. <em>Behavior Research Methods, 39</em>(4), 755–
 <span class="r-in"><span><span class="co"># a reported sensitivity analysis deserves the default G = 1000 or more.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">113</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">ss_aipe_cv_sensitivity</span><span class="op">(</span></span></span>
-<span class="r-in"><span>  true_cv          <span class="op">=</span> <span class="fl">.25</span>,</span></span>
-<span class="r-in"><span>  supposed_cv      <span class="op">=</span> <span class="fl">.25</span>,</span></span>
-<span class="r-in"><span>  width            <span class="op">=</span> <span class="fl">.10</span>,</span></span>
-<span class="r-in"><span>  assurance        <span class="op">=</span> <span class="cn">NULL</span>,</span></span>
-<span class="r-in"><span>  conf_level       <span class="op">=</span> <span class="fl">.95</span>,</span></span>
-<span class="r-in"><span>  G                <span class="op">=</span> <span class="fl">100</span>,</span></span>
-<span class="r-in"><span>  print_iter       <span class="op">=</span> <span class="cn">FALSE</span></span></span>
+<span class="r-in"><span>  true_cv <span class="op">=</span> <span class="fl">0.25</span>,</span></span>
+<span class="r-in"><span>  supposed_cv <span class="op">=</span> <span class="fl">0.25</span>,</span></span>
+<span class="r-in"><span>  width <span class="op">=</span> <span class="fl">0.10</span>,</span></span>
+<span class="r-in"><span>  assurance <span class="op">=</span> <span class="cn">NULL</span>,</span></span>
+<span class="r-in"><span>  conf_level <span class="op">=</span> <span class="fl">0.95</span>,</span></span>
+<span class="r-in"><span>  G <span class="op">=</span> <span class="fl">100</span>,</span></span>
+<span class="r-in"><span>  progress <span class="op">=</span> <span class="cn">FALSE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term               value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  mean_cv            0.246</span>
@@ -347,13 +437,13 @@ parameter estimation approach. <em>Behavior Research Methods, 39</em>(4), 755–
 <span class="r-in"><span><span class="co"># average than the target and the pct_ci_less_width will fall.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">113</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">ss_aipe_cv_sensitivity</span><span class="op">(</span></span></span>
-<span class="r-in"><span>  true_cv          <span class="op">=</span> <span class="fl">.35</span>,</span></span>
-<span class="r-in"><span>  supposed_cv      <span class="op">=</span> <span class="fl">.25</span>,</span></span>
-<span class="r-in"><span>  width            <span class="op">=</span> <span class="fl">.10</span>,</span></span>
-<span class="r-in"><span>  assurance        <span class="op">=</span> <span class="cn">NULL</span>,</span></span>
-<span class="r-in"><span>  conf_level       <span class="op">=</span> <span class="fl">.95</span>,</span></span>
-<span class="r-in"><span>  G                <span class="op">=</span> <span class="fl">100</span>,</span></span>
-<span class="r-in"><span>  print_iter       <span class="op">=</span> <span class="cn">FALSE</span></span></span>
+<span class="r-in"><span>  true_cv <span class="op">=</span> <span class="fl">0.35</span>,</span></span>
+<span class="r-in"><span>  supposed_cv <span class="op">=</span> <span class="fl">0.25</span>,</span></span>
+<span class="r-in"><span>  width <span class="op">=</span> <span class="fl">0.10</span>,</span></span>
+<span class="r-in"><span>  assurance <span class="op">=</span> <span class="cn">NULL</span>,</span></span>
+<span class="r-in"><span>  conf_level <span class="op">=</span> <span class="fl">0.95</span>,</span></span>
+<span class="r-in"><span>  G <span class="op">=</span> <span class="fl">100</span>,</span></span>
+<span class="r-in"><span>  progress <span class="op">=</span> <span class="cn">FALSE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term               value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  mean_cv            0.343</span>

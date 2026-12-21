@@ -78,6 +78,11 @@ the `dmar_ss_power` class for
 `dmar_composite_power_factorial` class for
 [`plot()`](https://rdrr.io/r/graphics/plot.default.html).
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
 
 This is the no-covariate case of
@@ -168,9 +173,12 @@ Ken Kelley <kkelley@nd.edu>
 # against their composite, not against either one alone.
 ss_power_composite_factorial_anova(
   factor_levels = c(2, 3),
-  effects = list(list(factors = 1, true_f = 0.25),
-                 list(factors = 2, true_f = 0.20)),
-  desired_power = 0.80)
+  effects = list(
+    list(factors = 1, true_f = 0.25),
+    list(factors = 2, true_f = 0.20)
+  ),
+  desired_power = 0.80
+)
 #>  term                 value 
 #>  necessary_n_per_cell 43    
 #>  total_N              258   
@@ -194,9 +202,12 @@ ss_power_composite_factorial_anova(
 # three-way interaction of a 2 by 2 by 2 design.
 ss_power_composite_factorial_anova(
   factor_levels = c(2, 2, 2),
-  effects = list(list(factors = 1,          true_f = 0.30, label = "A"),
-                 list(factors = c(1, 2, 3), true_f = 0.25, label = "AxBxC")),
-  specified_n_per_cell = 25)
+  effects = list(
+    list(factors = 1, true_f = 0.30, label = "A"),
+    list(factors = c(1, 2, 3), true_f = 0.25, label = "AxBxC")
+  ),
+  specified_n_per_cell = 25
+)
 #>  term                    value 
 #>  specified_n_per_cell    25    
 #>  total_N                 200   
@@ -218,7 +229,8 @@ ss_power_composite_factorial_anova(
 # Naming one effect reproduces the single-effect planner exactly.
 ss_power_composite_factorial_anova(
   factor_levels = c(2, 3), effects = list(list(factors = 2, true_f = 0.25)),
-  specified_n_per_cell = 20)
+  specified_n_per_cell = 20
+)
 #>  term                 value
 #>  specified_n_per_cell 20   
 #>  total_N              120  
@@ -232,8 +244,10 @@ ss_power_composite_factorial_anova(
 #>  n_covariates         0    
 #>  cells                6    
 #>  alpha_level          0.050
-ss_power_factorial_anova(factor_levels = c(2, 3), effect_indices = 2,
-                         true_f = 0.25, specified_n_per_cell = 20)
+ss_power_factorial_anova(
+  factor_levels = c(2, 3), effect_indices = 2,
+  true_f = 0.25, specified_n_per_cell = 20
+)
 #>  term                 value
 #>  specified_n_per_cell 20   
 #>  total_N              120  
@@ -245,19 +259,27 @@ ss_power_factorial_anova(factor_levels = c(2, 3), effect_indices = 2,
 # The figure of the purported population effect sizes.
 plot(ss_power_composite_factorial_anova(
   factor_levels = c(2, 3),
-  effects = list(list(factors = 1, true_f = 0.25),
-                 list(factors = 2, true_f = 0.20)),
-  specified_n_per_cell = 30))
+  effects = list(
+    list(factors = 1, true_f = 0.25),
+    list(factors = 2, true_f = 0.20)
+  ),
+  specified_n_per_cell = 30
+))
 
 
 # Stating the effects as population cell means with a common within-cell SD.
 # plot() then draws the mean pattern, with error bars of one SD.
-cell_means <- matrix(c(10, 12, 11,
-                       13, 12, 16), nrow = 2, byrow = TRUE)
+cell_means <- matrix(c(
+  10, 12, 11,
+  13, 12, 16
+), nrow = 2, byrow = TRUE)
 plot(ss_power_composite_factorial_anova(
   factor_levels = c(2, 3), true_means = cell_means, true_sd = 4,
-  effects = list(list(factors = 1, label = "A"),
-                 list(factors = 2, label = "B")),
-  specified_n_per_cell = 30))
+  effects = list(
+    list(factors = 1, label = "A"),
+    list(factors = 2, label = "B")
+  ),
+  specified_n_per_cell = 30
+))
 
 ```

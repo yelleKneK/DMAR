@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -66,7 +66,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>How DMAR's Functions Fit Together: A Deep Dive</h1>
                         <h4 data-toc-skip class="author">Ken Kelley</h4>
             
-            <h4 data-toc-skip class="date">November 2026</h4>
+            <h4 data-toc-skip class="date">December 2026</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/yelleKneK/DMAR/blob/main/vignettes/function_interactions.Rmd" class="external-link"><code>vignettes/function_interactions.Rmd</code></a></small>
       <div class="d-none name"><code>function_interactions.Rmd</code></div>
@@ -141,7 +141,8 @@ comparison treatment. Concretely:</p>
 <code class="sourceCode R"><span><span class="co"># SMD (Cohen's d):     var_smd        → ss_aipe_smd</span></span>
 <span><span class="co"># Pearson r:           var_r          → ss_aipe_r</span></span>
 <span><span class="co"># Partial r:           var_partial_r  → ss_aipe_partial_r</span></span>
-<span><span class="co"># Semipartial r:       var_semipartial_r (under_null = FALSE) → ss_aipe_semipartial_r</span></span>
+<span><span class="co"># Semipartial r:       var_semipartial_r (under_null = FALSE) →</span></span>
+<span><span class="co"># ss_aipe_semipartial_r</span></span>
 <span><span class="co"># Squared multi R:     var_R2         → ss_aipe_R2</span></span>
 <span><span class="co"># Cliff's delta:       (max-variance bound) → ss_aipe_cliff_delta</span></span>
 <span><span class="co"># omega²:              var_omega_squared → ss_aipe_omega_squared (noncentral F)</span></span>
@@ -470,7 +471,7 @@ estimators:</p>
 </tr>
 <tr class="odd">
 <td></td>
-<td>Vargha-Delaney
+<td>Vargha–Delaney
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>δ</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">A = (\delta + 1)/2</annotation></semantics></math>,
 <code><a href="../reference/vargha_delaney_A.html">vargha_delaney_A()</a></code>
 </td>
@@ -544,13 +545,13 @@ with indirect effect
 <span><span class="co"># AIPE planning:       ss_aipe_indirect_effect(true_std_reg_coef_a,</span></span>
 <span><span class="co">#                                              true_std_reg_coef_b, width,</span></span>
 <span><span class="co">#                                              method)</span></span>
-<span><span class="co">#   - method = "closed_form": the delta method (Sobel, 1982) width</span></span>
-<span><span class="co">#   - method = "monte_carlo": the Monte Carlo interval width, simulated</span></span>
+<span><span class="co">#   - ci_method = "wald": the delta method (Sobel, 1982) width</span></span>
+<span><span class="co">#   - ci_method = "monte_carlo": the product-quantile interval width, simulated</span></span>
 <span><span class="co">#     at each candidate n (Tofighi &amp; MacKinnon, 2011)</span></span></code></pre></div>
-<p>The two methods correspond to the two main approaches in the
-mediation literature; <code><a href="../reference/var_indirect_effect.html">var_indirect_effect()</a></code> makes the
-underlying SE formulas explicit so the user can see what the planner is
-solving against.</p>
+<p>The interval is selected with <code>ci_method</code>. Use
+<code>method = "simulation"</code> to estimate the mean width of either
+interval across simulated studies. <code><a href="../reference/var_indirect_effect.html">var_indirect_effect()</a></code>
+gives the variance formulas.</p>
 </div>
 <div class="section level2">
 <h2 id="multivariate-and-agreement-utilities">7. Multivariate and Agreement Utilities<a class="anchor" aria-label="anchor" href="#multivariate-and-agreement-utilities"></a>
@@ -561,7 +562,7 @@ solving against.</p>
 <code><a href="../reference/lin_ccc.html">lin_ccc()</a></code>: Lin’s (1989) concordance correlation, with
 the CI built on Lin’s <em>z</em>-transformed standard error.</li>
 <li>
-<code><a href="../reference/limits_of_agreement.html">loa()</a></code>: Bland-Altman 95% limits of agreement with the
+<code><a href="../reference/limits_of_agreement.html">loa()</a></code>: Bland–Altman 95% limits of agreement with the
 Carkeet
 <ol start="2015" style="list-style-type: decimal">
 <li>exact tolerance-factor CIs, by default for the limits considered as
@@ -570,7 +571,7 @@ a pair (his recommended construction), with the per-limit noncentral
 </ol>
 </li>
 <li>
-<code><a href="../reference/variance_components_mls.html">variance_components_mls()</a></code>: Burdick-Graybill (1992)
+<code><a href="../reference/variance_components_mls.html">variance_components_mls()</a></code>: Burdick–Graybill (1992)
 modified large-sample CIs on variance components, the quantities on
 which generalizability theory is built (Brennan, 2001).</li>
 <li>
@@ -745,17 +746,20 @@ compose: the wide form can always be reshaped to long with
 <span><span class="va">g2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">50</span>, mean <span class="op">=</span> <span class="fl">0.5</span>, sd <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># 1. Point estimate (biased d and Hedges' g):</span></span>
-<span><span class="fu"><a href="../reference/smd.html">smd</a></span><span class="op">(</span>group_1 <span class="op">=</span> <span class="va">g1</span>, group_2 <span class="op">=</span> <span class="va">g2</span><span class="op">)</span>                                 <span class="co"># d</span></span>
-<span><span class="fu"><a href="../reference/smd.html">smd</a></span><span class="op">(</span>group_1 <span class="op">=</span> <span class="va">g1</span>, group_2 <span class="op">=</span> <span class="va">g2</span>, unbiased <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>                 <span class="co"># g</span></span>
+<span><span class="fu"><a href="../reference/smd.html">smd</a></span><span class="op">(</span>group_1 <span class="op">=</span> <span class="va">g1</span>, group_2 <span class="op">=</span> <span class="va">g2</span><span class="op">)</span> <span class="co"># d</span></span>
+<span><span class="fu"><a href="../reference/smd.html">smd</a></span><span class="op">(</span>group_1 <span class="op">=</span> <span class="va">g1</span>, group_2 <span class="op">=</span> <span class="va">g2</span>, unbiased <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="co"># g</span></span>
 <span></span>
 <span><span class="co"># 2. CI on the standardized mean difference (Cohen's d):</span></span>
-<span><span class="fu"><a href="../reference/ci_smd.html">ci_smd</a></span><span class="op">(</span>ncp <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/t.test.html" class="external-link">t.test</a></span><span class="op">(</span><span class="va">g1</span>, <span class="va">g2</span>, var.equal <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">statistic</span>,</span>
-<span>       n_1 <span class="op">=</span> <span class="fl">50</span>, n_2 <span class="op">=</span> <span class="fl">50</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/ci_smd.html">ci_smd</a></span><span class="op">(</span></span>
+<span>  ncp <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/t.test.html" class="external-link">t.test</a></span><span class="op">(</span><span class="va">g1</span>, <span class="va">g2</span>, var.equal <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">statistic</span>,</span>
+<span>  n_1 <span class="op">=</span> <span class="fl">50</span>, n_2 <span class="op">=</span> <span class="fl">50</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># 3. Alternative effect size scales:</span></span>
-<span><span class="fu"><a href="../reference/cles.html">cles</a></span><span class="op">(</span>smd <span class="op">=</span> <span class="fl">0.5</span>, n_1 <span class="op">=</span> <span class="fl">50</span>, n_2 <span class="op">=</span> <span class="fl">50</span><span class="op">)</span>            <span class="co"># probability of superiority</span></span>
-<span><span class="fu"><a href="../reference/proportion_of_superiority.html">proportion_of_superiority</a></span><span class="op">(</span>smd <span class="op">=</span> <span class="fl">0.5</span>, n_1 <span class="op">=</span> <span class="fl">50</span>, n_2 <span class="op">=</span> <span class="fl">50</span><span class="op">)</span>  <span class="co"># proportion above ctrl mean</span></span>
-<span><span class="fu"><a href="../reference/nnt_from_smd.html">nnt_from_smd</a></span><span class="op">(</span>smd <span class="op">=</span> <span class="fl">0.5</span>, n_1 <span class="op">=</span> <span class="fl">50</span>, n_2 <span class="op">=</span> <span class="fl">50</span><span class="op">)</span>    <span class="co"># number-needed-to-treat</span></span>
+<span><span class="fu"><a href="../reference/cles.html">cles</a></span><span class="op">(</span>smd <span class="op">=</span> <span class="fl">0.5</span>, n_1 <span class="op">=</span> <span class="fl">50</span>, n_2 <span class="op">=</span> <span class="fl">50</span><span class="op">)</span> <span class="co"># probability of superiority</span></span>
+<span><span class="fu"><a href="../reference/proportion_of_superiority.html">proportion_of_superiority</a></span><span class="op">(</span>smd <span class="op">=</span> <span class="fl">0.5</span>, n_1 <span class="op">=</span> <span class="fl">50</span>, n_2 <span class="op">=</span> <span class="fl">50</span><span class="op">)</span></span>
+<span><span class="co"># proportion above ctrl mean</span></span>
+<span><span class="fu"><a href="../reference/nnt_from_smd.html">nnt_from_smd</a></span><span class="op">(</span>smd <span class="op">=</span> <span class="fl">0.5</span>, n_1 <span class="op">=</span> <span class="fl">50</span>, n_2 <span class="op">=</span> <span class="fl">50</span><span class="op">)</span> <span class="co"># number-needed-to-treat</span></span>
 <span></span>
 <span><span class="co"># 4. Variance (for meta-analytic weighting):</span></span>
 <span><span class="fu"><a href="../reference/var_smd.html">var_smd</a></span><span class="op">(</span>true_smd <span class="op">=</span> <span class="fl">0.5</span>, n_1 <span class="op">=</span> <span class="fl">50</span>, n_2 <span class="op">=</span> <span class="fl">50</span><span class="op">)</span></span></code></pre></div>
@@ -784,32 +788,41 @@ compose: the wide form can always be reshaped to long with
 </h3>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># 3-group one-way ANOVA, anticipated omega² = 0.10, target full width 0.10.</span></span>
-<span><span class="fu"><a href="../reference/ss_aipe_omega_squared.html">ss_aipe_omega_squared</a></span><span class="op">(</span>true_omega_squared <span class="op">=</span> <span class="fl">0.10</span>,</span>
-<span>                      df_effect <span class="op">=</span> <span class="fl">2</span>,</span>
-<span>                      width <span class="op">=</span> <span class="fl">0.10</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/ss_aipe_omega_squared.html">ss_aipe_omega_squared</a></span><span class="op">(</span></span>
+<span>  true_omega_squared <span class="op">=</span> <span class="fl">0.10</span>,</span>
+<span>  df_effect <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>  width <span class="op">=</span> <span class="fl">0.10</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Confirm: at that n, what does ci_omega_squared() actually return?</span></span>
-<span><span class="va">N</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ss_aipe_omega_squared.html">ss_aipe_omega_squared</a></span><span class="op">(</span><span class="fl">0.10</span>, df_effect <span class="op">=</span> <span class="fl">2</span>, width <span class="op">=</span> <span class="fl">0.10</span></span>
-<span>                          <span class="op">)</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
-<span><span class="va">F_val</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">+</span> <span class="fl">0.10</span> <span class="op">*</span> <span class="va">N</span> <span class="op">/</span> <span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="fl">0.90</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/ci_omega_squared.html">ci_omega_squared</a></span><span class="op">(</span>F_value <span class="op">=</span> <span class="va">F_val</span>, df_effect <span class="op">=</span> <span class="fl">2</span>,</span>
-<span>                  df_error <span class="op">=</span> <span class="va">N</span> <span class="op">-</span> <span class="fl">3</span>, N <span class="op">=</span> <span class="va">N</span>, estimand <span class="op">=</span> <span class="st">"partial"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">N</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ss_aipe_omega_squared.html">ss_aipe_omega_squared</a></span><span class="op">(</span><span class="fl">0.10</span>, df_effect <span class="op">=</span> <span class="fl">2</span>, width <span class="op">=</span> <span class="fl">0.10</span><span class="op">)</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
+<span><span class="va">F_val</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">+</span> <span class="fl">0.10</span><span class="op">*</span><span class="va">N</span><span class="op">/</span><span class="op">(</span><span class="fl">2</span><span class="op">*</span><span class="fl">0.90</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/ci_omega_squared.html">ci_omega_squared</a></span><span class="op">(</span></span>
+<span>  F_value <span class="op">=</span> <span class="va">F_val</span>, df_effect <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>  df_error <span class="op">=</span> <span class="va">N</span> <span class="op">-</span> <span class="fl">3</span>, N <span class="op">=</span> <span class="va">N</span>, estimand <span class="op">=</span> <span class="st">"partial"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="d--reporting-an-indirect-mediated-effect">D. Reporting an Indirect (Mediated) Effect<a class="anchor" aria-label="anchor" href="#d--reporting-an-indirect-mediated-effect"></a>
 </h3>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># After fitting the X -&gt; M and Y ~ X + M regressions:</span></span>
-<span><span class="va">a_hat</span>   <span class="op">&lt;-</span> <span class="fl">0.40</span>; <span class="va">b_hat</span> <span class="op">&lt;-</span> <span class="fl">0.40</span></span>
-<span><span class="va">var_a_hat</span> <span class="op">&lt;-</span> <span class="fl">0.02</span>; <span class="va">var_b_hat</span> <span class="op">&lt;-</span> <span class="fl">0.02</span></span>
+<span><span class="va">a_hat</span> <span class="op">&lt;-</span> <span class="fl">0.40</span></span>
+<span><span class="va">b_hat</span> <span class="op">&lt;-</span> <span class="fl">0.40</span></span>
+<span><span class="va">var_a_hat</span> <span class="op">&lt;-</span> <span class="fl">0.02</span></span>
+<span><span class="va">var_b_hat</span> <span class="op">&lt;-</span> <span class="fl">0.02</span></span>
 <span></span>
 <span><span class="co"># All four variance formulas in one call:</span></span>
-<span><span class="fu"><a href="../reference/var_indirect_effect.html">var_indirect_effect</a></span><span class="op">(</span>reg_coef_a <span class="op">=</span> <span class="va">a_hat</span>, reg_coef_b <span class="op">=</span> <span class="va">b_hat</span>,</span>
-<span>                    var_reg_coef_a <span class="op">=</span> <span class="va">var_a_hat</span>, var_reg_coef_b <span class="op">=</span> <span class="va">var_b_hat</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/var_indirect_effect.html">var_indirect_effect</a></span><span class="op">(</span></span>
+<span>  reg_coef_a <span class="op">=</span> <span class="va">a_hat</span>, reg_coef_b <span class="op">=</span> <span class="va">b_hat</span>,</span>
+<span>  var_reg_coef_a <span class="op">=</span> <span class="va">var_a_hat</span>, var_reg_coef_b <span class="op">=</span> <span class="va">var_b_hat</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Plan an N for the next study:</span></span>
-<span><span class="fu"><a href="../reference/ss_aipe_indirect_effect.html">ss_aipe_indirect_effect</a></span><span class="op">(</span>true_std_reg_coef_a <span class="op">=</span> <span class="fl">0.40</span>, true_std_reg_coef_b <span class="op">=</span> <span class="fl">0.40</span>,</span>
-<span>                        width <span class="op">=</span> <span class="fl">0.20</span>, method <span class="op">=</span> <span class="st">"closed_form"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/ss_aipe_indirect_effect.html">ss_aipe_indirect_effect</a></span><span class="op">(</span></span>
+<span>  true_std_reg_coef_a <span class="op">=</span> <span class="fl">0.40</span>, true_std_reg_coef_b <span class="op">=</span> <span class="fl">0.40</span>,</span>
+<span>  width <span class="op">=</span> <span class="fl">0.20</span>, method <span class="op">=</span> <span class="st">"analytic"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="e--two-method-agreement-study">E. Two-Method Agreement Study<a class="anchor" aria-label="anchor" href="#e--two-method-agreement-study"></a>
@@ -827,7 +840,7 @@ compose: the wide form can always be reshaped to long with
 <span></span>
 <span><span class="co"># 3. Cohen's U3 / CLES interpretation if a method comparison can be</span></span>
 <span><span class="co"># framed as a "difference":</span></span>
-<span><span class="va">d_estimate</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">method_b</span> <span class="op">-</span> <span class="va">method_a</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="va">method_b</span> <span class="op">-</span> <span class="va">method_a</span><span class="op">)</span></span>
+<span><span class="va">d_estimate</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">method_b</span> <span class="op">-</span> <span class="va">method_a</span><span class="op">)</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="va">method_b</span> <span class="op">-</span> <span class="va">method_a</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/cles.html">cles</a></span><span class="op">(</span>smd <span class="op">=</span> <span class="va">d_estimate</span><span class="op">)</span></span></code></pre></div>
 </div>
 </div>
@@ -846,7 +859,7 @@ like
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>→</mo><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">L</mi><mi mathvariant="normal">E</mi><mi mathvariant="normal">S</mi></mrow><mo>→</mo><msub><mi>U</mi><mn>3</mn></msub><mo>→</mo><mrow><mi mathvariant="normal">N</mi><mi mathvariant="normal">N</mi><mi mathvariant="normal">T</mi></mrow></mrow><annotation encoding="application/x-tex">d \to \mathrm{CLES} \to U_3 \to \mathrm{NNT}</annotation></semantics></math>
 are explicit). The block a task belongs to points to the function
 family, and each function’s help page gives the details.</p>
-<!-- precomputed by tools/precompute_vignettes.R from function_interactions.Rmd.orig, md5 247f9b7dd8ac1cc91a3eadefff5c364f. Edit the .Rmd.orig and re-knit; do not edit this file. -->
+<!-- precomputed by tools/precompute_vignettes.R from function_interactions.Rmd.orig, md5 1d92324db22dea350da90b55cc696869. Edit the .Rmd.orig and re-knit; do not edit this file. -->
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

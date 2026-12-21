@@ -27,7 +27,7 @@ probability."><meta property="og:image" content="https://yelleknek.github.io/DMA
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -106,8 +106,9 @@ its half-width), in the units of the scores.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>The confidence level of the interval (default
-<code>0.95</code>).</p></dd>
+<dd><p>Nominal confidence level of the interval (default
+<code>0.95</code>).
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-assurance">assurance<a class="anchor" aria-label="anchor" href="#arg-assurance"></a></dt>
@@ -140,6 +141,8 @@ such as -1.9, or 0, the normal theory plan, which for an assurance of
   interval at that size under normality), the input echoes <code>true_sd</code>,
   <code>width</code>, and <code>conf_level</code>, and, when an assurance was
   supplied, <code>assurance</code> and <code>true_kurtosis</code>.</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -202,7 +205,8 @@ is \(\kappa\), the variance of the sample variance is
 $$\mathrm{Var}(S^2) = \sigma^4 \left\{\frac{2}{N - 1} +
   \frac{\kappa}{N}\right\},$$
 against \(2\sigma^4/(N - 1)\) under normality.
-With a nonzero <code>true_kurtosis</code> the chi square law is replaced by a scaled
+With a nonzero <code>true_kurtosis</code> the chi square law is replaced by a
+scaled
 chi square,
 \(S^2/\sigma^2 \approx \chi^2_\nu/\nu\),
 with
@@ -285,6 +289,7 @@ of \(\sigma\).</p>
 <code><a href="ss_aipe_composite_sem.html">ss_aipe_composite_sem()</a></code>,
 <code><a href="ss_aipe_crossed.html">ss_aipe_crossed()</a></code>,
 <code><a href="ss_aipe_crossed_sensitivity.html">ss_aipe_crossed_sensitivity()</a></code>,
+<code><a href="ss_aipe_cv_sensitivity.html">ss_aipe_cv_sensitivity()</a></code>,
 <code><a href="ss_aipe_equivalence_r.html">ss_aipe_equivalence_r()</a></code>,
 <code><a href="ss_aipe_equivalence_r_sensitivity.html">ss_aipe_equivalence_r_sensitivity()</a></code>,
 <code><a href="ss_aipe_equivalence_smd.html">ss_aipe_equivalence_smd()</a></code>,
@@ -303,6 +308,7 @@ of \(\sigma\).</p>
 <code><a href="ss_aipe_r.html">ss_aipe_r()</a></code>,
 <code><a href="ss_aipe_r_sensitivity.html">ss_aipe_r_sensitivity()</a></code>,
 <code><a href="ss_aipe_reliability_sensitivity.html">ss_aipe_reliability_sensitivity()</a></code>,
+<code><a href="ss_aipe_rmsea_sensitivity.html">ss_aipe_rmsea_sensitivity()</a></code>,
 <code><a href="ss_aipe_semipartial_r.html">ss_aipe_semipartial_r()</a></code>,
 <code><a href="ss_aipe_semipartial_r_sensitivity.html">ss_aipe_semipartial_r_sensitivity()</a></code>,
 <code><a href="ss_aipe_two_phase.html">ss_aipe_two_phase()</a></code>,
@@ -351,8 +357,10 @@ of \(\sigma\).</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  true_kurtosis  0.000 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 95%</span>
-<span class="r-in"><span><span class="fu">ss_aipe_mean</span><span class="op">(</span>true_sd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="va">gain</span><span class="op">)</span>, width <span class="op">=</span> <span class="fl">4</span>, assurance <span class="op">=</span> <span class="fl">0.90</span>,</span></span>
-<span class="r-in"><span>             true_kurtosis <span class="op">=</span> <span class="fu"><a href="kurtosis.html">kurtosis</a></span><span class="op">(</span><span class="va">gain</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ss_aipe_mean</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  true_sd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="va">gain</span><span class="op">)</span>, width <span class="op">=</span> <span class="fl">4</span>, assurance <span class="op">=</span> <span class="fl">0.90</span>,</span></span>
+<span class="r-in"><span>  true_kurtosis <span class="op">=</span> <span class="fu"><a href="kurtosis.html">kurtosis</a></span><span class="op">(</span><span class="va">gain</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term           value </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  necessary_N    201   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  expected_width 3.694 </span>

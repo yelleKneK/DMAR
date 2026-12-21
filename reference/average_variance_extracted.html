@@ -15,7 +15,7 @@ not one of the factor's indicators. Fornell and Larcker (1981) are
 credited for establishing it as a validity criterion: a construct shows
 convergent validity when its AVE reaches the conventional 0.50 (the
 construct explains at least half its indicators' variance), and the
-Fornell-Larcker discriminant criterion compares each construct's AVE with
+Fornell–Larcker discriminant criterion compares each construct's AVE with
 its squared correlations with the other constructs. AVE is closely
 related to composite reliability (omega); for discriminant validity,
 htmt gives the heterotrait-monotrait ratio of
@@ -35,7 +35,7 @@ not one of the factor's indicators. Fornell and Larcker (1981) are
 credited for establishing it as a validity criterion: a construct shows
 convergent validity when its AVE reaches the conventional 0.50 (the
 construct explains at least half its indicators' variance), and the
-Fornell-Larcker discriminant criterion compares each construct's AVE with
+Fornell–Larcker discriminant criterion compares each construct's AVE with
 its squared correlations with the other constructs. AVE is closely
 related to composite reliability (omega); for discriminant validity,
 htmt gives the heterotrait-monotrait ratio of
@@ -47,7 +47,7 @@ correlations, a criterion that does not use the AVE."><meta property="og:image" 
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -97,7 +97,7 @@ not one of the factor's indicators. Fornell and Larcker (1981) are
 credited for establishing it as a validity criterion: a construct shows
 convergent validity when its AVE reaches the conventional 0.50 (the
 construct explains at least half its indicators' variance), and the
-Fornell-Larcker discriminant criterion compares each construct's AVE with
+Fornell–Larcker discriminant criterion compares each construct's AVE with
 its squared correlations with the other constructs. AVE is closely
 related to composite reliability (omega); for discriminant validity,
 <code><a href="htmt.html">htmt</a></code> gives the heterotrait-monotrait ratio of
@@ -112,7 +112,8 @@ correlations, a criterion that does not use the AVE.</p>
 <span>  conf_level <span class="op">=</span> <span class="fl">0.95</span>,</span>
 <span>  ci_method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"none"</span>, <span class="st">"percentile"</span><span class="op">)</span>,</span>
 <span>  B <span class="op">=</span> <span class="fl">1000L</span>,</span>
-<span>  seed <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  progress <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -139,8 +140,9 @@ the numbers), so <code>ci_method = "percentile"</code> requires
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence level for the bootstrap interval
-(default <code>0.95</code>); used when <code>ci_method = "percentile"</code>.</p></dd>
+<dd><p>Nominal confidence level for the bootstrap interval
+(default <code>0.95</code>); used when <code>ci_method = "percentile"</code>.
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-ci-method">ci_method<a class="anchor" aria-label="anchor" href="#arg-ci-method"></a></dt>
@@ -157,14 +159,12 @@ single warning reports how many were set aside, and gives the
 caution described under <em>Details</em> when it holds. A replication
 whose solution is improper for a factor is kept and counted (see
 <em>Details</em>).
-An interval requires that no more than half of the attempted
-replications were set aside and that at least the number the level
-requires returned an estimate (400 at the 95 percent level; see
-<code>B</code>). Otherwise the point estimates and counts are retained,
-with <code>NA</code> limits and a warning of class
-<code>dmar_bootstrap_insufficient</code>. These floors limit the error of
-drawing a finite number of resamples; they are not coverage
-guarantees.</p></dd>
+At the 95 percent level, request at least 400 replications. After a
+valid request, the percentile limits use the replications that yield
+all the required estimates, even if fewer than 400 succeed. If more
+than half of the requested replications fail, the result keeps point
+estimates and counts and returns <code>NA</code> limits with a warning of
+class <code>dmar_bootstrap_insufficient</code>.</p></dd>
 
 
 <dt id="arg-b">B<a class="anchor" aria-label="anchor" href="#arg-b"></a></dt>
@@ -176,7 +176,9 @@ accepted is 400 at the default <code>conf_level</code> (200 at 0.90, and 2000
 at 0.99, which the default does not meet); a smaller or fractional
 <code>B</code> is refused before anything is computed (class
 <code>dmar_count_invalid</code>). See <em>Details</em> and
-<code><a href="dmar_bootstrap.html">dmar_bootstrap</a></code>.</p></dd>
+<code><a href="dmar_bootstrap.html">dmar_bootstrap</a></code>.
+Supplying a count for a method that draws no bootstrap samples gives a
+<code>dmar_argument_invalid</code> error.</p></dd>
 
 
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
@@ -185,11 +187,24 @@ at 0.99, which the default does not meet); a smaller or fractional
 a supplied seed is set internally and the prior state restored on
 exit.</p></dd>
 
+
+<dt id="arg-progress">progress<a class="anchor" aria-label="anchor" href="#arg-progress"></a></dt>
+<dd><p>Optional function called as <code>progress(done, total)</code>
+after each attempted bootstrap replication, including a failed one.
+Both counts are integers and <code>total</code> is <code>B</code>. Returning
+exactly <code>FALSE</code> stops with a <code>dmar_bootstrap_cancelled</code>
+error carrying <code>done</code> and <code>total</code>. Any other return value
+continues the bootstrap. An error in the callback stops the call with
+a <code>dmar_progress_error</code> carrying both counts and the original
+condition as <code>parent</code>. The callback runs with the random seed
+preserved. With the default <code>NULL</code>, or when no bootstrap runs,
+nothing is called.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A <code>data.frame</code> (classes <code>dmar_ave</code> and
-  <code>dmar_tbl</code>) with one row
+  <code><a href="dmar_tbl.html">dmar_tbl</a></code>) with one row
   per factor: <code>factor</code> (label), <code>ave</code>, and
   <code>ci_lower</code> / <code>ci_upper</code> (the percentile bootstrap
   limits; <code>NA</code> when <code>ci_method = "none"</code>). All three are
@@ -208,13 +223,17 @@ exit.</p></dd>
   <code>reasons</code> as non-finite), <code>reasons</code>, <code>error_messages</code>,
   <code>undetermined</code>, <code>improper</code>, and <code>no_solution</code> (all
   zero here), <code>improper_kept</code> (the replications used whose
-  solution was improper for at least one factor, including when its interval is withheld),
+  solution was improper for at least one factor, including when its interval
+  is withheld),
   <code>not_converged</code> (zero), <code>refit_failed</code> (the same count as
   <code>failed</code>, under the reason that the line under the table and
   the warning give for both causes, that the refit failed or did not
   converge), <code>improper_rule</code> (<code>"keep"</code>), <code>caution</code>, and
   <code>improper_kept_by_factor</code>, the improper replications kept for
-  each factor, with <code>factors_with_intervals</code> recording which intervals were eligible.</p>
+  each factor, with <code>factors_with_intervals</code> recording which intervals
+  were eligible.</p>
+<p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -332,6 +351,26 @@ resampled values. Resample and refit items and auxiliaries together
 explicitly when that analysis is needed.</p>
     </div>
     <div class="section level2">
+    <h2 id="coverage-when-bootstrap-resamples-fail">Coverage When Bootstrap Resamples Fail<a class="anchor" aria-label="anchor" href="#coverage-when-bootstrap-resamples-fail"></a></h2>
+
+
+<p>Percentile limits use the empirical distribution of the retained estimates.
+A bootstrap standard error uses their spread, and a BCa interval adjusts
+the percentile positions. Each calculation uses only the methods offered
+for the statistic. When all resamples yield an estimate, all contribute.
+When a failed fit or undefined estimate is dropped, the calculation
+describes the resampling distribution conditional on obtaining a usable
+estimate. If failures occur preferentially for small or large estimates,
+increasing the number requested can reduce Monte Carlo error while leaving
+that selection in place. The nominal confidence level alone gives no
+coverage guarantee for the unconditional target in this case.</p>
+<p>For a method that drops failed resamples, more than half of the requested
+replications lost for an estimate withholds its interval. At exactly half,
+this rule permits an interval. Other requirements of the selected method
+can still withhold or change it, as described on its help page. Inspect the
+returned counts and warnings along with the limits.</p>
+    </div>
+    <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Efron, B., &amp; Tibshirani, R. J. (1993). <em>An introduction to the
   bootstrap</em>. New York, NY: Chapman &amp; Hall/CRC.</p>
@@ -355,24 +394,31 @@ explicitly when that analysis is needed.</p>
 <code><a href="common_method_marker.html">common_method_marker()</a></code>,
 <code><a href="common_method_single_factor.html">common_method_single_factor()</a></code>,
 <code><a href="compare_sem.html">compare_sem()</a></code>,
+<code><a href="cov_sem.html">cov_sem()</a></code>,
 <code><a href="dmacs.html">dmacs()</a></code>,
 <code><a href="ecvi.html">ecvi()</a></code>,
 <code><a href="equivalence_rmsea.html">equivalence_rmsea()</a></code>,
 <code><a href="fa_bifactor.html">fa_bifactor()</a></code>,
+<code><a href="fa_compare_loadings.html">fa_compare_loadings()</a></code>,
 <code><a href="fa_confirmatory.html">fa_confirmatory()</a></code>,
+<code><a href="fa_exploratory.html">fa_exploratory()</a></code>,
 <code><a href="fa_second_order.html">fa_second_order()</a></code>,
 <code><a href="factor_congruence.html">factor_congruence()</a></code>,
+<code><a href="factor_count.html">factor_count()</a></code>,
 <code><a href="factor_scores.html">factor_scores()</a></code>,
 <code><a href="htmt.html">htmt()</a></code>,
 <code><a href="irt_grm.html">irt_grm()</a></code>,
 <code><a href="irt_information.html">irt_information()</a></code>,
 <code><a href="measurement_alignment.html">measurement_alignment()</a></code>,
 <code><a href="measurement_invariance.html">measurement_invariance()</a></code>,
+<code><a href="parallel_analysis.html">parallel_analysis()</a></code>,
 <code><a href="procrustes_phi.html">procrustes_phi()</a></code>,
 <code><a href="sem_exact_fit_bootstrap.html">sem_exact_fit_bootstrap()</a></code>,
+<code><a href="sem_fiml_information.html">sem_fiml_information()</a></code>,
 <code><a href="sem_fit_measures.html">sem_fit_measures()</a></code>,
 <code><a href="sem_information_criteria.html">sem_information_criteria()</a></code>,
 <code><a href="sem_residual_fit.html">sem_residual_fit()</a></code>,
+<code><a href="sem_sam.html">sem_sam()</a></code>,
 <code><a href="simple_structure.html">simple_structure()</a></code></p></div>
     </div>
     <div class="section level2">
@@ -383,7 +429,7 @@ explicitly when that analysis is needed.</p>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Directly from the standardized loadings a paper reports:</span></span></span>
-<span class="r-in"><span><span class="fu">average_variance_extracted</span><span class="op">(</span>loadings <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.8</span>, <span class="fl">.7</span>, <span class="fl">.6</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">average_variance_extracted</span><span class="op">(</span>loadings <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.8</span>, <span class="fl">0.7</span>, <span class="fl">0.6</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  factor ave   ci_lower ci_upper</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  f      0.497 &lt;NA&gt;     &lt;NA&gt;    </span>
 <span class="r-in"><span></span></span>
@@ -394,7 +440,8 @@ explicitly when that analysis is needed.</p>
 <span class="r-in"><span><span class="st">                t9_word_meaning</span></span></span>
 <span class="r-in"><span><span class="st">   deduction =~ t20_deduction + t22_problem_reasoning +</span></span></span>
 <span class="r-in"><span><span class="st">                t23_series_completion"</span>,</span></span>
-<span class="r-in"><span>  data <span class="op">=</span> <span class="va">holzinger_swineford</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  data <span class="op">=</span> <span class="va">holzinger_swineford</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">ave_tbl</span> <span class="op">&lt;-</span> <span class="fu">average_variance_extracted</span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">ave_tbl</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  factor    ave   ci_lower ci_upper</span>
@@ -406,7 +453,8 @@ explicitly when that analysis is needed.</p>
 <span class="r-in"><span><span class="co"># factor should account for more of its own indicators' variance than</span></span></span>
 <span class="r-in"><span><span class="co"># it shares with the other factor. Here the comparison favors verbal</span></span></span>
 <span class="r-in"><span><span class="co"># and goes against deduction, whose AVE falls below the shared</span></span></span>
-<span class="r-in"><span><span class="co"># variance. Fitting with fa_confirmatory(..., output = "measurement") puts the</span></span></span>
+<span class="r-in"><span><span class="co"># variance. Fitting with fa_confirmatory(..., output = "measurement") puts</span></span></span>
+<span class="r-in"><span><span class="co"># the</span></span></span>
 <span class="r-in"><span><span class="co"># AVE values and the latent correlations in one table.</span></span></span>
 <span class="r-in"><span><span class="fu">lavaan</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lavaan/man/lavInspect.html" class="external-link">lavInspect</a></span><span class="op">(</span><span class="va">fit</span>, <span class="st">"cor.lv"</span><span class="op">)</span><span class="op">[</span><span class="st">"verbal"</span>, <span class="st">"deduction"</span><span class="op">]</span><span class="op">^</span><span class="fl">2</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.5327517</span>

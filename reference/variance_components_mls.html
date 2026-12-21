@@ -19,7 +19,7 @@ generalizability theory (Brennan, 2001)."><meta property="og:image" content="htt
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -99,11 +99,14 @@ ANOVA <em>F</em>).</p></dd>
 
 
 <dt id="arg-n-per-group">n_per_group<a class="anchor" aria-label="anchor" href="#arg-n-per-group"></a></dt>
-<dd><p>Number of observations per group (assumed balanced).</p></dd>
+<dd><p>Number of observations per group (assumed balanced).
+Write the full name in scripts. R also matches the legacy spelling
+<code>n =</code> to this same per-group count.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence level for the CIs. Default <code>0.95</code>.</p></dd>
+<dd><p>Nominal confidence level for the CIs. Default <code>0.95</code>.
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -116,6 +119,8 @@ ANOVA <em>F</em>).</p></dd>
   <code>sigma2_between</code>, <code>sigma2_within</code>, and <code>icc</code>, each
   followed by its limits, <code>&lt;estimate&gt;_ci_lower</code> and
   <code>&lt;estimate&gt;_ci_upper</code>.</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -123,7 +128,7 @@ ANOVA <em>F</em>).</p></dd>
 \(a\) groups of size \(n\), the method-of-moments estimators are
 $$\hat\sigma^2_b \;=\; \max(0,\, (\mathit{MS}_b - \mathit{MS}_w)/n),
   \qquad \hat\sigma^2_w \;=\; \mathit{MS}_w.$$</p>
-<p><strong>Modified-large-sample CIs (Burdick-Graybill 1992).</strong> The MLS
+<p><strong>Modified-large-sample CIs (Burdick–Graybill 1992).</strong> The MLS
 interval for \(\sigma^2_b\) is
 $$\left[\frac{\mathit{MS}_b - \mathit{MS}_w - \sqrt{V_L}}{n},\;\;
   \frac{\mathit{MS}_b - \mathit{MS}_w + \sqrt{V_U}}{n}\right],$$
@@ -142,7 +147,7 @@ truncated at zero. For the within-group component, the standard
 McCulloch, 1992) is used.</p>
 <p><strong>Caveats.</strong> MLS intervals assume balanced data and homogeneous
 variances within groups. For unbalanced data the appropriate analog
-is the Burdick-Graybill MLS extension to unequal sample sizes
+is the Burdick–Graybill MLS extension to unequal sample sizes
 (Burdick &amp; Graybill, 1992, Section 2.5), which is not implemented
 here.</p>
     </div>
@@ -156,7 +161,10 @@ here.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="icc.html">icc</a></code>, <code><a href="var_icc.html">var_icc</a></code>, <code><a href="ss_aipe_icc.html">ss_aipe_icc</a></code></p>
+    <div class="dont-index"><p><code><a href="icc_lmer.html">icc_lmer</a></code>, which gives the same ICC for a balanced
+  one-way design with the interval of the Fisher \(L\) transform (the
+  two intervals rest on different approximations), <code><a href="icc.html">icc</a></code>,
+  <code><a href="var_icc.html">var_icc</a></code>, <code><a href="ss_aipe_icc.html">ss_aipe_icc</a></code></p>
 <p>Other agreement and measurement:
 <code><a href="R2_mixed_effects.html">R2_mixed_effects()</a></code>,
 <code><a href="content_validity_index.html">content_validity_index()</a></code>,
@@ -175,8 +183,10 @@ here.</p>
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># 1. Balanced one-way random-effects ANOVA: a = 10 groups, n = 5.</span></span></span>
 <span class="r-in"><span><span class="co">#        Hypothetical MS_b = 6.0, MS_w = 1.5.</span></span></span>
-<span class="r-in"><span><span class="fu">variance_components_mls</span><span class="op">(</span>ms_between <span class="op">=</span> <span class="fl">6.0</span>, ms_within <span class="op">=</span> <span class="fl">1.5</span>,</span></span>
-<span class="r-in"><span>                        df_between <span class="op">=</span> <span class="fl">9</span>, df_within <span class="op">=</span> <span class="fl">40</span>, n_per_group <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">variance_components_mls</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  ms_between <span class="op">=</span> <span class="fl">6.0</span>, ms_within <span class="op">=</span> <span class="fl">1.5</span>,</span></span>
+<span class="r-in"><span>  df_between <span class="op">=</span> <span class="fl">9</span>, df_within <span class="op">=</span> <span class="fl">40</span>, n_per_group <span class="op">=</span> <span class="fl">5</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                    value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  sigma2_between          0.900</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  sigma2_between_ci_lower 0.236</span>

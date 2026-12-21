@@ -73,7 +73,7 @@ separate slopes and overlaying them.
 
 ``` r
 
-fit_het <- lm(iq_8 ~ iq_pre * treatment, data = pygmalion)
+fit_het <- lm(iq_8 ~ iq_pre*treatment, data = pygmalion)
 round(coef(fit_het), 5)
 #>             (Intercept)                  iq_pre        treatmentBloomer 
 #>                30.36587                 0.77799               -14.83283 
@@ -88,19 +88,28 @@ bloomer slope of 0.969.
 
 cols <- c(Control = "#1b9e77", Bloomer = "#d95f02")
 plot(pygmalion$iq_pre, pygmalion$iq_8,
-     col = cols[pygmalion$treatment], pch = 19, cex = 0.6,
-     xlab = "Pretest IQ (iq_pre)", ylab = "Follow-up IQ (iq_8)",
-     main = "Follow-up IQ on pretest IQ, by condition")
+  col = cols[pygmalion$treatment], pch = 19, cex = 0.6,
+  xlab = "Pretest IQ (iq_pre)", ylab = "Follow-up IQ (iq_8)",
+  main = "Follow-up IQ on pretest IQ, by condition"
+)
 for (g in levels(pygmalion$treatment)) {
   ab <- coef(lm(iq_8 ~ iq_pre, data = subset(pygmalion, treatment == g)))
   abline(ab, col = cols[g], lwd = 2)
 }
-legend("topleft", legend = names(cols), col = cols, pch = 19, lwd = 2, bty = "n")
+legend("topleft",
+  legend = names(cols), col = cols, pch = 19, lwd = 2,
+  bty = "n"
+)
 ```
 
-![plot of chunk unnamed-chunk-3](pygmalion-fig-unnamed-chunk-3-1.png)
+![Scatterplot of follow-up IQ against pretest IQ for control and bloomer
+pupils, with one fitted line per condition. Both lines rise. The bloomer
+line is steeper: it is below the control line at low pretest IQ, crosses
+it near a pretest IQ of 78, and is about 16 points above it at a pretest
+IQ of 160.](pygmalion-fig-unnamed-chunk-3-1.png)
 
-plot of chunk unnamed-chunk-3
+Follow-up IQ against pretest IQ, with a separate least squares line for
+each condition.
 
 The lines are not parallel: the relationship between pretest and
 follow-up IQ is stronger for the bloomers. The formal test is the
@@ -132,8 +141,10 @@ test, all in one tidy data frame.
 
 ``` r
 
-res <- ancova(pygmalion, outcome = "iq_8", treatment = "treatment",
-              covariates = "iq_pre")
+res <- ancova(pygmalion,
+  outcome = "iq_8", treatment = "treatment",
+  covariates = "iq_pre"
+)
 as_kable(res)
 ```
 
@@ -188,18 +199,26 @@ one standard deviation on either side.
 ``` r
 
 x_bar <- mean(pygmalion$iq_pre)
-x_sd  <- sd(pygmalion$iq_pre)
-x_at  <- c(low = x_bar - x_sd, mean = x_bar, high = x_bar + x_sd)
+x_sd <- sd(pygmalion$iq_pre)
+x_at <- c(low = x_bar - x_sd, mean = x_bar, high = x_bar + x_sd)
 
 effect_at <- function(x) {
-  nd  <- data.frame(iq_pre = x)
-  pB  <- predict(fit_het, transform(nd, treatment = factor("Bloomer", levels(pygmalion$treatment))))
-  pC  <- predict(fit_het, transform(nd, treatment = factor("Control", levels(pygmalion$treatment))))
-  pB - pC
+  nd <- data.frame(iq_pre = x)
+  predicted_bloomers <- predict(fit_het, transform(nd, treatment = factor(
+    "Bloomer",
+    levels(pygmalion[["treatment"]])
+  )))
+  predicted_controls <- predict(fit_het, transform(nd, treatment = factor(
+    "Control",
+    levels(pygmalion[["treatment"]])
+  )))
+  predicted_bloomers - predicted_controls
 }
 
-data.frame(iq_pre = round(x_at, 2),
-           estimated_effect = round(vapply(x_at, effect_at, numeric(1)), 3))
+data.frame(
+  iq_pre = round(x_at, 2),
+  estimated_effect = round(vapply(x_at, effect_at, numeric(1)), 3)
+)
 #>      iq_pre estimated_effect
 #> low   79.79            0.403
 #> mean  98.46            3.970
@@ -220,23 +239,29 @@ natively as
 # Ingredients for that methodology (cf. var_ete()):
 n_bloomer <- sum(pygmalion$treatment == "Bloomer")
 n_control <- sum(pygmalion$treatment == "Control")
-sigma2    <- sum(residuals(fit_het)^2) / fit_het$df.residual
-sigmaz2   <- var(pygmalion$iq_pre)
-slopes    <- c(
+sigma2 <- sum(residuals(fit_het)^2)/fit_het$df.residual
+sigmaz2 <- var(pygmalion$iq_pre)
+slopes <- c(
   Control = unname(coef(fit_het)["iq_pre"]),
-  Bloomer = unname(coef(fit_het)["iq_pre"] + coef(fit_het)["iq_pre:treatmentBloomer"])
+  Bloomer = unname(coef(fit_het)["iq_pre"] + coef(
+    fit_het
+  )["iq_pre:treatmentBloomer"])
 )
-round(c(n_bloomer = n_bloomer, n_control = n_control,
-        sigma2 = sigma2, sigmaz2 = sigmaz2, slopes), 5)
+round(c(
+  n_bloomer = n_bloomer, n_control = n_control,
+  sigma2 = sigma2, sigmaz2 = sigmaz2, slopes
+), 5)
 #> n_bloomer n_control    sigma2   sigmaz2   Control   Bloomer 
 #>  64.00000 246.00000 175.32513 348.90974   0.77799   0.96894
 
 # Variance of the estimated treatment effect at the covariate mean.
-var_ete(error_variance = sigma2, var_Z = sigmaz2,
-        n_1 = n_bloomer, n_2 = n_control,
-        reg_coef_1 = unname(slopes["Bloomer"]),
-        reg_coef_2 = unname(slopes["Control"]),
-        type = "sample", covariate_value = "sample_mean")
+var_ete(
+  error_variance = sigma2, var_Z = sigmaz2,
+  n_1 = n_bloomer, n_2 = n_control,
+  reg_coef_1 = unname(slopes["Bloomer"]),
+  reg_coef_2 = unname(slopes["Control"]),
+  type = "sample", covariate_value = "sample_mean"
+)
 ```
 
 | term    | value |

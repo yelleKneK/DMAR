@@ -94,7 +94,8 @@ ci_ratio_of_means_paired(
 
 - conf_level:
 
-  Confidence level (default `0.95`).
+  Nominal confidence level (default `0.95`). A numeric level must be
+  greater than 0 and less than 1.
 
 - alpha_lower:
 
@@ -105,10 +106,9 @@ ci_ratio_of_means_paired(
 - alpha_upper:
 
   The tail area at the upper limit, supplied together with
-  `alpha_lower`. The table records the coverage,
-  `1 - alpha_lower - alpha_upper`, as its level and, when the two tail
-  areas differ, the areas themselves, which the line beneath the printed
-  table,
+  `alpha_lower`. The table records `1 - alpha_lower - alpha_upper` as
+  the nominal level. When the two tail areas differ, it also records
+  both areas, which the line beneath the printed table,
   [`results_sentence`](https://yelleknek.github.io/DMAR/reference/dmar_output_helpers.md),
   and the `alpha_lower` and `alpha_upper` columns of `tidy()` state;
   with a tail area of 0 the interval is a one-sided confidence bound,
@@ -117,17 +117,18 @@ ci_ratio_of_means_paired(
 - B:
 
   Number of bootstrap replications for `"percentile"` and `"bca"`, a
-  single whole number (ignored otherwise). Default `10000`: a
-  replication of a ratio of means costs little, so a reported interval
-  deserves the default, and the BCa adjustment moves the working
-  quantiles into the tails, where a small `B` is least stable. The
-  fewest accepted with 0.025 in each tail is 400 for the percentile
-  interval and 2000 for BCa (200 and 1000 at a 0.90 level, 2000 and
-  10000 at 0.99); with unequal tail areas the smaller one decides. A
-  smaller `B` is refused before anything is computed (class
-  `dmar_count_invalid`). See *Bootstrap replications* under *Details*
-  and
+  single whole number. Default `10000`: a replication of a ratio of
+  means costs little, so a reported interval deserves the default, and
+  the BCa adjustment moves the working quantiles into the tails, where a
+  small `B` is least stable. The fewest accepted with 0.025 in each tail
+  is 400 for the percentile interval and 2000 for BCa (200 and 1000 at a
+  0.90 level, 2000 and 10000 at 0.99); with unequal tail areas the
+  smaller one decides. A smaller `B` is refused before anything is
+  computed (class `dmar_count_invalid`). See *Bootstrap replications*
+  under *Details* and
   [`dmar_bootstrap`](https://yelleknek.github.io/DMAR/reference/dmar_bootstrap.md).
+  Supplying a count for a method that draws no bootstrap samples gives a
+  `dmar_argument_invalid` error.
 
 - seed:
 
@@ -138,12 +139,13 @@ ci_ratio_of_means_paired(
 ## Value
 
 A long `data.frame` (classes `dmar_ci_ratio_of_means`, `dmar_ci_long`,
-`dmar_tbl`) with columns `term` and `value`, whose rows are `ci_lower`,
-`ratio`, and `ci_upper` (the set's outer ends, `-Inf` or `Inf` when it
-is unbounded on that side); `excluded_lower` and `excluded_upper` (the
-ends of the excluded gap of a complement or a union of two intervals,
-`NA` otherwise); `mean_1`, `mean_2`, and `mean_baseline` (the means of
-`x`, `y`, and `baseline`; `mean_baseline` is `NA` without a baseline);
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with columns `term` and `value`, whose rows are `ci_lower`, `ratio`, and
+`ci_upper` (the set's outer ends, `-Inf` or `Inf` when it is unbounded
+on that side); `excluded_lower` and `excluded_upper` (the ends of the
+excluded gap of a complement or a union of two intervals, `NA`
+otherwise); `mean_1`, `mean_2`, and `mean_baseline` (the means of `x`,
+`y`, and `baseline`; `mean_baseline` is `NA` without a baseline);
 `se_numerator` and `se_denominator` (the standard errors of the
 numerator and denominator, the means of `x` and `y` or of the two
 advantages); `r` (the correlation between the numerator and denominator
@@ -163,6 +165,9 @@ set at the same level is unbounded. `tidy()` returns the ratio, its
 limits, the ends of any excluded gap, and the form of the set in one row
 (see
 [`dmar_tidiers`](https://yelleknek.github.io/DMAR/reference/dmar_tidiers.md)).
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -300,6 +305,27 @@ tests no fraction and states no verdict. When the denominator is
 negative, or the set is unbounded below, the lower limit does not carry
 that reading.
 
+## Coverage When Bootstrap Resamples Fail
+
+Percentile limits use the empirical distribution of the retained
+estimates. A bootstrap standard error uses their spread, and a BCa
+interval adjusts the percentile positions. Each calculation uses only
+the methods offered for the statistic. When all resamples yield an
+estimate, all contribute. When a failed fit or undefined estimate is
+dropped, the calculation describes the resampling distribution
+conditional on obtaining a usable estimate. If failures occur
+preferentially for small or large estimates, increasing the number
+requested can reduce Monte Carlo error while leaving that selection in
+place. The nominal confidence level alone gives no coverage guarantee
+for the unconditional target in this case.
+
+For a method that drops failed resamples, more than half of the
+requested replications lost for an estimate withholds its interval. At
+exactly half, this rule permits an interval. Other requirements of the
+selected method can still withhold or change it, as described on its
+help page. Inspect the returned counts and warnings along with the
+limits.
+
 ## References
 
 Davison, A. C., & Hinkley, D. V. (1997). *Bootstrap methods and their
@@ -380,22 +406,22 @@ Ken Kelley <kkelley@nd.edu>
 # mean to the pretest mean of the Beck Depression Inventory.
 ssri <- depression_bdi[depression_bdi$condition == "ssri", ]
 ci_ratio_of_means_paired(ssri$bdi_post, ssri$bdi_pre)
-#>  term           value 
-#>  ci_lower       0.218 
-#>  ratio          0.429 
-#>  ci_upper       0.632 
-#>  excluded_lower <NA>  
-#>  excluded_upper <NA>  
-#>  mean_1         7.300 
-#>  mean_2         17.000
-#>  mean_baseline  <NA>  
-#>  se_numerator   1.693 
-#>  se_denominator 1.291 
-#>  r              0.442 
-#>  t_denominator  13.168
-#>  df             9     
-#>  N              10    
-#>  n_clusters     <NA>  
+#>  term           value  ci_method
+#>  ci_lower       0.218  fieller  
+#>  ratio          0.429  fieller  
+#>  ci_upper       0.632  fieller  
+#>  excluded_lower <NA>   fieller  
+#>  excluded_upper <NA>   fieller  
+#>  mean_1         7.300  fieller  
+#>  mean_2         17.000 fieller  
+#>  mean_baseline  <NA>   fieller  
+#>  se_numerator   1.693  fieller  
+#>  se_denominator 1.291  fieller  
+#>  r              0.442  fieller  
+#>  t_denominator  13.168 fieller  
+#>  df             9      fieller  
+#>  N              10     fieller  
+#>  n_clusters     <NA>   fieller  
 #> 
 #> Confidence level: 95%
 #> 
@@ -407,73 +433,79 @@ ci_ratio_of_means_paired(ssri$bdi_post, ssri$bdi_pre)
 # 0.2848). Its denominator's t is 3.68, so the set is a bounded interval
 # at 95 percent, the complement of an interval at 99.5 percent, and the
 # whole line at 99.9 percent, as Fieller reported.
-drug_a_sd <- sqrt(10 * 0.3201)
-drug_b_sd <- sqrt(10 * 0.4009)
-r_ab <- 0.2848 / sqrt(0.3201 * 0.4009)
-ci_ratio_of_means_paired(mean_1 = 0.75, sd_1 = drug_a_sd, mean_2 = 2.33,
-                         sd_2 = drug_b_sd, r = r_ab, N = 10)
-#>  term           value 
-#>  ci_lower       -0.485
-#>  ratio          0.322 
-#>  ci_upper       0.657 
-#>  excluded_lower <NA>  
-#>  excluded_upper <NA>  
-#>  mean_1         0.750 
-#>  mean_2         2.330 
-#>  mean_baseline  <NA>  
-#>  se_numerator   0.566 
-#>  se_denominator 0.633 
-#>  r              0.795 
-#>  t_denominator  3.680 
-#>  df             9     
-#>  N              10    
-#>  n_clusters     <NA>  
+drug_a_sd <- sqrt(10*0.3201)
+drug_b_sd <- sqrt(10*0.4009)
+r_ab <- 0.2848/sqrt(0.3201*0.4009)
+ci_ratio_of_means_paired(
+  mean_1 = 0.75, sd_1 = drug_a_sd, mean_2 = 2.33,
+  sd_2 = drug_b_sd, r = r_ab, N = 10
+)
+#>  term           value  ci_method
+#>  ci_lower       -0.485 fieller  
+#>  ratio          0.322  fieller  
+#>  ci_upper       0.657  fieller  
+#>  excluded_lower <NA>   fieller  
+#>  excluded_upper <NA>   fieller  
+#>  mean_1         0.750  fieller  
+#>  mean_2         2.330  fieller  
+#>  mean_baseline  <NA>   fieller  
+#>  se_numerator   0.566  fieller  
+#>  se_denominator 0.633  fieller  
+#>  r              0.795  fieller  
+#>  t_denominator  3.680  fieller  
+#>  df             9      fieller  
+#>  N              10     fieller  
+#>  n_clusters     <NA>   fieller  
 #> 
 #> Confidence level: 95%
 #> 
 #> Fieller confidence set: a bounded interval.
-ci_ratio_of_means_paired(mean_1 = 0.75, sd_1 = drug_a_sd, mean_2 = 2.33,
-                         sd_2 = drug_b_sd, r = r_ab, N = 10,
-                         conf_level = 0.995)
-#>  term           value  
-#>  ci_lower       -Inf   
-#>  ratio          0.322  
-#>  ci_upper       Inf    
-#>  excluded_lower 0.896  
-#>  excluded_upper 147.018
-#>  mean_1         0.750  
-#>  mean_2         2.330  
-#>  mean_baseline  <NA>   
-#>  se_numerator   0.566  
-#>  se_denominator 0.633  
-#>  r              0.795  
-#>  t_denominator  3.680  
-#>  df             9      
-#>  N              10     
-#>  n_clusters     <NA>   
+ci_ratio_of_means_paired(
+  mean_1 = 0.75, sd_1 = drug_a_sd, mean_2 = 2.33,
+  sd_2 = drug_b_sd, r = r_ab, N = 10,
+  conf_level = 0.995
+)
+#>  term           value   ci_method
+#>  ci_lower       -Inf    fieller  
+#>  ratio          0.322   fieller  
+#>  ci_upper       Inf     fieller  
+#>  excluded_lower 0.896   fieller  
+#>  excluded_upper 147.018 fieller  
+#>  mean_1         0.750   fieller  
+#>  mean_2         2.330   fieller  
+#>  mean_baseline  <NA>    fieller  
+#>  se_numerator   0.566   fieller  
+#>  se_denominator 0.633   fieller  
+#>  r              0.795   fieller  
+#>  t_denominator  3.680   fieller  
+#>  df             9       fieller  
+#>  N              10      fieller  
+#>  n_clusters     <NA>    fieller  
 #> 
 #> Confidence level: 99.5%
 #> 
 #> Fieller confidence set: the complement of an interval, every value except those strictly between excluded_lower and excluded_upper. The set is unbounded because |t_denominator| does not exceed the critical value.
-ci_ratio_of_means_paired(mean_1 = 0.75, sd_1 = drug_a_sd, mean_2 = 2.33,
-                         sd_2 = drug_b_sd, r = r_ab, N = 10,
-                         conf_level = 0.999)
-#>  term           value
-#>  ci_lower       -Inf 
-#>  ratio          0.322
-#>  ci_upper       Inf  
-#>  excluded_lower <NA> 
-#>  excluded_upper <NA> 
-#>  mean_1         0.750
-#>  mean_2         2.330
-#>  mean_baseline  <NA> 
-#>  se_numerator   0.566
-#>  se_denominator 0.633
-#>  r              0.795
-#>  t_denominator  3.680
-#>  df             9    
-#>  N              10   
-#>  n_clusters     <NA> 
+ci_ratio_of_means_paired(
+  mean_1 = 0.75, sd_1 = drug_a_sd, mean_2 = 2.33,
+  sd_2 = drug_b_sd, r = r_ab, N = 10,
+  conf_level = 0.999
+)
+#>  term           value ci_method
+#>  ci_lower       -Inf  fieller  
+#>  ratio          0.322 fieller  
+#>  ci_upper       Inf   fieller  
+#>  excluded_lower <NA>  fieller  
+#>  excluded_upper <NA>  fieller  
+#>  mean_1         0.750 fieller  
+#>  mean_2         2.330 fieller  
+#>  mean_baseline  <NA>  fieller  
+#>  se_numerator   0.566 fieller  
+#>  se_denominator 0.633 fieller  
+#>  r              0.795 fieller  
+#>  t_denominator  3.680 fieller  
+#>  df             9     fieller  
+#>  N              10    fieller  
+#>  n_clusters     <NA>  fieller  
 #> 
 #> Confidence level: 99.9%
 #> 
@@ -490,25 +522,27 @@ topic_effect <- rnorm(60, sd = 0.08)[topic]
 trivial <- 0.20 + topic_effect + rnorm(300, sd = 0.10)
 reference <- trivial + 0.15 + rnorm(300, sd = 0.10)
 candidate <- trivial + 0.13 + rnorm(300, sd = 0.10)
-ci_ratio_of_means_paired(candidate, reference, baseline = trivial,
-                         cluster = topic, alpha_lower = 0.05,
-                         alpha_upper = 0)
-#>  term           value 
-#>  ci_lower       0.725 
-#>  ratio          0.800 
-#>  ci_upper       Inf   
-#>  excluded_lower <NA>  
-#>  excluded_upper <NA>  
-#>  mean_1         0.338 
-#>  mean_2         0.371 
-#>  mean_baseline  0.208 
-#>  se_numerator   0.007 
-#>  se_denominator 0.006 
-#>  r              0.109 
-#>  t_denominator  28.365
-#>  df             59    
-#>  N              300   
-#>  n_clusters     60    
+ci_ratio_of_means_paired(candidate, reference,
+  baseline = trivial,
+  cluster = topic, alpha_lower = 0.05,
+  alpha_upper = 0
+)
+#>  term           value  ci_method
+#>  ci_lower       0.725  fieller  
+#>  ratio          0.800  fieller  
+#>  ci_upper       Inf    fieller  
+#>  excluded_lower <NA>   fieller  
+#>  excluded_upper <NA>   fieller  
+#>  mean_1         0.338  fieller  
+#>  mean_2         0.371  fieller  
+#>  mean_baseline  0.208  fieller  
+#>  se_numerator   0.007  fieller  
+#>  se_denominator 0.006  fieller  
+#>  r              0.109  fieller  
+#>  t_denominator  28.365 fieller  
+#>  df             59     fieller  
+#>  N              300    fieller  
+#>  n_clusters     60     fieller  
 #> 
 #> Confidence level: 95% (one-sided: the lower limit is the 95% lower confidence bound, with tail area 0.05 below it and none above the upper limit)
 #> 
@@ -517,23 +551,24 @@ ci_ratio_of_means_paired(candidate, reference, baseline = trivial,
 # A percentile bootstrap interval for the SSRI ratio; B = 2000 keeps the
 # example quick, and a reported interval deserves the default B = 10000.
 ci_ratio_of_means_paired(ssri$bdi_post, ssri$bdi_pre,
-                         ci_method = "percentile", B = 2000, seed = 113)
-#>  term           value 
-#>  ci_lower       0.253 
-#>  ratio          0.429 
-#>  ci_upper       0.588 
-#>  excluded_lower <NA>  
-#>  excluded_upper <NA>  
-#>  mean_1         7.300 
-#>  mean_2         17.000
-#>  mean_baseline  <NA>  
-#>  se_numerator   1.693 
-#>  se_denominator 1.291 
-#>  r              0.442 
-#>  t_denominator  13.168
-#>  df             9     
-#>  N              10    
-#>  n_clusters     <NA>  
+  ci_method = "percentile", B = 2000, seed = 113
+)
+#>  term           value  ci_method 
+#>  ci_lower       0.253  percentile
+#>  ratio          0.429  percentile
+#>  ci_upper       0.588  percentile
+#>  excluded_lower <NA>   percentile
+#>  excluded_upper <NA>   percentile
+#>  mean_1         7.300  percentile
+#>  mean_2         17.000 percentile
+#>  mean_baseline  <NA>   percentile
+#>  se_numerator   1.693  percentile
+#>  se_denominator 1.291  percentile
+#>  r              0.442  percentile
+#>  t_denominator  13.168 percentile
+#>  df             9      percentile
+#>  N              10     percentile
+#>  n_clusters     <NA>   percentile
 #> 
 #> Confidence level: 95%
 #> 

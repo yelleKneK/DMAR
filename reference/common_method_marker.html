@@ -37,7 +37,7 @@ more marker correlations."><meta property="og:image" content="https://yelleknek.
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -110,10 +110,12 @@ more marker correlations.</p>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A <code>data.frame</code> (class <code>dmar_tbl</code>) with rows
+    <p>A <code>data.frame</code> (class <code><a href="dmar_tbl.html">dmar_tbl</a></code>) with rows
   <code>marker_correlation</code>, <code>mean_abs_r_unadjusted</code>, and
   <code>mean_abs_r_adjusted</code> in the <code>value</code> column. The full adjusted
   correlation matrix is the <code>"adjusted"</code> attribute.</p>
+<p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -151,24 +153,31 @@ reverse-code as needed before adjusting.</p>
 <code><a href="common_method_adjusted_r.html">common_method_adjusted_r()</a></code>,
 <code><a href="common_method_single_factor.html">common_method_single_factor()</a></code>,
 <code><a href="compare_sem.html">compare_sem()</a></code>,
+<code><a href="cov_sem.html">cov_sem()</a></code>,
 <code><a href="dmacs.html">dmacs()</a></code>,
 <code><a href="ecvi.html">ecvi()</a></code>,
 <code><a href="equivalence_rmsea.html">equivalence_rmsea()</a></code>,
 <code><a href="fa_bifactor.html">fa_bifactor()</a></code>,
+<code><a href="fa_compare_loadings.html">fa_compare_loadings()</a></code>,
 <code><a href="fa_confirmatory.html">fa_confirmatory()</a></code>,
+<code><a href="fa_exploratory.html">fa_exploratory()</a></code>,
 <code><a href="fa_second_order.html">fa_second_order()</a></code>,
 <code><a href="factor_congruence.html">factor_congruence()</a></code>,
+<code><a href="factor_count.html">factor_count()</a></code>,
 <code><a href="factor_scores.html">factor_scores()</a></code>,
 <code><a href="htmt.html">htmt()</a></code>,
 <code><a href="irt_grm.html">irt_grm()</a></code>,
 <code><a href="irt_information.html">irt_information()</a></code>,
 <code><a href="measurement_alignment.html">measurement_alignment()</a></code>,
 <code><a href="measurement_invariance.html">measurement_invariance()</a></code>,
+<code><a href="parallel_analysis.html">parallel_analysis()</a></code>,
 <code><a href="procrustes_phi.html">procrustes_phi()</a></code>,
 <code><a href="sem_exact_fit_bootstrap.html">sem_exact_fit_bootstrap()</a></code>,
+<code><a href="sem_fiml_information.html">sem_fiml_information()</a></code>,
 <code><a href="sem_fit_measures.html">sem_fit_measures()</a></code>,
 <code><a href="sem_information_criteria.html">sem_information_criteria()</a></code>,
 <code><a href="sem_residual_fit.html">sem_residual_fit()</a></code>,
+<code><a href="sem_sam.html">sem_sam()</a></code>,
 <code><a href="simple_structure.html">simple_structure()</a></code></p></div>
     </div>
     <div class="section level2">
@@ -178,8 +187,9 @@ reverse-code as needed before adjusting.</p>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">R</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">.5</span>, <span class="fl">.4</span>, <span class="fl">.5</span>, <span class="fl">1</span>, <span class="fl">.45</span>, <span class="fl">.4</span>, <span class="fl">.45</span>, <span class="fl">1</span><span class="op">)</span>, <span class="fl">3</span>, <span class="fl">3</span>,</span></span>
-<span class="r-in"><span>            dimnames <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"c"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"c"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">R</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0.5</span>, <span class="fl">0.4</span>, <span class="fl">0.5</span>, <span class="fl">1</span>, <span class="fl">0.45</span>, <span class="fl">0.4</span>, <span class="fl">0.45</span>, <span class="fl">1</span><span class="op">)</span>, <span class="fl">3</span>, <span class="fl">3</span>,</span></span>
+<span class="r-in"><span>  dimnames <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"c"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"c"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu">common_method_marker</span><span class="op">(</span><span class="va">R</span>, marker_r <span class="op">=</span> <span class="fl">0.10</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">res</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                  value</span>

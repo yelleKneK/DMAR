@@ -99,9 +99,11 @@ Ken Kelley <kkelley@nd.edu>
 ``` r
 # Four cognitive tests from the holzinger_swineford data
 # (301 children in two schools).
-hs_tests <- holzinger_swineford[, c("t1_visual_perception", "t2_cubes",
-                                    "t4_lozenges",
-                                    "t6_paragraph_comprehension")]
+hs_tests <- holzinger_swineford[, c(
+  "t1_visual_perception", "t2_cubes",
+  "t4_lozenges",
+  "t6_paragraph_comprehension"
+)]
 descriptives(hs_tests)
 #> $descriptives
 #>                     variable    type   n n_missing prop_missing      mean
@@ -148,8 +150,10 @@ descriptives(hs_tests, correlations = TRUE)
 
 # Mixed-type data: numeric summaries for the test scores, and
 # type = "factor" (with NA numeric columns) for school.
-descriptives(holzinger_swineford[, c("school", "t1_visual_perception",
-                                     "t2_cubes")])
+descriptives(holzinger_swineford[, c(
+  "school", "t1_visual_perception",
+  "t2_cubes"
+)])
 #> $descriptives
 #>               variable    type   n n_missing prop_missing     mean median
 #> 1               school  factor 301         0            0       NA     NA
@@ -167,9 +171,11 @@ descriptives(holzinger_swineford[, c("school", "t1_visual_perception",
 # Data with missing values: the revised paper form board and flags tests
 # were administered only in the Grant-White school, so 156 of the 301
 # children have no score. Per-variable N and missingness are reported.
-hs_partial <- holzinger_swineford[, c("t1_visual_perception",
-                                      "t25_paper_form_board_r",
-                                      "t26_flags")]
+hs_partial <- holzinger_swineford[, c(
+  "t1_visual_perception",
+  "t25_paper_form_board_r",
+  "t26_flags"
+)]
 descriptives(hs_partial)
 #> $descriptives
 #>                 variable    type   n n_missing prop_missing     mean median

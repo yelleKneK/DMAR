@@ -52,7 +52,8 @@ responder_analysis(
 
 - conf_level:
 
-  Confidence level for all intervals. Defaults to 0.95.
+  Nominal confidence level for all intervals. Defaults to 0.95. A
+  numeric level must be greater than 0 and less than 1.
 
 - sweep:
 
@@ -63,9 +64,10 @@ responder_analysis(
 
 ## Value
 
-A tidy wide `data.frame` (class `dmar_responder`, a `dmar_tbl`) with
-columns `group`, `n`, `responders`, `estimate`, `ci_lower`, `ci_upper`,
-`chi_square`, `df`, and `p_value`, and these rows:
+A tidy wide `data.frame` (class `dmar_responder`, a
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with columns `group`, `n`, `responders`, `estimate`, `ci_lower`,
+`ci_upper`, `chi_square`, `df`, and `p_value`, and these rows:
 
 - One row per group, named by its level: the group size `n`, the number
   of `responders`, the responder proportion in `estimate`, and its
@@ -95,11 +97,17 @@ set, on the signed scale \\1/\Delta\\: one row, (`1 / ci_upper`,
 `Inf`). For two intervals a line printed under the table states the set,
 and names each side by the group that responds more often there, from
 the `group_labels` attribute (the two levels of `group`, in order). The
-attributes belong to the table itself: `tidy()` and `glance()` return
-the rows without them, and a table made by
-[`rbind()`](https://rdrr.io/r/base/cbind.html) or by taking rows keeps
-the attributes of the first table, as every `dmar_tbl` does. The
-confidence level is in the `conf_level` attribute.
+confidence level is stored in the `conf_level` attribute. For an NNT
+row, `tidy()` preserves the magnitude in `estimate` and carries the
+signed reciprocal in `nnt_signed`. The outer limits on the signed scale
+are `nnt_set_lower` and `nnt_set_upper`. For a union of two intervals,
+`confidence_set` identifies the form and `excluded_lower` and
+`excluded_upper` bound its open gap. Use
+`results_sentence(x, term = "nnt")` to report the signed NNT. For a
+threshold sweep, select one NNT row from `tidy(x)`.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -274,6 +282,8 @@ for dominance-style effect sizes on the continuous outcome.
 Other effect size estimates:
 [`cles()`](https://yelleknek.github.io/DMAR/reference/cles.md),
 [`cliff_delta()`](https://yelleknek.github.io/DMAR/reference/cliff_delta.md),
+[`cohen_f()`](https://yelleknek.github.io/DMAR/reference/cohen_f.md),
+[`cohen_h()`](https://yelleknek.github.io/DMAR/reference/cohen_h.md),
 [`correction_for_attenuation()`](https://yelleknek.github.io/DMAR/reference/correction_for_attenuation.md),
 [`eta_squared()`](https://yelleknek.github.io/DMAR/reference/eta_squared.md),
 [`eta_squared_generalized()`](https://yelleknek.github.io/DMAR/reference/eta_squared_generalized.md),
@@ -284,7 +294,9 @@ Other effect size estimates:
 [`omega_squared()`](https://yelleknek.github.io/DMAR/reference/omega_squared.md),
 [`probability_of_superiority_paired()`](https://yelleknek.github.io/DMAR/reference/probability_of_superiority_paired.md),
 [`proportion_of_superiority()`](https://yelleknek.github.io/DMAR/reference/proportion_of_superiority.md),
-[`smd_trimmed()`](https://yelleknek.github.io/DMAR/reference/smd_trimmed.md)
+[`smd_trimmed()`](https://yelleknek.github.io/DMAR/reference/smd_trimmed.md),
+[`unbiased_R2()`](https://yelleknek.github.io/DMAR/reference/unbiased_R2.md),
+[`vargha_delaney_A()`](https://yelleknek.github.io/DMAR/reference/vargha_delaney_A.md)
 
 ## Author
 
@@ -298,7 +310,7 @@ Ken Kelley <kkelley@nd.edu>
 # limits and the line under the table gives the two intervals.
 set.seed(113)
 change <- c(rnorm(60, 8, 9), rnorm(60, 13, 9))
-arm    <- rep(c("control", "treatment"), each = 60)
+arm <- rep(c("control", "treatment"), each = 60)
 res <- responder_analysis(change, arm, threshold = 10)
 res
 #>  group      n    responders estimate ci_lower ci_upper chi_square df   p_value

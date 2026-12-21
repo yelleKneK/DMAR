@@ -43,7 +43,8 @@ welch_t(
 
 - conf_level:
 
-  Confidence level for the CI on the mean difference. Default `0.95`.
+  Nominal confidence level for the CI on the mean difference. Default
+  `0.95`. A numeric level must be greater than 0 and less than 1.
 
 ## Value
 
@@ -51,6 +52,11 @@ A `data.frame` with rows for the mean difference \\\bar x - \bar y\\,
 the Welch *t*-statistic, Satterthwaite degrees of freedom, *p*-value,
 the CI lower and upper limits on the mean difference, and the per-group
 means, SDs, and *n*.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -90,7 +96,7 @@ Student's t-test \[Blog post\]. The 20% Statistician.
 <https://daniellakens.blogspot.com/2015/01/always-use-welchs-t-test-instead-of.html>
 
 Ruxton, G. D. (2006). The unequal variance *t*-test is an underused
-alternative to Student's *t*-test and the Mann-Whitney *U* test.
+alternative to Student's *t*-test and the Mann–Whitney *U* test.
 *Behavioral Ecology, 17*(4), 688–690.
 [doi:10.1093/beheco/ark016](https://doi.org/10.1093/beheco/ark016)
 
@@ -120,6 +126,7 @@ Other hypothesis tests:
 [`compare_cov_structures()`](https://yelleknek.github.io/DMAR/reference/compare_cov_structures.md),
 [`contrast_test()`](https://yelleknek.github.io/DMAR/reference/contrast_test.md),
 [`correlations_test()`](https://yelleknek.github.io/DMAR/reference/correlations_test.md),
+[`dunn_test()`](https://yelleknek.github.io/DMAR/reference/dunn_test.md),
 [`equivalence_proportion_paired()`](https://yelleknek.github.io/DMAR/reference/equivalence_proportion_paired.md),
 [`equivalence_r()`](https://yelleknek.github.io/DMAR/reference/equivalence_r.md),
 [`equivalence_rmsea()`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md),
@@ -190,7 +197,7 @@ welch_t(x, y, alternative = "less")
 # like htest object. The return composes with dplyr / ggplot2
 # pipelines and avoids stringly-typed access like $statistic.
 set.seed(113)
-a <- rnorm(15, mean = 0,   sd = 1)
+a <- rnorm(15, mean = 0, sd = 1)
 b <- rnorm(20, mean = 0.5, sd = 2)
 
 # DMAR (data.frame):
@@ -229,11 +236,11 @@ base_res
 #> 
 
 # Verify the four key statistics agree numerically:
-pick <- function(term) dmar_res$value[dmar_res$term == term]
+pick <- function(term) dmar_res[["value"]][dmar_res[["term"]] == term]
 stopifnot(
   all.equal(pick("t_value"), unname(base_res$statistic)),
-  all.equal(pick("df"),          unname(base_res$parameter)),
-  all.equal(pick("p_value"),     base_res$p.value),
+  all.equal(pick("df"), unname(base_res$parameter)),
+  all.equal(pick("p_value"), base_res$p.value),
   all.equal(pick("ci_lower"), base_res$conf.int[1]),
   all.equal(pick("ci_upper"), base_res$conf.int[2])
 )

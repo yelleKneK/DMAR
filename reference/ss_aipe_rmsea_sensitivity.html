@@ -19,7 +19,7 @@ model."><meta property="og:image" content="https://yelleknek.github.io/DMAR/logo
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,7 +70,7 @@ model.</p>
 <span>  <span class="va">true_cov_matrix</span>,</span>
 <span>  specified_N <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  conf_level <span class="op">=</span> <span class="fl">0.9</span>,</span>
-<span>  G <span class="op">=</span> <span class="fl">200</span>,</span>
+<span>  G <span class="op">=</span> <span class="fl">200L</span>,</span>
 <span>  filename <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span>,</span>
 <span>  seed <span class="op">=</span> <span class="cn">NULL</span></span>
@@ -101,21 +101,23 @@ names of
 
 <dt id="arg-specified-n">specified_N<a class="anchor" aria-label="anchor" href="#arg-specified-n"></a></dt>
 <dd><p>the total sample size <em>N</em>. If <code>specified_N</code>
-is given, random samples of that size are generated. Otherwise the sample size is calculated with the sample size
+is given, random samples of that size are generated. Otherwise the sample
+size is calculated with the sample size
 planning method so that the expected width of a confidence interval for the
 population RMSEA is no larger than <code>width</code>, for the interval formed
 as lavaan forms it (see Details).</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>confidence level of the planned and the simulated
-intervals (i.e., 1 - the Type I error rate). The default, 0.90, is the
-conventional level of the RMSEA interval and the default of
-<code><a href="ss_aipe_rmsea.html">ss_aipe_rmsea</a></code> and <code><a href="ci_rmsea.html">ci_rmsea</a></code>.</p></dd>
+<dd><p>Nominal confidence level of the planned and the simulated
+intervals. The default, 0.90, is the conventional level of the RMSEA
+interval and the default of <code><a href="ss_aipe_rmsea.html">ss_aipe_rmsea</a></code> and
+<code><a href="ci_rmsea.html">ci_rmsea</a></code>.
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-g">G<a class="anchor" aria-label="anchor" href="#arg-g"></a></dt>
-<dd><p>number of replications in the Monte Carlo simulation.</p></dd>
+<dd><p>The number of data sets generated for the run.</p></dd>
 
 
 <dt id="arg-filename">filename<a class="anchor" aria-label="anchor" href="#arg-filename"></a></dt>
@@ -164,6 +166,8 @@ population RMSEA recovered from fitting <code>model</code> to
 proportion rows are on the 0 to 1 scale, not percentages. The number
 of converged replications is <code>attr(x, "simulation")$returned</code>
 (see the section on the record of the simulation).</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -213,7 +217,8 @@ Sugawara, 1996, p. 136), and that is the default here, as in
     <h2 id="note">Note<a class="anchor" aria-label="anchor" href="#note"></a></h2>
     <p>Replications in which <span class="pkg">lavaan</span> fails to converge, or for which the RMSEA
 is undefined, are skipped; the number of converged replications is reported
-as <code>attr(x, "simulation")$returned</code>. A fit whose likelihood has no maximum, an error
+as <code>attr(x, "simulation")$returned</code>. A fit whose likelihood has no
+maximum, an error
 variance running off below zero while the likelihood is flat or still
 rising (see <code><a href="fa_bifactor.html">fa_bifactor</a></code>), is used as it is, at
 <code>true_cov_matrix</code>
@@ -260,7 +265,7 @@ a list read with <code>attr(x, "simulation")</code>:</p><dl><dt><code>attempted<
 
   <dt><code>width_target_mc_ci</code></dt>
 <dd><p>the exact binomial
-    (Clopper-Pearson) limits for that proportion, at the confidence
+    (Clopper–Pearson) limits for that proportion, at the confidence
     level of the table. They describe the error of the simulation, which
     shrinks as <code>G</code> grows, and nothing else.</p></dd>
 
@@ -297,7 +302,39 @@ so <code>failed</code> is to be reported beside them.</p>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="https://rdrr.io/pkg/lavaan/man/sem.html" class="external-link">sem</a></code>, <code><a href="ss_aipe_rmsea.html">ss_aipe_rmsea</a></code>,
-  <code><a href="ci_rmsea.html">ci_rmsea</a></code>, <code><a href="sem_fit_measures.html">sem_fit_measures</a></code></p></div>
+  <code><a href="ci_rmsea.html">ci_rmsea</a></code>, <code><a href="sem_fit_measures.html">sem_fit_measures</a></code></p>
+<p>Other AIPE sample size planning:
+<code><a href="ss_aipe_c_sensitivity.html">ss_aipe_c_sensitivity()</a></code>,
+<code><a href="ss_aipe_cliff_delta.html">ss_aipe_cliff_delta()</a></code>,
+<code><a href="ss_aipe_cliff_delta_sensitivity.html">ss_aipe_cliff_delta_sensitivity()</a></code>,
+<code><a href="ss_aipe_composite_sem.html">ss_aipe_composite_sem()</a></code>,
+<code><a href="ss_aipe_crossed.html">ss_aipe_crossed()</a></code>,
+<code><a href="ss_aipe_crossed_sensitivity.html">ss_aipe_crossed_sensitivity()</a></code>,
+<code><a href="ss_aipe_cv_sensitivity.html">ss_aipe_cv_sensitivity()</a></code>,
+<code><a href="ss_aipe_equivalence_r.html">ss_aipe_equivalence_r()</a></code>,
+<code><a href="ss_aipe_equivalence_r_sensitivity.html">ss_aipe_equivalence_r_sensitivity()</a></code>,
+<code><a href="ss_aipe_equivalence_smd.html">ss_aipe_equivalence_smd()</a></code>,
+<code><a href="ss_aipe_equivalence_smd_sensitivity.html">ss_aipe_equivalence_smd_sensitivity()</a></code>,
+<code><a href="ss_aipe_icc.html">ss_aipe_icc()</a></code>,
+<code><a href="ss_aipe_icc_sensitivity.html">ss_aipe_icc_sensitivity()</a></code>,
+<code><a href="ss_aipe_indirect_effect.html">ss_aipe_indirect_effect()</a></code>,
+<code><a href="ss_aipe_indirect_effect_sensitivity.html">ss_aipe_indirect_effect_sensitivity()</a></code>,
+<code><a href="ss_aipe_mean.html">ss_aipe_mean()</a></code>,
+<code><a href="ss_aipe_mean_sensitivity.html">ss_aipe_mean_sensitivity()</a></code>,
+<code><a href="ss_aipe_mixed_effects_sensitivity.html">ss_aipe_mixed_effects_sensitivity()</a></code>,
+<code><a href="ss_aipe_omega_squared.html">ss_aipe_omega_squared()</a></code>,
+<code><a href="ss_aipe_omega_squared_sensitivity.html">ss_aipe_omega_squared_sensitivity()</a></code>,
+<code><a href="ss_aipe_partial_r.html">ss_aipe_partial_r()</a></code>,
+<code><a href="ss_aipe_partial_r_sensitivity.html">ss_aipe_partial_r_sensitivity()</a></code>,
+<code><a href="ss_aipe_pcm_sensitivity.html">ss_aipe_pcm_sensitivity()</a></code>,
+<code><a href="ss_aipe_r.html">ss_aipe_r()</a></code>,
+<code><a href="ss_aipe_r_sensitivity.html">ss_aipe_r_sensitivity()</a></code>,
+<code><a href="ss_aipe_reliability_sensitivity.html">ss_aipe_reliability_sensitivity()</a></code>,
+<code><a href="ss_aipe_semipartial_r.html">ss_aipe_semipartial_r()</a></code>,
+<code><a href="ss_aipe_semipartial_r_sensitivity.html">ss_aipe_semipartial_r_sensitivity()</a></code>,
+<code><a href="ss_aipe_two_phase.html">ss_aipe_two_phase()</a></code>,
+<code><a href="ss_aipe_two_phase_cost.html">ss_aipe_two_phase_cost()</a></code>,
+<code><a href="ss_aipe_two_phase_sensitivity.html">ss_aipe_two_phase_sensitivity()</a></code></p></div>
     </div>
     <div class="section level2">
     <h2 id="author">Author<a class="anchor" aria-label="anchor" href="#author"></a></h2>
@@ -314,7 +351,7 @@ so <code>failed</code> is to be reported beside them.</p>
 <span class="r-in"><span><span class="va">Lambda</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">6</span>, <span class="fl">2</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">Lambda</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="fl">1</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">0.7</span></span></span>
 <span class="r-in"><span><span class="va">Lambda</span><span class="op">[</span><span class="fl">4</span><span class="op">:</span><span class="fl">6</span>, <span class="fl">2</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">0.7</span></span></span>
-<span class="r-in"><span><span class="va">Phi</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0.5</span>, <span class="fl">0.5</span>, <span class="fl">1</span><span class="op">)</span>, <span class="fl">2</span>, <span class="fl">2</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">Phi</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0.5</span>, <span class="fl">0.5</span>, <span class="fl">1</span><span class="op">)</span>, <span class="fl">2</span>, <span class="fl">2</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">true_cov_matrix</span> <span class="op">&lt;-</span> <span class="va">Lambda</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html" class="external-link">%*%</a></span> <span class="va">Phi</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html" class="external-link">%*%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="va">Lambda</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fl">0.7</span><span class="op">^</span><span class="fl">2</span>, <span class="fl">6</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/dimnames.html" class="external-link">dimnames</a></span><span class="op">(</span><span class="va">true_cov_matrix</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">6</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">6</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
@@ -333,8 +370,10 @@ so <code>failed</code> is to be reported beside them.</p>
 <span class="r-in"><span><span class="co"># the example quick and estimates that share only roughly; a reported</span></span></span>
 <span class="r-in"><span><span class="co"># sensitivity study deserves the default G = 200 or more.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">113</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">ss_aipe_rmsea_sensitivity</span><span class="op">(</span>width <span class="op">=</span> <span class="fl">0.05</span>, model <span class="op">=</span> <span class="va">proposed</span>,</span></span>
-<span class="r-in"><span>                          true_cov_matrix <span class="op">=</span> <span class="va">true_cov_matrix</span>, G <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ss_aipe_rmsea_sensitivity</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  width <span class="op">=</span> <span class="fl">0.05</span>, model <span class="op">=</span> <span class="va">proposed</span>,</span></span>
+<span class="r-in"><span>  true_cov_matrix <span class="op">=</span> <span class="va">true_cov_matrix</span>, G <span class="op">=</span> <span class="fl">10</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term               value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  mean_rmsea         0.205</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  median_rmsea       0.208</span>

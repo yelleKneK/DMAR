@@ -31,7 +31,7 @@ rows are the planning values that function takes."><meta property="og:image" con
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -100,23 +100,36 @@ then for the mean difference.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence level of the interval (default
-<code>0.95</code>).</p></dd>
+<dd><p>Nominal confidence level of the interval (default
+<code>0.95</code>).
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A <code>data.frame</code> (class <code>dmar_tbl</code>) with rows
+    <p>A <code>data.frame</code> (class <code><a href="dmar_tbl.html">dmar_tbl</a></code>) with rows
   <code>ci_lower</code>, <code>grand_mean</code>, and <code>ci_upper</code> (the
   estimate between its limits), <code>se</code> (the estimated standard
   error of the grand mean), <code>df</code> (its Satterthwaite degrees of
   freedom), the estimated variance components <code>var_unit</code>,
   <code>var_rater</code>, and <code>var_residual</code> (the first two truncated
-  at zero), and the counts <code>n_units</code> and <code>n_raters</code>.</p>
+  at zero), and the counts <code>n_units</code> and <code>n_raters</code>.
+  The last four rows give the raw ANOVA mean squares <code>ms_unit</code>,
+  <code>ms_rater</code>, and <code>ms_residual</code>, and the interval's
+  <code>half_width</code> computed from its critical value and standard error.</p>
+<p>A dimensional result outside the floating-point range raises
+  <code>dmar_numeric_range</code>. Rescale the ratings to express it.</p>
+<p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p><strong>Model.</strong> The score of unit \(u\) by rater \(r\) is
+    <p>The interval uses a Satterthwaite approximation for the degrees of freedom of
+the estimated variance of the grand mean. Its coverage can depart from the
+nominal level when few units or raters supply the corresponding variance
+component, or when the component is frequently estimated at the zero
+boundary.</p>
+<p><strong>Model.</strong> The score of unit \(u\) by rater \(r\) is
 \(y_{ur} = \mu + a_u + b_r + e_{ur}\), with independent unit
 effects, rater effects, and residuals of mean zero and variances
 \(\sigma^2_u\), \(\sigma^2_r\), and \(\sigma^2_e\); the residual
@@ -140,7 +153,8 @@ with \(k_u\) equal to 1 when \(MS_u &gt; MS_e\) and 0 otherwise, and
 \(\bar y \pm t_{\nu} \sqrt{\hat V}\), where the degrees of
 freedom \(\nu\) are those Satterthwaite (1946) gives for a linear
 combination of independent mean squares,
-$$\nu = \frac{\left(\sum_k a_k MS_k\right)^2}{\sum_k (a_k MS_k)^2 / \nu_k},$$
+$$\nu = \frac{\left(\sum_k a_k MS_k\right)^2}{\sum_k (a_k MS_k)^2 /
+\nu_k},$$
 with the coefficients \(a_k\) of the numerator above and
 \(\nu_k\) the degrees of freedom of each mean square:
 \(n_u - 1\), \(n_r - 1\), and \((n_u - 1)(n_r - 1)\). The
@@ -193,26 +207,34 @@ as a two-stage sequential procedure chooses them from a pilot array.</p>
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Shrout and Fleiss (1979, Table 2): four judges each rated the same</span></span></span>
 <span class="r-in"><span><span class="co"># six targets.</span></span></span>
-<span class="r-in"><span><span class="va">ratings</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span> <span class="fl">9</span>, <span class="fl">2</span>, <span class="fl">5</span>, <span class="fl">8</span>,</span></span>
-<span class="r-in"><span>                     <span class="fl">6</span>, <span class="fl">1</span>, <span class="fl">3</span>, <span class="fl">2</span>,</span></span>
-<span class="r-in"><span>                     <span class="fl">8</span>, <span class="fl">4</span>, <span class="fl">6</span>, <span class="fl">8</span>,</span></span>
-<span class="r-in"><span>                     <span class="fl">7</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">6</span>,</span></span>
-<span class="r-in"><span>                    <span class="fl">10</span>, <span class="fl">5</span>, <span class="fl">6</span>, <span class="fl">9</span>,</span></span>
-<span class="r-in"><span>                     <span class="fl">6</span>, <span class="fl">2</span>, <span class="fl">4</span>, <span class="fl">7</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>                  nrow <span class="op">=</span> <span class="fl">6</span>, byrow <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">ratings</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="fl">9</span>, <span class="fl">2</span>, <span class="fl">5</span>, <span class="fl">8</span>,</span></span>
+<span class="r-in"><span>    <span class="fl">6</span>, <span class="fl">1</span>, <span class="fl">3</span>, <span class="fl">2</span>,</span></span>
+<span class="r-in"><span>    <span class="fl">8</span>, <span class="fl">4</span>, <span class="fl">6</span>, <span class="fl">8</span>,</span></span>
+<span class="r-in"><span>    <span class="fl">7</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">6</span>,</span></span>
+<span class="r-in"><span>    <span class="fl">10</span>, <span class="fl">5</span>, <span class="fl">6</span>, <span class="fl">9</span>,</span></span>
+<span class="r-in"><span>    <span class="fl">6</span>, <span class="fl">2</span>, <span class="fl">4</span>, <span class="fl">7</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span>,</span></span>
+<span class="r-in"><span>  nrow <span class="op">=</span> <span class="fl">6</span>, byrow <span class="op">=</span> <span class="cn">TRUE</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">ci_crossed</span><span class="op">(</span><span class="va">ratings</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">fit</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  term         value</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower     1.827</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  grand_mean   5.292</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_upper     8.756</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  se           1.334</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  df           4.837</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  var_unit     2.556</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  var_rater    5.244</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  var_residual 1.019</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  n_units      6    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  n_raters     4    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  term         value </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower     1.827 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  grand_mean   5.292 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_upper     8.756 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  se           1.334 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  df           4.837 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  var_unit     2.556 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  var_rater    5.244 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  var_residual 1.019 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  n_units      6     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  n_raters     4     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ms_unit      11.242</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ms_rater     32.486</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ms_residual  1.019 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  half_width   3.464 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 95%</span>
 <span class="r-in"><span></span></span>
@@ -228,8 +250,10 @@ as a two-stage sequential procedure chooses them from a pilot array.</p>
 <span class="r-in"><span><span class="co"># The variance components are planning values for a larger study, here</span></span></span>
 <span class="r-in"><span><span class="co"># one whose 95% interval for the mean is no wider than 2 points.</span></span></span>
 <span class="r-in"><span><span class="va">v</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">value</span>, <span class="va">fit</span><span class="op">$</span><span class="va">term</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="ss_aipe_crossed.html">ss_aipe_crossed</a></span><span class="op">(</span>true_var_unit <span class="op">=</span> <span class="va">v</span><span class="op">[[</span><span class="st">"var_unit"</span><span class="op">]</span><span class="op">]</span>, true_var_rater <span class="op">=</span> <span class="va">v</span><span class="op">[[</span><span class="st">"var_rater"</span><span class="op">]</span><span class="op">]</span>,</span></span>
-<span class="r-in"><span>                true_var_residual <span class="op">=</span> <span class="va">v</span><span class="op">[[</span><span class="st">"var_residual"</span><span class="op">]</span><span class="op">]</span>, width <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="ss_aipe_crossed.html">ss_aipe_crossed</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  true_var_unit <span class="op">=</span> <span class="va">v</span><span class="op">[[</span><span class="st">"var_unit"</span><span class="op">]</span><span class="op">]</span>, true_var_rater <span class="op">=</span> <span class="va">v</span><span class="op">[[</span><span class="st">"var_rater"</span><span class="op">]</span><span class="op">]</span>,</span></span>
+<span class="r-in"><span>  true_var_residual <span class="op">=</span> <span class="va">v</span><span class="op">[[</span><span class="st">"var_residual"</span><span class="op">]</span><span class="op">]</span>, width <span class="op">=</span> <span class="fl">2</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term               value </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  necessary_n_units  22    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  necessary_n_raters 40    </span>

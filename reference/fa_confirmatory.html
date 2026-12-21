@@ -31,7 +31,7 @@ involved). cfa_k() is an alias of this function."><meta property="og:image" cont
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -208,14 +208,16 @@ required), or <code>FALSE</code> to suppress them (an error if
 one of <code>"ML"</code> (default; maximum likelihood, fully efficient
 under multivariate normality), <code>"MLR"</code> (robust maximum
 likelihood, raw data required: maximum likelihood estimates with the
-test statistic corrected for nonnormality, the scaled statistic of Satorra and
+test statistic corrected for nonnormality, the scaled statistic of Satorra
+and
 Bentler, 1994, in the form Yuan and Bentler, 2000, gave it for
-incomplete data; its matching Huber-White sandwich standard errors
+incomplete data; its matching Huber–White sandwich standard errors
 are used when <code>se</code> is omitted), <code>"WLS"</code> (the
 asymptotic distribution free estimator of
 Browne, 1984; raw data and a large sample required),
 <code>"WLSMV"</code> (diagonally weighted least squares with mean- and
-variance-adjusted test statistic; Muthén, 1984; Muthén, du Toit, &amp;
+variance-adjusted test statistic; Muthén, 1984;
+Muthén, du Toit, &amp;
 Spisic, 1997; the standard choice for ordered categorical items,
 and what <code>ordered</code> switches to), or <code>"GLS"</code>
 (generalized least squares; Browne, 1974). With a robust estimator
@@ -240,9 +242,9 @@ covariance matrix has no incomplete cases. With <code>ordered</code>
 items, <code>"ml"</code>/<code>"fiml"</code> and the two-stage options are not
 available; use <code>"pairwise"</code> or <code>"listwise"</code>. FIML needs a
 maximum likelihood estimator of continuous items with normal theory
-or Huber-White standard errors. When the default meets ordered items,
+or Huber–White standard errors. When the default meets ordered items,
 a least squares estimator (<code>"WLS"</code>, <code>"WLSMV"</code>,
-<code>"GLS"</code>), <code>se = "robust.sem"</code>, or a Satorra-Bentler kind
+<code>"GLS"</code>), <code>se = "robust.sem"</code>, or a Satorra–Bentler kind
 of test passed through <code>...</code>, the items are fitted as they
 stand if no item value is missing (listwise deletion then deletes
 nothing), and otherwise the call stops and names the option to
@@ -256,21 +258,28 @@ expected information.</p></dd>
 
 
 <dt id="arg-ordered">ordered<a class="anchor" aria-label="anchor" href="#arg-ordered"></a></dt>
-<dd><p>Ordered categorical items: <code>NULL</code> (none, the
-default), <code>TRUE</code> (every item), or a character vector of item
-names. Requires raw data. Each factor must be all ordered or all
+<dd><p>Ordered categorical items: <code>NULL</code> (use the
+ordered-factor columns of <code>data</code>, the default), <code>TRUE</code>
+(every item), or a character vector of item names. Ordered-factor
+columns among the model's items are always included. Requires raw
+data. Each factor must be all ordered or all
 continuous. Declaring ordered items switches the estimator to
-<code>"WLSMV"</code> (with a message, unless a categorical estimator was
-requested), fits thresholds in place of intercepts, and reports
+<code>"WLSMV"</code> unless a categorical estimator was requested. The
+output records a switch. The fit uses thresholds and reports
 each ordered factor's omega on the categorical sum score metric
 (categorical omega with the unrestricted polychoric denominator);
-see <em>Details</em>.</p></dd>
+see <em>Details</em>. Every threshold is estimated. Each ordered
+item's latent response variance is fixed at one to identify its
+scale, using the theta parameterization with the residual variance
+constrained to one minus its squared loading. In a model with both
+ordered and continuous factors, the continuous item intercepts are
+estimated.</p></dd>
 
 
 <dt id="arg-se">se<a class="anchor" aria-label="anchor" href="#arg-se"></a></dt>
 <dd><p>Standard error method passed to <span class="pkg">lavaan</span>. The default,
 <code>NULL</code>, follows the estimator: model-based <code>"standard"</code>
-errors for ML, GLS and WLS; Huber-White sandwich
+errors for ML, GLS and WLS; Huber–White sandwich
 <code>"robust.huber.white"</code> errors for MLR; and
 <code>"robust.sem"</code> errors for WLSMV. Explicit compatible choices
 are retained. The ML and MLR point estimates use the same likelihood;
@@ -283,15 +292,16 @@ No standard-error request silently changes the missing-data treatment.
 <code>"none"</code> requests point estimates only. Under two-stage
 estimation the matching corrected two-stage errors are used;
 <code>se</code> must be <code>NULL</code>, <code>"standard"</code>, or <code>"none"</code>.
-MLR and Huber-White errors require raw data. Robust SEM errors from
+MLR and Huber–White errors require raw data. Robust SEM errors from
 covariance input require ML and a matching <code>NACOV</code> in <code>...</code>.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence level for the parameter confidence
+<dd><p>Nominal confidence level for the parameter confidence
 intervals, including the delta method intervals for omega, AVE, and
-<em>H</em>. Defaults to 0.95. It does not reach the RMSEA interval,
-whose level is <code>rmsea_conf_level</code>.</p></dd>
+<em>H</em>. Defaults to 0.95. It does not reach the RMSEA interval, whose
+level is <code>rmsea_conf_level</code>.
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-output">output<a class="anchor" aria-label="anchor" href="#arg-output"></a></dt>
@@ -361,17 +371,18 @@ information \(\gamma_j\) (\(N - 1\) with complete data), with
 every other row left on the normal reference. A number applies to
 the tables of <code>output = "verbose"</code>, <code>"measurement"</code>, and
 <code>"standardized"</code>, the keyword to that of <code>"verbose"</code> only
-(the <code>"measurement"</code> table has no loading), and either needs standard errors other
+(the <code>"measurement"</code> table has no loading), and either needs standard
+errors other
 than <code>"none"</code> and <code>"bootstrap"</code>; the keyword also needs
 the fits its calibration covers, maximum likelihood (<code>estimator
 = "ML"</code> or <code>"MLR"</code>) of continuous items by FIML or with complete
-data, with normal theory or Huber-White standard errors. Anything
+data, with normal theory or Huber–White standard errors. Anything
 else is an error that says why. It follows <code>...</code>, so it must
 be named in full. See <em>Details</em>.</p></dd>
 
 
 <dt id="arg-rmsea-conf-level">rmsea_conf_level<a class="anchor" aria-label="anchor" href="#arg-rmsea-conf-level"></a></dt>
-<dd><p>Confidence level of the RMSEA interval of the
+<dd><p>Nominal confidence level of the RMSEA interval of the
 fit rows, which the <code>rmsea_ci_level</code> row records. Defaults to
 0.90, the conventional level, whose limits decide the tests of close
 and not close fit at .05 (see <code><a href="sem_fit_measures.html">sem_fit_measures</a></code>);
@@ -384,9 +395,20 @@ argument is.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>For <code>output = "verbose"</code> (default) and <code>output =
+    <p>The <code>analysis_notes</code> attribute records changes of estimator,
+score metric, or the sample size used in two-stage estimation when
+they apply. DMAR prints these notes with its tables. For a native
+<span class="pkg">lavaan</span> fit, summary, or standardized solution, a warning of
+class <code>dmar_result_qualified</code> reports the notes together. Its
+<code>native_output</code> field identifies the requested representation.
+When its sole qualification describes auxiliary-only cases retained by
+the two-stage fit, <code>auxiliary_case_counts</code> records the numbers
+read, observed on a model variable, and observed only on an auxiliary.
+Retrieve them later with <code>attr(x, "analysis_notes")</code>.</p>
+<p>For <code>output = "verbose"</code> (default) and <code>output =
 "measurement"</code>, a <code>data.frame</code> (classes <code>dmar_fa_confirmatory</code>,
-<code>dmar_cfa_k</code>, and <code>dmar_tbl</code>) with columns <code>syntax</code>, <code>term</code>,
+<code>dmar_cfa_k</code>, and <code><a href="dmar_tbl.html">dmar_tbl</a></code>) with columns <code>syntax</code>,
+<code>term</code>,
 <code>estimate</code>, <code>se</code>, <code>test_statistic</code>, <code>p_value</code>,
 <code>ci_lower</code>, <code>ci_upper</code>. The <code>"model"</code> attribute is a
 named character vector giving, per factor, the implied classical
@@ -414,6 +436,8 @@ attribute is the <code><a href="df_missing.html">df_missing</a></code> table the
 <code>"standardized"</code>, the standardized solution, with the same
 <code>"wald_df"</code> attribute; for <code>"fit"</code>, the <span class="pkg">lavaan</span> fit
 object.</p>
+<p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -426,7 +450,7 @@ the sum of the observed categories (Green &amp; Yang, 2009), computed from
 the same fit with the total variance built from the unrestricted
 polychoric correlations (Kelley &amp; Pornprasertmanit, 2016, Eq. 18),
 the default denominator of <code><a href="reliability_omega_categorical.html">reliability_omega_categorical</a></code>;
-the substitution is announced in a message and recorded in the
+the output records the substitution in its printed notes and its
 <code>omega_metric</code> attribute, and the delta method interval columns
 are <code>NA</code> for those rows because the delta method interval
 describes the latent response metric. When the data do not determine
@@ -487,7 +511,8 @@ has no conventional name.</p>
 <p>Identification fixes each factor variance to 1 (and each factor mean
 to 0 when the mean structure is modeled), so all loadings are
 estimated and within-factor equality constraints are meaningful. Two
-<code>fa_confirmatory()</code> fits that differ only in descriptor settings are nested,
+<code>fa_confirmatory()</code> fits that differ only in descriptor settings are
+nested,
 so <code>output = "fit"</code> feeds <code><a href="https://rdrr.io/pkg/lavaan/man/lavTestLRT.html" class="external-link">lavaan::lavTestLRT()</a></code> directly
 (with <code>estimator = "MLR"</code>, lavaan applies the scaled difference
 test).</p>
@@ -603,7 +628,8 @@ estimation fits it to an arbitrary covariance), and <code>fa_confirmatory()</cod
 refuses the fit, naming the pair: fit each factor alone, whose
 <code>omega</code>, <code>ave</code>, and <code>H</code> are identified, or link the
 forms with items given on both (<code><a href="missing_coverage.html">missing_coverage</a></code> reports
-the cases behind every pair of items). Orthogonal factors (<code>correlated_factors = FALSE</code>) are
+the cases behind every pair of items). Orthogonal factors
+(<code>correlated_factors = FALSE</code>) are
 not refused: their correlation is fixed at 0 rather than estimated, so
 nothing is left unidentified, and since the likelihood then separates
 into the parts of the factors' items, each factor's <code>omega</code>,
@@ -629,7 +655,8 @@ variability of the estimates: the observed information of
 a FIML fit and the
 expected information of a listwise fit or of a covariance matrix alike,
 as in <code><a href="fa_bifactor.html">fa_bifactor</a></code>, <code><a href="fa_second_order.html">fa_second_order</a></code>, and
-<code><a href="reliability_H.html">reliability_H</a></code>. The rows report the numbers and their uncertainty; the judgment
+<code><a href="reliability_H.html">reliability_H</a></code>. The rows report the numbers and their
+uncertainty; the judgment
 is the researcher's.</p>
 <p><strong>Two-stage estimation with incomplete data.</strong> With
 <code>missing = "two_stage"</code> the model is estimated in two stages
@@ -656,8 +683,8 @@ every number in the table, and in the <span class="pkg">lavaan</span> fit of
 <code>output = "fit"</code>, counts them: <span class="pkg">lavaan</span>'s <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> of
 that fit counts them as used, and <code><a href="https://rdrr.io/pkg/lavaan/man/lavTestLRT.html" class="external-link">lavTestLRT</a></code> warns
 that a difference test between it and a fit <span class="pkg">lavaan</span> made of the
-same data on its own sample size is invalid. A message says how many
-such cases there are, and a line under the table names the sample size.
+same data on its own sample size is invalid. The result records how many
+such cases there are, and the printed table names the sample size.
 When the fit cannot be computed again, a warning says what rests on
 <span class="pkg">lavaan</span>'s sample size instead. On six
 Holzinger and Swineford tests with the whole block missing for 77 of
@@ -706,7 +733,7 @@ normality, where <code>"robust_two_stage"</code> gives TS V2 itself. On nine
 Holzinger and Swineford tests with 90 scores on each of two deleted at
 random, the two RMSEAs are .0869 and .0859. Zhang and Savalei define
 only the RMSEA and the CFI; the <code>tli</code> and <code>nnfi</code> rows apply
-the same correction to the Tucker-Lewis index, and the RMSEA interval
+the same correction to the Tucker–Lewis index, and the RMSEA interval
 inverts the scaled statistic <em>T</em>/<em>c</em> and rescales its limits
 by <em>c</em>, both of them <span class="pkg">lavaan</span>'s extensions. Indices from a
 FIML fit are never paired with two-stage estimates. The
@@ -773,7 +800,8 @@ standard error (for the omega, AVE, and <em>H</em> rows, on the logit
 scale) and the
 <em>p</em>-value is \(2 P(T_\nu &gt; |z|)\); the
 <code>test_statistic</code> column holds the same ratio under either
-reference, and a line under the printed table names the reference distribution. One
+reference, and a line under the printed table names the reference
+distribution. One
 number applies to every parameter row, a sensitivity check of the
 analyst's own choosing. The fit rows, the RMSEA interval, categorical
 omega, and the HTMT rows are untouched.</p>
@@ -797,15 +825,14 @@ printed table names the rule and the rows it applied to.</p>
 <p>The rule, and \(k = 1\) rather than \(k\) equal to the number of
 items or von Hippel's complete data rule (his Eq. 32) on \(N - 1\)
 or \(N\) less the number of items, come from a calibration study of
-these intervals under full information maximum likelihood (in the
-package's source repository, <code>methodology/missing_data</code>). It
+these intervals under full information maximum likelihood. It
 simulated one factor models as this function writes them (loadings
 from .8 to .5, the factor variance fixed at 1), with six items at
 <em>N</em> = 30, 50, 100, and 200 and with 12 items at <em>N</em> = 50
 and 100, normal data fit by ML with normal theory
 standard errors and nonnormal data (the factor and the errors drawn
 from a standardized chi square on 4 degrees of freedom, skewness 1.41
-and excess kurtosis 3) fit by MLR with Huber-White standard errors,
+and excess kurtosis 3) fit by MLR with Huber–White standard errors,
 with no missing values or with 15 or 30 percent of the values of half
 the items missing completely at random or at random, in 2000
 replications of each of 60 cells; a repetition of von Hippel's own
@@ -836,7 +863,8 @@ Replaying the eligibility rule on the raw data cannot by itself
 validate the refits of the fraction of missing information and the
 information diagnostics. The keyword is an approximate, opt-in rule,
 not a coverage guarantee.</p>
-<p>The keyword is restricted to the study's estimator and parameter types. The other
+<p>The keyword is restricted to the study's estimator and parameter types. The
+other
 parameter rows keep the normal reference: the study evaluated the
 unstandardized loadings and omega, not factor variances or
 correlations, intercepts, error variances, or the sums, AVE, and
@@ -850,7 +878,7 @@ which has no loading, with the standardized solution, with an
 estimator other than ML and MLR or ordered items, with pairwise
 deletion or two-stage estimation (for which no fraction of missing
 information is computed), and with standard errors other than the
-normal theory and Huber-White ones (<code>se = "standard"</code> and
+normal theory and Huber–White ones (<code>se = "standard"</code> and
 <code>"robust.huber.white"</code>; <code>"robust.sem"</code> only under listwise
 deletion, or from a covariance matrix with the asymptotic covariance
 matrix of its moments passed to <span class="pkg">lavaan</span> as <code>NACOV</code> through
@@ -860,7 +888,7 @@ under FIML falls back to listwise deletion, so that <code>missing =
 "fiml"</code> would not be honored). More generally,
 it is an error wherever <span class="pkg">lavaan</span> replaces the FIML fit that
 <code>missing = "fiml"</code> asks for with a fit to the complete cases,
-which it also does for a test statistic of the Satorra-Bentler kind
+which it also does for a test statistic of the Satorra–Bentler kind
 passed through <code>...</code> (<code>test = "satorra.bentler"</code>,
 <code>"mean.var.adjusted"</code>, <code>"scaled.shifted"</code>, and their
 corrected forms), whether or not a value is missing:
@@ -905,7 +933,7 @@ those rows. For the older mean and variance adjusted statistic
 <span class="pkg">lavaan</span> computes no robust versions, and they are computed here as
 <code><a href="sem_fit_measures.html">sem_fit_measures</a></code> computes them: Savalei (2018) shows that
 the robust RMSEA and CFI do not depend on which corrected statistic
-accompanies them, so they equal those of the Satorra-Bentler statistic
+accompanies them, so they equal those of the Satorra–Bentler statistic
 of the same fit. Where <span class="pkg">lavaan</span> did not compute the robust indices
 of a maximum likelihood fit of continuous items with complete data, the
 rows hold the standard indices, which estimate the population values
@@ -914,7 +942,13 @@ were normal, and not the scaled ones, which put the scaled statistic
 into the standard formulas and estimate population values that change
 with the kurtosis of the data (Savalei, 2018); after FIML or two-stage
 estimation, and for ordered items or a least squares estimator, they
-hold its scaled indices, or else its standard ones. A model
+hold its scaled indices, or else its standard ones. For ordered items
+the robust versions are the corrected indices of Savalei (2021), which
+rest on the polychoric correlations. From version 0.7-4 on,
+<span class="pkg">lavaan</span> leaves them <code>NA</code> for a model that estimates the items'
+residual variances, as the one fitted here does, and they are then
+computed here from the same formulas; they stay <code>NA</code> in
+<span class="pkg">lavaan</span>'s own display (<code>output = "summary"</code>). A model
 with no degrees of freedom (one factor of three items, say) fits
 exactly in every version: its <code>cfi</code> is 1, the model term \(T -
 c \cdot df\) of every version being zero, and its <code>tli</code>,
@@ -951,7 +985,7 @@ normality, and their version 3, which does not, with <code>estimator =
 "MLR"</code>. Zhang and Savalei define only the RMSEA and the CFI; the TLI,
 the NNFI, and the RMSEA interval are <span class="pkg">lavaan</span>'s extension of the
 same correction. <span class="pkg">lavaan</span> cannot combine FIML with the
-Satorra-Bentler or the mean and variance adjusted statistic (<code>test
+Satorra–Bentler or the mean and variance adjusted statistic (<code>test
 = "satorra.bentler"</code> or <code>"mean.var.adjusted"</code> passed through
 <code>...</code>); an explicit FIML request with one of them stops rather
 than returning a fit to the complete cases, and the default fits the
@@ -1006,7 +1040,8 @@ the fit rows <code>chi_square</code>, <code>df</code>, <code>p_chi_square</code>
 <p>Muthén, B. (1984). A general structural equation model with
   dichotomous, ordered categorical, and continuous latent variable
   indicators. <em>Psychometrika, 49</em>(1), 115–132.</p>
-<p>Muthén, B., du Toit, S. H. C., &amp; Spisic, D. (1997). <em>Robust
+<p>Muthén, B., du Toit, S. H. C., &amp; Spisic, D. (1997).
+<em>Robust
   inference using weighted least squares and quadratic estimating
   equations in latent variable modeling with categorical and continuous
   outcomes</em>. Unpublished technical report.</p>
@@ -1064,6 +1099,9 @@ the fit rows <code>chi_square</code>, <code>df</code>, <code>p_chi_square</code>
   mean-and-variance corrected test statistic with nonnormal data in SEM.
   <em>Multivariate Behavioral Research, 53</em>(3), 419–429.
   <a href="https://doi.org/10.1080/00273171.2018.1455142" class="external-link">doi:10.1080/00273171.2018.1455142</a></p>
+<p>Savalei, V. (2021). Improving fit indices in structural equation
+  modeling with categorical data. <em>Multivariate Behavioral
+  Research, 56</em>(3), 390–407. <a href="https://doi.org/10.1080/00273171.2020.1717922" class="external-link">doi:10.1080/00273171.2020.1717922</a></p>
 <p>Savalei, V., &amp; Bentler, P. M. (2009). A two-stage approach to missing
   data: Theory and application to auxiliary variables. <em>Structural
   Equation Modeling, 16</em>, 477–497. <a href="https://doi.org/10.1080/10705510903008238" class="external-link">doi:10.1080/10705510903008238</a></p>
@@ -1108,23 +1146,30 @@ analog of these within-factor constraints;
 <code><a href="common_method_marker.html">common_method_marker()</a></code>,
 <code><a href="common_method_single_factor.html">common_method_single_factor()</a></code>,
 <code><a href="compare_sem.html">compare_sem()</a></code>,
+<code><a href="cov_sem.html">cov_sem()</a></code>,
 <code><a href="dmacs.html">dmacs()</a></code>,
 <code><a href="ecvi.html">ecvi()</a></code>,
 <code><a href="equivalence_rmsea.html">equivalence_rmsea()</a></code>,
 <code><a href="fa_bifactor.html">fa_bifactor()</a></code>,
+<code><a href="fa_compare_loadings.html">fa_compare_loadings()</a></code>,
+<code><a href="fa_exploratory.html">fa_exploratory()</a></code>,
 <code><a href="fa_second_order.html">fa_second_order()</a></code>,
 <code><a href="factor_congruence.html">factor_congruence()</a></code>,
+<code><a href="factor_count.html">factor_count()</a></code>,
 <code><a href="factor_scores.html">factor_scores()</a></code>,
 <code><a href="htmt.html">htmt()</a></code>,
 <code><a href="irt_grm.html">irt_grm()</a></code>,
 <code><a href="irt_information.html">irt_information()</a></code>,
 <code><a href="measurement_alignment.html">measurement_alignment()</a></code>,
 <code><a href="measurement_invariance.html">measurement_invariance()</a></code>,
+<code><a href="parallel_analysis.html">parallel_analysis()</a></code>,
 <code><a href="procrustes_phi.html">procrustes_phi()</a></code>,
 <code><a href="sem_exact_fit_bootstrap.html">sem_exact_fit_bootstrap()</a></code>,
+<code><a href="sem_fiml_information.html">sem_fiml_information()</a></code>,
 <code><a href="sem_fit_measures.html">sem_fit_measures()</a></code>,
 <code><a href="sem_information_criteria.html">sem_information_criteria()</a></code>,
 <code><a href="sem_residual_fit.html">sem_residual_fit()</a></code>,
+<code><a href="sem_sam.html">sem_sam()</a></code>,
 <code><a href="simple_structure.html">simple_structure()</a></code></p></div>
     </div>
     <div class="section level2">
@@ -1136,10 +1181,15 @@ analog of these within-factor constraints;
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">holzinger_swineford</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">hs_factors</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>  verbal    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"t6_paragraph_comprehension"</span>, <span class="st">"t7_sentence"</span>,</span></span>
-<span class="r-in"><span>                <span class="st">"t9_word_meaning"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  deduction <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"t20_deduction"</span>, <span class="st">"t22_problem_reasoning"</span>,</span></span>
-<span class="r-in"><span>                <span class="st">"t23_series_completion"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  verbal <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="st">"t6_paragraph_comprehension"</span>, <span class="st">"t7_sentence"</span>,</span></span>
+<span class="r-in"><span>    <span class="st">"t9_word_meaning"</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span>,</span></span>
+<span class="r-in"><span>  deduction <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="st">"t20_deduction"</span>, <span class="st">"t22_problem_reasoning"</span>,</span></span>
+<span class="r-in"><span>    <span class="st">"t23_series_completion"</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Congeneric measurement model for both factors (the default:</span></span></span>
 <span class="r-in"><span><span class="co"># nothing is constrained, and the header names the structure).</span></span></span>
@@ -1253,7 +1303,8 @@ analog of these within-factor constraints;
 <span class="r-in"><span><span class="co"># essentially tau-equivalent, and the header names each factor's</span></span></span>
 <span class="r-in"><span><span class="co"># structure separately.</span></span></span>
 <span class="r-in"><span><span class="fu">fa_confirmatory</span><span class="op">(</span><span class="va">holzinger_swineford</span>, <span class="va">hs_factors</span>,</span></span>
-<span class="r-in"><span>      equal_loading <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>verbal <span class="op">=</span> <span class="cn">TRUE</span>, deduction <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  equal_loading <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>verbal <span class="op">=</span> <span class="cn">TRUE</span>, deduction <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Measurement structure, per factor:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   verbal: essentially tau-equivalent (equal loadings)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   deduction: congeneric (no equality constraints)</span>
@@ -1388,8 +1439,10 @@ analog of these within-factor constraints;
 <span class="r-in"><span><span class="co"># equal error variances as well make them parallel, the structure</span></span></span>
 <span class="r-in"><span><span class="co"># the header names here. The mean structure is added because</span></span></span>
 <span class="r-in"><span><span class="co"># equal_intercept asks about it, so the nu terms join the table.</span></span></span>
-<span class="r-in"><span><span class="fu">fa_confirmatory</span><span class="op">(</span><span class="va">holzinger_swineford</span>, <span class="va">hs_factors</span>, equal_loading <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
-<span class="r-in"><span>      equal_intercept <span class="op">=</span> <span class="cn">TRUE</span>, equal_error <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">fa_confirmatory</span><span class="op">(</span><span class="va">holzinger_swineford</span>, <span class="va">hs_factors</span>,</span></span>
+<span class="r-in"><span>  equal_loading <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
+<span class="r-in"><span>  equal_intercept <span class="op">=</span> <span class="cn">TRUE</span>, equal_error <span class="op">=</span> <span class="cn">TRUE</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Measurement structure, per factor:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   verbal: parallel (equal loadings, intercepts, and error variances)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   deduction: parallel (equal loadings, intercepts, and error variances)</span>
@@ -1499,19 +1552,21 @@ analog of these within-factor constraints;
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">113</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">200</span></span></span>
 <span class="r-in"><span><span class="va">eta_a</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">eta_b</span> <span class="op">&lt;-</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="va">eta_a</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fl">0.5</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">eta_b</span> <span class="op">&lt;-</span> <span class="fl">0.5</span><span class="op">*</span><span class="va">eta_a</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fl">0.5</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">*</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">lambda</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.6</span>, <span class="fl">0.7</span>, <span class="fl">0.8</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">lat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/outer.html" class="external-link">outer</a></span><span class="op">(</span><span class="va">eta_a</span>, <span class="va">lambda</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/outer.html" class="external-link">outer</a></span><span class="op">(</span><span class="va">eta_b</span>, <span class="va">lambda</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span> <span class="op">*</span> <span class="fl">6</span><span class="op">)</span>, <span class="va">n</span>, <span class="fl">6</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html" class="external-link">%*%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">lambda</span>, <span class="va">lambda</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">likert</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="va">lat</span>, <span class="fl">2</span>, <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut</a></span><span class="op">(</span><span class="va">x</span>, breaks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="cn">Inf</span>, <span class="op">-</span><span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">1</span>, <span class="cn">Inf</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">*</span><span class="fl">6</span><span class="op">)</span>, <span class="va">n</span>, <span class="fl">6</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html" class="external-link">%*%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">lambda</span>, <span class="va">lambda</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">likert</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="va">lat</span>, <span class="fl">2</span>, <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut</a></span><span class="op">(</span><span class="va">x</span>, breaks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="cn">Inf</span>, <span class="op">-</span><span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">1</span>, <span class="cn">Inf</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">likert</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"item_"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">6</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">fa_confirmatory</span><span class="op">(</span><span class="va">likert</span>,</span></span>
-<span class="r-in"><span>      <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>scale_a <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"item_"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>           scale_b <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"item_"</span>, <span class="fl">4</span><span class="op">:</span><span class="fl">6</span><span class="op">)</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>      ordered <span class="op">=</span> <span class="cn">TRUE</span>, output <span class="op">=</span> <span class="st">"measurement"</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Ordered items declared: switching to estimator = "WLSMV" with robust standard errors.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> omega_scale_a, omega_scale_b reported on the categorical sum score metric (categorical omega; Green &amp; Yang, 2009; Kelley &amp; Pornprasertmanit, 2016).</span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    scale_a <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"item_"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>    scale_b <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"item_"</span>, <span class="fl">4</span><span class="op">:</span><span class="fl">6</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span>,</span></span>
+<span class="r-in"><span>  ordered <span class="op">=</span> <span class="cn">TRUE</span>, output <span class="op">=</span> <span class="st">"measurement"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Measurement structure, per factor:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   scale_a: congeneric (no equality constraints)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   scale_b: congeneric (no equality constraints)</span>
@@ -1534,6 +1589,9 @@ analog of these within-factor constraints;
 <span class="r-out co"><span class="r-pr">#&gt;</span>  0.496    0.652   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  0.735    0.913   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  &lt;NA&gt;     &lt;NA&gt;    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Ordered items declared: switching to estimator = "WLSMV" with robust standard errors.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> omega_scale_a, omega_scale_b reported on the categorical sum score metric (categorical omega; Green &amp; Yang, 2009; Kelley &amp; Pornprasertmanit, 2016).</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 95%</span>
 <span class="r-in"><span></span></span>
@@ -1659,9 +1717,10 @@ analog of these within-factor constraints;
 <span class="r-in"><span><span class="co"># Does the equal-loadings description hold? Two fits that differ only</span></span></span>
 <span class="r-in"><span><span class="co"># in a descriptor are nested, so output = "fit" hands them straight to</span></span></span>
 <span class="r-in"><span><span class="co"># lavaan's likelihood ratio test.</span></span></span>
-<span class="r-in"><span><span class="va">fit_free</span>  <span class="op">&lt;-</span> <span class="fu">fa_confirmatory</span><span class="op">(</span><span class="va">holzinger_swineford</span>, <span class="va">hs_factors</span>, output <span class="op">=</span> <span class="st">"fit"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fit_free</span> <span class="op">&lt;-</span> <span class="fu">fa_confirmatory</span><span class="op">(</span><span class="va">holzinger_swineford</span>, <span class="va">hs_factors</span>, output <span class="op">=</span> <span class="st">"fit"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">fit_equal</span> <span class="op">&lt;-</span> <span class="fu">fa_confirmatory</span><span class="op">(</span><span class="va">holzinger_swineford</span>, <span class="va">hs_factors</span>,</span></span>
-<span class="r-in"><span>                   equal_loading <span class="op">=</span> <span class="cn">TRUE</span>, output <span class="op">=</span> <span class="st">"fit"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  equal_loading <span class="op">=</span> <span class="cn">TRUE</span>, output <span class="op">=</span> <span class="st">"fit"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">lavaan</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lavaan/man/lavTestLRT.html" class="external-link">lavTestLRT</a></span><span class="op">(</span><span class="va">fit_free</span>, <span class="va">fit_equal</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Chi-Squared Difference Test</span>

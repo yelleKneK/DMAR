@@ -77,6 +77,11 @@ power_equivalence_md(
 A one-row `data.frame` with columns `term` (`"power"`) and `value` (the
 computed power, in \\\[0, 1\]\\).
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
 
 The computation conditions on the error standard deviation the study
@@ -167,20 +172,24 @@ Ken Kelley <kkelley@nd.edu>
 ``` r
 # Table 1 of Phillips, 1990, fifth row and fifth column, where the
 # published power is 0.8029678.
-power_equivalence_md(alpha_level = .05, logscale = FALSE,
-                     lower_bound = -.2, upper_bound = .2,
-                     true_effect = .05, true_sd = .20,
-                     n_per_treatment = 24, df_error = 22)
+power_equivalence_md(
+  alpha_level = 0.05, logscale = FALSE,
+  lower_bound = -0.2, upper_bound = 0.2,
+  true_effect = 0.05, true_sd = 0.20,
+  n_per_treatment = 24, df_error = 22
+)
 #>  term  value
 #>  power 0.803
 
 # Table 1 of Diletti et al., 1991, on the log scale, so the limits and
 # the true difference are ratios of test to reference. The published
 # power is 0.7922796.
-power_equivalence_md(alpha_level = .05, logscale = TRUE,
-                     lower_bound = .8, upper_bound = 1.25,
-                     true_effect = 1.05, true_sd = .20,
-                     n_per_treatment = 18, df_error = 16)
+power_equivalence_md(
+  alpha_level = 0.05, logscale = TRUE,
+  lower_bound = 0.8, upper_bound = 1.25,
+  true_effect = 1.05, true_sd = 0.20,
+  n_per_treatment = 18, df_error = 16
+)
 #>  term  value
 #>  power 0.792
 ```

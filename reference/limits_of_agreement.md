@@ -1,4 +1,4 @@
-# Limits of Agreement (Bland-Altman) With Confidence Intervals on the Limits
+# Limits of Agreement (Bland–Altman) With Confidence Intervals on the Limits
 
 Computes the limits of agreement (LoA) of Bland and Altman (1986, 1999)
 between two methods of measurement applied to the same units, along with
@@ -38,7 +38,8 @@ loa(x, y, coverage = 0.95, conf_level = 0.95, method = c("pair", "individual"))
 
 - conf_level:
 
-  Confidence level for the CIs on the LoA themselves. Default `0.95`.
+  Nominal confidence level for the CIs on the LoA themselves. Default
+  `0.95`. A numeric level must be greater than 0 and less than 1.
 
 - method:
 
@@ -56,9 +57,14 @@ upper CI bounds on each LoA. The rows are the same under both methods;
 the construction that produced the CI bounds is recorded in the `method`
 attribute.
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
 
-**Definition.** For paired observations \\(x_i, y_i)\\, the Bland-Altman
+**Definition.** For paired observations \\(x_i, y_i)\\, the Bland–Altman
 limits of agreement are \$\$\mathrm{LoA}\_\pm \\=\\ \bar d \pm k \cdot
 s_d,\$\$ where \\d_i = y_i - x_i\\, \\\bar d\\ is the mean of the
 differences, \\s_d\\ is their SD, and \\k = z\_{(1 +
@@ -71,7 +77,7 @@ differences are normally distributed.
 Carkeet (2015) derived exact CIs for them in two forms, selected by
 `method`. The choice turns on what the agreement claim is about.
 
-**The pair method (the default).** A Bland-Altman analysis is usually
+**The pair method (the default).** A Bland–Altman analysis is usually
 read as a statement about the range of agreement as a whole, the span
 from the lower to the upper LoA within which about *coverage*% of
 individual differences lie. That claim involves both limits at once, so
@@ -206,8 +212,10 @@ limits_of_agreement(method_a, method_b, method = "individual")
 # 3. 90% LoA with 95% CIs on the limits, each limit again treated
 #    individually (coverage and conf_level work the same way under
 #    the pair method, whose tolerance factors take longer to compute):
-limits_of_agreement(method_a, method_b, method = "individual",
-                    coverage = 0.90, conf_level = 0.95)
+limits_of_agreement(method_a, method_b,
+  method = "individual",
+  coverage = 0.90, conf_level = 0.95
+)
 #>  term               value 
 #>  mean_difference    0.259 
 #>  sd_difference      3.366 

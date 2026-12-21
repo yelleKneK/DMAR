@@ -21,7 +21,7 @@ can be read from it directly."><meta property="og:image" content="https://yellek
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -93,10 +93,16 @@ Alternatively a fitted <code>lm</code> or <code>aov</code>, or a formula with
 <code>conf_level</code> and <code>method</code>.</p></dd>
 
 
-<dt id="arg-data-conf-level-method">data, conf_level, method<a class="anchor" aria-label="anchor" href="#arg-data-conf-level-method"></a></dt>
+<dt id="arg-data-method">data, method<a class="anchor" aria-label="anchor" href="#arg-data-method"></a></dt>
 <dd><p>Passed to
 <code><a href="regions_of_significance.html">regions_of_significance</a></code>, and used only when <code>x</code>
 is a model or a formula rather than an already computed result.</p></dd>
+
+
+<dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
+<dd><p>Nominal confidence level for the boundaries (default
+<code>0.95</code>). Used only when fitting from a model or formula.
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-xlab-ylab">xlab, ylab<a class="anchor" aria-label="anchor" href="#arg-xlab-ylab"></a></dt>
@@ -110,7 +116,7 @@ group difference.</p></dd>
 
 <dt id="arg-palette">palette<a class="anchor" aria-label="anchor" href="#arg-palette"></a></dt>
 <dd><p>Character string naming the color palette. Defaults to
-<code>"okabe_ito"</code>, base R's colorblind-safe Okabe-Ito palette;
+<code>"okabe_ito"</code>, base R's colorblind-safe Okabe–Ito palette;
 <code>"tableau"</code> is also available.</p></dd>
 
 
@@ -188,18 +194,18 @@ place where something was observed.</p>
 <span class="r-in"><span><span class="co"># the two follow-ups) on pretest IQ, by condition. The expectancy</span></span></span>
 <span class="r-in"><span><span class="co"># effect is significant only in a band of pretest IQ values.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">pygmalion</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">pygmalion</span><span class="op">$</span><span class="va">iq_post</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">pygmalion</span><span class="op">$</span><span class="va">iq_4</span> <span class="op">+</span> <span class="va">pygmalion</span><span class="op">$</span><span class="va">iq_8</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span></span></span>
-<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">iq_post</span> <span class="op">~</span> <span class="va">iq_pre</span> <span class="op">*</span> <span class="va">treatment</span>, data <span class="op">=</span> <span class="va">pygmalion</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">pygmalion</span><span class="op">$</span><span class="va">iq_post</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">pygmalion</span><span class="op">$</span><span class="va">iq_4</span> <span class="op">+</span> <span class="va">pygmalion</span><span class="op">$</span><span class="va">iq_8</span><span class="op">)</span><span class="op">/</span><span class="fl">2</span></span></span>
+<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">iq_post</span> <span class="op">~</span> <span class="va">iq_pre</span><span class="op">*</span><span class="va">treatment</span>, data <span class="op">=</span> <span class="va">pygmalion</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">plot_regions_of_significance</span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="plot_regions_of_significance-1.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Three groups: one panel per pair.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">113</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">150</span></span></span>
-<span class="r-in"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"control"</span>, <span class="st">"low"</span>, <span class="st">"high"</span><span class="op">)</span>, each <span class="op">=</span> <span class="va">n</span> <span class="op">/</span> <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"control"</span>, <span class="st">"low"</span>, <span class="st">"high"</span><span class="op">)</span>, each <span class="op">=</span> <span class="va">n</span><span class="op">/</span><span class="fl">3</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">50</span>, <span class="fl">10</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fl">2</span> <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="va">x</span> <span class="op">+</span> <span class="op">(</span><span class="va">g</span> <span class="op">==</span> <span class="st">"high"</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fl">0.4</span> <span class="op">*</span> <span class="va">x</span> <span class="op">-</span> <span class="fl">15</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">0</span>, <span class="fl">5</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">plot_regions_of_significance</span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">x</span> <span class="op">*</span> <span class="va">g</span>, data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span><span class="va">y</span>, <span class="va">x</span>, <span class="va">g</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fl">2</span> <span class="op">+</span> <span class="fl">0.5</span><span class="op">*</span><span class="va">x</span> <span class="op">+</span> <span class="op">(</span><span class="va">g</span> <span class="op">==</span> <span class="st">"high"</span><span class="op">)</span><span class="op">*</span><span class="op">(</span><span class="fl">0.4</span><span class="op">*</span><span class="va">x</span> <span class="op">-</span> <span class="fl">15</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">0</span>, <span class="fl">5</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">plot_regions_of_significance</span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">x</span><span class="op">*</span><span class="va">g</span>, data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span><span class="va">y</span>, <span class="va">x</span>, <span class="va">g</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="plot_regions_of_significance-2.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>

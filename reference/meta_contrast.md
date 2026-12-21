@@ -1,4 +1,4 @@
-# Contrast Among Study Effect Sizes (Rosenthal-Rubin)
+# Contrast Among Study Effect Sizes (Rosenthal–Rubin)
 
 Tests a focused hypothesis about *differences* among independent study
 effect sizes by the method of Rosenthal and Rubin (1982): given effects
@@ -33,9 +33,8 @@ meta_contrast(yi, vi, weights, center = TRUE)
 - weights:
 
   Contrast weights, one per study. If they do not already sum to zero
-  they are mean-centered (with a message) when `center = TRUE`, the
-  convenient route for weights built from a moderator such as
-  `1 / (weeks + 2)`.
+  they are mean-centered when `center = TRUE`, the convenient route for
+  weights built from a moderator such as `1 / (weeks + 2)`.
 
 - center:
 
@@ -44,15 +43,20 @@ meta_contrast(yi, vi, weights, center = TRUE)
 
 ## Value
 
-A `data.frame` (class `dmar_meta_contrast`, a `dmar_tbl`) with the
-contrast `estimate` (\\\sum \lambda_i y_i\\), its `se`, the
+A `data.frame` (class `dmar_meta_contrast`, a
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with the contrast `estimate` (\\\sum \lambda_i y_i\\), its `se`, the
 `test_statistic` (the estimate divided by `se`, the \\z\\ above), the
 two-sided `p_value`, and `n_studies` (the number of studies). The
 reference distribution of `test_statistic` is the standard normal,
 recorded as in
 [`meta_es`](https://yelleknek.github.io/DMAR/reference/meta_es.md): the
 attribute `test_distribution` is `"normal"` and `test_df` is `NA`, and
-the line under the printed table says so.
+the line under the printed table says so. If the function centered the
+weights, it records and prints that adjustment in `analysis_notes`.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -105,19 +109,20 @@ Ken Kelley <kkelley@nd.edu>
 # standard large-sample formula.
 data(teacher_expectancy)
 study <- teacher_expectancy[-c(4, 5), ]
-d  <- append(study$d, 0.52, after = 3)
+d <- append(study$d, 0.52, after = 3)
 wk <- append(study$weeks, 0, after = 3)
 ne <- append(study$n_experimental, 22, after = 3)
 nc <- append(study$n_control, 22, after = 3)
-v  <- (ne + nc) / (ne * nc) + d^2 / (2 * (ne + nc))
-meta_contrast(d, v, weights = 1 / (wk + 2))
-#> Contrast weights mean-centered to sum to zero.
+v <- (ne + nc)/(ne*nc) + (d^2)/(2*(ne + nc))
+meta_contrast(d, v, weights = 1/(wk + 2))
 #>  term           value 
 #>  estimate       0.432 
 #>  se             0.156 
 #>  test_statistic 2.763 
 #>  p_value        0.0057
 #>  n_studies      18    
+#> 
+#> Contrast weights mean-centered to sum to zero.
 #> 
 #> test_statistic: referred to the standard normal
 # A test statistic near the paper's z of 2.75: the better teachers knew

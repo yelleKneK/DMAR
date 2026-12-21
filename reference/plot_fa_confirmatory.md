@@ -71,7 +71,7 @@ plot_cfa_k(
 - palette:
 
   Character string naming the color palette. Defaults to `"okabe_ito"`,
-  base R's colorblind-safe Okabe-Ito palette; `"tableau"` is also
+  base R's colorblind-safe Okabe–Ito palette; `"tableau"` is also
   available.
 
 ## Value
@@ -112,10 +112,15 @@ Ken Kelley <kkelley@nd.edu>
 ``` r
 data(holzinger_swineford)
 hs_factors <- list(
-  verbal = c("t6_paragraph_comprehension",
-             "t7_sentence", "t9_word_meaning"),
-  deduction = c("t20_deduction", "t22_problem_reasoning",
-             "t23_series_completion"))
+  verbal = c(
+    "t6_paragraph_comprehension",
+    "t7_sentence", "t9_word_meaning"
+  ),
+  deduction = c(
+    "t20_deduction", "t22_problem_reasoning",
+    "t23_series_completion"
+  )
+)
 res <- fa_confirmatory(holzinger_swineford, hs_factors)
 
 # Are equal loadings plausible? Compare each interval with the anchor.
@@ -131,7 +136,8 @@ plot_fa_confirmatory(res, what = "errors")
 # common estimate and the dashed line is that estimate rather than
 # the mean of the free ones.
 res_equal <- fa_confirmatory(holzinger_swineford, hs_factors,
-                   equal_loading = TRUE)
+  equal_loading = TRUE
+)
 plot_fa_confirmatory(res_equal)
 
 ```

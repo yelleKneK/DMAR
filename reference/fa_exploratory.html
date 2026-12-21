@@ -23,7 +23,7 @@ as cfa_k() is for fa_confirmatory."><meta property="og:image" content="https://y
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -79,12 +79,15 @@ as <code><a href="fa_confirmatory.html">cfa_k()</a></code> is for <code><a href=
 <span>  estimator <span class="op">=</span> <span class="st">"ML"</span>,</span>
 <span>  missing <span class="op">=</span> <span class="st">"fiml"</span>,</span>
 <span>  ordered <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  rotation <span class="op">=</span> <span class="st">"oblimin"</span>,</span>
+<span>  rotation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"oblimin"</span>, <span class="st">"quartimin"</span>, <span class="st">"geomin"</span>, <span class="st">"simplimax"</span>, <span class="st">"oblimax"</span>, <span class="st">"infomax"</span>,</span>
+<span>    <span class="st">"bentler"</span>, <span class="st">"target"</span>, <span class="st">"promax"</span>, <span class="st">"varimax"</span>, <span class="st">"quartimax"</span>, <span class="st">"equamax"</span>,</span>
+<span>    <span class="st">"target_orthogonal"</span>, <span class="st">"none"</span><span class="op">)</span>,</span>
 <span>  target <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  conf_level <span class="op">=</span> <span class="fl">0.95</span>,</span>
 <span>  rmsea_conf_level <span class="op">=</span> <span class="fl">0.9</span>,</span>
 <span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  point_estimates_only <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  point_estimates_only <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  aux <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">efa_k</span><span class="op">(</span></span>
@@ -96,12 +99,15 @@ as <code><a href="fa_confirmatory.html">cfa_k()</a></code> is for <code><a href=
 <span>  estimator <span class="op">=</span> <span class="st">"ML"</span>,</span>
 <span>  missing <span class="op">=</span> <span class="st">"fiml"</span>,</span>
 <span>  ordered <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  rotation <span class="op">=</span> <span class="st">"oblimin"</span>,</span>
+<span>  rotation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"oblimin"</span>, <span class="st">"quartimin"</span>, <span class="st">"geomin"</span>, <span class="st">"simplimax"</span>, <span class="st">"oblimax"</span>, <span class="st">"infomax"</span>,</span>
+<span>    <span class="st">"bentler"</span>, <span class="st">"target"</span>, <span class="st">"promax"</span>, <span class="st">"varimax"</span>, <span class="st">"quartimax"</span>, <span class="st">"equamax"</span>,</span>
+<span>    <span class="st">"target_orthogonal"</span>, <span class="st">"none"</span><span class="op">)</span>,</span>
 <span>  target <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  conf_level <span class="op">=</span> <span class="fl">0.95</span>,</span>
 <span>  rmsea_conf_level <span class="op">=</span> <span class="fl">0.9</span>,</span>
 <span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  point_estimates_only <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  point_estimates_only <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  aux <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'dmar_fa_exploratory'</span></span>
@@ -152,7 +158,7 @@ items; <code>"ULS"</code> for the minimum residual (minres) solution of
 Harman and Jones (1966), unweighted least squares fitted to the
 correlation matrix (see Details); explicitly request <code>"WLSMV"</code>
 for ordered items. MLR uses the same likelihood estimates with
-Huber-White sandwich errors.</p></dd>
+Huber–White sandwich errors.</p></dd>
 
 
 <dt id="arg-missing">missing<a class="anchor" aria-label="anchor" href="#arg-missing"></a></dt>
@@ -161,7 +167,8 @@ Huber-White sandwich errors.</p></dd>
 items the default fits the items as they stand when no item value is
 missing, as <code><a href="fa_confirmatory.html">fa_confirmatory</a></code> does; with missing values
 ordered items require an explicit <code>"pairwise"</code> or
-<code>"listwise"</code> choice, and FIML is not substituted with deletion. ULS has no likelihood, so it
+<code>"listwise"</code> choice, and FIML is not substituted with deletion. ULS
+has no likelihood, so it
 takes complete raw data, an explicit <code>"listwise"</code> choice, or a
 correlation matrix estimated elsewhere through <code>S</code> (for example
 the maximum likelihood estimate of <code><a href="cov_fiml.html">cov_fiml</a></code>); with
@@ -179,17 +186,23 @@ free to correlate: <code>"oblimin"</code> (default; direct oblimin with
 gamma 0, Jennrich &amp; Sampson, 1966), <code>"quartimin"</code> (Carroll,
 1953), <code>"geomin"</code> (Yates, 1987; epsilon 0.001),
 <code>"simplimax"</code> (Kiers, 1994), <code>"oblimax"</code> (Saunders, 1961),
-<code>"infomax"</code> (McKeon, 1968, as Browne, 2001, presents it), and
-<code>"bentler"</code> (Bentler, 1977). Orthogonal, the factors kept
+<code>"infomax"</code> (McKeon, 1968, as Browne, 2001, presents it),
+<code>"bentler"</code> (Bentler, 1977), and <code>"promax"</code> (Kaiser-weighted
+varimax followed by the power-four oblique transformation).
+Promax requires <code>point_estimates_only = TRUE</code> because lavaan
+supplies no rotation-aware standard errors for that transformation.
+Orthogonal, the factors kept
 uncorrelated: <code>"varimax"</code>
-(Kaiser, 1958; with Kaiser row weights, as lavaan applies it) and
-<code>"quartimax"</code> (Neuhaus &amp; Wrigley, 1954). <code>"target"</code> and
+(Kaiser, 1958; with Kaiser row weights, as lavaan applies it),
+<code>"quartimax"</code> (Neuhaus &amp; Wrigley, 1954), and <code>"equamax"</code>
+(Crawford–Ferguson criterion with weight <code>nfactors / (2 * p)</code>
+for <code>p</code> items, without row weighting). <code>"target"</code> and
 <code>"target_orthogonal"</code> rotate to the partially specified target
 given in <code>target</code>, the factors free to correlate (Browne, 1972b)
 or kept uncorrelated (Browne, 1972a); see Details. <code>"none"</code>
 returns the unrotated solution lavaan identifies, whose factors are
-uncorrelated. Each criterion is applied in the form named here by
-lavaan's gradient projection algorithm from 30 random starts; Browne
+uncorrelated. The gradient-based criteria use
+lavaan's gradient projection algorithm from 30 random starts. Browne
 (2001) reviews the family.</p></dd>
 
 
@@ -211,12 +224,14 @@ Details); column names, if given, name the factors.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence level of the intervals for the parameters,
-the communalities, and the determinacy and <em>H</em>, default 0.95.</p></dd>
+<dd><p>Nominal confidence level of the intervals for the
+parameters, the communalities, and the determinacy and <em>H</em>, default
+0.95.
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-rmsea-conf-level">rmsea_conf_level<a class="anchor" aria-label="anchor" href="#arg-rmsea-conf-level"></a></dt>
-<dd><p>Confidence level of the RMSEA interval on the
+<dd><p>Nominal confidence level of the RMSEA interval on the
 fit line and in the <code>fit_measures</code> attribute (with the gamma hat
 and adjusted gamma hat intervals there, which come from the same
 noncentrality limits), default 0.90, the conventional level, whose
@@ -236,6 +251,17 @@ the current random stream. A supplied seed restores the caller's stream.</p></dd
 <code>TRUE</code> for the same estimates without their standard errors,
 tests, and intervals, which are then not computed (see Details), for
 a program that needs only the estimates and wants them sooner.</p></dd>
+
+
+<dt id="arg-aux">aux<a class="anchor" aria-label="anchor" href="#arg-aux"></a></dt>
+<dd><p>Optional names of auxiliary continuous variables for raw
+full-information ML or MLR. With <code>items = NULL</code>, the remaining
+columns are the indicators. The joint observed-data likelihood frees
+each auxiliary mean, variance and covariance with the indicators
+and the other auxiliaries. Parameter intervals use its information.
+Fit measures compare with a baseline that frees the same auxiliary
+relations. Cases observed only on auxiliaries enter both models.
+Corrected indices unavailable from lavaan remain missing.</p></dd>
 
 
 <dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
@@ -275,7 +301,13 @@ a program that needs only the estimates and wants them sooner.</p></dd>
   <code>tidy()</code> preserves the parameter rows; <code>glance()</code> reports
   the analysis method and sample size, and both carry
   <code>point_estimates_only</code> as a column;
-  <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> shows the display described in Details.</p>
+  <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> shows the display described in Details.
+  The <code>rotation_matrices</code> attribute gives the standardized
+  <code>pattern</code> matrix, the item-factor correlations in
+  <code>structure</code>, and the <code>factor_correlations</code> matrix.
+  Structure equals the pattern times the factor-correlation matrix.</p>
+<p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -349,7 +381,7 @@ strictly between -1 and 1, and a target with a value outside that range
 is refused: the target is stated in the standardized metric, and such a
 value is more likely a loading taken from an item's original metric
 than an expected standardized loading. No row weights are applied
-(Browne, 2001, p. 125, finds the Kaiser and Cureton-Mulaik row
+(Browne, 2001, p. 125, finds the Kaiser and Cureton–Mulaik row
 weights unsuited to a partially specified target), and the rotation is
 iterated to a gradient tolerance of 1e-8 rather than lavaan's 1e-5, so
 that zeros the rotation attains exactly (below) are attained to about
@@ -471,7 +503,8 @@ limits formed on the logit scale and transformed back (Browne, 1982;
 the confidence interval transformation principle of Kelley, 2007: the
 limits of a monotone transformation of a parameter are the
 transformation of its limits), as <code><a href="reliability_H.html">reliability_H</a></code> forms them
-by default, so they lie within (0, 1); the <code>se</code> column is the standard error of the index
+by default, so they lie within (0, 1); the <code>se</code> column is the standard
+error of the index
 itself, and with one factor it is the standard error
 <code><a href="fa_confirmatory.html">fa_confirmatory</a></code> gives its <em>H</em> row for the same model
 fitted the same way (by FIML). For ordered items both describe the
@@ -556,7 +589,8 @@ analysis reports, the robust statistic and the FIML-corrected indices
 under MLR and the scaled and shifted statistic under WLSMV included.
 <code>conf_level</code> then sets nothing, since the only interval left is the
 RMSEA interval of the fit line, at <code>rmsea_conf_level</code>, and the
-display states no other level. A loading of a target rotation that is attained
+display states no other level. A loading of a target rotation that is
+attained
 exactly is recognized by lying within 1e-6 of its target, in place of
 its standard error of zero, and shown at the target as in the full
 analysis; in rare cases (a chance of the order of 1e-5 for each
@@ -565,7 +599,8 @@ by chance and is shown at it, which the full analysis would estimate,
 within 1e-6 of the same value. The input and target checks, and the
 refusals of a solution that did not converge or is improper and of a
 likelihood without a maximum (whose code reproduces the full fit), are
-made as before. The refusal of a solution whose rotation-aware standard errors
+made as before. The refusal of a solution whose rotation-aware standard
+errors
 are unavailable is the full analysis's guard against a solution that is
 not identified at its estimates, whose estimates are then not unique; it
 is kept by inverting the expected information of the unrotated fit,
@@ -695,7 +730,43 @@ say) saves on the rotated fit alone: the two together took 45 s against
   <code><a href="fa_confirmatory.html">fa_confirmatory</a></code> for the confirmatory model,
   <code><a href="factor_scores.html">factor_scores</a></code>, which takes the lavaan object in the
   <code>fit</code> attribute, and <code><a href="reliability_H.html">reliability_H</a></code> for coefficient
-  <em>H</em> of one scale with bootstrap intervals.</p></div>
+  <em>H</em> of one scale with bootstrap intervals.</p>
+<p>Other multivariate and latent variable methods:
+<code><a href="average_variance_extracted.html">average_variance_extracted()</a></code>,
+<code><a href="bifactor_indices.html">bifactor_indices()</a></code>,
+<code><a href="cfa_1.html">cfa_1()</a></code>,
+<code><a href="cfa_2.html">cfa_2()</a></code>,
+<code><a href="ci_bifactor_indices.html">ci_bifactor_indices()</a></code>,
+<code><a href="ci_eigenvalue.html">ci_eigenvalue()</a></code>,
+<code><a href="common_method_adjusted_r.html">common_method_adjusted_r()</a></code>,
+<code><a href="common_method_marker.html">common_method_marker()</a></code>,
+<code><a href="common_method_single_factor.html">common_method_single_factor()</a></code>,
+<code><a href="compare_sem.html">compare_sem()</a></code>,
+<code><a href="cov_sem.html">cov_sem()</a></code>,
+<code><a href="dmacs.html">dmacs()</a></code>,
+<code><a href="ecvi.html">ecvi()</a></code>,
+<code><a href="equivalence_rmsea.html">equivalence_rmsea()</a></code>,
+<code><a href="fa_bifactor.html">fa_bifactor()</a></code>,
+<code><a href="fa_compare_loadings.html">fa_compare_loadings()</a></code>,
+<code><a href="fa_confirmatory.html">fa_confirmatory()</a></code>,
+<code><a href="fa_second_order.html">fa_second_order()</a></code>,
+<code><a href="factor_congruence.html">factor_congruence()</a></code>,
+<code><a href="factor_count.html">factor_count()</a></code>,
+<code><a href="factor_scores.html">factor_scores()</a></code>,
+<code><a href="htmt.html">htmt()</a></code>,
+<code><a href="irt_grm.html">irt_grm()</a></code>,
+<code><a href="irt_information.html">irt_information()</a></code>,
+<code><a href="measurement_alignment.html">measurement_alignment()</a></code>,
+<code><a href="measurement_invariance.html">measurement_invariance()</a></code>,
+<code><a href="parallel_analysis.html">parallel_analysis()</a></code>,
+<code><a href="procrustes_phi.html">procrustes_phi()</a></code>,
+<code><a href="sem_exact_fit_bootstrap.html">sem_exact_fit_bootstrap()</a></code>,
+<code><a href="sem_fiml_information.html">sem_fiml_information()</a></code>,
+<code><a href="sem_fit_measures.html">sem_fit_measures()</a></code>,
+<code><a href="sem_information_criteria.html">sem_information_criteria()</a></code>,
+<code><a href="sem_residual_fit.html">sem_residual_fit()</a></code>,
+<code><a href="sem_sam.html">sem_sam()</a></code>,
+<code><a href="simple_structure.html">simple_structure()</a></code></p></div>
     </div>
     <div class="section level2">
     <h2 id="author">Author<a class="anchor" aria-label="anchor" href="#author"></a></h2>
@@ -704,11 +775,15 @@ say) saves on the rotated fit alone: the two together took 45 s against
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">items</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"t1_visual_perception"</span>, <span class="st">"t2_cubes"</span>, <span class="st">"t4_lozenges"</span>,</span></span>
-<span class="r-in"><span>           <span class="st">"t6_paragraph_comprehension"</span>, <span class="st">"t7_sentence"</span>, <span class="st">"t9_word_meaning"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">two</span> <span class="op">&lt;-</span> <span class="fu">fa_exploratory</span><span class="op">(</span><span class="va">holzinger_swineford</span>, nfactors <span class="op">=</span> <span class="fl">2</span>, items <span class="op">=</span> <span class="va">items</span>,</span></span>
-<span class="r-in"><span>                      seed <span class="op">=</span> <span class="fl">113</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">two</span>                       <span class="co"># the solution: loadings with intervals,</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">items</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="st">"t1_visual_perception"</span>, <span class="st">"t2_cubes"</span>, <span class="st">"t4_lozenges"</span>,</span></span>
+<span class="r-in"><span>  <span class="st">"t6_paragraph_comprehension"</span>, <span class="st">"t7_sentence"</span>, <span class="st">"t9_word_meaning"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">two</span> <span class="op">&lt;-</span> <span class="fu">fa_exploratory</span><span class="op">(</span><span class="va">holzinger_swineford</span>,</span></span>
+<span class="r-in"><span>  nfactors <span class="op">=</span> <span class="fl">2</span>, items <span class="op">=</span> <span class="va">items</span>,</span></span>
+<span class="r-in"><span>  seed <span class="op">=</span> <span class="fl">113</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">two</span> <span class="co"># the solution: loadings with intervals,</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Exploratory factor analysis: 2 factors, 6 items, N = 301</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Estimator: ML; missing data: FIML; rotation: oblimin (oblique); SE: standard</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
@@ -753,23 +828,23 @@ say) saves on the rotated fit alone: the two together took 45 s against
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 95%</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Intervals condition on the selected factor count and rotation.</span>
-<span class="r-in"><span>                          <span class="co"># communalities, complexity, variance, fit</span></span></span>
+<span class="r-in"><span><span class="co"># communalities, complexity, variance, fit</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">two</span>, <span class="st">"variance_accounted"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   factor sum_sq_loadings proportion_variance proportion_common</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1     f1        1.132905           0.1888174          0.335269</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2     f2        2.246187           0.3743645          0.664731</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 3  total        3.379092           0.5631820          1.000000</span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">two</span>, <span class="st">"factor_quality"</span><span class="op">)</span>  <span class="co"># determinacy and H with intervals</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">two</span>, <span class="st">"factor_quality"</span><span class="op">)</span> <span class="co"># determinacy and H with intervals</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   factor determinacy determinacy_se determinacy_ci_lower determinacy_ci_upper</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1     f1   0.8325100    0.026150086            0.7748582            0.8777286</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2     f2   0.9444978    0.005930719            0.9316611            0.9550396</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1     f1   0.8325100     0.02615009            0.7748582            0.8777286</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2     f2   0.9444978     0.00593072            0.9316611            0.9550396</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   min_score_correlation min_score_correlation_se min_score_correlation_ci_lower</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1             0.3861459               0.08708084                      0.2008103</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2             0.7841521               0.02240620                      0.7359848</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2             0.7841521               0.02240621                      0.7359848</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   min_score_correlation_ci_upper         H       H_se H_ci_lower H_ci_upper</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1                      0.5408150 0.6781128 0.05463200  0.5632974  0.7748093</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2                      0.8242012 0.8936313 0.01334572  0.8645025  0.9170986</span>
-<span class="r-in"><span><span class="fu">generics</span><span class="fu">::</span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></span><span class="op">(</span><span class="va">two</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">6</span>, <span class="op">]</span>   <span class="co"># every parameter, both metrics</span></span></span>
+<span class="r-in"><span><span class="fu">generics</span><span class="fu">::</span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></span><span class="op">(</span><span class="va">two</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">6</span>, <span class="op">]</span> <span class="co"># every parameter, both metrics</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                               term lhs op                        rhs   estimate</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1       f1 =~ t1_visual_perception  f1 =~       t1_visual_perception  3.8183915</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2                   f1 =~ t2_cubes  f1 =~                   t2_cubes  2.0842072</span>
@@ -778,24 +853,33 @@ say) saves on the rotated fit alone: the two together took 45 s against
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5                f1 =~ t7_sentence  f1 =~                t7_sentence -0.4550080</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6            f1 =~ t9_word_meaning  f1 =~            t9_word_meaning  0.6478122</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          se statistic      p_value    ci_lower   ci_upper conf_level   metric</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 0.5977834  6.387583 1.685276e-10  2.64675750  4.9900255       0.95 original</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 0.5977834  6.387583 1.685276e-10  2.64675751  4.9900255       0.95 original</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2 0.3607920  5.776755 7.615491e-09  1.37706785  2.7913466       0.95 original</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 3 0.7401286  9.349606 0.000000e+00  5.46928586  8.3705367       0.95 original</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4 0.1286618  1.085078 2.778872e-01 -0.11256440  0.3917805       0.95 original</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5 0.1322710 -3.439967 5.817852e-04 -0.71425444 -0.1957615       0.95 original</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6 0.2968840  2.182038 2.910673e-02  0.06593022  1.2296942       0.95 original</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   estimator se_method missing h1_diagnostic point_estimates_only</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1        ML  standard    fiml          &lt;NA&gt;                FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2        ML  standard    fiml          &lt;NA&gt;                FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3        ML  standard    fiml          &lt;NA&gt;                FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4        ML  standard    fiml          &lt;NA&gt;                FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5        ML  standard    fiml          &lt;NA&gt;                FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6        ML  standard    fiml          &lt;NA&gt;                FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                          result_id estimator se_method missing h1_diagnostic</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 cf8885e3595b2937e7a8c63cf7683db4        ML  standard    fiml          &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 cf8885e3595b2937e7a8c63cf7683db4        ML  standard    fiml          &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 cf8885e3595b2937e7a8c63cf7683db4        ML  standard    fiml          &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 cf8885e3595b2937e7a8c63cf7683db4        ML  standard    fiml          &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 cf8885e3595b2937e7a8c63cf7683db4        ML  standard    fiml          &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 cf8885e3595b2937e7a8c63cf7683db4        ML  standard    fiml          &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   point_estimates_only</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1                FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2                FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3                FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5                FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6                FALSE</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># An orthogonal rotation, its estimates alone: the standard errors,</span></span></span>
 <span class="r-in"><span><span class="co"># tests, and intervals are not computed, which saves time.</span></span></span>
-<span class="r-in"><span><span class="fu">fa_exploratory</span><span class="op">(</span><span class="va">holzinger_swineford</span>, nfactors <span class="op">=</span> <span class="fl">2</span>, items <span class="op">=</span> <span class="va">items</span>,</span></span>
-<span class="r-in"><span>               rotation <span class="op">=</span> <span class="st">"varimax"</span>, seed <span class="op">=</span> <span class="fl">113</span>, point_estimates_only <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">fa_exploratory</span><span class="op">(</span><span class="va">holzinger_swineford</span>,</span></span>
+<span class="r-in"><span>  nfactors <span class="op">=</span> <span class="fl">2</span>, items <span class="op">=</span> <span class="va">items</span>,</span></span>
+<span class="r-in"><span>  rotation <span class="op">=</span> <span class="st">"varimax"</span>, seed <span class="op">=</span> <span class="fl">113</span>, point_estimates_only <span class="op">=</span> <span class="cn">TRUE</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Exploratory factor analysis: 2 factors, 6 items, N = 301</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Estimator: ML; missing data: FIML; rotation: varimax (orthogonal), Kaiser row weights; SE: not computed (point_estimates_only = TRUE)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
@@ -835,8 +919,10 @@ say) saves on the rotated fit alone: the two together took 45 s against
 <span class="r-in"><span><span class="co"># sandwich standard errors from the raw data. Each item is targeted at</span></span></span>
 <span class="r-in"><span><span class="co"># zero on the factor it is not keyed to, and the items and the number of</span></span></span>
 <span class="r-in"><span><span class="co"># factors are read from the target.</span></span></span>
-<span class="r-in"><span><span class="fu">efa_k</span><span class="op">(</span><span class="va">holzinger_swineford</span>, rotation <span class="op">=</span> <span class="st">"target"</span>, estimator <span class="op">=</span> <span class="st">"ULS"</span>,</span></span>
-<span class="r-in"><span>      seed <span class="op">=</span> <span class="fl">113</span>, target <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>spatial <span class="op">=</span> <span class="va">items</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span>, verbal <span class="op">=</span> <span class="va">items</span><span class="op">[</span><span class="fl">4</span><span class="op">:</span><span class="fl">6</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">efa_k</span><span class="op">(</span><span class="va">holzinger_swineford</span>,</span></span>
+<span class="r-in"><span>  rotation <span class="op">=</span> <span class="st">"target"</span>, estimator <span class="op">=</span> <span class="st">"ULS"</span>,</span></span>
+<span class="r-in"><span>  seed <span class="op">=</span> <span class="fl">113</span>, target <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>spatial <span class="op">=</span> <span class="va">items</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span>, verbal <span class="op">=</span> <span class="va">items</span><span class="op">[</span><span class="fl">4</span><span class="op">:</span><span class="fl">6</span><span class="op">]</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Exploratory factor analysis: 2 factors, 6 items, N = 301</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Estimator: ULS (minimum residual: unweighted least squares on the correlation matrix); missing data: listwise deletion; rotation: target (oblique), 6 of 12 loadings specified (all 0); SE: sandwich with the normal theory covariance matrix of the correlations (robust.sem.nt)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>

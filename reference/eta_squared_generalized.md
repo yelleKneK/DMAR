@@ -21,7 +21,8 @@ eta_squared_generalized(
   df_effect = NULL,
   F_observed = NULL,
   df_observed = NULL,
-  df_error = NULL
+  df_error = NULL,
+  ss_type = NULL
 )
 ```
 
@@ -92,13 +93,24 @@ eta_squared_generalized(
   accepted with the sums of squares of option 2, which do not use it, as
   Details explains).
 
+- ss_type:
+
+  Sums-of-squares type for fitted linear models. The default uses Type
+  III in ordinary models with an intercept, with equal weights across
+  factor levels and continuous covariates at zero as entered. Type I
+  adjusts for preceding terms. Type II respects marginality. Type I
+  applies to multi-stratum and intercept-free fits. Type II and III
+  require a full-rank design with positive residual degrees of freedom.
+
 ## Value
 
-A `data.frame` with one row per focal effect. With a single-stratum fit
-and the raw interfaces the columns are `effect` and
-`eta_squared_generalized`; `effect` is `"overall"` for the raw
-interfaces. With an `aovlist` fit a `stratum` column is added,
-identifying which error stratum each effect came from.
+A fitted
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+with one row per focal effect and a `result_id` identifying the original
+calculation. With a single-stratum fit and the raw interfaces the
+columns are `effect` and `eta_squared_generalized`; `effect` is
+`"overall"` for the raw interfaces. With an `aovlist` fit a `stratum`
+column is added, identifying which error stratum each effect came from.
 
 ## Details
 
@@ -146,8 +158,8 @@ df\_{\text{error}}\\.
 
 **Designs supported.**
 
-- *Between-subjects ANOVA (single stratum).* The function reads
-  `anova(object)`. For each focal effect, the denominator is
+- *Between-subjects ANOVA (single stratum).* The function uses the
+  selected sums of squares. For each focal effect, the denominator is
   \\\mathit{SS}\_{\text{focal}} + \sum \mathit{SS}\_{\text{measured
   (others)}} + \mathit{SS}\_{\text{error}}\\. Manipulated factors that
   are not the focal effect contribute nothing to the denominator.
@@ -191,11 +203,9 @@ measured without marking its constituent factors.
 
 **Covariates.** Under Olejnik and Algina's Eq. 5, a covariate is a
 measured source whose SS always belongs in the denominator, so in an
-ANCOVA list the covariate in `observed`. Because
-[`anova()`](https://rdrr.io/r/stats/anova.html) on an `lm`/`aov` fit
-uses sequential sums of squares, enter the covariate before the
-treatment factors in the model formula so its SS is adjusted the way the
-ANCOVA decomposition intends.
+ANCOVA list the covariate in `observed`. Ordinary models default to Type
+III sums of squares. With Type I, the position of the covariate in the
+formula determines which earlier terms its sum of squares adjusts for.
 
 **Confidence intervals.** See
 [`ci_eta_squared_generalized`](https://yelleknek.github.io/DMAR/reference/ci_eta_squared_generalized.md)
@@ -237,6 +247,8 @@ statistics: Measures of effect size for some common research designs.
 Other effect size estimates:
 [`cles()`](https://yelleknek.github.io/DMAR/reference/cles.md),
 [`cliff_delta()`](https://yelleknek.github.io/DMAR/reference/cliff_delta.md),
+[`cohen_f()`](https://yelleknek.github.io/DMAR/reference/cohen_f.md),
+[`cohen_h()`](https://yelleknek.github.io/DMAR/reference/cohen_h.md),
 [`correction_for_attenuation()`](https://yelleknek.github.io/DMAR/reference/correction_for_attenuation.md),
 [`eta_squared()`](https://yelleknek.github.io/DMAR/reference/eta_squared.md),
 [`expected_partial_r()`](https://yelleknek.github.io/DMAR/reference/expected_partial_r.md),
@@ -247,7 +259,9 @@ Other effect size estimates:
 [`probability_of_superiority_paired()`](https://yelleknek.github.io/DMAR/reference/probability_of_superiority_paired.md),
 [`proportion_of_superiority()`](https://yelleknek.github.io/DMAR/reference/proportion_of_superiority.md),
 [`responder_analysis()`](https://yelleknek.github.io/DMAR/reference/responder_analysis.md),
-[`smd_trimmed()`](https://yelleknek.github.io/DMAR/reference/smd_trimmed.md)
+[`smd_trimmed()`](https://yelleknek.github.io/DMAR/reference/smd_trimmed.md),
+[`unbiased_R2()`](https://yelleknek.github.io/DMAR/reference/unbiased_R2.md),
+[`vargha_delaney_A()`](https://yelleknek.github.io/DMAR/reference/vargha_delaney_A.md)
 
 ## Author
 
@@ -261,25 +275,31 @@ Ken Kelley <kkelley@nd.edu>
 #        classification, so grade's variance stays in the denominator.
 pyg <- pygmalion
 pyg$grade <- factor(pyg$grade)
-fit <- aov(iq_8 ~ treatment * grade, data = pyg)
+fit <- aov(iq_8 ~ treatment*grade, data = pyg)
 eta_squared_generalized(fit, observed = "grade")
-#>            effect eta_squared_generalized
-#> 1       treatment              0.02015391
-#> 2           grade              0.04396181
-#> 3 treatment:grade              0.01872564
+#>  effect          eta_squared_generalized
+#>  treatment       0.018                  
+#>  grade           0.027                  
+#>  treatment:grade 0.019                  
+#> 
+#> Sum of squares: Type III
 
 # 2. Raw sums of squares.
-eta_squared_generalized(SS_effect = 100, SS_observed = c(40, 30),
-                        SS_error = 200)
-#>    effect eta_squared_generalized
-#> 1 overall               0.2702703
+eta_squared_generalized(
+  SS_effect = 100, SS_observed = c(40, 30),
+  SS_error = 200
+)
+#>  effect  eta_squared_generalized
+#>  overall 0.270                  
 
 # 3. Raw F-values and degrees of freedom.
-eta_squared_generalized(F_effect = 6.0, df_effect = 2,
-                        F_observed = c(2.5, 1.8),
-                        df_observed = c(1, 2), df_error = 50)
-#>    effect eta_squared_generalized
-#> 1 overall               0.1762115
+eta_squared_generalized(
+  F_effect = 6.0, df_effect = 2,
+  F_observed = c(2.5, 1.8),
+  df_observed = c(1, 2), df_error = 50
+)
+#>  effect  eta_squared_generalized
+#>  overall 0.176                  
 
 # 4. Within-subjects (repeated measures) ANOVA. The denominator
 #        automatically includes the subject-level variance plus the
@@ -288,34 +308,40 @@ set.seed(113)
 n <- 20
 rm_data <- data.frame(
   subject = factor(rep(seq_len(n), each = 3)),
-  time    = factor(rep(c("Pre", "Mid", "Post"), n),
-                   levels = c("Pre", "Mid", "Post")),
-  y       = rnorm(n, sd = 1.5)[rep(seq_len(n), each = 3)] +
-            0.7 * rep(1:3, n) + rnorm(n * 3, sd = 1.2)
+  time = factor(rep(c("Pre", "Mid", "Post"), n),
+    levels = c("Pre", "Mid", "Post")
+  ),
+  y = rnorm(n, sd = 1.5)[rep(seq_len(n), each = 3)] +
+    0.7*rep(1:3, n) + rnorm(n*3, sd = 1.2)
 )
 fit_rm <- aov(y ~ time + Error(subject/time), data = rm_data)
 eta_squared_generalized(fit_rm)
-#>   effect eta_squared_generalized      stratum
-#> 1   time              0.09652627 subject:time
+#>  effect eta_squared_generalized stratum     
+#>  time   0.097                   subject:time
+#> 
+#> Sum of squares: Type I
 
 # 5. Mixed design with a measured between-subjects factor. Treat
 #        'group' as observed; its SS stays in the denominator for
 #        'time' and the 'group:time' interaction.
 set.seed(113)
 n_per_group <- 10
-n <- n_per_group * 2
+n <- n_per_group*2
 mixed_data <- data.frame(
   subject = factor(rep(seq_len(n), each = 3)),
-  group   = factor(rep(c("Treatment", "Control"), each = 3 * n_per_group)),
-  time    = factor(rep(c("Pre", "Mid", "Post"), n),
-                   levels = c("Pre", "Mid", "Post")),
-  y       = rnorm(n, sd = 1)[rep(seq_len(n), each = 3)] +
-            0.5 * rep(1:3, n) + rnorm(n * 3, sd = 1)
+  group = factor(rep(c("Treatment", "Control"), each = 3*n_per_group)),
+  time = factor(rep(c("Pre", "Mid", "Post"), n),
+    levels = c("Pre", "Mid", "Post")
+  ),
+  y = rnorm(n, sd = 1)[rep(seq_len(n), each = 3)] +
+    0.5*rep(1:3, n) + rnorm(n*3, sd = 1)
 )
-fit_mixed <- aov(y ~ group * time + Error(subject/time), data = mixed_data)
+fit_mixed <- aov(y ~ group*time + Error(subject/time), data = mixed_data)
 eta_squared_generalized(fit_mixed, observed = "group")
-#>       effect eta_squared_generalized      stratum
-#> 1      group              0.01108528      subject
-#> 2       time              0.09101617 subject:time
-#> 3 group:time              0.01120063 subject:time
+#>  effect     eta_squared_generalized stratum     
+#>  group      0.011                   subject     
+#>  time       0.091                   subject:time
+#>  group:time 0.011                   subject:time
+#> 
+#> Sum of squares: Type I
 ```

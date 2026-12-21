@@ -2,7 +2,7 @@
 
 The tables of critical values printed in the back of a statistics
 textbook, for the *t*, *F*, studentized range, studentized maximum
-modulus, Dunnett, and Bryant-Paulson distributions, are not data to be
+modulus, Dunnett, and Bryant–Paulson distributions, are not data to be
 trusted on faith. Each one is the quantile of a known distribution, so
 each one can be recomputed. This vignette shows that DMAR’s
 critical-value family reproduces those tables, walks through the
@@ -43,8 +43,10 @@ cell is `qt(1 - alpha, df)`:
 
 ``` r
 
-alpha1 <- 0.05 / c(1, 2, 4, 6, 8, 10)
-tab <- sapply(alpha1, function(a) round(qt(1 - a, df = c(5, 10, 20, 60)), 2))
+alpha1 <- 0.05/c(1, 2, 4, 6, 8, 10)
+tab <- vapply(alpha1, function(a) round(qt(1 - a, df = c(5, 10, 20, 60)), 2),
+  FUN.VALUE = numeric(4L)
+)
 dimnames(tab) <- list(df = c(5, 10, 20, 60), alpha1 = signif(alpha1, 3))
 tab
 #>     alpha1
@@ -88,7 +90,7 @@ large:
 
 qtukey(0.99, nmeans = 20, df = 2)
 #> [1] 44.52627
-sqrt(2) * cv_tukey_hsd(.01, df = 2, n_groups = 20, verbose = FALSE)$value
+sqrt(2)*cv_tukey_hsd(0.01, df = 2, n_groups = 20, verbose = FALSE)$value
 #> [1] 37.94346
 ```
 
@@ -104,10 +106,13 @@ table maps to `n_comparisons = a * (a - 1) / 2`:
 
 # Appendix A.5, alpha = .05, "groups" a = 4, 5, 6 in the large-sample limit.
 a <- c(4, 5, 6)
-data.frame(groups = a, n_comparisons = a * (a - 1) / 2,
-           cv = round(sapply(a * (a - 1) / 2, function(m)
-             cv_smm(.05, df = Inf, n_comparisons = m, verbose = FALSE)$value), 2),
-           printed = c(2.63, 2.80, 2.93))
+data.frame(
+  groups = a, n_comparisons = a*(a - 1)/2,
+  cv = round(vapply(a*(a - 1)/2, function(m) {
+    cv_smm(0.05, df = Inf, n_comparisons = m, verbose = FALSE)[["value"]]
+  }, FUN.VALUE = numeric(1L)), 2),
+  printed = c(2.63, 2.80, 2.93)
+)
 #>   groups n_comparisons   cv printed
 #> 1      4             6 2.63    2.63
 #> 2      5            10 2.80    2.80
@@ -128,8 +133,12 @@ where *a* counts all groups including the control:
 
 ``` r
 
-# Two-sided, a = 4 groups (3 treatments vs control), 10 error df: A.6 prints 2.76.
-cv_dunnett(alpha_level = .05, df = 10, n_comparisons = 3, alternative = "not_equal")
+# Two-sided, a = 4 groups (3 treatments vs control), 10 error df: A.6 prints
+# 2.76.
+cv_dunnett(
+  alpha_level = 0.05, df = 10, n_comparisons = 3,
+  alternative = "not_equal"
+)
 ```
 
 | term     | value | area_less | area_greater |
@@ -141,9 +150,13 @@ two-sided *t* test, a useful check on the argument mapping:
 
 ``` r
 
-c(dunnett = cv_dunnett(.05, df = 10, n_comparisons = 1,
-                       alternative = "not_equal")$value,
-  t       = qt(1 - .05/2, df = 10))
+c(
+  dunnett = cv_dunnett(0.05,
+    df = 10, n_comparisons = 1,
+    alternative = "not_equal"
+  )$value,
+  t = qt(1 - 0.05/2, df = 10)
+)
 #>  dunnett        t 
 #> 2.228139 2.228139
 ```
@@ -158,9 +171,9 @@ error of its own, several hundredths at the .01 level, which is why
 [`cv_dunnett()`](https://yelleknek.github.io/DMAR/reference/cv_dunnett.md)
 integrates rather than simulates.)
 
-## Bryant-Paulson (A.8): Where Recomputation Caught an Error
+## Bryant–Paulson (A.8): Where Recomputation Caught an Error
 
-The Bryant-Paulson generalized studentized range is the
+The Bryant–Paulson generalized studentized range is the
 analysis-of-covariance analog of Tukey’s range, for comparing
 covariate-**adjusted** means when the covariate is random. Base R does
 not compute it;
@@ -175,8 +188,10 @@ It reproduces the published anchor exactly:
 ``` r
 
 # Bryant & Paulson (1976) Table 1a: q_{.05; p=1, a=6, nu=14} = 4.83.
-cv_bryant_paulson(alpha_level = .05, df = 14, n_groups = 6, n_covariates = 1,
-                  verbose = FALSE)$value
+cv_bryant_paulson(
+  alpha_level = 0.05, df = 14, n_groups = 6, n_covariates = 1,
+  verbose = FALSE
+)$value
 #> [1] 4.829856
 ```
 
@@ -187,12 +202,17 @@ out of step:
 ``` r
 
 a_vals <- c(2, 3, 4, 5, 6, 7, 8, 10, 12, 16, 20)
-recomputed <- sapply(a_vals, function(k)
-  cv_bryant_paulson(.01, df = 20, n_groups = k, n_covariates = 3,
-                    verbose = FALSE)$value)
+recomputed <- vapply(a_vals, function(k) {
+  cv_bryant_paulson(0.01,
+    df = 20, n_groups = k, n_covariates = 3,
+    verbose = FALSE
+  )[["value"]]
+}, FUN.VALUE = numeric(1L))
 printed <- c(4.35, 5.03, 5.45, 5.75, 6.09, 6.19, 6.36, 6.63, 6.85, 7.19, 7.45)
-data.frame(a = a_vals, printed = printed, recomputed = round(recomputed, 2),
-           diff = round(recomputed, 2) - printed)
+data.frame(
+  a = a_vals, printed = printed, recomputed = round(recomputed, 2),
+  diff = round(recomputed, 2) - printed
+)
 #>     a printed recomputed diff
 #> 1   2    4.35       4.35  0.0
 #> 2   3    5.03       5.03  0.0
@@ -215,8 +235,10 @@ forces a reversal:
 
 ``` r
 
-rbind(printed_increments    = diff(printed),
-      recomputed_increments = round(diff(recomputed), 2))
+rbind(
+  printed_increments = diff(printed),
+  recomputed_increments = round(diff(recomputed), 2)
+)
 #>                       [,1] [,2] [,3] [,4] [,5] [,6] [,7] [,8] [,9] [,10]
 #> printed_increments    0.68 0.42  0.3 0.34  0.1 0.17 0.27 0.22 0.34  0.26
 #> recomputed_increments 0.68 0.42  0.3 0.24  0.2 0.17 0.27 0.22 0.34  0.26
@@ -228,14 +250,21 @@ agrees with the computed 5.99, not with 6.09:
 
 ``` r
 
-G <- 2e5; a <- 6; nu <- 20; p <- 3
-R   <- apply(matrix(rnorm(G * a), ncol = a), 1, function(z) max(z) - min(z))
-S   <- sqrt(rchisq(G, nu) / nu)
-delta <- rbeta(G, (nu + 1) / 2, p / 2)                 # covariate-shrinkage factor
-Q   <- R / (S * sqrt(delta))                           # Bryant-Paulson statistic
-c(simulated_99th_pctile = round(quantile(Q, 0.99, names = FALSE), 2),
-  cv_bryant_paulson     = round(cv_bryant_paulson(.01, df = 20, n_groups = 6,
-                                n_covariates = 3, verbose = FALSE)$value, 2))
+G <- 2e5
+a <- 6
+nu <- 20
+p <- 3
+R <- apply(matrix(rnorm(G*a), ncol = a), 1, function(z) max(z) - min(z))
+S <- sqrt(rchisq(G, nu)/nu)
+delta <- rbeta(G, (nu + 1)/2, p/2) # covariate-shrinkage factor
+Q <- R/(S*sqrt(delta)) # Bryant-Paulson statistic
+critical <- cv_bryant_paulson(
+  0.01, df = 20, n_groups = 6, n_covariates = 3, verbose = FALSE
+)
+c(
+  simulated_99th_pctile = round(quantile(Q, 0.99, names = FALSE), 2),
+  cv_bryant_paulson = round(critical$value, 2)
+)
 #> simulated_99th_pctile     cv_bryant_paulson 
 #>                  6.01                  5.99
 ```

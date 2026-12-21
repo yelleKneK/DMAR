@@ -1,10 +1,11 @@
-# Sample Size Planning for Accuracy in Parameter Estimation for the Multiple Correlation Coefficient
+# Sample Size for a Narrow Confidence Interval for the Squared Multiple Correlation Coefficient
 
-Determines necessary sample size for the multiple correlation
-coefficient so that the confidence interval for the population multiple
-correlation coefficient is sufficiently narrow. Optionally, there is a
-certainty parameter that allows one to be a specified percent certain
-that the observed interval will be no wider than desired.
+Plans total sample size for a confidence interval for population
+\\R^2\\. Specify a target mean width, or supply `assurance` to target
+the probability that an interval will be no wider than the specified
+full width. Monte Carlo simulation is the default for supported
+full-width plans because the analytical approximation does not perform
+uniformly across population values and design settings (Kelley, 2008).
 
 ## Usage
 
@@ -17,10 +18,11 @@ ss_aipe_R2(
   which_width = "Full",
   p = NULL,
   assurance = NULL,
-  verify_ss = FALSE,
+  method = "simulation",
   tol = 1e-09,
-  G_initial = 500,
-  G = 10000
+  G_initial = 500L,
+  G = 10000L,
+  seed = NULL
 )
 ```
 
@@ -36,25 +38,33 @@ ss_aipe_R2(
 
 - conf_level:
 
-  Confidence interval level (e.g., .95, .99, .90); 1-Type I error rate
+  Nominal confidence level of the interval for population \\R^2\\
+  (default .95).
 
 - width:
 
-  Width of the confidence interval (see `which_width`)
+  Target interval width in squared-correlation units. For example, .20
+  is the full distance between the limits when `which_width = "Full"`.
 
 - random_predictors:
 
-  Whether or not the predictor variables are random (set to `TRUE`) or
-  are fixed (set to `FALSE`)
+  Logical. Use `TRUE` (default) for predictors sampled with the
+  participants and `FALSE` to condition on a fixed predictor design. See
+  *Random and fixed predictors*.
 
 - which_width:
 
   Which width `width` refers to: `"Full"` (the default), the full width
-  of the confidence interval; `"Lower"`, the distance from the expected
-  sample \\R^2\\ to the lower limit; or `"Upper"`, the distance from the
-  upper limit to the expected sample \\R^2\\. An abbreviation such as
-  `"L"` stands for the value it begins. With `"Lower"` or `"Upper"` the
-  plan is for that distance at the expected sample \\R^2\\: the function
+  of the confidence interval; `"Lower"`, the distance from the planning
+  value of sample \\R^2\\ to the lower limit; or `"Upper"`, the distance
+  from the upper limit to the planning value. For both predictor
+  designs, that value is
+  [`expected_R2`](https://yelleknek.github.io/DMAR/reference/expected_R2.md),
+  the mean under random sampling of the predictors and outcome. With
+  fixed predictors the interval inverts the conditional noncentral *F*
+  distribution at this same value. The mean sample \\R^2\\ conditional
+  on a particular design matrix can differ. An abbreviation such as
+  `"L"` stands for the value it begins. With a half-width, the function
   returns the smallest *N* such that the distance is no larger than
   `width` at that *N* and at every larger sample size. (The search
   begins at \\N = 2p + 3\\, so no such plan is smaller.) The distance to
@@ -62,121 +72,159 @@ ss_aipe_R2(
   predictors and a small *N* the expected sample \\R^2\\ is well above
   the population value and the upper limit is close to that expected
   value or below it, so the distance is small or negative; it rises to a
-  maximum as *N* grows and then falls. With `true_R2 = .70`,
-  `width = .05`, `p = 10`, and `which_width = "Upper"` the distance is
-  .043 at *N* = 23, is larger than .05 at every *N* from 27 to 201, and
-  the function returns 202.
+  maximum as *N* grows and then falls.
   [`expected_R2`](https://yelleknek.github.io/DMAR/reference/expected_R2.md)
   and [`ci_R2`](https://yelleknek.github.io/DMAR/reference/ci_R2.md)
-  give the distance at any *N*. A very small `width` (.0025 or less in
-  the calls examined) can be narrower than can be planned with R's
-  distribution functions, and such a half-width call is refused with an
-  error that names `width`. To confirm that the distance stays within
-  `width` the search needs the limits at sample sizes several times the
-  plan, and there the noncentrality parameter is in the millions, beyond
-  the range in which R's noncentral *F* and beta distribution functions
-  ([`pf`](https://rdrr.io/r/stats/Fdist.html) and
-  [`pbeta`](https://rdrr.io/r/stats/Beta.html)) are accurate (their help
-  says the code is meant for moderate values of the noncentrality
-  parameter), or the sample sizes pass 10,000,000, the largest the
-  search tries. The refusal does not mean that no sample size meets
-  `width`. `assurance` can be used only with `"Full"`: given with
-  `"Lower"` or `"Upper"` it is refused with an error, because the
-  assurance step does not deliver the requested probability for a
-  half-width. `verify_ss = TRUE` is refused with a half-width as well.
+  give the distance at any *N*. To confirm that the distance stays
+  within `width`, the search needs limits at sample sizes several times
+  the plan. If that bound exceeds 10,000,000 or the limits cannot be
+  evaluated there, the function refuses the half-width request. For
+  fixed predictors the noncentral *F* inversion uses a positive mixture
+  of central beta probabilities at large noncentralities (see
+  [`ci_nc_F`](https://yelleknek.github.io/DMAR/reference/ci_nc_F.md)).
+  `assurance` can be used only with `"Full"`: given with `"Lower"` or
+  `"Upper"` it is refused with an error, because the assurance step does
+  not deliver the requested probability for a half-width.
+  `method = "simulation"` is refused with a half-width as well.
 
 - p:
 
-  The number of predictor variables
+  Number of predictors, excluding the intercept.
 
 - assurance:
 
-  Value with which confidence can be placed that describes the
-  likelihood of obtaining a confidence interval less than the value
-  specified (e.g, .80, .90, .95). It can be used only with
-  `which_width = "Full"`.
+  Desired probability of obtaining a full interval no wider than
+  `width`. For example, .80 targets a sufficiently narrow interval in 80
+  percent of replications with two finite limits. The default `NULL`
+  plans for the expected width. See *Checking a plan* to estimate
+  success across all planned studies. Simulation accepts probabilities
+  in (0, 1). The published analytic assurance calculation requires a
+  probability of at least 0.50 and less than one.
 
-- verify_ss:
+- method:
 
-  Evaluates numerically via an internal Monte Carlo simulation the exact
-  sample size given the specifications
+  Sample-size computation. The default is `"simulation"` for full widths
+  below one and population \\R^2\\ strictly between zero and one.
+  Half-widths and the other supported boundary cases default to
+  `"analytic"`. Explicit simulation requires a supported full width. Use
+  `"analytic"` for the approximation.
 
 - tol:
 
-  The tolerance of the iterative function `ci_nc_t` for convergence
+  Numerical tolerance for the analytical width comparisons and iterative
+  calculations. Monte Carlo precision depends on the number of simulated
+  data sets.
 
 - G_initial:
 
-  Used only with `verify_ss = TRUE`: the number of Monte Carlo
-  replications for each candidate *N* in the coarse search that brackets
-  the sample size (default 500).
+  Number of simulated data sets per candidate sample size in the initial
+  Monte Carlo search (default 500).
 
 - G:
 
-  Used only with `verify_ss = TRUE`: the number of Monte Carlo
-  replications in the final pass that confirms the sample size near that
-  bracket (default 10000).
+  Number of simulated data sets per candidate sample size in the final
+  search (default 10,000). Explicit simulation counts apply only to
+  simulation-based plans.
+
+- seed:
+
+  Optional whole-number seed for the entire simulation search. With the
+  default `NULL`, the search draws from the current stream. A supplied
+  seed reproduces the search under the same generator and restores the
+  caller's random number state on exit. Analytical plans draw no random
+  numbers.
 
 ## Value
 
 A 1-row `data.frame` with columns `term` and `value`. The `term` value
-is `"necessary_N"` and `value` is the necessary total sample size *N*
-given the input specifications.
+is `"necessary_N"` and `value` is the planned total sample size. An
+analytical full-width plan carries a note about simulation validation,
+shown when the result is printed.
 
-## Details
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
-This function determines a necessary sample size so that the expected
-confidence interval width for the squared multiple correlation
-coefficient is sufficiently narrow (when `assurance=NULL`) so that the
-obtained confidence interval is no larger than the value specified with
-some desired degree of certainty (i.e., a probability that the obtained
-width is less than the specified width). The method depends on whether
-or not the regressors are regarded as fixed or random. This is the case
-because the distribution theory for the two cases is different and thus
-the confidence interval procedure is conditional on the type of
-regressors. The default methods are approximate but can be made exact
-with the specification of `verify_ss=TRUE`, which performs an a priori
-Monte Carlo simulation study. Kelley (2008) and Kelley & Maxwell (2008)
-detail the methods used in the function, with the former focusing on
-random regressors and the latter on fixed regressors.
+## Random and fixed predictors
 
-**What the assurance plan delivers.** The assurance procedure is not
-exact. In simulation with a population \\R^2\\ of .10, 4 predictors, and
-width .20 the realized probability was .86 for a requested .90 and .73
-for a requested .80; with a population \\R^2\\ of .40 and 2 predictors
-it was 1.00 for a requested .90. The largest shortfall found was at a
-population \\R^2\\ of .10 with 5 predictors and width .30, where the
-realized probability was .67 for a requested .80. (Each value is the
-proportion of 2,000 simulated samples, at the planned sample sizes of
-172, 156, 227, and 75, whose interval was no wider than the target; its
-Monte Carlo standard error is .008 to .011 for the three that fell
-short.) The shortfall appears where the population \\R^2\\ is small and
-there are several predictors. These are the plans that were simulated,
-not a limit on the shortfall, so a plan that was not simulated can fall
-further short. Check a plan with
-[`ss_aipe_R2_sensitivity`](https://yelleknek.github.io/DMAR/reference/ss_aipe_R2_sensitivity.md),
-whose `pct_ci_less_width` row is the realized probability at the planned
-sample size, or use `verify_ss = TRUE`.
+In an observational study that recruits a new sample of people, their
+ages, test scores, and other measured predictors generally change from
+one study to the next. This common social-science design calls for
+`random_predictors = TRUE`. The interval allows for sampling both the
+predictors and the outcome under joint multivariate normality.
 
-Using `verify_ss = TRUE` is recommended. It takes the method implied
-sample size as a starting value and then finds, by Monte Carlo
-simulation, the sample size that meets the goals specified. When
-`verify_ss=TRUE`, the default number of iterations is 10,000 but this
-can be changed by specifying G=5000 (or some other value; 10000 is the
-recommended). When `verify_ss=TRUE` is specified, an internal function
-`verify_ss_aipe_r2` calls upon the `ss_aipe_R2_sensitivity` function for
-purposes of the internal Monte Carlo simulation study, with `G_initial`
-replications for each candidate *N* in the coarse search that brackets
-the answer and `G` replications in the final pass that confirms the
-sample size near that bracket.
+With `random_predictors = FALSE`, repeated studies use the same
+predictor values and allocation. Assigned dose levels with a fixed
+number of participants per dose are one example. Conditioning inference
+on a specified design matrix is another. The interval uses the
+conditional noncentral *F* distribution under a linear model with
+independent normal errors of constant variance. Choose the design that
+matches the inference to be made. Measuring predictors before measuring
+the outcome still allows those predictors to vary across new samples.
+The analytical planner uses the random-design mean of sample \\R^2\\ as
+a working value for both designs (Kelley, 2008; Kelley and Maxwell,
+2008).
 
-## Note
+## Choosing a planning method
 
-With `verify_ss = TRUE` the function can take some time to converge
-(e.g., several minutes to a quarter hour) because the closed form
-approximation is followed by an a priori Monte Carlo simulation. The
-default `verify_ss = FALSE` returns the closed form approximation only
-and is essentially instantaneous.
+The width of an interval depends on the observed sample \\R^2\\. At the
+same sample size, the widest interval can occur at an interior value.
+Its location changes with sample size and the number of predictors. In
+turn, the population \\R^2\\ determines how often different observed
+values occur. This helps explain why the analytical approximation can be
+conservative in some settings and fall short in others. Kelley (2008,
+Figure 1 and pp. 534–537) develops the random-predictor procedure and
+describes refinement by Monte Carlo simulation.
+
+The search uses the interval width at the expected sample \\R^2\\ to
+find a starting sample size. It then brackets the simulation target and
+refines the bracket at integer sample sizes. If it cannot locate a
+starting size through 10,000,000 observations or bracket the target in
+the simulation, it reports the search limit. The initial search uses
+`G_initial` data sets per candidate size. The final search uses `G`. The
+selected size is an estimate of where the target is reached. This can
+require fitting thousands of regressions. `method = "analytic"` is
+useful for a quick analytical estimate. For a study based on that
+estimate, validate the mean width or attained assurance by simulation at
+the proposed sample size under the intended predictor design.
+
+## Checking a plan
+
+For a full-width plan, use
+[`ss_aipe_R2_sensitivity`](https://yelleknek.github.io/DMAR/reference/ss_aipe_R2_sensitivity.md)
+with `specified_N` to check the proposed sample size and nearby sizes.
+For expected width, examine `mean_ci_width`. For assurance, count how
+often the specified width is attained. Set both `random_predictors` and
+`generate_random_predictors` to `TRUE` for a random design or both to
+`FALSE` for a fixed design. In the latter case the sensitivity function
+holds a calibrated predictor matrix fixed across replications and
+resamples the outcome. It does not take a user-supplied design matrix.
+Repeat the check over plausible population values if the planning value
+is uncertain.
+
+At small population effects the analytical assurance target can differ
+materially from realized success. With three random normal predictors,
+population R-squared .02, a .50 full-width target and .80 assurance, the
+analytical procedure selects 19 cases. With 19 cases, by the exact
+distribution of the sample \\R^2\\, an interval has two finite limits
+with probability .979 and meets the target with probability .668, or
+.682 among the intervals with two finite limits.
+
+The search with `method = "simulation"` uses widths from replications
+with two finite limits. Its assurance criterion is the proportion
+meeting the width target *among those intervals*. If every planned study
+counts, divide the number meeting the width target by the number
+attempted. The example below shows both denominators. Report how many
+intervals were available. An independent simulation at the chosen sample
+size and its predecessor helps assess uncertainty in the recommendation.
+
+Supply `seed` to reproduce a Monte Carlo search. Report the replication
+counts and, for assurance, a binomial Monte Carlo interval for the
+estimated probability. Increase the replication count when uncertainty
+about that probability could change the choice of sample size. The
+`planning_inputs` attribute records population R-squared, design, width
+and assurance. `glance()` exposes the scalar inputs.
 
 ## References
 
@@ -214,7 +262,7 @@ Instruments, & Computers, 24*(4), 581–582.
 ## See also
 
 [`ci_R2`](https://yelleknek.github.io/DMAR/reference/ci_R2.md),
-[`ci_nc_t`](https://yelleknek.github.io/DMAR/reference/ci_nc_t.md),
+[`expected_R2`](https://yelleknek.github.io/DMAR/reference/expected_R2.md),
 [`ss_aipe_R2_sensitivity`](https://yelleknek.github.io/DMAR/reference/ss_aipe_R2_sensitivity.md)
 
 [`design_consequences`](https://yelleknek.github.io/DMAR/reference/design_consequences.md)
@@ -229,53 +277,37 @@ Ken Kelley <kkelley@nd.edu>
 ## Examples
 
 ``` r
-# 1. Closed form planner under random predictors (the typical case).
-#    Sample size sufficient for the expected CI width on rho^2 to be .10.
-ss_aipe_R2(true_R2 = .50, conf_level = .95, width = .10,
-           which_width = "Full", p = 5, random_predictors = TRUE)
-#> Warning: During the iterative sample size search, the noncentral F lower-limit clamp in ci_nc_F() fired in 6 intermediate evaluations. The returned sample size accounts for this; see ?ci_nc_F for the meaning of the clamp.
+# Measured predictors vary across new samples of participants. The small
+# replication counts keep this example quick.
+plan <- ss_aipe_R2(
+  true_R2 = 0.12, p = 3, width = 0.50, assurance = 0.80,
+  G_initial = 50L, G = 200L, seed = 113
+)
+plan
 #>  term        value
-#>  necessary_N 773  
+#>  necessary_N 33   
 #> 
 #> Confidence level: 95%
 
-# 2. The same target under fixed predictors (planned dosing levels,
-#    factorial covariates, and the like) needs a smaller N, since fixed
-#    predictors contribute no sampling variability of their own.
-ss_aipe_R2(true_R2 = .50, conf_level = .95, width = .10,
-           which_width = "Full", p = 5, random_predictors = FALSE)
-#> Warning: During the iterative sample size search, the noncentral F lower-limit clamp in ci_nc_F() fired in 6 intermediate evaluations. The returned sample size accounts for this; see ?ci_nc_F for the meaning of the clamp.
-#>  term        value
-#>  necessary_N 584  
-#> 
-#> Confidence level: 95%
-
-# 3. An assurance of .85, so that the realized width is no larger than the
-#    target in 85 percent of replications rather than only on average,
-#    needs a larger N than the expected width plan in (1).
-ss_aipe_R2(true_R2 = .50, conf_level = .95, width = .10,
-           which_width = "Full", p = 5, assurance = .85,
-           random_predictors = TRUE)
-#> Warning: During the iterative sample size search, the noncentral F lower-limit clamp in ci_nc_F() fired in 6 intermediate evaluations. The returned sample size accounts for this; see ?ci_nc_F for the meaning of the clamp.
-#>  term        value
-#>  necessary_N 815  
-#> 
-#> Confidence level: 95%
-
-# 4. verify_ss = TRUE follows the closed form approximation with an a
-#    priori Monte Carlo simulation of the realized width, starting from
-#    the closed form answer and returning the sample size the simulation
-#    settles on, which is what a plan meant to be defended deserves. The
-#    coarse search runs G_initial replications per candidate N and the final pass
-#    runs G; the small counts here keep the example quick, and a reported
-#    plan deserves the defaults of G_initial = 500 and G = 10000.
-set.seed(113)
-ss_aipe_R2(true_R2 = .50, conf_level = .95, width = .10,
-           which_width = "Full", p = 5, random_predictors = TRUE,
-           verify_ss = TRUE, G_initial = 10, G = 30)
-#> Warning: During the iterative sample size search, the noncentral F lower-limit clamp in ci_nc_F() fired in 6 intermediate evaluations. The returned sample size accounts for this; see ?ci_nc_F for the meaning of the clamp.
-#>  term        value
-#>  necessary_N 766  
-#> 
-#> Confidence level: 95%
+# At a specified sample size, estimate assurance using a fresh seed.
+# Use more replications for a reported study plan.
+check <- ss_aipe_R2_sensitivity(
+  true_R2 = 0.12, p = 3, width = 0.50, specified_N = plan[["value"]],
+  random_predictors = TRUE, generate_random_predictors = TRUE,
+  G = 200L, seed = 115, progress = FALSE
+)
+run <- attr(check, "simulation")
+run[["width_target_probability"]] # Among intervals with two finite limits
+#> [1] 0.8090452
+met <- if (run[["returned"]] > 0L) {
+  round(run[["width_target_probability"]]*run[["returned"]])
+} else {
+  0L
+}
+met/run[["attempted"]] # Across all planned studies
+#> [1] 0.805
+stats::binom.test(met, run[["attempted"]])[["conf.int"]]
+#> [1] 0.7432143 0.8575081
+#> attr(,"conf.level")
+#> [1] 0.95
 ```

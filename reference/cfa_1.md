@@ -8,8 +8,8 @@ the function is a convenience wrapper that only requires the data (and,
 when the data hold more than the items, a vector of item names), builds
 the one factor specification, and forwards everything else to
 [`fa_confirmatory()`](https://yelleknek.github.io/DMAR/reference/fa_confirmatory.md).
-The factor is named `f1`, so the rows of the returned table are
-`lambda_f1_1`, `lambda_f1_2`, ..., `psi_f1_1`, ..., and `omega_f1`,
+By default the factor is named `f1`, so the rows of the returned table
+are `lambda_f1_1`, `lambda_f1_2`, ..., `psi_f1_1`, ..., and `omega_f1`,
 exactly as a one factor
 [`fa_confirmatory()`](https://yelleknek.github.io/DMAR/reference/fa_confirmatory.md)
 call would report them (the `syntax` column names the item behind each
@@ -32,7 +32,8 @@ cfa_1(
   output = c("verbose", "measurement", "summary", "standardized", "fit"),
   ...,
   wald_df = Inf,
-  rmsea_conf_level = 0.9
+  rmsea_conf_level = 0.9,
+  factor_name = "f1"
 )
 ```
 
@@ -85,7 +86,7 @@ cfa_1(
   likelihood estimates with the test statistic corrected for
   nonnormality, the scaled statistic of Satorra and Bentler, 1994, in
   the form Yuan and Bentler, 2000, gave it for incomplete data; its
-  matching Huber-White sandwich standard errors are used when `se` is
+  matching Huber–White sandwich standard errors are used when `se` is
   omitted), `"WLS"` (the asymptotic distribution free estimator of
   Browne, 1984; raw data and a large sample required), `"WLSMV"`
   (diagonally weighted least squares with mean- and variance-adjusted
@@ -110,10 +111,10 @@ cfa_1(
   covariance matrix has no incomplete cases. With `ordered` items,
   `"ml"`/`"fiml"` and the two-stage options are not available; use
   `"pairwise"` or `"listwise"`. FIML needs a maximum likelihood
-  estimator of continuous items with normal theory or Huber-White
+  estimator of continuous items with normal theory or Huber–White
   standard errors. When the default meets ordered items, a least squares
   estimator (`"WLS"`, `"WLSMV"`, `"GLS"`), `se = "robust.sem"`, or a
-  Satorra-Bentler kind of test passed through `...`, the items are
+  Satorra–Bentler kind of test passed through `...`, the items are
   fitted as they stand if no item value is missing (listwise deletion
   then deletes nothing), and otherwise the call stops and names the
   option to choose, rather than deleting cases unasked. With complete
@@ -128,7 +129,7 @@ cfa_1(
 
   Standard error method passed to lavaan. The default, `NULL`, follows
   the estimator: model-based `"standard"` errors for ML, GLS and WLS;
-  Huber-White sandwich `"robust.huber.white"` errors for MLR; and
+  Huber–White sandwich `"robust.huber.white"` errors for MLR; and
   `"robust.sem"` errors for WLSMV. Explicit compatible choices are
   retained. The ML and MLR point estimates use the same likelihood;
   their standard errors and tests use different reference assumptions.
@@ -139,15 +140,17 @@ cfa_1(
   standard-error request silently changes the missing-data treatment.
   `"none"` requests point estimates only. Under two-stage estimation the
   matching corrected two-stage errors are used; `se` must be `NULL`,
-  `"standard"`, or `"none"`. MLR and Huber-White errors require raw
+  `"standard"`, or `"none"`. MLR and Huber–White errors require raw
   data. Robust SEM errors from covariance input require ML and a
   matching `NACOV` in `...`.
 
 - conf_level:
 
-  Confidence level for the parameter confidence intervals, including the
-  delta method intervals for omega, AVE, and *H*. Defaults to 0.95. It
-  does not reach the RMSEA interval, whose level is `rmsea_conf_level`.
+  Nominal confidence level for the parameter confidence intervals,
+  including the delta method intervals for omega, AVE, and *H*. Defaults
+  to 0.95. It does not reach the RMSEA interval, whose level is
+  `rmsea_conf_level`. A numeric level must be greater than 0 and less
+  than 1.
 
 - output:
 
@@ -220,14 +223,14 @@ cfa_1(
   loading), and either needs standard errors other than `"none"` and
   `"bootstrap"`; the keyword also needs the fits its calibration covers,
   maximum likelihood (`estimator = "ML"` or `"MLR"`) of continuous items
-  by FIML or with complete data, with normal theory or Huber-White
+  by FIML or with complete data, with normal theory or Huber–White
   standard errors. Anything else is an error that says why. It follows
   `...`, so it must be named in full. See *Details*.
 
 - rmsea_conf_level:
 
-  Confidence level of the RMSEA interval of the fit rows, which the
-  `rmsea_ci_level` row records. Defaults to 0.90, the conventional
+  Nominal confidence level of the RMSEA interval of the fit rows, which
+  the `rmsea_ci_level` row records. Defaults to 0.90, the conventional
   level, whose limits decide the tests of close and not close fit at .05
   (see
   [`sem_fit_measures`](https://yelleknek.github.io/DMAR/reference/sem_fit_measures.md));
@@ -236,15 +239,23 @@ cfa_1(
   `output = "summary"` returns the lavaan summary, which shows lavaan's
   90 percent interval whatever this argument is.
 
+- factor_name:
+
+  Name of the factor. Defaults to `"f1"`.
+
 ## Value
 
 The value of the corresponding
 [`fa_confirmatory`](https://yelleknek.github.io/DMAR/reference/fa_confirmatory.md)
-call: a `data.frame` (classes `dmar_fa_confirmatory`, `dmar_tbl`) with
-one row per parameter (`estimate`, `se`, `test_statistic`, `p_value`,
-`ci_lower`, `ci_upper`) followed by the fit rows, or the alternative
-shapes selected by `output` (see
+call: a `data.frame` (classes `dmar_fa_confirmatory`,
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with one row per parameter (`estimate`, `se`, `test_statistic`,
+`p_value`, `ci_lower`, `ci_upper`) followed by the fit rows, or the
+alternative shapes selected by `output` (see
 [`?fa_confirmatory`](https://yelleknek.github.io/DMAR/reference/fa_confirmatory.md)).
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -348,24 +359,31 @@ Other multivariate and latent variable methods:
 [`common_method_marker()`](https://yelleknek.github.io/DMAR/reference/common_method_marker.md),
 [`common_method_single_factor()`](https://yelleknek.github.io/DMAR/reference/common_method_single_factor.md),
 [`compare_sem()`](https://yelleknek.github.io/DMAR/reference/compare_sem.md),
+[`cov_sem()`](https://yelleknek.github.io/DMAR/reference/cov_sem.md),
 [`dmacs()`](https://yelleknek.github.io/DMAR/reference/dmacs.md),
 [`ecvi()`](https://yelleknek.github.io/DMAR/reference/ecvi.md),
 [`equivalence_rmsea()`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md),
 [`fa_bifactor()`](https://yelleknek.github.io/DMAR/reference/fa_bifactor.md),
+[`fa_compare_loadings()`](https://yelleknek.github.io/DMAR/reference/fa_compare_loadings.md),
 [`fa_confirmatory()`](https://yelleknek.github.io/DMAR/reference/fa_confirmatory.md),
+[`fa_exploratory()`](https://yelleknek.github.io/DMAR/reference/fa_exploratory.md),
 [`fa_second_order()`](https://yelleknek.github.io/DMAR/reference/fa_second_order.md),
 [`factor_congruence()`](https://yelleknek.github.io/DMAR/reference/factor_congruence.md),
+[`factor_count()`](https://yelleknek.github.io/DMAR/reference/factor_count.md),
 [`factor_scores()`](https://yelleknek.github.io/DMAR/reference/factor_scores.md),
 [`htmt()`](https://yelleknek.github.io/DMAR/reference/htmt.md),
 [`irt_grm()`](https://yelleknek.github.io/DMAR/reference/irt_grm.md),
 [`irt_information()`](https://yelleknek.github.io/DMAR/reference/irt_information.md),
 [`measurement_alignment()`](https://yelleknek.github.io/DMAR/reference/measurement_alignment.md),
 [`measurement_invariance()`](https://yelleknek.github.io/DMAR/reference/measurement_invariance.md),
+[`parallel_analysis()`](https://yelleknek.github.io/DMAR/reference/parallel_analysis.md),
 [`procrustes_phi()`](https://yelleknek.github.io/DMAR/reference/procrustes_phi.md),
 [`sem_exact_fit_bootstrap()`](https://yelleknek.github.io/DMAR/reference/sem_exact_fit_bootstrap.md),
+[`sem_fiml_information()`](https://yelleknek.github.io/DMAR/reference/sem_fiml_information.md),
 [`sem_fit_measures()`](https://yelleknek.github.io/DMAR/reference/sem_fit_measures.md),
 [`sem_information_criteria()`](https://yelleknek.github.io/DMAR/reference/sem_information_criteria.md),
 [`sem_residual_fit()`](https://yelleknek.github.io/DMAR/reference/sem_residual_fit.md),
+[`sem_sam()`](https://yelleknek.github.io/DMAR/reference/sem_sam.md),
 [`simple_structure()`](https://yelleknek.github.io/DMAR/reference/simple_structure.md)
 
 ## Author
@@ -378,7 +396,10 @@ Ken Kelley <kkelley@nd.edu>
 set.seed(113)
 f <- rnorm(200)
 loadings <- c(0.5, 0.6, 0.65, 0.7, 0.8)
-X <- sapply(loadings, function(l) l * f + rnorm(200, sd = sqrt(1 - l^2)))
+X <- vapply(
+  loadings, function(l) l*f + rnorm(200, sd = sqrt(1 - l^2)),
+  numeric(200L)
+)
 colnames(X) <- paste0("y", 1:5)
 
 # All columns are items, so the data are all that is needed.

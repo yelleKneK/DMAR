@@ -29,7 +29,7 @@ coefficient with fixed predictors."><meta property="og:image" content="https://y
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -209,6 +209,8 @@ rows, in this order:</p><dl><dt><code>necessary_N</code></dt>
 </dl><p>The result carries the <code>dmar_ss_power</code> class, so
 <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></code> and <code><a href="https://generics.r-lib.org/reference/glance.html" class="external-link">glance</a></code> apply, and
 the attribute <code>random_predictors</code> records the predictor model.</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -230,7 +232,7 @@ restricted model's predictors do not explain: the squared multiple
 semipartial correlation of the added set (Cohen et al., 2003, Section
 5.4.3), and with one added predictor its squared semipartial correlation
 (Kelley &amp; Maxwell, 2008, Equation 20, p. 176; Aloe &amp; Becker, 2012,
-Equation 1).
+Equation 1, p. 280).
 So the answer to whether the change in \(R^2\) is the squared
 semipartial correlation is yes, for one added predictor, and for a set it
 is the multiple version of the same quantity. Dividing the change by
@@ -248,7 +250,8 @@ alone. The same change is a larger effect when the full model explains
 more: a change of .05 is \(f^2 = .071\) when the full model explains
 .30 and \(f^2 = .25\) when it explains .80.</p>
 <p><strong>The test.</strong> The statistic is
-$$F = \frac{(R^2_{full} - R^2_{restricted}) / q}{(1 - R^2_{full}) / (N - p_{full} - 1)},$$
+$$F = \frac{(R^2_{full} - R^2_{restricted}) / q}{(1 - R^2_{full}) / (N -
+p_{full} - 1)},$$
 with \(q\) and \(N - p_{full} - 1\) degrees of freedom (the form of
 Cohen et al., 2003, Equation 5.5.1), the general model comparison
 <em>F</em> of Maxwell, Delaney, and Kelley (2027, Chapter 3) applied to the
@@ -285,22 +288,16 @@ correlation has with \(q\) predictors and a sample size of \(N - w\)
 (Gatsonis &amp; Sampson, 1989, p. 518). The critical value is the same as with
 fixed predictors, since under the null hypothesis the statistic has the
 central <em>F</em> distribution in both models; only the power differs. The
-power is computed from that distribution with the noncentral <em>F</em>
-approximation of Lee (1971, Section 5.1) that <code><a href="ss_power_R2.html">ss_power_R2</a></code> and
-<code><a href="ci_R2.html">ci_R2</a></code> use. Against the exact distribution, the power by
-Lee's approximation differed by at most .0043 over the combinations
-examined (squared partial correlations up to .95, <code>alpha_level</code> from
-.001 to .10, and one or more error degrees of freedom) and by at most .0004 with 25
-or more error degrees of freedom; the necessary sample size differed from
-the one the exact distribution gives, by one case, in 20 of 1,500 searches,
-and in those the power by the exact distribution at the size returned was
-within .0011 of <code>desired_power</code>. At the levels of power used in planning, power is
+power is computed from that exact distribution, a negative binomial
+mixture of beta distributions (Gurland, 1968, p. 280, Equations 38 and
+39), as in <code><a href="ss_power_R2.html">ss_power_R2</a></code> and <code><a href="ci_R2.html">ci_R2</a></code>. At the
+levels of power used in planning, power is
 lower and the necessary sample size larger than with fixed predictors, and
 the difference grows with the number of predictors in the restricted model
 relative to the sample size. When power is very low the order can reverse
-by a small amount (at most .0005 in 1,920 combinations examined, all with
+by a small amount (at most .0006 in 1,920 combinations examined, all with
 no predictors in the restricted model, <code>alpha_level</code> of .001, and
-power below .09). Predictors are random in most studies in the behavioral,
+power below .08). Predictors are random in most studies in the behavioral,
 educational, and social sciences, so <code>random_predictors = TRUE</code> is
 the default.</p>
 <p><strong>Relation to the test of one regression coefficient.</strong> With one
@@ -312,7 +309,8 @@ and <code>true_R2_Y_X_without_j</code> is <code>true_R2_restricted</code>, with
 <code><a href="ss_power_reg_coef.html">ss_power_reg_coef()</a></code> has fixed predictors only, so with the default
 of this function (random predictors) the sample size here is larger: 56
 against 50 for a change from .30 to .40 with five predictors and power
-.80 (50 is the example of Kelley &amp; Maxwell, 2008, pp. 181–182). The two functions report the effect size differently:
+.80 (50 is the example of Kelley &amp; Maxwell, 2008, pp. 181–182). The two
+functions report the effect size differently:
 <code>true_f2</code> here is \(f^2\), and <code>true_f</code> there is
 \(f\).</p>
 <p><strong>Cohen's (1988) noncentrality.</strong> Cohen computes power from
@@ -325,7 +323,8 @@ noncentrality is \(f^2 (N - w)\), smaller than \(N f^2\) by
 \(q\) predictors, no restricted model, and <code>specified_N</code> set to
 \(N - w\), and the last example reproduces it that way. That
 \(N - w\) is only the number that makes the noncentrality agree; it is
-not the study's sample size, which remains \(N\). The necessary sample size by Cohen's
+not the study's sample size, which remains \(N\). The necessary sample size
+by Cohen's
 noncentrality exceeds the fixed-predictor answer of this function by at
 most \(w\) cases. Maxwell (2000, p. 436) notes that \(N f^2\) is the
 noncentrality for fixed predictors and reads Cohen's form as an adjustment
@@ -347,7 +346,8 @@ only.</p>
 <p><strong>Edge cases.</strong> When the change is zero the null hypothesis is true:
 at a <code>specified_N</code> the power returned is <code>alpha_level</code>, and a
 search stops with an error of class <code>dmar_effect_zero</code>, because no
-sample size attains <code>desired_power</code>. A <code>specified_N</code> below <code>p_full + 2</code> leaves
+sample size attains <code>desired_power</code>. A <code>specified_N</code> below
+<code>p_full + 2</code> leaves
 no error degrees of freedom and is an error, as is one that is not a whole
 number. With <code>p_restricted = 0</code> the restricted model explains
 nothing, so <code>true_R2_restricted</code>, if given, must be 0 and
@@ -373,9 +373,7 @@ a set of predictors.</p>
     <h2 id="note">Note<a class="anchor" aria-label="anchor" href="#note"></a></h2>
     <p>The sample size returned is the smallest whole number at which power is no
 less than <code>desired_power</code>, so <code>actual_power</code> is slightly above
-the target. With random predictors that power is the one Lee's
-approximation gives; the paragraph on random predictors in Details says
-how closely that approximation follows the exact distribution.</p>
+the target.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -390,13 +388,14 @@ how closely that approximation follows the exact distribution.</p>
 <p>Gatsonis, C., &amp; Sampson, A. R. (1989). Multiple correlation: Exact power
   and sample size calculations. <em>Psychological Bulletin, 106</em>(3),
   516–524.</p>
+<p>Gurland, J. (1968). A relatively simple form of the distribution of the
+  multiple correlation coefficient. <em>Journal of the Royal
+  Statistical Society, Series B, 30</em>(2), 276–283.
+  <a href="https://doi.org/10.1111/j.2517-6161.1968.tb00726.x" class="external-link">doi:10.1111/j.2517-6161.1968.tb00726.x</a></p>
 <p>Kelley, K., &amp; Maxwell, S. E. (2008). Sample size planning with
   applications to multiple regression: Power and accuracy for omnibus and
   targeted effects. In P. Alasuutari, L. Bickman, &amp; J. Brannen (Eds.),
   <em>The Sage handbook of social research methods</em> (pp. 166–192). Sage.</p>
-<p>Lee, Y. S. (1971). Some results on the sampling distribution of the
-  multiple correlation coefficient. <em>Journal of the Royal Statistical
-  Society, Series B, 33</em>(1), 117–130.</p>
 <p>Maxwell, S. E. (2000). Sample size and multiple regression analysis.
   <em>Psychological Methods, 5</em>(4), 434–458.
   <a href="https://doi.org/10.1037/1082-989X.5.4.434" class="external-link">doi:10.1037/1082-989X.5.4.434</a></p>
@@ -452,9 +451,11 @@ how closely that approximation follows the exact distribution.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Five predictors are expected to explain .25 of the variance and four</span></span></span>
 <span class="r-in"><span><span class="co"># added predictors to raise that to .30. Necessary sample size for power</span></span></span>
 <span class="r-in"><span><span class="co"># .80 at alpha .01, with random predictors (the default).</span></span></span>
-<span class="r-in"><span><span class="fu">ss_power_R2_change</span><span class="op">(</span>true_R2_restricted <span class="op">=</span> <span class="fl">.25</span>, true_R2_full <span class="op">=</span> <span class="fl">.30</span>,</span></span>
-<span class="r-in"><span>                   p_restricted <span class="op">=</span> <span class="fl">5</span>, p_full <span class="op">=</span> <span class="fl">9</span>, alpha_level <span class="op">=</span> <span class="fl">.01</span>,</span></span>
-<span class="r-in"><span>                   desired_power <span class="op">=</span> <span class="fl">.80</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ss_power_R2_change</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  true_R2_restricted <span class="op">=</span> <span class="fl">0.25</span>, true_R2_full <span class="op">=</span> <span class="fl">0.30</span>,</span></span>
+<span class="r-in"><span>  p_restricted <span class="op">=</span> <span class="fl">5</span>, p_full <span class="op">=</span> <span class="fl">9</span>, alpha_level <span class="op">=</span> <span class="fl">0.01</span>,</span></span>
+<span class="r-in"><span>  desired_power <span class="op">=</span> <span class="fl">0.80</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term              value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  necessary_N       250  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  actual_power      0.802</span>
@@ -467,9 +468,11 @@ how closely that approximation follows the exact distribution.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  df_2              240  </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># The same plan with predictors fixed by design.</span></span></span>
-<span class="r-in"><span><span class="fu">ss_power_R2_change</span><span class="op">(</span>true_R2_restricted <span class="op">=</span> <span class="fl">.25</span>, true_R2_full <span class="op">=</span> <span class="fl">.30</span>,</span></span>
-<span class="r-in"><span>                   p_restricted <span class="op">=</span> <span class="fl">5</span>, p_full <span class="op">=</span> <span class="fl">9</span>, alpha_level <span class="op">=</span> <span class="fl">.01</span>,</span></span>
-<span class="r-in"><span>                   desired_power <span class="op">=</span> <span class="fl">.80</span>, random_predictors <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ss_power_R2_change</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  true_R2_restricted <span class="op">=</span> <span class="fl">0.25</span>, true_R2_full <span class="op">=</span> <span class="fl">0.30</span>,</span></span>
+<span class="r-in"><span>  p_restricted <span class="op">=</span> <span class="fl">5</span>, p_full <span class="op">=</span> <span class="fl">9</span>, alpha_level <span class="op">=</span> <span class="fl">0.01</span>,</span></span>
+<span class="r-in"><span>  desired_power <span class="op">=</span> <span class="fl">0.80</span>, random_predictors <span class="op">=</span> <span class="cn">FALSE</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term              value </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  necessary_N       242   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  actual_power      0.802 </span>
@@ -483,9 +486,11 @@ how closely that approximation follows the exact distribution.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># The effect given as the change with the full model's value, and as</span></span></span>
 <span class="r-in"><span><span class="co"># Cohen's f squared. Power at a sample size of 90, fixed predictors.</span></span></span>
-<span class="r-in"><span><span class="fu">ss_power_R2_change</span><span class="op">(</span>true_R2_change <span class="op">=</span> <span class="fl">.05</span>, true_R2_full <span class="op">=</span> <span class="fl">.30</span>,</span></span>
-<span class="r-in"><span>                   p_restricted <span class="op">=</span> <span class="fl">5</span>, p_full <span class="op">=</span> <span class="fl">9</span>, alpha_level <span class="op">=</span> <span class="fl">.01</span>,</span></span>
-<span class="r-in"><span>                   specified_N <span class="op">=</span> <span class="fl">90</span>, random_predictors <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ss_power_R2_change</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  true_R2_change <span class="op">=</span> <span class="fl">0.05</span>, true_R2_full <span class="op">=</span> <span class="fl">0.30</span>,</span></span>
+<span class="r-in"><span>  p_restricted <span class="op">=</span> <span class="fl">5</span>, p_full <span class="op">=</span> <span class="fl">9</span>, alpha_level <span class="op">=</span> <span class="fl">0.01</span>,</span></span>
+<span class="r-in"><span>  specified_N <span class="op">=</span> <span class="fl">90</span>, random_predictors <span class="op">=</span> <span class="cn">FALSE</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term              value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  specified_N       90   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  actual_power      0.241</span>
@@ -496,9 +501,11 @@ how closely that approximation follows the exact distribution.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  q                 4    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  df_1              4    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  df_2              80   </span>
-<span class="r-in"><span><span class="fu">ss_power_R2_change</span><span class="op">(</span>true_f2 <span class="op">=</span> <span class="fl">.05</span> <span class="op">/</span> <span class="fl">.70</span>, p_restricted <span class="op">=</span> <span class="fl">5</span>, p_full <span class="op">=</span> <span class="fl">9</span>,</span></span>
-<span class="r-in"><span>                   alpha_level <span class="op">=</span> <span class="fl">.01</span>, specified_N <span class="op">=</span> <span class="fl">90</span>,</span></span>
-<span class="r-in"><span>                   random_predictors <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ss_power_R2_change</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  true_f2 <span class="op">=</span> <span class="fl">0.05</span><span class="op">/</span><span class="fl">0.70</span>, p_restricted <span class="op">=</span> <span class="fl">5</span>, p_full <span class="op">=</span> <span class="fl">9</span>,</span></span>
+<span class="r-in"><span>  alpha_level <span class="op">=</span> <span class="fl">0.01</span>, specified_N <span class="op">=</span> <span class="fl">90</span>,</span></span>
+<span class="r-in"><span>  random_predictors <span class="op">=</span> <span class="cn">FALSE</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term              value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  specified_N       90   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  actual_power      0.241</span>
@@ -512,9 +519,11 @@ how closely that approximation follows the exact distribution.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># The effect given as the restricted model's value and the change, the</span></span></span>
 <span class="r-in"><span><span class="co"># way a hierarchical regression is often described. Random predictors.</span></span></span>
-<span class="r-in"><span><span class="fu">ss_power_R2_change</span><span class="op">(</span>true_R2_restricted <span class="op">=</span> <span class="fl">.25</span>, true_R2_change <span class="op">=</span> <span class="fl">.05</span>,</span></span>
-<span class="r-in"><span>                   p_restricted <span class="op">=</span> <span class="fl">5</span>, p_full <span class="op">=</span> <span class="fl">9</span>, alpha_level <span class="op">=</span> <span class="fl">.01</span>,</span></span>
-<span class="r-in"><span>                   desired_power <span class="op">=</span> <span class="fl">.80</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ss_power_R2_change</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  true_R2_restricted <span class="op">=</span> <span class="fl">0.25</span>, true_R2_change <span class="op">=</span> <span class="fl">0.05</span>,</span></span>
+<span class="r-in"><span>  p_restricted <span class="op">=</span> <span class="fl">5</span>, p_full <span class="op">=</span> <span class="fl">9</span>, alpha_level <span class="op">=</span> <span class="fl">0.01</span>,</span></span>
+<span class="r-in"><span>  desired_power <span class="op">=</span> <span class="fl">0.80</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term              value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  necessary_N       250  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  actual_power      0.802</span>
@@ -528,9 +537,11 @@ how closely that approximation follows the exact distribution.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># One added predictor with fixed predictors is the test of its regression</span></span></span>
 <span class="r-in"><span><span class="co"># coefficient: the two functions return the same sample size.</span></span></span>
-<span class="r-in"><span><span class="fu">ss_power_R2_change</span><span class="op">(</span>true_R2_restricted <span class="op">=</span> <span class="fl">.30</span>, true_R2_full <span class="op">=</span> <span class="fl">.40</span>,</span></span>
-<span class="r-in"><span>                   p_restricted <span class="op">=</span> <span class="fl">4</span>, p_full <span class="op">=</span> <span class="fl">5</span>, desired_power <span class="op">=</span> <span class="fl">.80</span>,</span></span>
-<span class="r-in"><span>                   random_predictors <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ss_power_R2_change</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  true_R2_restricted <span class="op">=</span> <span class="fl">0.30</span>, true_R2_full <span class="op">=</span> <span class="fl">0.40</span>,</span></span>
+<span class="r-in"><span>  p_restricted <span class="op">=</span> <span class="fl">4</span>, p_full <span class="op">=</span> <span class="fl">5</span>, desired_power <span class="op">=</span> <span class="fl">0.80</span>,</span></span>
+<span class="r-in"><span>  random_predictors <span class="op">=</span> <span class="cn">FALSE</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term              value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  necessary_N       50   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  actual_power      0.806</span>
@@ -541,8 +552,10 @@ how closely that approximation follows the exact distribution.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  q                 1    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  df_1              1    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  df_2              44   </span>
-<span class="r-in"><span><span class="fu"><a href="ss_power_reg_coef.html">ss_power_reg_coef</a></span><span class="op">(</span>true_R2_Y_X <span class="op">=</span> <span class="fl">.40</span>, true_R2_Y_X_without_j <span class="op">=</span> <span class="fl">.30</span>, p <span class="op">=</span> <span class="fl">5</span>,</span></span>
-<span class="r-in"><span>                  desired_power <span class="op">=</span> <span class="fl">.80</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="ss_power_reg_coef.html">ss_power_reg_coef</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  true_R2_Y_X <span class="op">=</span> <span class="fl">0.40</span>, true_R2_Y_X_without_j <span class="op">=</span> <span class="fl">0.30</span>, p <span class="op">=</span> <span class="fl">5</span>,</span></span>
+<span class="r-in"><span>  desired_power <span class="op">=</span> <span class="fl">0.80</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term              value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  necessary_N       50   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  actual_power      0.806</span>
@@ -553,9 +566,11 @@ how closely that approximation follows the exact distribution.</p>
 <span class="r-in"><span><span class="co"># f squared times (N - w) with w = 5: four predictors and no restricted</span></span></span>
 <span class="r-in"><span><span class="co"># model, with specified_N set to 90 - 5 so the noncentrality matches</span></span></span>
 <span class="r-in"><span><span class="co"># Cohen's. The study's sample size is still 90.</span></span></span>
-<span class="r-in"><span><span class="fu">ss_power_R2_change</span><span class="op">(</span>true_f2 <span class="op">=</span> <span class="fl">.05</span> <span class="op">/</span> <span class="fl">.70</span>, p_restricted <span class="op">=</span> <span class="fl">0</span>, p_full <span class="op">=</span> <span class="fl">4</span>,</span></span>
-<span class="r-in"><span>                   alpha_level <span class="op">=</span> <span class="fl">.01</span>, specified_N <span class="op">=</span> <span class="fl">85</span>,</span></span>
-<span class="r-in"><span>                   random_predictors <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ss_power_R2_change</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  true_f2 <span class="op">=</span> <span class="fl">0.05</span><span class="op">/</span><span class="fl">0.70</span>, p_restricted <span class="op">=</span> <span class="fl">0</span>, p_full <span class="op">=</span> <span class="fl">4</span>,</span></span>
+<span class="r-in"><span>  alpha_level <span class="op">=</span> <span class="fl">0.01</span>, specified_N <span class="op">=</span> <span class="fl">85</span>,</span></span>
+<span class="r-in"><span>  random_predictors <span class="op">=</span> <span class="cn">FALSE</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term              value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  specified_N       85   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  actual_power      0.223</span>

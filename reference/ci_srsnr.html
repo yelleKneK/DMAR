@@ -15,7 +15,7 @@ multi-group analog of the standardized mean difference."><meta property="og:imag
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -116,7 +116,8 @@ at least 2.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence interval coverage (i.e., 1 - Type I error rate); default is .95</p></dd>
+<dd><p>Nominal confidence level (default <code>0.95</code>).
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-alpha-lower">alpha_lower<a class="anchor" aria-label="anchor" href="#arg-alpha-lower"></a></dt>
@@ -124,25 +125,30 @@ at least 2.</p></dd>
 
 
 <dt id="arg-alpha-upper">alpha_upper<a class="anchor" aria-label="anchor" href="#arg-alpha-upper"></a></dt>
-<dd><p>Type I error for the upper confidence limit.
-The table records the coverage, <code>1 - alpha_lower - alpha_upper</code>,
-as its level and, when the two tail areas differ, the areas
-themselves, which the line beneath the printed table,
-<code><a href="dmar_output_helpers.html">results_sentence</a></code>, and the <code>alpha_lower</code> and
-<code>alpha_upper</code> columns of <code>tidy()</code> state; with a tail area
-of 0 the interval is a one-sided confidence bound.</p></dd>
+<dd><p>Type I error for the upper confidence limit. The table
+records <code>1 - alpha_lower - alpha_upper</code> as the nominal level. When the
+two tail areas differ, it also records both areas, which the line beneath
+the printed table, <code><a href="dmar_output_helpers.html">results_sentence</a></code>, and the
+<code>alpha_lower</code> and <code>alpha_upper</code> columns of <code>tidy()</code> state;
+with a tail area of 0 the interval is a one-sided confidence bound.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Allows one to potentially include parameter values for inner functions</p></dd>
+<dd><p>Allows one to potentially include parameter values for inner
+functions</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A 2-row <code>data.frame</code> with columns <code>term</code> and <code>value</code>. The
+    <p>The <code>estimate</code> attribute gives the sample plug-in value \(\sqrt{df_1
+F/N}\).
+It uses the same division by N that transforms the noncentrality limits.
+A 2-row <code>data.frame</code> with columns <code>term</code> and <code>value</code>. The
 <code>term</code> values are <code>"ci_lower"</code> and <code>"ci_upper"</code>,
 giving the square roots of the corresponding signal-to-noise-ratio
 confidence limits.</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -162,7 +168,8 @@ noncentrality parameter itself is given by <code><a href="ci_nc_F.html">ci_nc_F<
 <p>The interval has two routes. The first takes the observed <em>F</em>, its
 degrees of freedom, and <em>N</em>. The second takes the group means
 \(\bar{y}_j\), the pooled within-group mean square
-\(MS_{within}\), and the group sizes \(n_j\) of a one-way design
+\(MS_{within}\), and the group sizes \(n_j\) of a one-way
+design
 with <em>k</em> groups, and computes
 $$F = \frac{\sum_j n_j (\bar{y}_j - \bar{y})^2 / (k - 1)}{MS_{within}},
   \qquad \bar{y} = \frac{1}{N} \sum_j n_j \bar{y}_j,$$
@@ -191,9 +198,13 @@ interval computed at the population values need not equal their average.</p>
 <p>Fleishman, A. I. (1980). Confidence intervals for correlation ratios.
   <em>Educational and Psychological Measurement, 40</em>(3), 659–670.
   <a href="https://doi.org/10.1177/001316448004000309" class="external-link">doi:10.1177/001316448004000309</a></p>
-<p>Kelley, K. (2007). Confidence intervals for standardized effect sizes: Theory, application, and implementation. <em>Journal of Statistical Software, 20</em>(8), 1–24.
+<p>Kelley, K. (2007). Confidence intervals for standardized effect sizes:
+Theory, application, and implementation. <em>Journal of Statistical
+Software, 20</em>(8), 1–24.
   <a href="https://doi.org/10.18637/jss.v020.i08" class="external-link">doi:10.18637/jss.v020.i08</a></p>
-<p>Steiger, J. H. (2004). Beyond the <em>F</em> Test: Effect size confidence intervals and tests of close fit in the Analysis of Variance and Contrast Analysis. <em>Psychological Methods, 9</em>(2), 164–182.
+<p>Steiger, J. H. (2004). Beyond the <em>F</em> Test: Effect size confidence
+intervals and tests of close fit in the Analysis of Variance and Contrast
+Analysis. <em>Psychological Methods, 9</em>(2), 164–182.
   <a href="https://doi.org/10.1037/1082-989X.9.2.164" class="external-link">doi:10.1037/1082-989X.9.2.164</a></p>
 <p>Venables, W. (1975). Calculation of confidence intervals for
   noncentrality parameters. <em>Journal of the Royal Statistical
@@ -241,7 +252,8 @@ interval computed at the population values need not equal their average.</p>
 <span class="r-in"><span><span class="co">## F value of 11.2213 on 4 and 50 degrees of freedom, which Venables (1975),</span></span></span>
 <span class="r-in"><span><span class="co">## Fleishman (1980), and Steiger (2004) used in turn. Steiger describes it</span></span></span>
 <span class="r-in"><span><span class="co">## as five groups of 11 and reports F as 11.221, the value used here.</span></span></span>
-<span class="r-in"><span><span class="co">## The exact confidence interval for the square root of the signal-to-noise ratio of that example:</span></span></span>
+<span class="r-in"><span><span class="co">## The exact confidence interval for the square root of the signal-to-noise</span></span></span>
+<span class="r-in"><span><span class="co">## ratio of that example:</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu">ci_srsnr</span><span class="op">(</span>F_value <span class="op">=</span> <span class="fl">11.221</span>, df_1 <span class="op">=</span> <span class="fl">4</span>, df_2 <span class="op">=</span> <span class="fl">50</span>, N <span class="op">=</span> <span class="fl">55</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term     value</span>
@@ -250,14 +262,17 @@ interval computed at the population values need not equal their average.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 95%</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="fu">ci_srsnr</span><span class="op">(</span>F_value <span class="op">=</span> <span class="fl">11.221</span>, df_1 <span class="op">=</span> <span class="fl">4</span>, df_2 <span class="op">=</span> <span class="fl">50</span>, N <span class="op">=</span> <span class="fl">55</span>, conf_level <span class="op">=</span> <span class="fl">.90</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ci_srsnr</span><span class="op">(</span>F_value <span class="op">=</span> <span class="fl">11.221</span>, df_1 <span class="op">=</span> <span class="fl">4</span>, df_2 <span class="op">=</span> <span class="fl">50</span>, N <span class="op">=</span> <span class="fl">55</span>, conf_level <span class="op">=</span> <span class="fl">0.90</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term     value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower 0.594</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  ci_upper 1.141</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 90%</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="fu">ci_srsnr</span><span class="op">(</span>F_value <span class="op">=</span> <span class="fl">11.221</span>, df_1 <span class="op">=</span> <span class="fl">4</span>, df_2 <span class="op">=</span> <span class="fl">50</span>, N <span class="op">=</span> <span class="fl">55</span>, alpha_lower <span class="op">=</span> <span class="fl">.02</span>, alpha_upper <span class="op">=</span> <span class="fl">.03</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ci_srsnr</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  F_value <span class="op">=</span> <span class="fl">11.221</span>, df_1 <span class="op">=</span> <span class="fl">4</span>, df_2 <span class="op">=</span> <span class="fl">50</span>, N <span class="op">=</span> <span class="fl">55</span>, alpha_lower <span class="op">=</span> <span class="fl">0.02</span>,</span></span>
+<span class="r-in"><span>  alpha_upper <span class="op">=</span> <span class="fl">0.03</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term     value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower 0.525</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  ci_upper 1.180</span>
@@ -269,15 +284,20 @@ interval computed at the population values need not equal their average.</p>
 <span class="r-in"><span><span class="co"># of the three arms of drinks_trial. The F route gives the same interval</span></span></span>
 <span class="r-in"><span><span class="co"># for the same data.</span></span></span>
 <span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">log_drinks</span> <span class="op">~</span> <span class="va">treatment</span>, data <span class="op">=</span> <span class="va">drinks_trial</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">ci_srsnr</span><span class="op">(</span>means <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="va">drinks_trial</span><span class="op">$</span><span class="va">log_drinks</span>, <span class="va">drinks_trial</span><span class="op">$</span><span class="va">treatment</span>, <span class="va">mean</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>         var_within <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/df.residual.html" class="external-link">df.residual</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>         n_per_group <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/vector.html" class="external-link">as.vector</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">drinks_trial</span><span class="op">$</span><span class="va">treatment</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ci_srsnr</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  means <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="va">drinks_trial</span><span class="op">$</span><span class="va">log_drinks</span>, <span class="va">drinks_trial</span><span class="op">$</span><span class="va">treatment</span>, <span class="va">mean</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  var_within <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">/</span><span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/df.residual.html" class="external-link">df.residual</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  n_per_group <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/vector.html" class="external-link">as.vector</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">drinks_trial</span><span class="op">$</span><span class="va">treatment</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term     value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower 0.050</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  ci_upper 0.510</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 95%</span>
-<span class="r-in"><span><span class="fu">ci_srsnr</span><span class="op">(</span>F_value <span class="op">=</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span>, <span class="st">"F value"</span><span class="op">]</span>, df_1 <span class="op">=</span> <span class="fl">2</span>, df_2 <span class="op">=</span> <span class="fl">85</span>, N <span class="op">=</span> <span class="fl">88</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ci_srsnr</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  F_value <span class="op">=</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span>, <span class="st">"F value"</span><span class="op">]</span>, df_1 <span class="op">=</span> <span class="fl">2</span>, df_2 <span class="op">=</span> <span class="fl">85</span>,</span></span>
+<span class="r-in"><span>  N <span class="op">=</span> <span class="fl">88</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term     value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower 0.050</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  ci_upper 0.510</span>

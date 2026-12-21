@@ -97,7 +97,8 @@ ci_ratio_of_means(
 
 - conf_level:
 
-  Confidence level (default `0.95`).
+  Nominal confidence level (default `0.95`). A numeric level must be
+  greater than 0 and less than 1.
 
 - alpha_lower:
 
@@ -108,10 +109,9 @@ ci_ratio_of_means(
 - alpha_upper:
 
   The tail area at the upper limit, supplied together with
-  `alpha_lower`. The table records the coverage,
-  `1 - alpha_lower - alpha_upper`, as its level and, when the two tail
-  areas differ, the areas themselves, which the line beneath the printed
-  table,
+  `alpha_lower`. The table records `1 - alpha_lower - alpha_upper` as
+  the nominal level. When the two tail areas differ, it also records
+  both areas, which the line beneath the printed table,
   [`results_sentence`](https://yelleknek.github.io/DMAR/reference/dmar_output_helpers.md),
   and the `alpha_lower` and `alpha_upper` columns of `tidy()` state;
   with a tail area of 0 the interval is a one-sided confidence bound,
@@ -120,17 +120,18 @@ ci_ratio_of_means(
 - B:
 
   Number of bootstrap replications for `"percentile"` and `"bca"`, a
-  single whole number (ignored otherwise). Default `10000`: a
-  replication of a ratio of means costs little, so a reported interval
-  deserves the default, and the BCa adjustment moves the working
-  quantiles into the tails, where a small `B` is least stable. The
-  fewest accepted with 0.025 in each tail is 400 for the percentile
-  interval and 2000 for BCa (200 and 1000 at a 0.90 level, 2000 and
-  10000 at 0.99); with unequal tail areas the smaller one decides. A
-  smaller `B` is refused before anything is computed (class
-  `dmar_count_invalid`). See *Bootstrap replications* under *Details*
-  and
+  single whole number. Default `10000`: a replication of a ratio of
+  means costs little, so a reported interval deserves the default, and
+  the BCa adjustment moves the working quantiles into the tails, where a
+  small `B` is least stable. The fewest accepted with 0.025 in each tail
+  is 400 for the percentile interval and 2000 for BCa (200 and 1000 at a
+  0.90 level, 2000 and 10000 at 0.99); with unequal tail areas the
+  smaller one decides. A smaller `B` is refused before anything is
+  computed (class `dmar_count_invalid`). See *Bootstrap replications*
+  under *Details* and
   [`dmar_bootstrap`](https://yelleknek.github.io/DMAR/reference/dmar_bootstrap.md).
+  Supplying a count for a method that draws no bootstrap samples gives a
+  `dmar_argument_invalid` error.
 
 - seed:
 
@@ -141,12 +142,13 @@ ci_ratio_of_means(
 ## Value
 
 A long `data.frame` (classes `dmar_ci_ratio_of_means`, `dmar_ci_long`,
-`dmar_tbl`) with columns `term` and `value`, whose rows are `ci_lower`,
-`ratio`, and `ci_upper` (the set's outer ends, `-Inf` or `Inf` when it
-is unbounded on that side); `excluded_lower` and `excluded_upper` (the
-ends of the excluded gap of a complement or a union of two intervals,
-`NA` otherwise); `mean_1`, `mean_2`, and `mean_baseline` (the group
-means; `mean_baseline` is `NA` without a baseline); `se_1`, `se_2`, and
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with columns `term` and `value`, whose rows are `ci_lower`, `ratio`, and
+`ci_upper` (the set's outer ends, `-Inf` or `Inf` when it is unbounded
+on that side); `excluded_lower` and `excluded_upper` (the ends of the
+excluded gap of a complement or a union of two intervals, `NA`
+otherwise); `mean_1`, `mean_2`, and `mean_baseline` (the group means;
+`mean_baseline` is `NA` without a baseline); `se_1`, `se_2`, and
 `se_baseline` (the standard errors of the means, from the pooled
 variance when `var_equal = TRUE`); `t_denominator` (the denominator,
 \\\bar x_2\\ or \\\bar x_2 - \bar x_b\\, over its standard error); `df`
@@ -170,6 +172,9 @@ the Fieller set at the same level is unbounded. `tidy()` returns the
 ratio, its limits, the ends of any excluded gap, and the form of the set
 in one row (see
 [`dmar_tidiers`](https://yelleknek.github.io/DMAR/reference/dmar_tidiers.md)).
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -319,6 +324,27 @@ tests no fraction and states no verdict. When the denominator is
 negative, or the set is unbounded below, the lower limit does not carry
 that reading.
 
+## Coverage When Bootstrap Resamples Fail
+
+Percentile limits use the empirical distribution of the retained
+estimates. A bootstrap standard error uses their spread, and a BCa
+interval adjusts the percentile positions. Each calculation uses only
+the methods offered for the statistic. When all resamples yield an
+estimate, all contribute. When a failed fit or undefined estimate is
+dropped, the calculation describes the resampling distribution
+conditional on obtaining a usable estimate. If failures occur
+preferentially for small or large estimates, increasing the number
+requested can reduce Monte Carlo error while leaving that selection in
+place. The nominal confidence level alone gives no coverage guarantee
+for the unconditional target in this case.
+
+For a method that drops failed resamples, more than half of the
+requested replications lost for an estimate withholds its interval. At
+exactly half, this rule permits an interval. Other requirements of the
+selected method can still withhold or change it, as described on its
+help page. Inspect the returned counts and warnings along with the
+limits.
+
 ## References
 
 Davison, A. C., & Hinkley, D. V. (1997). *Bootstrap methods and their
@@ -404,23 +430,23 @@ drinks <- drinks_trial$drinks_per_week
 cra <- drinks[drinks_trial$treatment == "CRA"]
 standard <- drinks[drinks_trial$treatment == "Standard"]
 ci_ratio_of_means(cra, standard)
-#>  term           value 
-#>  ci_lower       0.116 
-#>  ratio          0.521 
-#>  ci_upper       1.865 
-#>  excluded_lower <NA>  
-#>  excluded_upper <NA>  
-#>  mean_1         26.636
-#>  mean_2         51.110
-#>  mean_baseline  <NA>  
-#>  se_1           9.982 
-#>  se_2           17.456
-#>  se_baseline    <NA>  
-#>  t_denominator  2.928 
-#>  df             36    
-#>  n_1            32    
-#>  n_2            37    
-#>  n_baseline     <NA>  
+#>  term           value  ci_method
+#>  ci_lower       0.116  fieller  
+#>  ratio          0.521  fieller  
+#>  ci_upper       1.865  fieller  
+#>  excluded_lower <NA>   fieller  
+#>  excluded_upper <NA>   fieller  
+#>  mean_1         26.636 fieller  
+#>  mean_2         51.110 fieller  
+#>  mean_baseline  <NA>   fieller  
+#>  se_1           9.982  fieller  
+#>  se_2           17.456 fieller  
+#>  se_baseline    <NA>   fieller  
+#>  t_denominator  2.928  fieller  
+#>  df             36     fieller  
+#>  n_1            32     fieller  
+#>  n_2            37     fieller  
+#>  n_baseline     <NA>   fieller  
 #> 
 #> Confidence level: 95%
 #> 
@@ -431,45 +457,45 @@ ci_ratio_of_means(cra, standard)
 # B = 2000 keeps the example quick, and a reported interval deserves the
 # default B = 10000.
 ci_ratio_of_means(cra, standard, ci_method = "log")
-#>  term           value 
-#>  ci_lower       0.189 
-#>  ratio          0.521 
-#>  ci_upper       1.435 
-#>  excluded_lower <NA>  
-#>  excluded_upper <NA>  
-#>  mean_1         26.636
-#>  mean_2         51.110
-#>  mean_baseline  <NA>  
-#>  se_1           9.982 
-#>  se_2           17.456
-#>  se_baseline    <NA>  
-#>  t_denominator  2.928 
-#>  df             36    
-#>  n_1            32    
-#>  n_2            37    
-#>  n_baseline     <NA>  
+#>  term           value  ci_method
+#>  ci_lower       0.189  log      
+#>  ratio          0.521  log      
+#>  ci_upper       1.435  log      
+#>  excluded_lower <NA>   log      
+#>  excluded_upper <NA>   log      
+#>  mean_1         26.636 log      
+#>  mean_2         51.110 log      
+#>  mean_baseline  <NA>   log      
+#>  se_1           9.982  log      
+#>  se_2           17.456 log      
+#>  se_baseline    <NA>   log      
+#>  t_denominator  2.928  log      
+#>  df             36     log      
+#>  n_1            32     log      
+#>  n_2            37     log      
+#>  n_baseline     <NA>   log      
 #> 
 #> Confidence level: 95%
 #> 
 #> Log ratio interval: a bounded interval.
 ci_ratio_of_means(cra, standard, ci_method = "bca", B = 2000, seed = 113)
-#>  term           value 
-#>  ci_lower       0.156 
-#>  ratio          0.521 
-#>  ci_upper       1.276 
-#>  excluded_lower <NA>  
-#>  excluded_upper <NA>  
-#>  mean_1         26.636
-#>  mean_2         51.110
-#>  mean_baseline  <NA>  
-#>  se_1           9.982 
-#>  se_2           17.456
-#>  se_baseline    <NA>  
-#>  t_denominator  2.928 
-#>  df             36    
-#>  n_1            32    
-#>  n_2            37    
-#>  n_baseline     <NA>  
+#>  term           value  ci_method
+#>  ci_lower       0.156  bca      
+#>  ratio          0.521  bca      
+#>  ci_upper       1.276  bca      
+#>  excluded_lower <NA>   bca      
+#>  excluded_upper <NA>   bca      
+#>  mean_1         26.636 bca      
+#>  mean_2         51.110 bca      
+#>  mean_baseline  <NA>   bca      
+#>  se_1           9.982  bca      
+#>  se_2           17.456 bca      
+#>  se_baseline    <NA>   bca      
+#>  t_denominator  2.928  bca      
+#>  df             36     bca      
+#>  n_1            32     bca      
+#>  n_2            37     bca      
+#>  n_baseline     <NA>   bca      
 #> 
 #> Confidence level: 95%
 #> 
@@ -478,25 +504,27 @@ ci_ratio_of_means(cra, standard, ci_method = "bca", B = 2000, seed = 113)
 #> Bootstrap: 2000 replications, 2000 used (0 dropped; at least 2000 must be requested)
 
 # From the summary statistics a paper reports, with pooled variances.
-ci_ratio_of_means(mean_1 = 104, sd_1 = 14, n_1 = 40,
-                  mean_2 = 96, sd_2 = 15, n_2 = 42, var_equal = TRUE)
-#>  term           value  
-#>  ci_lower       1.016  
-#>  ratio          1.083  
-#>  ci_upper       1.155  
-#>  excluded_lower <NA>   
-#>  excluded_upper <NA>   
-#>  mean_1         104.000
-#>  mean_2         96.000 
-#>  mean_baseline  <NA>   
-#>  se_1           2.296  
-#>  se_2           2.241  
-#>  se_baseline    <NA>   
-#>  t_denominator  42.845 
-#>  df             80     
-#>  n_1            40     
-#>  n_2            42     
-#>  n_baseline     <NA>   
+ci_ratio_of_means(
+  mean_1 = 104, sd_1 = 14, n_1 = 40,
+  mean_2 = 96, sd_2 = 15, n_2 = 42, var_equal = TRUE
+)
+#>  term           value   ci_method
+#>  ci_lower       1.016   fieller  
+#>  ratio          1.083   fieller  
+#>  ci_upper       1.155   fieller  
+#>  excluded_lower <NA>    fieller  
+#>  excluded_upper <NA>    fieller  
+#>  mean_1         104.000 fieller  
+#>  mean_2         96.000  fieller  
+#>  mean_baseline  <NA>    fieller  
+#>  se_1           2.296   fieller  
+#>  se_2           2.241   fieller  
+#>  se_baseline    <NA>    fieller  
+#>  t_denominator  42.845  fieller  
+#>  df             80      fieller  
+#>  n_1            40      fieller  
+#>  n_2            42      fieller  
+#>  n_baseline     <NA>    fieller  
 #> 
 #> Confidence level: 95%
 #> 
@@ -504,27 +532,29 @@ ci_ratio_of_means(mean_1 = 104, sd_1 = 14, n_1 = 40,
 
 # A three-arm trial reported as summary statistics: the fraction of the
 # reference arm's advantage over placebo that the new arm retains.
-ci_ratio_of_means(mean_1 = 60.1, sd_1 = 12.2, n_1 = 60,
-                  mean_2 = 62.4, sd_2 = 10.1, n_2 = 60,
-                  mean_baseline = 50.3, sd_baseline = 9.8,
-                  n_baseline = 60)
-#>  term           value  
-#>  ci_lower       0.512  
-#>  ratio          0.810  
-#>  ci_upper       1.171  
-#>  excluded_lower <NA>   
-#>  excluded_upper <NA>   
-#>  mean_1         60.100 
-#>  mean_2         62.400 
-#>  mean_baseline  50.300 
-#>  se_1           1.575  
-#>  se_2           1.304  
-#>  se_baseline    1.265  
-#>  t_denominator  6.660  
-#>  df             117.893
-#>  n_1            60     
-#>  n_2            60     
-#>  n_baseline     60     
+ci_ratio_of_means(
+  mean_1 = 60.1, sd_1 = 12.2, n_1 = 60,
+  mean_2 = 62.4, sd_2 = 10.1, n_2 = 60,
+  mean_baseline = 50.3, sd_baseline = 9.8,
+  n_baseline = 60
+)
+#>  term           value   ci_method
+#>  ci_lower       0.512   fieller  
+#>  ratio          0.810   fieller  
+#>  ci_upper       1.171   fieller  
+#>  excluded_lower <NA>    fieller  
+#>  excluded_upper <NA>    fieller  
+#>  mean_1         60.100  fieller  
+#>  mean_2         62.400  fieller  
+#>  mean_baseline  50.300  fieller  
+#>  se_1           1.575   fieller  
+#>  se_2           1.304   fieller  
+#>  se_baseline    1.265   fieller  
+#>  t_denominator  6.660   fieller  
+#>  df             117.893 fieller  
+#>  n_1            60      fieller  
+#>  n_2            60      fieller  
+#>  n_baseline     60      fieller  
 #> 
 #> Confidence level: 95%
 #> 
@@ -538,25 +568,27 @@ set.seed(113)
 placebo <- rnorm(60, mean = 50, sd = 10)
 reference <- rnorm(60, mean = 62, sd = 10)
 new_drug <- rnorm(60, mean = 60, sd = 12)
-ci_ratio_of_means(new_drug, reference, baseline = placebo,
-                  alpha_lower = 0.05, alpha_upper = 0)
-#>  term           value  
-#>  ci_lower       0.357  
-#>  ratio          0.678  
-#>  ci_upper       Inf    
-#>  excluded_lower <NA>   
-#>  excluded_upper <NA>   
-#>  mean_1         57.699 
-#>  mean_2         60.465 
-#>  mean_baseline  51.864 
-#>  se_1           1.353  
-#>  se_2           1.359  
-#>  se_baseline    1.312  
-#>  t_denominator  4.553  
-#>  df             117.855
-#>  n_1            60     
-#>  n_2            60     
-#>  n_baseline     60     
+ci_ratio_of_means(new_drug, reference,
+  baseline = placebo,
+  alpha_lower = 0.05, alpha_upper = 0
+)
+#>  term           value   ci_method
+#>  ci_lower       0.357   fieller  
+#>  ratio          0.678   fieller  
+#>  ci_upper       Inf     fieller  
+#>  excluded_lower <NA>    fieller  
+#>  excluded_upper <NA>    fieller  
+#>  mean_1         57.699  fieller  
+#>  mean_2         60.465  fieller  
+#>  mean_baseline  51.864  fieller  
+#>  se_1           1.353   fieller  
+#>  se_2           1.359   fieller  
+#>  se_baseline    1.312   fieller  
+#>  t_denominator  4.553   fieller  
+#>  df             117.855 fieller  
+#>  n_1            60      fieller  
+#>  n_2            60      fieller  
+#>  n_baseline     60      fieller  
 #> 
 #> Confidence level: 95% (one-sided: the lower limit is the 95% lower confidence bound, with tail area 0.05 below it and none above the upper limit)
 #> 

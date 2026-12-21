@@ -160,10 +160,10 @@ set.seed(113)
 simple <- simulate_ancova_data(
   true_mean_Y = c(3, 5),
   true_mean_X = 10,
-  true_sd_Y    = 1,
-  true_sd_X    = 2,
-  true_cor   = 0.8,
-  a          = 2,
+  true_sd_Y = 1,
+  true_sd_X = 2,
+  true_cor = 0.8,
+  a = 2,
   n_per_group = 20
 )
 head(simple)
@@ -176,7 +176,8 @@ head(simple)
 #> 6     1 0.6000121  6.949545
 
 # 2. Four preexisting groups with different correlations and unequal n.
-#    The first two groups share true_cor = 0.30; the second two share a larger
+#    The first two groups share true_cor = 0.30; the second two share a
+#    larger
 #    true_cor = 0.60. The four groups enter the data generating mechanism
 #    only through their per-group means and correlations, as four
 #    distinct populations being sampled. In a downstream
@@ -188,15 +189,17 @@ set.seed(113)
 preexisting <- simulate_ancova_data(
   true_mean_Y = c(50, 55, 60, 65),
   true_mean_X = c(10, 12, 11, 13),
-  true_sd_Y    = 8,
-  true_sd_X    = 3,
-  true_cor   = c(0.30, 0.30, 0.60, 0.60),
-  a          = 4,
+  true_sd_Y = 8,
+  true_sd_X = 3,
+  true_cor = c(0.30, 0.30, 0.60, 0.60),
+  a = 4,
   n_per_group = c(40, 35, 45, 30),
   randomized = FALSE
 )
-aggregate(cbind(y, x) ~ group, data = preexisting,
-          FUN = function(z) round(c(mean = mean(z), sd = sd(z)), 2))
+aggregate(cbind(y, x) ~ group,
+  data = preexisting,
+  FUN = function(z) round(c(mean = mean(z), sd = sd(z)), 2)
+)
 #>   group y.mean  y.sd x.mean  x.sd
 #> 1     1  48.81  8.25   9.60  3.36
 #> 2     2  56.16  7.65  13.30  2.55

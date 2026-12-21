@@ -19,7 +19,7 @@ regular \(\eta^2\) and partial \(\eta^2\) are not."><meta property="og:image" co
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -74,7 +74,8 @@ regular \(\eta^2\) and partial \(\eta^2\) are not.</p>
 <span>  df_effect <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  F_observed <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  df_observed <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  df_error <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  df_error <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  ss_type <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -95,7 +96,8 @@ than <em>manipulated</em>) factors. Their sums of squares, and the SS
 of every interaction containing a listed factor, are kept in the
 denominator of \(\eta^2_G\) per Olejnik and Algina (2003,
 Eq. 5). Manipulated effects are excluded from the denominator when
-they are not the focal effect. For <code>aovlist</code> fits the names must match the
+they are not the focal effect. For <code>aovlist</code> fits the names must match
+the
 effect labels visible in <code>summary(object)</code>.</p></dd>
 
 
@@ -147,10 +149,20 @@ aligned with <code>F_observed</code> (option 3).</p></dd>
 (option 3; accepted with the sums of squares of option 2, which do not
 use it, as Details explains).</p></dd>
 
+
+<dt id="arg-ss-type">ss_type<a class="anchor" aria-label="anchor" href="#arg-ss-type"></a></dt>
+<dd><p>Sums-of-squares type for fitted linear models. The default
+uses Type III in ordinary models with an intercept, with equal weights
+across factor levels and continuous covariates at zero as entered.
+Type I adjusts for preceding terms. Type II respects marginality.
+Type I applies to multi-stratum and intercept-free fits. Type II and
+III require a full-rank design with positive residual degrees of freedom.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A <code>data.frame</code> with one row per focal effect. With a
+    <p>A fitted <code><a href="dmar_tbl.html">dmar_tbl</a></code> with one row per focal effect and a
+  <code>result_id</code> identifying the original calculation. With a
   single-stratum fit and the raw interfaces the columns are
   <code>effect</code> and <code>eta_squared_generalized</code>; <code>effect</code> is
   <code>"overall"</code> for the raw interfaces. With an <code>aovlist</code> fit a
@@ -186,22 +198,28 @@ they can agree on the estimate and still imply different <em>F</em>
 statistics for the effect, and so different intervals.</p>
 
 <p><strong>Formula.</strong>
-$$\hat{\eta}^2_G = \frac{\mathit{SS}_{\text{effect}}}{\mathit{SS}_{\text{effect}} +
-  \sum_\text{obs} \mathit{SS}_{\text{measured}} + \mathit{SS}_{\text{error}}}.$$
+$$\hat{\eta}^2_G =
+\frac{\mathit{SS}_{\text{effect}}}{\mathit{SS}_{\text{effect}} +
+  \sum_\text{obs} \mathit{SS}_{\text{measured}} +
+  \mathit{SS}_{\text{error}}}.$$
 For the <em>F</em>/df interface the equivalent ratio form is used, dividing
 through by \(\mathit{SS}_{\text{error}}\) so that no total-N argument is
 required:
-\(\mathit{SS}_i / \mathit{SS}_{\text{error}} = F_i \cdot df_i / df_{\text{error}}\).</p>
+\(\mathit{SS}_i / \mathit{SS}_{\text{error}} = F_i \cdot df_i /
+df_{\text{error}}\).</p>
 <p><strong>Designs supported.</strong></p><ul><li><p><em>Between-subjects ANOVA (single stratum).</em> The function
-    reads <code>anova(object)</code>. For each focal effect, the denominator
+    uses the selected sums of squares. For each focal effect, the denominator
     is
-    \(\mathit{SS}_{\text{focal}} + \sum \mathit{SS}_{\text{measured (others)}} + \mathit{SS}_{\text{error}}\).
+    \(\mathit{SS}_{\text{focal}} + \sum \mathit{SS}_{\text{measured
+    (others)}} + \mathit{SS}_{\text{error}}\).
     Manipulated factors that are not the focal effect contribute
     nothing to the denominator.</p></li>
-<li><p><em>Within-subjects and mixed ANOVA (<code>aovlist</code>, multi-stratum).</em>
+<li><p><em>Within-subjects and mixed ANOVA (<code>aovlist</code>,
+  multi-stratum).</em>
     The function reads <code>summary(object)</code> and walks every error
     stratum. For each focal effect, the denominator is
-    \(\mathit{SS}_{\text{focal}} + \sum \mathit{SS}_{\text{measured (others)}} + \sum_{s} \mathit{SS}_{\text{error}(s)}\),
+    \(\mathit{SS}_{\text{focal}} + \sum \mathit{SS}_{\text{measured
+    (others)}} + \sum_{s} \mathit{SS}_{\text{error}(s)}\),
     where the last sum runs over every error stratum (both the
     between-subjects "subjects" stratum and any within-subjects error
     strata). This is the Olejnik &amp; Algina (2003) / Bakeman (2005) rule
@@ -235,11 +253,9 @@ papers' worked examples do. An explicit interaction label in
 without marking its constituent factors.</p>
 <p><strong>Covariates.</strong> Under Olejnik and Algina's Eq. 5, a covariate is
 a measured source whose SS always belongs in the denominator, so in an
-ANCOVA list the covariate in <code>observed</code>. Because
-<code><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova()</a></code> on an <code>lm</code>/<code>aov</code> fit uses sequential sums
-of squares, enter the covariate before the treatment factors in the
-model formula so its SS is adjusted the way the ANCOVA decomposition
-intends.</p>
+ANCOVA list the covariate in <code>observed</code>. Ordinary models default
+to Type III sums of squares. With Type I, the position of the covariate
+in the formula determines which earlier terms its sum of squares adjusts for.</p>
 <p><strong>Confidence intervals.</strong> See <code><a href="ci_eta_squared_generalized.html">ci_eta_squared_generalized</a></code>
 for the corresponding CI function; both available CI methods are approximate
 and require independent evaluation.</p>
@@ -250,7 +266,8 @@ and require independent evaluation.</p>
   designs. <em>Behavior Research Methods, 37</em>(3), 379–384.
   <a href="https://doi.org/10.3758/BF03192707" class="external-link">doi:10.3758/BF03192707</a></p>
 <p>Kelley, K. (2007). Confidence intervals for standardized effect
-  sizes: Theory, application, and implementation. <em>Journal of Statistical
+  sizes: Theory, application, and implementation. <em>Journal of
+  Statistical
   Software, 20</em>(8), 1–24. <a href="https://doi.org/10.18637/jss.v020.i08" class="external-link">doi:10.18637/jss.v020.i08</a></p>
 <p>Kelley, K., &amp; Preacher, K. J. (2012). On effect size.
   <em>Psychological Methods, 17</em>, 137–152. <a href="https://doi.org/10.1037/a0028086" class="external-link">doi:10.1037/a0028086</a></p>
@@ -271,6 +288,8 @@ and require independent evaluation.</p>
 <p>Other effect size estimates:
 <code><a href="cles.html">cles()</a></code>,
 <code><a href="cliff_delta.html">cliff_delta()</a></code>,
+<code><a href="cohen_f.html">cohen_f()</a></code>,
+<code><a href="cohen_h.html">cohen_h()</a></code>,
 <code><a href="correction_for_attenuation.html">correction_for_attenuation()</a></code>,
 <code><a href="eta_squared.html">eta_squared()</a></code>,
 <code><a href="expected_partial_r.html">expected_partial_r()</a></code>,
@@ -281,7 +300,9 @@ and require independent evaluation.</p>
 <code><a href="probability_of_superiority_paired.html">probability_of_superiority_paired()</a></code>,
 <code><a href="proportion_of_superiority.html">proportion_of_superiority()</a></code>,
 <code><a href="responder_analysis.html">responder_analysis()</a></code>,
-<code><a href="smd_trimmed.html">smd_trimmed()</a></code></p></div>
+<code><a href="smd_trimmed.html">smd_trimmed()</a></code>,
+<code><a href="unbiased_R2.html">unbiased_R2()</a></code>,
+<code><a href="vargha_delaney_A.html">vargha_delaney_A()</a></code></p></div>
     </div>
     <div class="section level2">
     <h2 id="author">Author<a class="anchor" aria-label="anchor" href="#author"></a></h2>
@@ -295,25 +316,31 @@ and require independent evaluation.</p>
 <span class="r-in"><span><span class="co">#        classification, so grade's variance stays in the denominator.</span></span></span>
 <span class="r-in"><span><span class="va">pyg</span> <span class="op">&lt;-</span> <span class="va">pygmalion</span></span></span>
 <span class="r-in"><span><span class="va">pyg</span><span class="op">$</span><span class="va">grade</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">pyg</span><span class="op">$</span><span class="va">grade</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/aov.html" class="external-link">aov</a></span><span class="op">(</span><span class="va">iq_8</span> <span class="op">~</span> <span class="va">treatment</span> <span class="op">*</span> <span class="va">grade</span>, data <span class="op">=</span> <span class="va">pyg</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/aov.html" class="external-link">aov</a></span><span class="op">(</span><span class="va">iq_8</span> <span class="op">~</span> <span class="va">treatment</span><span class="op">*</span><span class="va">grade</span>, data <span class="op">=</span> <span class="va">pyg</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">eta_squared_generalized</span><span class="op">(</span><span class="va">fit</span>, observed <span class="op">=</span> <span class="st">"grade"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            effect eta_squared_generalized</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1       treatment              0.02015391</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2           grade              0.04396181</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 treatment:grade              0.01872564</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  effect          eta_squared_generalized</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  treatment       0.018                  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  grade           0.027                  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  treatment:grade 0.019                  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Sum of squares: Type III</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># 2. Raw sums of squares.</span></span></span>
-<span class="r-in"><span><span class="fu">eta_squared_generalized</span><span class="op">(</span>SS_effect <span class="op">=</span> <span class="fl">100</span>, SS_observed <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">40</span>, <span class="fl">30</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>                        SS_error <span class="op">=</span> <span class="fl">200</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    effect eta_squared_generalized</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 overall               0.2702703</span>
+<span class="r-in"><span><span class="fu">eta_squared_generalized</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  SS_effect <span class="op">=</span> <span class="fl">100</span>, SS_observed <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">40</span>, <span class="fl">30</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  SS_error <span class="op">=</span> <span class="fl">200</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  effect  eta_squared_generalized</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  overall 0.270                  </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># 3. Raw F-values and degrees of freedom.</span></span></span>
-<span class="r-in"><span><span class="fu">eta_squared_generalized</span><span class="op">(</span>F_effect <span class="op">=</span> <span class="fl">6.0</span>, df_effect <span class="op">=</span> <span class="fl">2</span>,</span></span>
-<span class="r-in"><span>                        F_observed <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2.5</span>, <span class="fl">1.8</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>                        df_observed <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>, df_error <span class="op">=</span> <span class="fl">50</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    effect eta_squared_generalized</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 overall               0.1762115</span>
+<span class="r-in"><span><span class="fu">eta_squared_generalized</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  F_effect <span class="op">=</span> <span class="fl">6.0</span>, df_effect <span class="op">=</span> <span class="fl">2</span>,</span></span>
+<span class="r-in"><span>  F_observed <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2.5</span>, <span class="fl">1.8</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  df_observed <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>, df_error <span class="op">=</span> <span class="fl">50</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  effect  eta_squared_generalized</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  overall 0.176                  </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># 4. Within-subjects (repeated measures) ANOVA. The denominator</span></span></span>
 <span class="r-in"><span><span class="co">#        automatically includes the subject-level variance plus the</span></span></span>
@@ -322,36 +349,42 @@ and require independent evaluation.</p>
 <span class="r-in"><span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">20</span></span></span>
 <span class="r-in"><span><span class="va">rm_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>  subject <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">3</span><span class="op">)</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  time    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Pre"</span>, <span class="st">"Mid"</span>, <span class="st">"Post"</span><span class="op">)</span>, <span class="va">n</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>                   levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Pre"</span>, <span class="st">"Mid"</span>, <span class="st">"Post"</span><span class="op">)</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  y       <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, sd <span class="op">=</span> <span class="fl">1.5</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">3</span><span class="op">)</span><span class="op">]</span> <span class="op">+</span></span></span>
-<span class="r-in"><span>            <span class="fl">0.7</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="va">n</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span> <span class="op">*</span> <span class="fl">3</span>, sd <span class="op">=</span> <span class="fl">1.2</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Pre"</span>, <span class="st">"Mid"</span>, <span class="st">"Post"</span><span class="op">)</span>, <span class="va">n</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>    levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Pre"</span>, <span class="st">"Mid"</span>, <span class="st">"Post"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span>,</span></span>
+<span class="r-in"><span>  y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, sd <span class="op">=</span> <span class="fl">1.5</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">3</span><span class="op">)</span><span class="op">]</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>    <span class="fl">0.7</span><span class="op">*</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="va">n</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">*</span><span class="fl">3</span>, sd <span class="op">=</span> <span class="fl">1.2</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">fit_rm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/aov.html" class="external-link">aov</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">time</span> <span class="op">+</span> <span class="fu">Error</span><span class="op">(</span><span class="va">subject</span><span class="op">/</span><span class="va">time</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">rm_data</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">eta_squared_generalized</span><span class="op">(</span><span class="va">fit_rm</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   effect eta_squared_generalized      stratum</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1   time              0.09652627 subject:time</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  effect eta_squared_generalized stratum     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  time   0.097                   subject:time</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Sum of squares: Type I</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># 5. Mixed design with a measured between-subjects factor. Treat</span></span></span>
 <span class="r-in"><span><span class="co">#        'group' as observed; its SS stays in the denominator for</span></span></span>
 <span class="r-in"><span><span class="co">#        'time' and the 'group:time' interaction.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">113</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">n_per_group</span> <span class="op">&lt;-</span> <span class="fl">10</span></span></span>
-<span class="r-in"><span><span class="va">n</span> <span class="op">&lt;-</span> <span class="va">n_per_group</span> <span class="op">*</span> <span class="fl">2</span></span></span>
+<span class="r-in"><span><span class="va">n</span> <span class="op">&lt;-</span> <span class="va">n_per_group</span><span class="op">*</span><span class="fl">2</span></span></span>
 <span class="r-in"><span><span class="va">mixed_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>  subject <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">3</span><span class="op">)</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  group   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Treatment"</span>, <span class="st">"Control"</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">3</span> <span class="op">*</span> <span class="va">n_per_group</span><span class="op">)</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  time    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Pre"</span>, <span class="st">"Mid"</span>, <span class="st">"Post"</span><span class="op">)</span>, <span class="va">n</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>                   levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Pre"</span>, <span class="st">"Mid"</span>, <span class="st">"Post"</span><span class="op">)</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  y       <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, sd <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">3</span><span class="op">)</span><span class="op">]</span> <span class="op">+</span></span></span>
-<span class="r-in"><span>            <span class="fl">0.5</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="va">n</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span> <span class="op">*</span> <span class="fl">3</span>, sd <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  group <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Treatment"</span>, <span class="st">"Control"</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">3</span><span class="op">*</span><span class="va">n_per_group</span><span class="op">)</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Pre"</span>, <span class="st">"Mid"</span>, <span class="st">"Post"</span><span class="op">)</span>, <span class="va">n</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>    levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Pre"</span>, <span class="st">"Mid"</span>, <span class="st">"Post"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span>,</span></span>
+<span class="r-in"><span>  y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, sd <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">3</span><span class="op">)</span><span class="op">]</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>    <span class="fl">0.5</span><span class="op">*</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="va">n</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">*</span><span class="fl">3</span>, sd <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">fit_mixed</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/aov.html" class="external-link">aov</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">group</span> <span class="op">*</span> <span class="va">time</span> <span class="op">+</span> <span class="fu">Error</span><span class="op">(</span><span class="va">subject</span><span class="op">/</span><span class="va">time</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">mixed_data</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fit_mixed</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/aov.html" class="external-link">aov</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">group</span><span class="op">*</span><span class="va">time</span> <span class="op">+</span> <span class="fu">Error</span><span class="op">(</span><span class="va">subject</span><span class="op">/</span><span class="va">time</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">mixed_data</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">eta_squared_generalized</span><span class="op">(</span><span class="va">fit_mixed</span>, observed <span class="op">=</span> <span class="st">"group"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       effect eta_squared_generalized      stratum</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1      group              0.01108528      subject</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2       time              0.09101617 subject:time</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 group:time              0.01120063 subject:time</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  effect     eta_squared_generalized stratum     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  group      0.011                   subject     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  time       0.091                   subject:time</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  group:time 0.011                   subject:time</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Sum of squares: Type I</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

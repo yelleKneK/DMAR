@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -71,7 +71,9 @@
 supplied, the function auto-detects the format and extracts the point
 estimate(s), lower limit(s), and upper limit(s). Explicit <code>estimate</code>,
 <code>lower</code>, and <code>upper</code> arguments override values parsed from
-<code>ci</code>.</p></dd>
+<code>ci</code>.
+A confidence set with an excluded gap cannot be shown as one interval.
+Use <code><a href="dmar_output_helpers.html">results_sentence()</a></code> to report such a fitted set.</p></dd>
 
 
 <dt id="arg-estimate">estimate<a class="anchor" aria-label="anchor" href="#arg-estimate"></a></dt>
@@ -96,11 +98,12 @@ match the number of effects.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence level of the limits, used only for the
+<dd><p>Nominal confidence level of the limits, used only for the
 title (default <code>0.95</code>). When <code>ci</code> records the level of its
 interval, as every DMAR table does, that level is used, and a
-<code>conf_level</code> that differs from it is refused, since the plot
-draws the limits it is given and cannot change their level.</p></dd>
+<code>conf_level</code> that differs from it is refused, since the plot draws the
+limits it is given and cannot change their level.
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-show-n">show_n<a class="anchor" aria-label="anchor" href="#arg-show-n"></a></dt>
@@ -126,13 +129,16 @@ reference line (e.g., <code>0</code> for mean differences, <code>1</code> for ra
 <dt id="arg-palette">palette<a class="anchor" aria-label="anchor" href="#arg-palette"></a></dt>
 <dd><p>Character string naming the color palette. The point
 estimates and interval bars are drawn in the palette's primary color.
-Defaults to <code>"okabe_ito"</code>, base R's colorblind-safe Okabe-Ito
+Defaults to <code>"okabe_ito"</code>, base R's colorblind-safe Okabe–Ito
 palette; <code>"tableau"</code> is also available.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A <code>ggplot2</code> object.</p>
+    <p>A <code>ggplot2</code> object. If no point estimate was supplied or
+  found in the input, the points mark the interval midpoints. The
+  caption and the <code>analysis_notes</code> attribute state how the points
+  were located.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -204,8 +210,10 @@ the one-sided confidence bound, as <code><a href="dmar_output_helpers.html">resu
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># From explicit values.</span></span></span>
-<span class="r-in"><span><span class="fu">plot_ci</span><span class="op">(</span>estimate <span class="op">=</span> <span class="fl">0.45</span>, lower <span class="op">=</span> <span class="fl">0.15</span>, upper <span class="op">=</span> <span class="fl">0.75</span>,</span></span>
-<span class="r-in"><span>        names <span class="op">=</span> <span class="st">"Cohen's d"</span>, n <span class="op">=</span> <span class="fl">60</span>, reference_line <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">plot_ci</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  estimate <span class="op">=</span> <span class="fl">0.45</span>, lower <span class="op">=</span> <span class="fl">0.15</span>, upper <span class="op">=</span> <span class="fl">0.75</span>,</span></span>
+<span class="r-in"><span>  names <span class="op">=</span> <span class="st">"Cohen's d"</span>, n <span class="op">=</span> <span class="fl">60</span>, reference_line <span class="op">=</span> <span class="fl">0</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="plot_ci-1.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># From ci_smd() output.</span></span></span>
@@ -219,8 +227,10 @@ the one-sided confidence bound, as <code><a href="dmar_output_helpers.html">resu
 <span class="r-in"><span><span class="va">pyg</span><span class="op">$</span><span class="va">grade</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">pyg</span><span class="op">$</span><span class="va">grade</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/aov.html" class="external-link">aov</a></span><span class="op">(</span><span class="va">iq_8</span> <span class="op">~</span> <span class="va">treatment</span> <span class="op">+</span> <span class="va">grade</span>, data <span class="op">=</span> <span class="va">pyg</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">omega_result</span> <span class="op">&lt;-</span> <span class="fu"><a href="ci_omega_squared.html">ci_omega_squared</a></span><span class="op">(</span><span class="va">fit</span>, estimand <span class="op">=</span> <span class="st">"partial"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">plot_ci</span><span class="op">(</span><span class="va">omega_result</span>, reference_line <span class="op">=</span> <span class="fl">0</span>,</span></span>
-<span class="r-in"><span>        xlab <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/expression.html" class="external-link">expression</a></span><span class="op">(</span><span class="va">omega</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">plot_ci</span><span class="op">(</span><span class="va">omega_result</span>,</span></span>
+<span class="r-in"><span>  reference_line <span class="op">=</span> <span class="fl">0</span>,</span></span>
+<span class="r-in"><span>  xlab <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/expression.html" class="external-link">expression</a></span><span class="op">(</span><span class="va">omega</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="plot_ci-3.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>

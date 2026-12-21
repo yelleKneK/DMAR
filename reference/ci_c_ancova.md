@@ -3,10 +3,10 @@
 Calculates the confidence interval for an unstandardized contrast in the
 one-covariate ANCOVA. Two procedures are available through the
 `procedure` argument. The default (`"t"`) returns a single
-*per-comparison* interval based on the *t* distribution: it gives the
-correct \\(1 -\\ `conf_level`\\)\\ coverage for one contrast chosen in
-advance, and its standard error includes the \\(\sum c_i \bar X_i)^2 /
-SS\_{\mathrm{within}(x)}\\ term that accounts for the covariate
+*per-comparison* interval based on the *t* distribution: it gives
+coverage specified by `conf_level` for one contrast chosen in advance
+under the ANCOVA model. Its standard error includes the \\(\sum c_i \bar
+X_i)^2 / SS\_{\mathrm{within}(X)}\\ term that accounts for the covariate
 separation between the groups in that one contrast. The
 `"bryant_paulson"` procedure instead returns Bryant–Paulson
 *simultaneous* (familywise) intervals over a whole family of contrasts
@@ -25,7 +25,7 @@ ci_c_ancova(
   c_weights,
   n_per_group,
   cov_means,
-  SSwithin_x,
+  SS_within_X,
   conf_level = 0.95,
   procedure = c("t", "bryant_paulson"),
   ...
@@ -64,15 +64,19 @@ ci_c_ancova(
 
   A vector that contains the group means of the covariate
 
-- SSwithin_x:
+- SS_within_X:
 
-  The sum of squares within groups obtained from the summary table for
-  ANOVA on the covariate
+  Within-group sum of squares for the covariate, obtained from its
+  one-way ANOVA by group: a single positive number. It is required, with
+  `cov_means`, for the per-comparison interval. With
+  `procedure = "bryant_paulson"` the two are used only with
+  `se_method = "MDK"`, and the default standard error of that procedure
+  does not use them.
 
 - conf_level:
 
-  The desired confidence interval coverage, (i.e., 1 - Type I error
-  rate)
+  Nominal confidence level (default `0.95`). A numeric level must be
+  greater than 0 and less than 1.
 
 - procedure:
 
@@ -93,27 +97,32 @@ ci_c_ancova(
 
 ## Value
 
-A 3-row `data.frame` with columns `term` and `value` (numeric). The
+A three-row
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame. Each row has a `term`, its numeric `value`, the nominal
+`conf_level`, and a `result_id` identifying the fitted result. The
 `term` values are `"ci_lower"` (the lower confidence limit on the
 unstandardized ANCOVA contrast), `"contrast"` (the unstandardized
 contrast point estimate), and `"ci_upper"` (the upper limit).
 
-When `procedure = "bryant_paulson"`, the return value is whatever
+With `procedure = "bryant_paulson"`,
 [`ci_c_ancova_bp`](https://yelleknek.github.io/DMAR/reference/ci_c_ancova_bp.md)
-returns (a table with one row per contrast and columns `contrast`,
-`estimate`, `ci_lower`, and `ci_upper`).
+returns one row per contrast, with its `contrast` label, `estimate`,
+simultaneous limits `ci_lower` and `ci_upper`, nominal familywise
+`conf_level`, and `result_id`.
 
 ## Details
 
 **Per-comparison versus simultaneous.** The two procedures answer
 different questions and are not interchangeable. Use the default
 `procedure = "t"` when a single contrast was planned in advance: the
-interval has exact per-comparison coverage and its width reflects the
-covariate adjustment for that specific contrast through the \\(\sum c_i
-\bar X_i)^2 / SS\_{\mathrm{within}(x)}\\ term. Use
-`procedure = "bryant_paulson"` when several contrasts (for example all
-pairwise comparisons of adjusted means) are examined together and the
-coverage statement must hold simultaneously across the family: the
+interval has exact per-comparison coverage under a common linear
+covariate slope and independent normal errors of equal variance. Its
+width reflects the covariate adjustment for that specific contrast
+through the \\(\sum c_i \bar X_i)^2 / SS\_{\mathrm{within}(X)}\\ term.
+Use `procedure = "bryant_paulson"` when several contrasts (for example
+all pairwise comparisons of adjusted means) are examined together and
+the coverage statement must hold simultaneously across the family: the
 Bryant–Paulson generalized studentized range supplies a larger critical
 value that controls the familywise error rate and, because the
 covariates are random, correctly absorbs the extra sampling uncertainty
@@ -142,6 +151,13 @@ example, in an ANCOVA of four groups, if the user wants to compare the
 mean of group 1 and 2 with the mean of group 3 and 4, `c_weights` should
 be specified as c(0.5, 0.5, -0.5, -0.5) rather than c(1, 1, -1, -1).
 Make sure the sum of the contrast weights are zero.
+
+## Textbook simultaneous standard error
+
+With `procedure = "bryant_paulson", se_method = "MDK"`, the supplied
+group covariate means and within-group covariate sum of squares enter
+the pair-specific standard error of Equation 9.37 in Maxwell, Delaney,
+and Kelley (2027). MDK stands for these three authors.
 
 ## References
 
@@ -208,10 +224,13 @@ Ken Kelley <kkelley@nd.edu>
 # are 7.5, 12, and 14, respectively. The error variance in ANCOVA is 29,
 # and the sum of squares within groups from ANOVA on the covariate is 752.5.
 
-# To obtain the confidence interval for adjusted mean of group 1 versus group 2:
-ci_c_ancova(adj_means = c(7.5, 12, 14), s_ancova = sqrt(29),
-            c_weights = c(1, -1, 0), n_per_group = 10,
-            cov_means = c(17, 17.7, 17.4), SSwithin_x = 752.5)
+# To obtain the confidence interval for adjusted mean of group 1 versus group
+# 2:
+ci_c_ancova(
+  adj_means = c(7.5, 12, 14), s_ancova = sqrt(29),
+  c_weights = c(1, -1, 0), n_per_group = 10,
+  cov_means = c(17, 17.7, 17.4), SS_within_X = 752.5
+)
 #>  term     value 
 #>  ci_lower -9.458
 #>  contrast -4.500
@@ -226,8 +245,10 @@ ci_c_ancova(adj_means = c(7.5, 12, 14), s_ancova = sqrt(29),
 # The simultaneous limits are wider, which is the price of the family
 # statement: group 1 against group 2 runs from -10.61 to 1.61, where the
 # single planned contrast above ran from -9.46 to 0.46.
-ci_c_ancova(adj_means = c(7.5, 12, 14), s_ancova = sqrt(29), n_per_group = 10,
-            procedure = "bryant_paulson")
+ci_c_ancova(
+  adj_means = c(7.5, 12, 14), s_ancova = sqrt(29), n_per_group = 10,
+  procedure = "bryant_paulson"
+)
 #>  contrast          estimate ci_lower ci_upper
 #>  group_1 - group_2 -4.500   -10.607  1.607   
 #>  group_1 - group_3 -6.500   -12.607  -0.393  

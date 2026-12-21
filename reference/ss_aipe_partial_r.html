@@ -23,7 +23,7 @@ narrow with at least the stated probability."><meta property="og:image" content=
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -88,7 +88,8 @@ narrow with at least the stated probability.</p>
 <dl><dt id="arg-true-cor">true_cor<a class="anchor" aria-label="anchor" href="#arg-true-cor"></a></dt>
 <dd><p>Population partial correlation
 \(\rho_{XY \cdot Z_1 \cdots Z_{p-1}}\) (written \(\rho\) in Details)
-the sample size is planned for, in \((-1, 1)\). The planner treats this value as the
+the sample size is planned for, in \((-1, 1)\). The planner treats this
+value as the
 truth; <code><a href="ss_aipe_partial_r_sensitivity.html">ss_aipe_partial_r_sensitivity</a></code> shows what the plan
 delivers when the truth (<code>true_cor</code> there) differs from the value
 planned with (<code>supposed_cor</code> there).</p></dd>
@@ -128,7 +129,8 @@ offered.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Desired confidence level (default <code>0.95</code>).</p></dd>
+<dd><p>Nominal confidence level (default <code>0.95</code>).
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-fisher-z">fisher_z<a class="anchor" aria-label="anchor" href="#arg-fisher-z"></a></dt>
@@ -176,7 +178,9 @@ expected width only.</p></dd>
       sample size is a whole number.</p></dd>
 
 
-</dl></div>
+</dl><p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
+    </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p><strong>Estimand and interval.</strong> The quantity planned for is the
@@ -215,8 +219,10 @@ plan is applied here to the partial correlation, with the standard error
 \(\tanh(Z \pm z_{1 - \alpha/2} / \sqrt{N - p - 2})\), and half its
 width is
 $$w_{1/2}(r, N) \;=\; \tfrac{1}{2}\Big\{
-  \tanh\!\Big(\mathrm{arctanh}(r) + \frac{z_{1 - \alpha/2}}{\sqrt{N - p - 2}}\Big)
-  - \tanh\!\Big(\mathrm{arctanh}(r) - \frac{z_{1 - \alpha/2}}{\sqrt{N - p - 2}}\Big)
+  \tanh\!\Big(\mathrm{arctanh}(r) + \frac{z_{1 - \alpha/2}}{\sqrt{N - p -
+  2}}\Big)
+  - \tanh\!\Big(\mathrm{arctanh}(r) - \frac{z_{1 - \alpha/2}}{\sqrt{N - p -
+  2}}\Big)
   \Big\}.$$
 The planner finds the smallest \(N\) of at least \(p + 3\) at which
 this is no larger than the target at \(r = \rho\), by a one-dimensional
@@ -360,6 +366,7 @@ planning value.</p>
 <code><a href="ss_aipe_composite_sem.html">ss_aipe_composite_sem()</a></code>,
 <code><a href="ss_aipe_crossed.html">ss_aipe_crossed()</a></code>,
 <code><a href="ss_aipe_crossed_sensitivity.html">ss_aipe_crossed_sensitivity()</a></code>,
+<code><a href="ss_aipe_cv_sensitivity.html">ss_aipe_cv_sensitivity()</a></code>,
 <code><a href="ss_aipe_equivalence_r.html">ss_aipe_equivalence_r()</a></code>,
 <code><a href="ss_aipe_equivalence_r_sensitivity.html">ss_aipe_equivalence_r_sensitivity()</a></code>,
 <code><a href="ss_aipe_equivalence_smd.html">ss_aipe_equivalence_smd()</a></code>,
@@ -378,6 +385,7 @@ planning value.</p>
 <code><a href="ss_aipe_r.html">ss_aipe_r()</a></code>,
 <code><a href="ss_aipe_r_sensitivity.html">ss_aipe_r_sensitivity()</a></code>,
 <code><a href="ss_aipe_reliability_sensitivity.html">ss_aipe_reliability_sensitivity()</a></code>,
+<code><a href="ss_aipe_rmsea_sensitivity.html">ss_aipe_rmsea_sensitivity()</a></code>,
 <code><a href="ss_aipe_semipartial_r.html">ss_aipe_semipartial_r()</a></code>,
 <code><a href="ss_aipe_semipartial_r_sensitivity.html">ss_aipe_semipartial_r_sensitivity()</a></code>,
 <code><a href="ss_aipe_two_phase.html">ss_aipe_two_phase()</a></code>,

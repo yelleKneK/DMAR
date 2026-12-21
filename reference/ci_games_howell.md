@@ -25,7 +25,8 @@ ci_games_howell(x, group = NULL, conf_level = 0.95)
 
 - conf_level:
 
-  Family-wise confidence level. Default `0.95`.
+  Nominal familywise confidence level for the set of comparisons,
+  strictly between 0 and 1 (default `0.95`).
 
 ## Value
 
@@ -40,7 +41,14 @@ display layer and works with
 [`glance`](https://generics.r-lib.org/reference/glance.html) (see
 [`dmar_tidiers`](https://yelleknek.github.io/DMAR/reference/dmar_tidiers.md)).
 
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
+
 ## Details
+
+Studentized-range quantiles obtained by numerical integration require
+both tail areas to exceed `1e-13`, the mass truncated by the quadrature.
+The ordinary two-group range has a closed form and needs no such cutoff.
 
 Tukey's HSD and the Kramer modification for unequal *n*
 ([`ci_tukey_kramer`](https://yelleknek.github.io/DMAR/reference/ci_tukey_kramer.md))
@@ -163,6 +171,7 @@ Other hypothesis tests:
 [`compare_cov_structures()`](https://yelleknek.github.io/DMAR/reference/compare_cov_structures.md),
 [`contrast_test()`](https://yelleknek.github.io/DMAR/reference/contrast_test.md),
 [`correlations_test()`](https://yelleknek.github.io/DMAR/reference/correlations_test.md),
+[`dunn_test()`](https://yelleknek.github.io/DMAR/reference/dunn_test.md),
 [`equivalence_proportion_paired()`](https://yelleknek.github.io/DMAR/reference/equivalence_proportion_paired.md),
 [`equivalence_r()`](https://yelleknek.github.io/DMAR/reference/equivalence_r.md),
 [`equivalence_rmsea()`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md),

@@ -4,7 +4,7 @@ The Bayesian counterpart of the paired *t* test, the analysis of
 [`bayes_one_sample_t`](https://yelleknek.github.io/DMAR/reference/bayes_one_sample_t.md)
 applied to the within-pair differences. It reports the posterior of the
 standardized difference \\\delta = \mu_D / \sigma_D\\ under the default
-Jeffreys-Zellner-Siow (JZS) prior, a Cauchy prior on \\\delta\\ with
+Jeffreys–Zellner–Siow (JZS) prior, a Cauchy prior on \\\delta\\ with
 Jeffreys priors on the nuisance parameters (the variance), summarized by
 its median, mean, a credible interval, and the probability statement
 \\P(\delta \> 0 \mid \mathrm{data})\\. The JZS default Bayes factor
@@ -26,7 +26,7 @@ bayes_paired_t(
   prior_scale = sqrt(2)/2,
   prior_mean = NULL,
   prior_sd = NULL,
-  conf_level = 0.95
+  credible_level = 0.95
 )
 ```
 
@@ -68,13 +68,16 @@ bayes_paired_t(
   they cannot be combined with the Cauchy arguments. See the prior
   section of Details.
 
-- conf_level:
+- credible_level:
 
-  Probability mass of the credible interval.
+  Probability mass of the credible interval. A numeric level must be
+  greater than 0 and less than 1.
 
 ## Value
 
-A `data.frame` (class `dmar_tbl`) with the same rows as
+A `data.frame` (class
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with the same rows as
 [`bayes_one_sample_t`](https://yelleknek.github.io/DMAR/reference/bayes_one_sample_t.md),
 where \\\delta\\ is the standardized within-pair difference and the raw
 rows are on the difference scale; `N` is the number of pairs.
@@ -101,6 +104,9 @@ the Cauchy's interquartile range has `prior_sd = 1.4826 * prior_scale`.
 The full posterior of \\\delta\\ is returned in the `"posterior"`
 attribute as a data frame of `delta` and `density`, so any posterior
 probability, not only the reported ones, can be computed from it.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## References
 
@@ -145,24 +151,24 @@ Ken Kelley <kkelley@nd.edu>
 ``` r
 set.seed(113)
 before <- rnorm(30, 100, 12)
-after  <- before + rnorm(30, 3, 6)
+after <- before + rnorm(30, 3, 6)
 bayes_paired_t(after, before)
-#>  term                   value 
-#>  delta_posterior_median 0.624 
-#>  delta_posterior_mean   0.626 
-#>  delta_lower            0.237 
-#>  delta_upper            1.022 
-#>  p_delta_positive       0.999 
-#>  raw_posterior_median   3.851 
-#>  raw_lower              1.466 
-#>  raw_upper              6.309 
-#>  bf_10                  35.838
-#>  bf_01                  0.028 
-#>  t_value                3.693 
-#>  df                     29    
-#>  prior_location         0     
-#>  prior_scale            0.707 
-#>  N                      30    
+#>  term                                  value  credible_level
+#>  standardized_posterior_median         0.624  0.950         
+#>  standardized_posterior_mean           0.626  0.950         
+#>  standardized_credible_lower           0.237  0.950         
+#>  standardized_credible_upper           1.022  0.950         
+#>  posterior_probability_effect_positive 0.999  0.950         
+#>  unstandardized_posterior_median       3.855  0.950         
+#>  unstandardized_credible_lower         1.466  0.950         
+#>  unstandardized_credible_upper         6.313  0.950         
+#>  bf_10                                 35.838 0.950         
+#>  bf_01                                 0.028  0.950         
+#>  t_value                               3.693  0.950         
+#>  df                                    29     0.950         
+#>  prior_location                        0      0.950         
+#>  prior_scale                           0.707  0.950         
+#>  N                                     30     0.950         
 #> 
-#> Confidence level: 95%
+#> Posterior credible level: 95%
 ```

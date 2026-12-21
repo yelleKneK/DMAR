@@ -53,9 +53,17 @@ compare_cov_structures(
 
 ## Value
 
-A `data.frame` with one row per structure. Columns: `structure`,
-`log_lik`, `AIC`, `BIC`, `n_par`, `LRT_vs_UN_chisq`, `LRT_vs_UN_df`,
-`LRT_vs_UN_p`.
+A fitted
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+with one row per structure. Columns: `structure`, `log_lik`, `AIC`,
+`BIC`, `n_par`, `LRT_vs_UN_chisq`, `LRT_vs_UN_df`, `LRT_vs_UN_p`,
+`fit_error` and `result_id`. For a failed fit, `fit_error` records the
+error returned by [`nlme::gls()`](https://rdrr.io/pkg/nlme/man/gls.html)
+and numeric fit statistics are missing. The printed table identifies the
+failed structure and its cause. If UN fails or was omitted, there are no
+reference likelihood-ratio tests. `tidy()` retains the comparison rows
+and their diagnostics. `glance()` reports the numbers requested, fitted
+and failed.
 
 ## Details
 
@@ -138,6 +146,7 @@ Other hypothesis tests:
 [`ci_tukey_kramer()`](https://yelleknek.github.io/DMAR/reference/ci_tukey_kramer.md),
 [`contrast_test()`](https://yelleknek.github.io/DMAR/reference/contrast_test.md),
 [`correlations_test()`](https://yelleknek.github.io/DMAR/reference/correlations_test.md),
+[`dunn_test()`](https://yelleknek.github.io/DMAR/reference/dunn_test.md),
 [`equivalence_proportion_paired()`](https://yelleknek.github.io/DMAR/reference/equivalence_proportion_paired.md),
 [`equivalence_r()`](https://yelleknek.github.io/DMAR/reference/equivalence_r.md),
 [`equivalence_rmsea()`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md),
@@ -164,50 +173,57 @@ Ken Kelley <kkelley@nd.edu>
 ``` r
 # Four repeated measures on each of 30 subjects.
 set.seed(113)
-n <- 30; k <- 4
+n <- 30
+k <- 4
 subj <- factor(rep(1:n, each = k))
-tm   <- factor(rep(1:k, times = n))
-y    <- as.vector(t(matrix(rnorm(n * k), n, k) +
-                     rep(rnorm(n, 0, 1), each = k)))
+tm <- factor(rep(1:k, times = n))
+y <- as.vector(t(matrix(rnorm(n*k), n, k) +
+  rep(rnorm(n, 0, 1), each = k)))
 d <- data.frame(y, subj, tm)
 
 # All eight structures at once. Read the table by comparing AIC and BIC
 # across rows, and use the likelihood-ratio test only for the nested
 # comparison it reports, each structure against UN.
-compare_cov_structures(d, outcome = "y", subject = "subj",
-                       time = "tm")
-#>   structure   log_lik      AIC      BIC n_par LRT_vs_UN_chisq LRT_vs_UN_df
-#> 1       IND -198.6529 407.3058 421.2432     5        9.753075            9
-#> 2        CS -198.6389 409.2777 426.0027     6        9.725060            8
-#> 3       CSH -194.9519 407.9038 432.9913     9        2.351142            5
-#> 4       AR1 -198.5164 409.0328 425.7578     6        9.480155            8
-#> 5      ARH1 -194.7986 407.5971 432.6846     9        2.044453            5
-#> 6      TOEP -198.4499 412.8998 435.1997     8        9.347092            6
-#> 7     TOEPH -194.7293 411.4585 442.1210    11        1.905857            3
-#> 8        UN -193.7763 415.5527 454.5776    14              NA           NA
-#>   LRT_vs_UN_p
-#> 1   0.3708427
-#> 2   0.2848558
-#> 3   0.7987270
-#> 4   0.3034218
-#> 5   0.8429605
-#> 6   0.1549782
-#> 7   0.5921744
-#> 8          NA
+compare_cov_structures(d,
+  outcome = "y", subject = "subj",
+  time = "tm"
+)
+#>  structure log_lik  AIC     BIC     n_par LRT_vs_UN_chisq LRT_vs_UN_df
+#>  IND       -198.653 407.306 421.243 5     9.753           9           
+#>  CS        -198.639 409.278 426.003 6     9.725           8           
+#>  CSH       -194.952 407.904 432.991 9     2.351           5           
+#>  AR1       -198.516 409.033 425.758 6     9.480           8           
+#>  ARH1      -194.799 407.597 432.685 9     2.044           5           
+#>  TOEP      -198.450 412.900 435.200 8     9.347           6           
+#>  TOEPH     -194.729 411.459 442.121 11    1.906           3           
+#>  UN        -193.776 415.553 454.578 14    <NA>            <NA>        
+#>  LRT_vs_UN_p fit_error
+#>  0.3708      <NA>     
+#>  0.2849      <NA>     
+#>  0.7987      <NA>     
+#>  0.3034      <NA>     
+#>  0.8430      <NA>     
+#>  0.1550      <NA>     
+#>  0.5922      <NA>     
+#>  <NA>        <NA>     
 
 # A subset, requested with lowercase aliases (matching is case
 # insensitive).
-compare_cov_structures(d, outcome = "y", subject = "subj",
-                       time = "tm",
-                       structures = c("cs", "csh", "ar1", "arh1"))
-#>   structure   log_lik      AIC      BIC n_par LRT_vs_UN_chisq LRT_vs_UN_df
-#> 1        CS -198.6389 409.2777 426.0027     6              NA           NA
-#> 2       CSH -194.9519 407.9038 432.9913     9              NA           NA
-#> 3       AR1 -198.5164 409.0328 425.7578     6              NA           NA
-#> 4      ARH1 -194.7986 407.5971 432.6846     9              NA           NA
-#>   LRT_vs_UN_p
-#> 1          NA
-#> 2          NA
-#> 3          NA
-#> 4          NA
+compare_cov_structures(d,
+  outcome = "y", subject = "subj",
+  time = "tm",
+  structures = c("cs", "csh", "ar1", "arh1")
+)
+#>  structure log_lik  AIC     BIC     n_par LRT_vs_UN_chisq LRT_vs_UN_df
+#>  CS        -198.639 409.278 426.003 6     <NA>            <NA>        
+#>  CSH       -194.952 407.904 432.991 9     <NA>            <NA>        
+#>  AR1       -198.516 409.033 425.758 6     <NA>            <NA>        
+#>  ARH1      -194.799 407.597 432.685 9     <NA>            <NA>        
+#>  LRT_vs_UN_p fit_error
+#>  <NA>        <NA>     
+#>  <NA>        <NA>     
+#>  <NA>        <NA>     
+#>  <NA>        <NA>     
+#> 
+#> Likelihood-ratio tests require the UN reference, which was not requested.
 ```

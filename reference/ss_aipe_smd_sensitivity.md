@@ -15,10 +15,10 @@ ss_aipe_smd_sensitivity(
   width = NULL,
   specified_n_per_group = NULL,
   assurance = NULL,
-  assurance_method = "analytic",
+  method = "analytic",
   conf_level = 0.95,
-  G = 1000,
-  print_iter = FALSE,
+  G = 1000L,
+  progress = FALSE,
   filename = NULL,
   seed = NULL
 )
@@ -56,29 +56,28 @@ ss_aipe_smd_sensitivity(
   .999999998 is refused, as in
   [`ss_aipe_smd`](https://yelleknek.github.io/DMAR/reference/ss_aipe_smd.md).
 
-- assurance_method:
+- method:
 
-  passed to
-  [`ss_aipe_smd`](https://yelleknek.github.io/DMAR/reference/ss_aipe_smd.md)
-  with `assurance` when the sample size is planned from `supposed_smd`.
-  Only `"analytic"` (the default) is offered: the plan is the smallest
-  per-group sample size, at or above the plan without `assurance`, at
-  which the exact probability that the interval is no wider than `width`
-  is at least `assurance`. `"simulation"` is refused with a condition of
-  class `dmar_argument_invalid`, as it is by
-  [`ss_aipe_smd`](https://yelleknek.github.io/DMAR/reference/ss_aipe_smd.md),
-  since that probability is exact, whether or not `assurance` or
-  `specified_n_per_group` is given.
+  Planning calculation passed to
+  [`ss_aipe_smd`](https://yelleknek.github.io/DMAR/reference/ss_aipe_smd.md):
+  `"analytic"` (the default) or `"simulation"`. Omit this argument with
+  `specified_n_per_group`, which bypasses planning. The sensitivity
+  analysis always simulates new data at the chosen size. When the size
+  is planned, `planning_method` records the choice as an attribute of
+  the result.
 
 - conf_level:
 
-  the desired degree of confidence (i.e., 1-Type I error rate)
+  Nominal confidence level (default `0.95`). A numeric level must be
+  greater than 0 and less than 1.
 
 - G:
 
-  number of generations (i.e., replications) of the simulation
+  Number of data sets for the sensitivity analysis. With simulated
+  planning, a separate set of `G` draws first selects the sample size,
+  with a minimum of 100 for that step.
 
-- print_iter:
+- progress:
 
   to print the current value of the iterations
 
@@ -117,6 +116,11 @@ empirical non-coverage, the sum of the two tails); and the input echoes
 instead), `width`, `conf_level`, and `assurance` (present only when an
 assurance was supplied). The proportion and Type I error rows are
 proportions on the 0 to 1 scale, not percentages.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -170,7 +174,7 @@ read with `attr(x, "simulation")`:
 
 - `width_target_mc_ci`:
 
-  the exact binomial (Clopper-Pearson) limits for that proportion, at
+  the exact binomial (Clopper–Pearson) limits for that proportion, at
   the confidence level of the table. They describe the error of the
   simulation, which shrinks as `G` grows, and nothing else.
 
@@ -234,8 +238,10 @@ Ken Kelley <kkelley@nd.edu>
 # returns the results of a correctly specified situation.
 # Note that 'G' should be large (50 is used to make the example run easily)
 set.seed(113)
-Res.1 <- ss_aipe_smd_sensitivity(true_smd=.5, supposed_smd=.5, width=.30,
-                                 assurance=NULL, conf_level=.95, G=50, print_iter=FALSE)
+Res.1 <- ss_aipe_smd_sensitivity(
+  true_smd = 0.5, supposed_smd = 0.5, width = 0.30,
+  assurance = NULL, conf_level = 0.95, G = 50, progress = FALSE
+)
 
 # Objects contained in the 'summary'.
 Res.1$term
@@ -248,11 +254,13 @@ Res.1$term
 
 # True standardized mean difference is .4, but specified at .5.
 # Change 'G' to some large number (e.g., G=5,000)
-Res.2 <- ss_aipe_smd_sensitivity(true_smd=.4, supposed_smd=.5, width=.30,
-                                 assurance=NULL, conf_level=.95, G=50, print_iter=FALSE)
+Res.2 <- ss_aipe_smd_sensitivity(
+  true_smd = 0.4, supposed_smd = 0.5, width = 0.30,
+  assurance = NULL, conf_level = 0.95, G = 50, progress = FALSE
+)
 
 # The effect of the misspecification on mean confidence intervals is:
-Res.2[1,]
+Res.2[1, ]
 #>  term     value
 #>  mean_smd 0.372
 #> 
@@ -261,11 +269,13 @@ Res.2[1,]
 #> Confidence level: 95%
 
 # True standardized mean difference is .5, but specified at .4.
-Res.3 <- ss_aipe_smd_sensitivity(true_smd=.5, supposed_smd=.4, width=.30,
-                                 assurance=NULL, conf_level=.95, G=50, print_iter=FALSE)
+Res.3 <- ss_aipe_smd_sensitivity(
+  true_smd = 0.5, supposed_smd = 0.4, width = 0.30,
+  assurance = NULL, conf_level = 0.95, G = 50, progress = FALSE
+)
 
 # The effect of the misspecification on mean confidence intervals is:
-Res.3[1,]
+Res.3[1, ]
 #>  term     value
 #>  mean_smd 0.484
 #> 

@@ -15,7 +15,7 @@ coefficient in its raw metric use ci_rc."><meta property="og:image" content="htt
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -83,12 +83,14 @@ coefficient in its raw metric use <code><a href="ci_rc.html">ci_rc</a></code>.</
 
 <dl><dt id="arg-std-reg-coef-j">std_reg_coef_j<a class="anchor" aria-label="anchor" href="#arg-std-reg-coef-j"></a></dt>
 <dd><p>The standardized regression coefficient, or <code>NULL</code>
-(the default) when it is given in the units of the data as <code>reg_coef_j</code>
+(the default) when it is given in the units of the data as
+<code>reg_coef_j</code>
 or when the other inputs determine it (see Details)</p></dd>
 
 
 <dt id="arg-se-std-reg-coef-j">se_std_reg_coef_j<a class="anchor" aria-label="anchor" href="#arg-se-std-reg-coef-j"></a></dt>
-<dd><p>The standard error of the standardized regression coefficient</p></dd>
+<dd><p>The standard error of the standardized regression
+coefficient</p></dd>
 
 
 <dt id="arg-n">N<a class="anchor" aria-label="anchor" href="#arg-n"></a></dt>
@@ -100,24 +102,32 @@ or when the other inputs determine it (see Details)</p></dd>
 
 
 <dt id="arg-r-y-x">R2_Y_X<a class="anchor" aria-label="anchor" href="#arg-r-y-x"></a></dt>
-<dd><p>The squared multiple correlation coefficient predicting <em>Y</em> from the <em>p</em> predictor variables</p></dd>
+<dd><p>The squared multiple correlation coefficient predicting
+<em>Y</em> from the <em>p</em> predictor variables</p></dd>
 
 
 <dt id="arg-r-j-x-without-j">R2_j_X_without_j<a class="anchor" aria-label="anchor" href="#arg-r-j-x-without-j"></a></dt>
-<dd><p>The squared multiple correlation coefficient predicting the <em>j</em>th predictor variable (i.e., the predictor of interest) from the remaining <em>p</em>-1 predictor variables</p></dd>
+<dd><p>The squared multiple correlation coefficient
+predicting the <em>j</em>th predictor variable (i.e., the predictor of
+interest) from the remaining <em>p</em>-1 predictor variables</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Desired level of confidence for the computed interval (i.e., 1 - the Type I error rate). A level
-above .999999998, whose tail areas are below 1e-9, is refused</p></dd>
+<dd><p>Nominal confidence level (default <code>0.95</code>) for the
+computed interval. A level above .999999998, whose tail areas are below
+1e-9, is refused.
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-r-y-x-without-j">R2_Y_X_without_j<a class="anchor" aria-label="anchor" href="#arg-r-y-x-without-j"></a></dt>
-<dd><p>The squared multiple correlation coefficient predicting <em>Y</em> from the <em>p</em>-1 predictor variable with the <em>j</em>th predictor of interest excluded</p></dd>
+<dd><p>The squared multiple correlation coefficient
+predicting <em>Y</em> from the <em>p</em>-1 predictor variable with the
+<em>j</em>th predictor of interest excluded</p></dd>
 
 
 <dt id="arg-t-value">t_value<a class="anchor" aria-label="anchor" href="#arg-t-value"></a></dt>
-<dd><p>The <em>t</em>-value evaluating the null hypothesis that the population regression coefficient for the <em>j</em>th predictor equals zero</p></dd>
+<dd><p>The <em>t</em>-value evaluating the null hypothesis that the
+population regression coefficient for the <em>j</em>th predictor equals zero</p></dd>
 
 
 <dt id="arg-reg-coef-j">reg_coef_j<a class="anchor" aria-label="anchor" href="#arg-reg-coef-j"></a></dt>
@@ -125,7 +135,8 @@ above .999999998, whose tail areas are below 1e-9, is refused</p></dd>
 
 
 <dt id="arg-se-reg-coef-j">se_reg_coef_j<a class="anchor" aria-label="anchor" href="#arg-se-reg-coef-j"></a></dt>
-<dd><p>The standard error of the unstandardized regression coefficient</p></dd>
+<dd><p>The standard error of the unstandardized regression
+coefficient</p></dd>
 
 
 <dt id="arg-sd-y">sd_Y<a class="anchor" aria-label="anchor" href="#arg-sd-y"></a></dt>
@@ -133,22 +144,23 @@ above .999999998, whose tail areas are below 1e-9, is refused</p></dd>
 
 
 <dt id="arg-sd-x">sd_X<a class="anchor" aria-label="anchor" href="#arg-sd-x"></a></dt>
-<dd><p>Standard deviation of <em>X</em>, the predictor variable of interest</p></dd>
+<dd><p>Standard deviation of <em>X</em>, the predictor variable of
+interest</p></dd>
 
 
 <dt id="arg-alpha-lower">alpha_lower<a class="anchor" aria-label="anchor" href="#arg-alpha-lower"></a></dt>
-<dd><p>The Type I error rate for the lower confidence interval limit</p></dd>
+<dd><p>The Type I error rate for the lower confidence interval
+limit</p></dd>
 
 
 <dt id="arg-alpha-upper">alpha_upper<a class="anchor" aria-label="anchor" href="#arg-alpha-upper"></a></dt>
-<dd><p>The Type I error rate for the upper confidence interval limit.
-The table records the coverage, <code>1 - alpha_lower - alpha_upper</code>,
-as its level and, when the two tail areas differ, the areas
-themselves, which the line beneath the printed table,
-<code><a href="dmar_output_helpers.html">results_sentence</a></code>, and the <code>alpha_lower</code> and
-<code>alpha_upper</code> columns of <code>tidy()</code> state; with a tail area
-of 0 the interval is a one-sided confidence bound. A nonzero tail
-area below 1e-9 is refused (see "Small tail areas" in
+<dd><p>The Type I error rate for the upper confidence interval
+limit. The table records <code>1 - alpha_lower - alpha_upper</code> as the
+nominal level. When the two tail areas differ, it also records both areas,
+which the line beneath the printed table, <code><a href="dmar_output_helpers.html">results_sentence</a></code>,
+and the <code>alpha_lower</code> and <code>alpha_upper</code> columns of <code>tidy()</code>
+state; with a tail area of 0 the interval is a one-sided confidence bound.
+A nonzero tail area below 1e-9 is refused (see "Small tail areas" in
 <code><a href="ci_nc_t.html">ci_nc_t</a></code>).</p></dd>
 
 </dl></div>
@@ -162,10 +174,13 @@ sits between its confidence limits. The <code>prob_less</code> and
 <code>prob_greater</code> columns report the achieved tail probabilities at
 each limit when the noncentral t method is used (<code>NA</code> for the
 estimate row).</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>For standardized variables, do not specify the standard deviation of the variables and input the
+    <p>For standardized variables, do not specify the standard deviation of the
+variables and input the
 standardized regression coefficient for <code>std_reg_coef_j</code>.</p>
 <p>The interval needs <code>N</code>, <code>p</code>, and one of these: the coefficient
 (<code>std_reg_coef_j</code>, or <code>reg_coef_j</code> with <code>sd_Y</code> and
@@ -236,17 +251,23 @@ coefficient was not 0.</p>
     </div>
     <div class="section level2">
     <h2 id="note">Note<a class="anchor" aria-label="anchor" href="#note"></a></h2>
-    <p>This function calls upon <code>ci_reg_coef</code> in DMAR, but has a different naming scheme.
+    <p>This function calls upon <code>ci_reg_coef</code> in DMAR, but has a different
+naming scheme.
 See  <code><a href="ci_reg_coef.html">ci_reg_coef</a></code> for more details.</p>
-<p>To form a confidence interval for the unstandardized regression coefficient, use <code>ci_rc</code>.
-This function is used to form a confidence interval for the standardized regression coefficient.</p>
-<p>Not all of the values need to be specified, only those that contain all of the necessary information
-in order to compute the confidence interval (options are thus given for the values that need to be specified).</p>
+<p>To form a confidence interval for the unstandardized regression coefficient,
+use <code>ci_rc</code>.
+This function is used to form a confidence interval for the standardized
+regression coefficient.</p>
+<p>Not all of the values need to be specified, only those that contain all of
+the necessary information
+in order to compute the confidence interval (options are thus given for the
+values that need to be specified).</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Kelley, K. (2007). Confidence intervals for standardized effect sizes:
-Theory, application, and implementation. <em>Journal of Statistical Software, 20</em>(8), 1–24.
+Theory, application, and implementation. <em>Journal of Statistical
+Software, 20</em>(8), 1–24.
   <a href="https://doi.org/10.18637/jss.v020.i08" class="external-link">doi:10.18637/jss.v020.i08</a></p>
 <p>Kelley, K., &amp; Maxwell, S. E. (2003). Sample size for multiple
   regression: Obtaining regression coefficients that are accurate,
@@ -261,14 +282,18 @@ Theory, application, and implementation. <em>Journal of Statistical Software, 20
   <em>Designing experiments and analyzing data: A model comparison
   perspective</em> (4th ed.). Routledge. (See Chapter 4 on individual
   comparisons of means and Chapter 6 on trend analysis.)</p>
-<p>Smithson, M. (2003). <em>Confidence intervals</em>. Thousand Oaks, CA: Sage Publications.</p>
-<p>Steiger, J. H. (2004). Beyond the <em>F</em> Test: Effect size confidence intervals and tests of close
-fit in the Analysis of Variance and Contrast Analysis. <em>Psychological Methods, 9</em>(2), 164–182.
+<p>Smithson, M. (2003). <em>Confidence intervals</em>. Thousand Oaks, CA: Sage
+Publications.</p>
+<p>Steiger, J. H. (2004). Beyond the <em>F</em> Test: Effect size confidence
+intervals and tests of close
+fit in the Analysis of Variance and Contrast Analysis. <em>Psychological
+Methods, 9</em>(2), 164–182.
   <a href="https://doi.org/10.1037/1082-989X.9.2.164" class="external-link">doi:10.1037/1082-989X.9.2.164</a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="ss_aipe_reg_coef.html">ss_aipe_reg_coef</a></code>, <code><a href="ci_nc_t.html">ci_nc_t</a></code>, <code><a href="ci_reg_coef.html">ci_reg_coef</a></code>, <code><a href="ci_rc.html">ci_rc</a></code></p>
+    <div class="dont-index"><p><code><a href="ss_aipe_reg_coef.html">ss_aipe_reg_coef</a></code>, <code><a href="ci_nc_t.html">ci_nc_t</a></code>,
+<code><a href="ci_reg_coef.html">ci_reg_coef</a></code>, <code><a href="ci_rc.html">ci_rc</a></code></p>
 <p>Other confidence intervals for effect sizes:
 <code><a href="ci_R2.html">ci_R2()</a></code>,
 <code><a href="ci_c.html">ci_c()</a></code>,
@@ -303,7 +328,7 @@ fit in the Analysis of Variance and Contrast Analysis. <em>Psychological Methods
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">ci_src</span><span class="op">(</span>std_reg_coef_j <span class="op">=</span> <span class="fl">.6707</span>, <span class="fl">.1761</span>, N <span class="op">=</span> <span class="fl">30</span>, p <span class="op">=</span> <span class="fl">6</span>, conf_level <span class="op">=</span> <span class="fl">.95</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">ci_src</span><span class="op">(</span>std_reg_coef_j <span class="op">=</span> <span class="fl">0.6707</span>, <span class="fl">0.1761</span>, N <span class="op">=</span> <span class="fl">30</span>, p <span class="op">=</span> <span class="fl">6</span>, conf_level <span class="op">=</span> <span class="fl">0.95</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term     value prob_less prob_greater</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower 0.270 0.025     0.975       </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  src      0.671 &lt;NA&gt;      &lt;NA&gt;        </span>

@@ -71,9 +71,10 @@ glance(x, ...)
 
 ## Value
 
-A `dmar_tbl` (class `dmar_compare_sem`) with one row per model, sorted
-by the criterion (ties keep the order of `fits`), and the columns `term`
-(the model's name), `value` (its criterion), `delta`, `relative_weight`,
+A [`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+(class `dmar_compare_sem`) with one row per model, sorted by the
+criterion (ties keep the order of `fits`), and the columns `term` (the
+model's name), `value` (its criterion), `delta`, `relative_weight`,
 `log_evidence_best_over_model`, and `npar` (its number of free
 parameters). The `criterion` attribute names the criterion, the
 `comparison` attribute records what was checked (*N*, the number of
@@ -86,6 +87,9 @@ result, named by model. `tidy()` returns every column with the criterion
 beside it, and `glance()` one row with the criterion, the number of
 models, *N*, the best model, its weight, and the difference of the
 second best.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -103,7 +107,7 @@ model in the set has the same prior probability (Burnham & Anderson,
 approximates the log Bayes factor of the best model over model *k*. For
 AIC the weights are Akaike weights, the weight of evidence that each
 model is the one of the set closest to the data generating process in
-Kullback-Leibler discrepancy (Burnham & Anderson, 2004); they are not
+Kullback–Leibler discrepancy (Burnham & Anderson, 2004); they are not
 posterior probabilities under equal prior odds, and the log evidence
 column is `NA`. SABIC rests on the minimum description length principle
 rather than on a marginal likelihood, so its weights carry no further
@@ -240,24 +244,31 @@ Other multivariate and latent variable methods:
 [`common_method_adjusted_r()`](https://yelleknek.github.io/DMAR/reference/common_method_adjusted_r.md),
 [`common_method_marker()`](https://yelleknek.github.io/DMAR/reference/common_method_marker.md),
 [`common_method_single_factor()`](https://yelleknek.github.io/DMAR/reference/common_method_single_factor.md),
+[`cov_sem()`](https://yelleknek.github.io/DMAR/reference/cov_sem.md),
 [`dmacs()`](https://yelleknek.github.io/DMAR/reference/dmacs.md),
 [`ecvi()`](https://yelleknek.github.io/DMAR/reference/ecvi.md),
 [`equivalence_rmsea()`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md),
 [`fa_bifactor()`](https://yelleknek.github.io/DMAR/reference/fa_bifactor.md),
+[`fa_compare_loadings()`](https://yelleknek.github.io/DMAR/reference/fa_compare_loadings.md),
 [`fa_confirmatory()`](https://yelleknek.github.io/DMAR/reference/fa_confirmatory.md),
+[`fa_exploratory()`](https://yelleknek.github.io/DMAR/reference/fa_exploratory.md),
 [`fa_second_order()`](https://yelleknek.github.io/DMAR/reference/fa_second_order.md),
 [`factor_congruence()`](https://yelleknek.github.io/DMAR/reference/factor_congruence.md),
+[`factor_count()`](https://yelleknek.github.io/DMAR/reference/factor_count.md),
 [`factor_scores()`](https://yelleknek.github.io/DMAR/reference/factor_scores.md),
 [`htmt()`](https://yelleknek.github.io/DMAR/reference/htmt.md),
 [`irt_grm()`](https://yelleknek.github.io/DMAR/reference/irt_grm.md),
 [`irt_information()`](https://yelleknek.github.io/DMAR/reference/irt_information.md),
 [`measurement_alignment()`](https://yelleknek.github.io/DMAR/reference/measurement_alignment.md),
 [`measurement_invariance()`](https://yelleknek.github.io/DMAR/reference/measurement_invariance.md),
+[`parallel_analysis()`](https://yelleknek.github.io/DMAR/reference/parallel_analysis.md),
 [`procrustes_phi()`](https://yelleknek.github.io/DMAR/reference/procrustes_phi.md),
 [`sem_exact_fit_bootstrap()`](https://yelleknek.github.io/DMAR/reference/sem_exact_fit_bootstrap.md),
+[`sem_fiml_information()`](https://yelleknek.github.io/DMAR/reference/sem_fiml_information.md),
 [`sem_fit_measures()`](https://yelleknek.github.io/DMAR/reference/sem_fit_measures.md),
 [`sem_information_criteria()`](https://yelleknek.github.io/DMAR/reference/sem_information_criteria.md),
 [`sem_residual_fit()`](https://yelleknek.github.io/DMAR/reference/sem_residual_fit.md),
+[`sem_sam()`](https://yelleknek.github.io/DMAR/reference/sem_sam.md),
 [`simple_structure()`](https://yelleknek.github.io/DMAR/reference/simple_structure.md)
 
 ## Author
@@ -272,11 +283,13 @@ Ken Kelley <kkelley@nd.edu>
 one <- lavaan::cfa(
   "g =~ t1_visual_perception + t2_cubes + t4_lozenges +
         t6_paragraph_comprehension + t7_sentence + t9_word_meaning",
-  data = holzinger_swineford)
+  data = holzinger_swineford
+)
 two <- lavaan::cfa(
   "visual  =~ t1_visual_perception + t2_cubes + t4_lozenges
    textual =~ t6_paragraph_comprehension + t7_sentence + t9_word_meaning",
-  data = holzinger_swineford)
+  data = holzinger_swineford
+)
 x <- compare_sem(list(one_factor = one, two_factors = two))
 x
 #>  term        value     delta  relative_weight log_evidence_best_over_model npar

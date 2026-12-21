@@ -25,7 +25,7 @@ Section 3.11 on sample size planning)."><meta property="og:image" content="https
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -82,8 +82,8 @@ Section 3.11 on sample size planning).</p>
 <span>  specified_N <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  conf_level <span class="op">=</span> <span class="fl">0.95</span>,</span>
 <span>  type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ICC(1,1)"</span>, <span class="st">"ICC(2,1)"</span>, <span class="st">"ICC(3,1)"</span>, <span class="st">"ICC(1,k)"</span>, <span class="st">"ICC(2,k)"</span>, <span class="st">"ICC(3,k)"</span><span class="op">)</span>,</span>
-<span>  G <span class="op">=</span> <span class="fl">1000</span>,</span>
-<span>  print_iter <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  G <span class="op">=</span> <span class="fl">1000L</span>,</span>
+<span>  progress <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  filename <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  seed <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -131,12 +131,12 @@ incompatible with <code>supposed_icc</code>.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Desired confidence level (i.e., 1 minus the Type I
-error rate); default 0.95.</p></dd>
+<dd><p>Nominal confidence level; default 0.95.
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-type">type<a class="anchor" aria-label="anchor" href="#arg-type"></a></dt>
-<dd><p>Which Shrout-Fleiss (1979) ICC form is being planned. One
+<dd><p>Which Shrout–Fleiss (1979) ICC form is being planned. One
 of <code>"ICC(1,1)"</code> (default; one-way random model),
 <code>"ICC(2,1)"</code> (two-way random model, absolute agreement),
 <code>"ICC(3,1)"</code> (two-way mixed model, consistency), or the
@@ -147,12 +147,12 @@ on each replication is comparable to <code>true_icc</code>.</p></dd>
 
 
 <dt id="arg-g">G<a class="anchor" aria-label="anchor" href="#arg-g"></a></dt>
-<dd><p>Number of Monte Carlo replications; defaults to 1000.
-Increase (e.g., 5000 or 10000) for stable empirical-coverage
+<dd><p>The number of data sets generated for the run. The default is
+1000. Increase (e.g., 5000 or 10000) for stable empirical-coverage
 estimates.</p></dd>
 
 
-<dt id="arg-print-iter">print_iter<a class="anchor" aria-label="anchor" href="#arg-print-iter"></a></dt>
+<dt id="arg-progress">progress<a class="anchor" aria-label="anchor" href="#arg-progress"></a></dt>
 <dd><p>Logical. If <code>TRUE</code> the simulation prints the
 iteration index after each replication (helpful for long runs);
 default <code>FALSE</code>.</p></dd>
@@ -194,6 +194,8 @@ non-coverage of <code>true_icc</code>); plus the input echoes
 The ICC type is not a row; it is stored as the <code>"icc_type"</code>
 attribute on the returned object so the <code>value</code> column stays
 numeric.</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -227,7 +229,7 @@ two-way decomposition is used in the estimator. Within each cell, the
 total variance is unity by construction. For the single-rater forms
 <code>true_icc</code> therefore maps directly to the subject-variance share;
 for the average-of-\(k\) forms <code>true_icc</code> is first mapped to the
-single-rater scale through the inverse Spearman-Brown relation
+single-rater scale through the inverse Spearman–Brown relation
 \(\rho = \rho_k / [k - (k - 1)\rho_k]\), so that the population ICC
 at the average-of-\(k\) level equals <code>true_icc</code>. Coverage is
 checked against <code>true_icc</code> on its own scale, matching the scale on
@@ -270,7 +272,7 @@ a list read with <code>attr(x, "simulation")</code>:</p><dl><dt><code>attempted<
 
   <dt><code>width_target_mc_ci</code></dt>
 <dd><p>the exact binomial
-    (Clopper-Pearson) limits for that proportion, at the confidence
+    (Clopper–Pearson) limits for that proportion, at the confidence
     level of the table. They describe the error of the simulation, which
     shrinks as <code>G</code> grows, and nothing else.</p></dd>
 
@@ -315,6 +317,7 @@ so <code>failed</code> is to be reported beside them.</p>
 <code><a href="ss_aipe_composite_sem.html">ss_aipe_composite_sem()</a></code>,
 <code><a href="ss_aipe_crossed.html">ss_aipe_crossed()</a></code>,
 <code><a href="ss_aipe_crossed_sensitivity.html">ss_aipe_crossed_sensitivity()</a></code>,
+<code><a href="ss_aipe_cv_sensitivity.html">ss_aipe_cv_sensitivity()</a></code>,
 <code><a href="ss_aipe_equivalence_r.html">ss_aipe_equivalence_r()</a></code>,
 <code><a href="ss_aipe_equivalence_r_sensitivity.html">ss_aipe_equivalence_r_sensitivity()</a></code>,
 <code><a href="ss_aipe_equivalence_smd.html">ss_aipe_equivalence_smd()</a></code>,
@@ -333,6 +336,7 @@ so <code>failed</code> is to be reported beside them.</p>
 <code><a href="ss_aipe_r.html">ss_aipe_r()</a></code>,
 <code><a href="ss_aipe_r_sensitivity.html">ss_aipe_r_sensitivity()</a></code>,
 <code><a href="ss_aipe_reliability_sensitivity.html">ss_aipe_reliability_sensitivity()</a></code>,
+<code><a href="ss_aipe_rmsea_sensitivity.html">ss_aipe_rmsea_sensitivity()</a></code>,
 <code><a href="ss_aipe_semipartial_r.html">ss_aipe_semipartial_r()</a></code>,
 <code><a href="ss_aipe_semipartial_r_sensitivity.html">ss_aipe_semipartial_r_sensitivity()</a></code>,
 <code><a href="ss_aipe_two_phase.html">ss_aipe_two_phase()</a></code>,
@@ -352,13 +356,13 @@ so <code>failed</code> is to be reported beside them.</p>
 <span class="r-in"><span><span class="co"># Well-specified case: plan with the true population ICC.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">113</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">ss_aipe_icc_sensitivity</span><span class="op">(</span></span></span>
-<span class="r-in"><span>  true_icc      <span class="op">=</span> <span class="fl">0.70</span>,</span></span>
-<span class="r-in"><span>  supposed_icc  <span class="op">=</span> <span class="fl">0.70</span>,</span></span>
-<span class="r-in"><span>  n_raters      <span class="op">=</span> <span class="fl">3</span>,</span></span>
-<span class="r-in"><span>  width         <span class="op">=</span> <span class="fl">0.40</span>,</span></span>
-<span class="r-in"><span>  conf_level    <span class="op">=</span> <span class="fl">0.95</span>,</span></span>
-<span class="r-in"><span>  G             <span class="op">=</span> <span class="fl">25</span>,</span></span>
-<span class="r-in"><span>  print_iter    <span class="op">=</span> <span class="cn">FALSE</span></span></span>
+<span class="r-in"><span>  true_icc <span class="op">=</span> <span class="fl">0.70</span>,</span></span>
+<span class="r-in"><span>  supposed_icc <span class="op">=</span> <span class="fl">0.70</span>,</span></span>
+<span class="r-in"><span>  n_raters <span class="op">=</span> <span class="fl">3</span>,</span></span>
+<span class="r-in"><span>  width <span class="op">=</span> <span class="fl">0.40</span>,</span></span>
+<span class="r-in"><span>  conf_level <span class="op">=</span> <span class="fl">0.95</span>,</span></span>
+<span class="r-in"><span>  G <span class="op">=</span> <span class="fl">25</span>,</span></span>
+<span class="r-in"><span>  progress <span class="op">=</span> <span class="cn">FALSE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term               value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  mean_icc           0.675</span>
@@ -386,13 +390,13 @@ so <code>failed</code> is to be reported beside them.</p>
 <span class="r-in"><span><span class="co"># The realized interval widths will tend to be wider than the target.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">113</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">ss_aipe_icc_sensitivity</span><span class="op">(</span></span></span>
-<span class="r-in"><span>  true_icc      <span class="op">=</span> <span class="fl">0.50</span>,</span></span>
-<span class="r-in"><span>  supposed_icc  <span class="op">=</span> <span class="fl">0.70</span>,</span></span>
-<span class="r-in"><span>  n_raters      <span class="op">=</span> <span class="fl">3</span>,</span></span>
-<span class="r-in"><span>  width         <span class="op">=</span> <span class="fl">0.40</span>,</span></span>
-<span class="r-in"><span>  conf_level    <span class="op">=</span> <span class="fl">0.95</span>,</span></span>
-<span class="r-in"><span>  G             <span class="op">=</span> <span class="fl">25</span>,</span></span>
-<span class="r-in"><span>  print_iter    <span class="op">=</span> <span class="cn">FALSE</span></span></span>
+<span class="r-in"><span>  true_icc <span class="op">=</span> <span class="fl">0.50</span>,</span></span>
+<span class="r-in"><span>  supposed_icc <span class="op">=</span> <span class="fl">0.70</span>,</span></span>
+<span class="r-in"><span>  n_raters <span class="op">=</span> <span class="fl">3</span>,</span></span>
+<span class="r-in"><span>  width <span class="op">=</span> <span class="fl">0.40</span>,</span></span>
+<span class="r-in"><span>  conf_level <span class="op">=</span> <span class="fl">0.95</span>,</span></span>
+<span class="r-in"><span>  G <span class="op">=</span> <span class="fl">25</span>,</span></span>
+<span class="r-in"><span>  progress <span class="op">=</span> <span class="cn">FALSE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term               value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  mean_icc           0.472</span>
@@ -419,12 +423,12 @@ so <code>failed</code> is to be reported beside them.</p>
 <span class="r-in"><span><span class="co"># Fixed-n mode: skip the planner and evaluate at a chosen sample size.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">113</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">ss_aipe_icc_sensitivity</span><span class="op">(</span></span></span>
-<span class="r-in"><span>  true_icc    <span class="op">=</span> <span class="fl">0.50</span>,</span></span>
+<span class="r-in"><span>  true_icc <span class="op">=</span> <span class="fl">0.50</span>,</span></span>
 <span class="r-in"><span>  specified_N <span class="op">=</span> <span class="fl">40</span>,</span></span>
-<span class="r-in"><span>  n_raters    <span class="op">=</span> <span class="fl">3</span>,</span></span>
-<span class="r-in"><span>  width       <span class="op">=</span> <span class="fl">0.40</span>,</span></span>
-<span class="r-in"><span>  G           <span class="op">=</span> <span class="fl">25</span>,</span></span>
-<span class="r-in"><span>  print_iter  <span class="op">=</span> <span class="cn">FALSE</span></span></span>
+<span class="r-in"><span>  n_raters <span class="op">=</span> <span class="fl">3</span>,</span></span>
+<span class="r-in"><span>  width <span class="op">=</span> <span class="fl">0.40</span>,</span></span>
+<span class="r-in"><span>  G <span class="op">=</span> <span class="fl">25</span>,</span></span>
+<span class="r-in"><span>  progress <span class="op">=</span> <span class="cn">FALSE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term               value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  mean_icc           0.512</span>

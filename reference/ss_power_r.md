@@ -55,6 +55,11 @@ ss_power_r(
 A `data.frame` with rows for `necessary_N` (or `specified_N`),
 `actual_power`, `true_cor`, and `null_cor`.
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
 
 Under the alternative the Fisher-transformed correlation \\Z_r =
@@ -165,8 +170,11 @@ ss_power_r(true_cor = 0.30, specified_N = 100)
 #>  true_cor     0.300
 #>  null_cor     0    
 
-# Test against a non-zero null (null_cor = 0.20), looking for evidence that rho > 0.20
-ss_power_r(true_cor = 0.40, null_cor = 0.20, desired_power = 0.80, directional = TRUE)
+# Test whether the population correlation exceeds .20.
+ss_power_r(
+  true_cor = 0.40, null_cor = 0.20, desired_power = 0.80,
+  directional = TRUE
+)
 #>  term         value
 #>  necessary_N  130  
 #>  actual_power 0.801

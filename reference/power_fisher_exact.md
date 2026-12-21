@@ -49,6 +49,11 @@ A `data.frame` with rows for the power, the alternative-odds-ratio
 the expected column-1 total \\E\[S\]\\ across both groups, and the row /
 column totals.
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
 
 **Setup.** Fisher's exact test conditions on the marginal totals of the

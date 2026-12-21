@@ -19,7 +19,7 @@ straight-line case."><meta property="og:image" content="https://yelleknek.github
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -107,7 +107,8 @@ difference on both scales, in its rows <code>true_reg_coef</code> and
 
 
 <dt id="arg-true-var-trend">true_var_trend<a class="anchor" aria-label="anchor" href="#arg-true-var-trend"></a></dt>
-<dd><p>The true between-subject variance of the individuals' change
+<dd><p>The true between-subject variance of the individuals'
+change
 coefficient for the trend selected by <code>trend</code> (the variance of the
 slopes for <code>trend = "linear"</code>); \(\tau\) in the formulas below, and
 the quantity <code><a href="ss_aipe_pcm.html">ss_aipe_pcm</a></code> takes under the same name.</p></dd>
@@ -141,7 +142,9 @@ and 1</p></dd>
 
 
 <dt id="arg-specified-n-per-group">specified_n_per_group<a class="anchor" aria-label="anchor" href="#arg-specified-n-per-group"></a></dt>
-<dd><p>Sample size in each of the two groups (the total is twice this); if specified, the function returns the power achieved at that size</p></dd>
+<dd><p>Sample size in each of the two groups (the total
+is twice this); if specified, the function returns the power achieved at
+that size</p></dd>
 
 
 <dt id="arg-alpha-level">alpha_level<a class="anchor" aria-label="anchor" href="#arg-alpha-level"></a></dt>
@@ -149,7 +152,8 @@ and 1</p></dd>
 
 
 <dt id="arg-directional">directional<a class="anchor" aria-label="anchor" href="#arg-directional"></a></dt>
-<dd><p>Should a one (<code>TRUE</code>) or two (<code>FALSE</code>) tailed test be performed.</p></dd>
+<dd><p>Should a one (<code>TRUE</code>) or two (<code>FALSE</code>) tailed
+test be performed.</p></dd>
 
 
 <dt id="arg-trend">trend<a class="anchor" aria-label="anchor" href="#arg-trend"></a></dt>
@@ -164,10 +168,12 @@ degree-\(p\) trend.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A <code>data.frame</code> (class <code>dmar_tbl</code>) with one row per
+    <p>A <code>data.frame</code> (class <code><a href="dmar_tbl.html">dmar_tbl</a></code>) with one row per
   reported quantity in a <code>term</code> / <code>value</code> layout: the per-group
-  size per group (<code>necessary_n_per_group</code>, or <code>specified_n_per_group</code>
-  when <code>specified_n_per_group</code> is supplied) and the total (<code>total_N</code>);
+  size per group (<code>necessary_n_per_group</code>, or
+  <code>specified_n_per_group</code>
+  when <code>specified_n_per_group</code> is supplied) and the total
+  (<code>total_N</code>);
   the achieved power (<code>actual_power</code>); the measurement schedule
   (<code>frequency</code>, <code>duration</code>, <code>n_occasions</code>); the
   polynomial order of the tested change coefficient (<code>polynomial_order</code>,
@@ -185,11 +191,14 @@ degree-\(p\) trend.</p></dd>
   change-coefficient reliability (<code>reliability</code>); and the
   noncentrality parameter of the <em>t</em> test
   (<code>noncentral_t_parm</code>).</p>
+<p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The two groups each contain \(N / 2\) subjects measured on
-\(M = f \times D + 1\) equally spaced occasions. Each subject's degree-\(p\)
+\(M = f \times D + 1\) equally spaced occasions. Each subject's
+degree-\(p\)
 polynomial change coefficient is estimated within subject; the test compares
 the two group means of that coefficient. The change coefficient is taken in
 the derivative-scaled metric (\(p!\) times the leading coefficient of
@@ -286,7 +295,15 @@ for the quadratic trend.</p>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># The examples reproduce the National Youth Survey illustration of</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># The raw difference and the difference in units of the between-person</span></span></span>
+<span class="r-in"><span><span class="co"># trend SD have different meanings. A raw difference of -.4 with trend</span></span></span>
+<span class="r-in"><span><span class="co"># variance .003 equals -.4 / sqrt(.003), about -7.303 trend SDs.</span></span></span>
+<span class="r-in"><span><span class="co"># For a difference of -.4 trend SDs, the raw difference is -.02191.</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>raw <span class="op">=</span> <span class="op">-</span><span class="fl">.4</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fl">.003</span><span class="op">)</span>, standardized <span class="op">=</span> <span class="op">-</span><span class="fl">.4</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          raw standardized </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   -0.0219089   -0.4000000 </span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># The examples reproduce the National Youth Survey illustration of</span></span></span>
 <span class="r-in"><span><span class="co"># Raudenbush and Liu (2001, p. 393). One observation per year</span></span></span>
 <span class="r-in"><span><span class="co"># (frequency = 1) over a four-year study (duration = 4) gives</span></span></span>
 <span class="r-in"><span><span class="co"># M = frequency * duration + 1 = 5 equally spaced occasions. The</span></span></span>
@@ -297,8 +314,10 @@ for the quadratic trend.</p>
 <span class="r-in"><span><span class="co"># (1) Power at a given sample size. With N = 238 (119 per group) the</span></span></span>
 <span class="r-in"><span><span class="co">#     design has power 0.61 (Raudenbush and Liu, 2001, Table 1, D = 4,</span></span></span>
 <span class="r-in"><span><span class="co">#     f = 1).</span></span></span>
-<span class="r-in"><span><span class="fu">ss_power_pcm</span><span class="op">(</span>true_std_reg_coef <span class="op">=</span> <span class="op">-</span><span class="fl">.4</span>, true_var_trend <span class="op">=</span> <span class="fl">.003</span>, true_var_error <span class="op">=</span> <span class="fl">.0262</span>,</span></span>
-<span class="r-in"><span>             frequency <span class="op">=</span> <span class="fl">1</span>, duration <span class="op">=</span> <span class="fl">4</span>, specified_n_per_group <span class="op">=</span> <span class="fl">119</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ss_power_pcm</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  true_std_reg_coef <span class="op">=</span> <span class="op">-</span><span class="fl">0.4</span>, true_var_trend <span class="op">=</span> <span class="fl">0.003</span>, true_var_error <span class="op">=</span> <span class="fl">0.0262</span>,</span></span>
+<span class="r-in"><span>  frequency <span class="op">=</span> <span class="fl">1</span>, duration <span class="op">=</span> <span class="fl">4</span>, specified_n_per_group <span class="op">=</span> <span class="fl">119</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                  value </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  specified_n_per_group 119   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  total_N               238   </span>
@@ -318,8 +337,10 @@ for the quadratic trend.</p>
 <span class="r-in"><span><span class="co"># (2) Sample size for a target power. Solving the same design for 0.80</span></span></span>
 <span class="r-in"><span><span class="co">#     power returns N = 370 (185 per group), between their Table 2 cells</span></span></span>
 <span class="r-in"><span><span class="co">#     N = 300 (power 0.71) and N = 400 (power 0.83).</span></span></span>
-<span class="r-in"><span><span class="fu">ss_power_pcm</span><span class="op">(</span>true_std_reg_coef <span class="op">=</span> <span class="op">-</span><span class="fl">.4</span>, true_var_trend <span class="op">=</span> <span class="fl">.003</span>, true_var_error <span class="op">=</span> <span class="fl">.0262</span>,</span></span>
-<span class="r-in"><span>             frequency <span class="op">=</span> <span class="fl">1</span>, duration <span class="op">=</span> <span class="fl">4</span>, desired_power <span class="op">=</span> <span class="fl">.80</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ss_power_pcm</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  true_std_reg_coef <span class="op">=</span> <span class="op">-</span><span class="fl">0.4</span>, true_var_trend <span class="op">=</span> <span class="fl">0.003</span>, true_var_error <span class="op">=</span> <span class="fl">0.0262</span>,</span></span>
+<span class="r-in"><span>  frequency <span class="op">=</span> <span class="fl">1</span>, duration <span class="op">=</span> <span class="fl">4</span>, desired_power <span class="op">=</span> <span class="fl">0.80</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                  value </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  necessary_n_per_group 185   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  total_N               370   </span>
@@ -340,8 +361,10 @@ for the quadratic trend.</p>
 <span class="r-in"><span><span class="co">#     standardized one times the square root of true_var_trend, -0.40</span></span></span>
 <span class="r-in"><span><span class="co">#     times the square root of 0.003, about -0.0219. Giving it as</span></span></span>
 <span class="r-in"><span><span class="co">#     true_reg_coef reproduces the power of 0.61 from example (1).</span></span></span>
-<span class="r-in"><span><span class="fu">ss_power_pcm</span><span class="op">(</span>true_reg_coef <span class="op">=</span> <span class="op">-</span><span class="fl">.0219</span>, true_var_trend <span class="op">=</span> <span class="fl">.003</span>, true_var_error <span class="op">=</span> <span class="fl">.0262</span>,</span></span>
-<span class="r-in"><span>             frequency <span class="op">=</span> <span class="fl">1</span>, duration <span class="op">=</span> <span class="fl">4</span>, specified_n_per_group <span class="op">=</span> <span class="fl">119</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ss_power_pcm</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  true_reg_coef <span class="op">=</span> <span class="op">-</span><span class="fl">0.0219</span>, true_var_trend <span class="op">=</span> <span class="fl">0.003</span>, true_var_error <span class="op">=</span> <span class="fl">0.0262</span>,</span></span>
+<span class="r-in"><span>  frequency <span class="op">=</span> <span class="fl">1</span>, duration <span class="op">=</span> <span class="fl">4</span>, specified_n_per_group <span class="op">=</span> <span class="fl">119</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                  value </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  specified_n_per_group 119   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  total_N               238   </span>
@@ -363,8 +386,10 @@ for the quadratic trend.</p>
 <span class="r-in"><span><span class="co">#     two years) raises the slope reliability to 0.82 and power to about</span></span></span>
 <span class="r-in"><span><span class="co">#     0.80. Spreading the same five occasions over a longer span sharply</span></span></span>
 <span class="r-in"><span><span class="co">#     increases power (Raudenbush &amp; Liu, 2001, p. 393).</span></span></span>
-<span class="r-in"><span><span class="fu">ss_power_pcm</span><span class="op">(</span>true_std_reg_coef <span class="op">=</span> <span class="op">-</span><span class="fl">.4</span>, true_var_trend <span class="op">=</span> <span class="fl">.003</span>, true_var_error <span class="op">=</span> <span class="fl">.0262</span>,</span></span>
-<span class="r-in"><span>             frequency <span class="op">=</span> <span class="fl">.5</span>, duration <span class="op">=</span> <span class="fl">8</span>, specified_n_per_group <span class="op">=</span> <span class="fl">119</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ss_power_pcm</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  true_std_reg_coef <span class="op">=</span> <span class="op">-</span><span class="fl">0.4</span>, true_var_trend <span class="op">=</span> <span class="fl">0.003</span>, true_var_error <span class="op">=</span> <span class="fl">0.0262</span>,</span></span>
+<span class="r-in"><span>  frequency <span class="op">=</span> <span class="fl">0.5</span>, duration <span class="op">=</span> <span class="fl">8</span>, specified_n_per_group <span class="op">=</span> <span class="fl">119</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                  value </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  specified_n_per_group 119   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  total_N               238   </span>
@@ -386,8 +411,10 @@ for the quadratic trend.</p>
 <span class="r-in"><span><span class="co">#     the slope reliability to 0.22 and power to about 0.31. Sampling more</span></span></span>
 <span class="r-in"><span><span class="co">#     often over a shorter study does little for power (Raudenbush &amp; Liu,</span></span></span>
 <span class="r-in"><span><span class="co">#     2001, p. 393).</span></span></span>
-<span class="r-in"><span><span class="fu">ss_power_pcm</span><span class="op">(</span>true_std_reg_coef <span class="op">=</span> <span class="op">-</span><span class="fl">.4</span>, true_var_trend <span class="op">=</span> <span class="fl">.003</span>, true_var_error <span class="op">=</span> <span class="fl">.0262</span>,</span></span>
-<span class="r-in"><span>             frequency <span class="op">=</span> <span class="fl">2</span>, duration <span class="op">=</span> <span class="fl">2</span>, specified_n_per_group <span class="op">=</span> <span class="fl">119</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ss_power_pcm</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  true_std_reg_coef <span class="op">=</span> <span class="op">-</span><span class="fl">0.4</span>, true_var_trend <span class="op">=</span> <span class="fl">0.003</span>, true_var_error <span class="op">=</span> <span class="fl">0.0262</span>,</span></span>
+<span class="r-in"><span>  frequency <span class="op">=</span> <span class="fl">2</span>, duration <span class="op">=</span> <span class="fl">2</span>, specified_n_per_group <span class="op">=</span> <span class="fl">119</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                  value </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  specified_n_per_group 119   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  total_N               238   </span>
@@ -407,8 +434,11 @@ for the quadratic trend.</p>
 <span class="r-in"><span><span class="co"># (6) One-sided test. A directional test of the base design places the</span></span></span>
 <span class="r-in"><span><span class="co">#     whole Type I error rate in the predicted tail, raising power from</span></span></span>
 <span class="r-in"><span><span class="co">#     0.61 to about 0.73.</span></span></span>
-<span class="r-in"><span><span class="fu">ss_power_pcm</span><span class="op">(</span>true_std_reg_coef <span class="op">=</span> <span class="op">-</span><span class="fl">.4</span>, true_var_trend <span class="op">=</span> <span class="fl">.003</span>, true_var_error <span class="op">=</span> <span class="fl">.0262</span>,</span></span>
-<span class="r-in"><span>             frequency <span class="op">=</span> <span class="fl">1</span>, duration <span class="op">=</span> <span class="fl">4</span>, specified_n_per_group <span class="op">=</span> <span class="fl">119</span>, directional <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ss_power_pcm</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  true_std_reg_coef <span class="op">=</span> <span class="op">-</span><span class="fl">0.4</span>, true_var_trend <span class="op">=</span> <span class="fl">0.003</span>, true_var_error <span class="op">=</span> <span class="fl">0.0262</span>,</span></span>
+<span class="r-in"><span>  frequency <span class="op">=</span> <span class="fl">1</span>, duration <span class="op">=</span> <span class="fl">4</span>, specified_n_per_group <span class="op">=</span> <span class="fl">119</span>,</span></span>
+<span class="r-in"><span>  directional <span class="op">=</span> <span class="cn">TRUE</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                  value </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  specified_n_per_group 119   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  total_N               238   </span>
@@ -434,9 +464,11 @@ for the quadratic trend.</p>
 <span class="r-in"><span><span class="co">#     standardized quadratic difference of 0.45, the design is planned for</span></span></span>
 <span class="r-in"><span><span class="co">#     0.80 power. A quadratic trend needs at least three occasions; a cubic</span></span></span>
 <span class="r-in"><span><span class="co">#     at least four (trend = "cubic" or trend = 3), and so on.</span></span></span>
-<span class="r-in"><span><span class="fu">ss_power_pcm</span><span class="op">(</span>true_std_reg_coef <span class="op">=</span> <span class="fl">0.45</span>, true_var_trend <span class="op">=</span> <span class="fl">0.002</span>, true_var_error <span class="op">=</span> <span class="fl">0.05</span>,</span></span>
-<span class="r-in"><span>             frequency <span class="op">=</span> <span class="fl">1</span>, duration <span class="op">=</span> <span class="fl">7</span>, desired_power <span class="op">=</span> <span class="fl">.80</span>,</span></span>
-<span class="r-in"><span>             trend <span class="op">=</span> <span class="st">"quadratic"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ss_power_pcm</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  true_std_reg_coef <span class="op">=</span> <span class="fl">0.45</span>, true_var_trend <span class="op">=</span> <span class="fl">0.002</span>, true_var_error <span class="op">=</span> <span class="fl">0.05</span>,</span></span>
+<span class="r-in"><span>  frequency <span class="op">=</span> <span class="fl">1</span>, duration <span class="op">=</span> <span class="fl">7</span>, desired_power <span class="op">=</span> <span class="fl">0.80</span>,</span></span>
+<span class="r-in"><span>  trend <span class="op">=</span> <span class="st">"quadratic"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                  value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  necessary_n_per_group 125  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  total_N               250  </span>

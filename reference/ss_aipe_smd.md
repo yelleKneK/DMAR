@@ -2,15 +2,12 @@
 
 Determines the per-group sample size needed for a two-independent-groups
 design so that the confidence interval for the population standardized
-mean difference, denoted \\\delta\\, is no wider than a user-specified
-value when the sample standardized mean difference (Cohen's *d*) equals
-\\\delta\\. This is the accuracy in parameter estimation (AIPE) approach
-of Kelley and Rausch (2006), the standardized mean difference companion
-to power-based planning via
+mean difference, denoted \\\delta\\, has a target mean width or a
+specified probability of meeting the width target. The default analytic
+calculation follows the accuracy in parameter estimation (AIPE) approach
+of Kelley and Rausch (2006). Power-based planning for the same effect is
+available in
 [`ss_power_smd`](https://yelleknek.github.io/DMAR/reference/ss_power_smd.md).
-Optionally, supplying `assurance` returns the smallest sample size, not
-below the plan without it, at which the realized interval is no wider
-than the target with at least that probability, computed exactly.
 
 ## Usage
 
@@ -20,7 +17,9 @@ ss_aipe_smd(
   conf_level = 0.95,
   width,
   assurance = NULL,
-  assurance_method = "analytic"
+  method = "analytic",
+  G = 1000L,
+  seed = NULL
 )
 ```
 
@@ -36,10 +35,11 @@ ss_aipe_smd(
 
 - conf_level:
 
-  Desired confidence level (i.e., \\1-\alpha\\, where \\\alpha\\ is the
+  Nominal confidence level (i.e., \\1-\alpha\\, where \\\alpha\\ is the
   Type I error rate). Default `0.95`. A level above .999999998, whose
   tail areas are below 1e-9, is refused (see "Small tail areas" in
-  [`ci_nc_t`](https://yelleknek.github.io/DMAR/reference/ci_nc_t.md)).
+  [`ci_nc_t`](https://yelleknek.github.io/DMAR/reference/ci_nc_t.md)). A
+  numeric level must be greater than 0 and less than 1.
 
 - width:
 
@@ -49,33 +49,39 @@ ss_aipe_smd(
 - assurance:
 
   Optional probability with which the realized confidence interval is to
-  be no wider than `width`. When `NULL` (the default), the plan is for
-  the width of the interval at \\d = \delta\\; when supplied (e.g.,
-  0.80, 0.90, 0.99), the function returns the smallest per-group sample
-  size, not below that plan, at which the probability that the realized
-  interval is no wider than `width` is at least `assurance` (see
-  Details). Must be `NULL` or strictly between 0.50 and 1. An assurance
-  above .999999998 is refused with a condition of class
-  `dmar_argument_invalid`: the floor of 1e-9 on a tail area (see "Small
-  tail areas" in
+  be no wider than `width`. When `NULL` (the default), the plan targets
+  mean interval width; when supplied (e.g., 0.80, 0.90, 0.99), the
+  function returns the smallest per-group sample size, not below that
+  plan, at which the probability that the realized interval is no wider
+  than `width` is at least `assurance` (see Details). Must be `NULL` or
+  strictly between 0.50 and 1. In this planner the mean-width design
+  sets the minimum sample size for an assurance plan. In planners that
+  search directly for a requested probability, a target below one-half
+  can instead select a smaller design. An assurance above .999999998 is
+  refused with a condition of class `dmar_argument_invalid`: the floor
+  of 1e-9 on a tail area (see "Small tail areas" in
   [`ci_nc_t`](https://yelleknek.github.io/DMAR/reference/ci_nc_t.md))
   applies to `(1 - assurance) / 2`.
 
-- assurance_method:
+- method:
 
-  How the probability that the realized interval is no wider than
-  `width` is found, used only with `assurance`. Only `"analytic"` (the
-  default) is offered here: the probability is computed exactly, and the
-  plan is the smallest sample size, not below the plan without
-  `assurance`, at which it reaches `assurance`. `"simulation"`, which
-  [`ss_aipe_sc_ancova`](https://yelleknek.github.io/DMAR/reference/ss_aipe_sc_ancova.md),
-  [`ss_aipe_reg_coef`](https://yelleknek.github.io/DMAR/reference/ss_aipe_reg_coef.md)
-  with `noncentral = TRUE`, and
-  [`ss_aipe_src`](https://yelleknek.github.io/DMAR/reference/ss_aipe_src.md)
-  offer, where the probability has no exact form, is refused with a
-  condition of class `dmar_argument_invalid`, whether or not `assurance`
-  is given, since a simulated estimate of an exact probability would
-  only add Monte Carlo error.
+  How to select the sample size. The default, `"analytic"`, approximates
+  mean width by evaluating the interval at the population planning value
+  and computes the assurance probability exactly under the model. With
+  `"simulation"`, the planner estimates mean width or assurance from
+  realized intervals in repeated studies.
+
+- G:
+
+  Number of simulated studies at each candidate size, at least 100.
+  Supply this argument only with `method = "simulation"`.
+
+- seed:
+
+  `NULL` (the default) to draw from the current random number stream, or
+  a single number that makes the call reproducible; a supplied seed is
+  set for this call only, and the caller's random number state is
+  restored when the function returns.
 
 ## Value
 
@@ -99,57 +105,75 @@ A `data.frame` with columns `term` and `value`:
 
 - `assurance_attained`:
 
-  the exact probability, at `necessary_n_per_group` and `true_smd`, that
-  the realized interval is no wider than `width`, at least `assurance`;
-  present only when `assurance` was given.
+  the exact or simulated probability at `necessary_n_per_group` and
+  `true_smd`, that the realized interval is no wider than `width`, at
+  least `assurance`; present only when `assurance` was given.
 
 The confidence level is reported in the printed footer, and with
 `assurance` the footer names the assurance method; the attribute
-`assurance_method` records it, and `assurance_probability` records that
-`assurance_attained` is `"exact"`.
+`assurance_method` records it, and `assurance_probability` is `"exact"`
+or `"simulation"`. All plans record the `planning_method` attribute.
+Simulation adds the row `G`. Without assurance it also adds
+`mean_ci_width` and the attribute `mean_width_mc_se`. With assurance,
+`assurance_mc_se` is the Monte Carlo standard error of the attained
+proportion.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
+
+With `method = "simulation"`, independent normal groups have equal sizes
+and a common variance. The planner draws the normal numerator and
+independent chi-square denominator of the observed *t* statistic, then
+evaluates the width of the same noncentral *t* interval. The same random
+draws are used across candidate sizes. Without assurance, the criterion
+is the mean full width at or below `width`. With assurance, the search
+starts at that simulated mean-width plan and finds the first size whose
+estimated qualifying proportion reaches the request. A fresh seed gives
+an independent check on Monte Carlo uncertainty.
 
 **The plan without assurance.** The interval is the one
 [`ci_smd`](https://yelleknek.github.io/DMAR/reference/ci_smd.md)
 reports: the confidence interval for the noncentrality parameter of the
 noncentral *t* distribution, with \\2n - 2\\ degrees of freedom, at the
 observed *t* statistic, rescaled to \\\delta\\ by \\\sqrt{2/n}\\, with
-*n* the per-group sample size. The function uses \\\delta\\ as if it
-were *d* and returns the smallest *n* at which that interval is no wider
-than `width` (Kelley & Rausch, 2006, pp. 371–372). The width depends on
-\\\delta\\ only through \\\|\delta\|\\.
+*n* the per-group sample size. The analytic method uses \\\delta\\ as if
+it were *d* and returns the smallest *n* at which that interval is no
+wider than `width` (Kelley & Rausch, 2006, pp. 371–372). The width
+depends on \\\delta\\ only through \\\|\delta\|\\.
 
-**The assurance step.** At a given *n* the width of the interval depends
-on the sample only through *d* and grows as \\\|d\|\\ grows, so the
-realized interval is no wider than the target exactly when \\\|d\| \le
-d^\*(n)\\, the value of \\\|d\|\\ at which the width equals the target.
-With \\\lambda = \|\delta\| \sqrt{n/2}\\, \\\nu = 2n - 2\\, and \\t^\* =
-d^\*(n) \sqrt{n/2}\\, the probability of that event under normality with
-equal variances is \$\$P_n \\=\\ \int_0^\infty \Big\\ \Phi\big(t^\*
-\sqrt{v/\nu} - \lambda\big) - \Phi\big(-t^\* \sqrt{v/\nu} - \lambda\big)
-\Big\\\\ f\_\nu(v)\\ dv,\$\$ where \\\Phi\\ is the standard normal
-distribution function and \\f\_\nu\\ the density of a chi square on
-\\\nu\\ degrees of freedom: the *t* statistic is \\(Z + \lambda) /
-\sqrt{V/\nu}\\ with \\Z\\ standard normal and \\V\\ chi square,
-independent. The integral involves only the normal distribution and the
-chi square, so it does not depend on R's noncentral *t*, which is a
-normal approximation above a noncentrality of 37.62. It depends on
-\\\delta\\ only through \\\|\delta\|\\, and the plan is the same for
-`true_smd` and `-true_smd`.
+**The analytic assurance step.** At a given *n* the width of the
+interval depends on the sample only through *d* and grows as \\\|d\|\\
+grows, so the realized interval is no wider than the target exactly when
+\\\|d\| \le d^\*(n)\\, the value of \\\|d\|\\ at which the width equals
+the target. With \\\lambda = \|\delta\| \sqrt{n/2}\\, \\\nu = 2n - 2\\,
+and \\t^\* = d^\*(n) \sqrt{n/2}\\, the probability of that event under
+normality with equal variances is \$\$P_n \\=\\ \int_0^\infty \Big\\
+\Phi\big(t^\* \sqrt{v/\nu} - \lambda\big) - \Phi\big(-t^\*
+\sqrt{v/\nu} - \lambda\big) \Big\\\\ f\_\nu(v)\\ dv,\$\$ where \\\Phi\\
+is the standard normal distribution function and \\f\_\nu\\ the density
+of a chi square on \\\nu\\ degrees of freedom: the *t* statistic is
+\\(Z + \lambda) / \sqrt{V/\nu}\\ with \\Z\\ standard normal and \\V\\
+chi square, independent. The integral involves only the normal
+distribution and the chi square, so it does not depend on R's noncentral
+*t*, which is a normal approximation above a noncentrality of 37.62. It
+depends on \\\delta\\ only through \\\|\delta\|\\, and the plan is the
+same for `true_smd` and `-true_smd`.
 
 The returned sample size is the smallest *n* at or above the plan
 without assurance, \\n_0\\, at which \\P_n\\ is at least `assurance`
-(`assurance_method = "analytic"`), found by doubling a step upward from
-\\n_0\\ and then bisecting, and `assurance_attained` is \\P_n\\ there.
-The search assumes that \\P_n\\ does not decrease as *n* grows from
-\\n_0\\. In 45 planning sets (\\\|\delta\|\\ of 0, .2, .5, 1, and 2,
-widths of .25, .5, and 1, and assurances of .80, .90, and .99) it did
-not decrease at any *n* from \\n_0\\ to ten past the plan, and the plan
-was the smallest *n* found by raising *n* one at a time from \\n_0\\.
-Because the width changes little with *d*, \\P_n\\ rises steeply with
-*n*: at `true_smd = .5` and a width of .5 it is .838 at 129 and .916 at
-130.
+(`method = "analytic"`), found by doubling a step upward from \\n_0\\
+and then bisecting, and `assurance_attained` is \\P_n\\ there. The
+search assumes that \\P_n\\ does not decrease as *n* grows from \\n_0\\.
+In 45 planning sets (\\\|\delta\|\\ of 0, .2, .5, 1, and 2, widths of
+.25, .5, and 1, and assurances of .80, .90, and .99) it did not decrease
+at any *n* from \\n_0\\ to ten past the plan, and the plan was the
+smallest *n* found by raising *n* one at a time from \\n_0\\. Because
+the width changes little with *d*, \\P_n\\ rises steeply with *n*: at
+`true_smd = .5` and a width of .5 it is .838 at 129 and .916 at 130.
 
 The probability was checked against the noncentral *t* distribution
 computed by R's [`pt()`](https://rdrr.io/r/stats/TDist.html) where it is
@@ -269,7 +293,7 @@ Ken Kelley <kkelley@nd.edu>
 ## Examples
 
 ``` r
-ss_aipe_smd(true_smd = .5, conf_level = .95, width = .30)
+ss_aipe_smd(true_smd = 0.5, conf_level = 0.95, width = 0.30)
 #>  term                  value
 #>  necessary_n_per_group 353  
 #>  true_smd              0.500
@@ -279,7 +303,7 @@ ss_aipe_smd(true_smd = .5, conf_level = .95, width = .30)
 
 # With assurance the last row is the exact probability, at the planned
 # sample size, that the interval is no wider than the target.
-ss_aipe_smd(true_smd = .5, conf_level = .95, width = .30, assurance = .8)
+ss_aipe_smd(true_smd = 0.5, conf_level = 0.95, width = 0.30, assurance = 0.8)
 #>  term                  value
 #>  necessary_n_per_group 356  
 #>  true_smd              0.500
@@ -290,7 +314,10 @@ ss_aipe_smd(true_smd = .5, conf_level = .95, width = .30, assurance = .8)
 #> Confidence level: 95%
 #> 
 #> Assurance method: analytic; assurance_attained is the exact probability that the interval is no wider than the width
-ss_aipe_smd(true_smd = .5, conf_level = .95, width = .30, assurance = .95)
+ss_aipe_smd(
+  true_smd = 0.5, conf_level = 0.95, width = 0.30, assurance =
+    0.95
+)
 #>  term                  value
 #>  necessary_n_per_group 359  
 #>  true_smd              0.500
@@ -304,7 +331,10 @@ ss_aipe_smd(true_smd = .5, conf_level = .95, width = .30, assurance = .95)
 
 # Reversing the groups reverses the sign of the effect and leaves the
 # plan unchanged.
-ss_aipe_smd(true_smd = -.5, conf_level = .95, width = .30, assurance = .95)
+ss_aipe_smd(
+  true_smd = -0.5, conf_level = 0.95, width = 0.30,
+  assurance = 0.95
+)
 #>  term                  value 
 #>  necessary_n_per_group 359   
 #>  true_smd              -0.500

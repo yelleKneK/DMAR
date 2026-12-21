@@ -17,7 +17,8 @@ ci_pvaf(
   conf_level = 0.95,
   alpha_lower = NULL,
   alpha_upper = NULL,
-  ...
+  ...,
+  estimate_method = c("sample", "noncentral_plugin")
 )
 ```
 
@@ -41,8 +42,8 @@ ci_pvaf(
 
 - conf_level:
 
-  Confidence interval coverage (i.e., 1-Type I error rate); default is
-  .95
+  Nominal confidence level (default `0.95`). A numeric level must be
+  greater than 0 and less than 1.
 
 - alpha_lower:
 
@@ -50,9 +51,9 @@ ci_pvaf(
 
 - alpha_upper:
 
-  Type I error for the upper confidence limit. The table records the
-  coverage, `1 - alpha_lower - alpha_upper`, as its level and, when the
-  two tail areas differ, the areas themselves, which the line beneath
+  Type I error for the upper confidence limit. The table records
+  `1 - alpha_lower - alpha_upper` as the nominal level. When the two
+  tail areas differ, it also records both areas, which the line beneath
   the printed table,
   [`results_sentence`](https://yelleknek.github.io/DMAR/reference/dmar_output_helpers.md),
   and the `alpha_lower` and `alpha_upper` columns of `tidy()` state;
@@ -62,6 +63,12 @@ ci_pvaf(
 
   Allows one to potentially include parameter values for inner functions
 
+- estimate_method:
+
+  Use the sample ANOVA proportion (the default) or transform the plug-in
+  noncentrality estimate \\df_1 F\\ using the same N as the interval
+  limits. This choice concerns the point estimate only.
+
 ## Value
 
 A 4-row `data.frame` with columns `term`, `value`, `prob_less`, and
@@ -69,11 +76,11 @@ A 4-row `data.frame` with columns `term`, `value`, `prob_less`, and
 limit on the proportion of variance accounted for, on the \[0, 1\]
 scale), `"pvaf"` (the sample proportion of variance accounted for,
 `df_1 * F_value / (df_1 * F_value + df_2)`, the same value that eta
-squared reports, so the point estimate sits between its confidence
-limits), `"ci_upper"` (the upper confidence limit), and
-`"actual_coverage"` (the coverage probability of the interval,
-`1 - alpha_lower - alpha_upper`; `NA` when the upper limit is
-undefined). The `prob_less` and `prob_greater` columns hold, on the row
+squared reports), `"ci_upper"` (the upper confidence limit), and
+`"actual_coverage"` (the nominal level `1 - alpha_lower - alpha_upper`
+up to numerical inversion error, or `NA` when the upper limit is
+undefined). The latter row does not estimate coverage conditional on
+this sample. The `prob_less` and `prob_greater` columns hold, on the row
 of each limit, the two tail areas at the observed `F_value` of the
 noncentral *F* distribution whose noncentrality parameter corresponds to
 that limit: `prob_less` is the area at or above `F_value` and
@@ -94,11 +101,20 @@ central distribution and not the coverage of the interval. Both columns
 are `NA` on the `"pvaf"` and `"actual_coverage"` rows, and on the
 `"ci_upper"` row when the upper limit is undefined.
 
+The `endpoint_diagnostics` attribute identifies the reference tail, its
+evaluated probability, the requested tail area and the endpoint status.
+The `actual_coverage` row retains its historical name and reports the
+nominal design coverage when both limits are available.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
 
-The confidence level must be specified in one of following two ways:
-using confidence interval coverage (`conf_level`), or lower and upper
-confidence limits (`alpha_lower` and `alpha_upper`).
+Supply the nominal confidence level in `conf_level`, or supply the two
+tail areas in `alpha_lower` and `alpha_upper`.
 
 This function uses the confidence interval transformation principle
 (Steiger, 2004) to transform the confidence limits for the noncentrality
@@ -113,20 +129,30 @@ which is used within this function.
 critical value of the central *F* distribution (an *F*-test that is not
 significant at `alpha_lower`), no positive noncentrality parameter
 leaves as little as `alpha_lower` above the observed *F*, and the lower
-limit is 0, with a warning. The interval from 0 to the upper limit has
-the stated coverage, `1 - alpha_lower - alpha_upper`. A lower limit
-misses only when it lies above the population value, which happens with
-probability `alpha_lower` whatever that value is, and a lower limit of 0
-never lies above it, so a limit of 0 gives up no coverage. In 20,000
-simulated analyses of variance of 5 groups of 11 at each of five
-population values from 0 to .20, the 95% interval contained the
-population value in 95.0% to 95.1% of them (Monte Carlo standard error
-0.15 percentage points), although its lower limit was 0 in 27% to 98% of
-them. An analysis whose *F* was so small that the central *F*
-distribution leaves `alpha_upper` or less below it has no upper limit
-(the `"ci_upper"` and `"actual_coverage"` rows are `NA`) and was counted
-as not containing the population value: 2.5% of the analyses at a
-population value of 0, and fewer at each larger value.
+limit is 0, with a warning. Under the fixed effects ANOVA model with
+independent normal errors of equal variance, repeated samples have a
+noncentral *F* distribution at the true effect. Inverting its two tails
+gives the nominal coverage across all samples, including samples for
+which the confidence set is empty. This coverage does not condition on
+observing a lower limit of zero. The tail probabilities at the observed
+statistic describe how the endpoints were obtained. In 20,000 simulated
+analyses of variance of 5 groups of 11 at each of five population values
+from 0 to .20, the 95% interval contained the population value in 95.0%
+to 95.1% of them (Monte Carlo standard error 0.15 percentage points),
+although its lower limit was 0 in 27% to 98% of them. An analysis whose
+*F* was so small that the central *F* distribution leaves `alpha_upper`
+or less below it has no upper limit (the `"ci_upper"` and
+`"actual_coverage"` rows are `NA`) and was counted as not containing the
+population value: 2.5% of the analyses at a population value of 0, and
+fewer at each larger value.
+
+**The sample value and the limits.** The limits are those of the
+noncentrality parameter \\\lambda\\ converted by \\\lambda / (\lambda +
+N)\\, while the sample value divides \\df_1 F\\ by \\df_1 F + df_2\\.
+The two need not agree, and the sample value can lie above the upper
+limit when \\df_2\\ is small relative to \\df_1\\ or *F* is small: with
+*F* = 11.221 on 10 and 10 degrees of freedom and *N* = 21, the sample
+value is .918 and the 95% interval is \[.520, .917\].
 
 ## Note
 
@@ -210,7 +236,8 @@ Ken Kelley <kkelley@nd.edu>
 ## F value of 11.2213 on 4 and 50 degrees of freedom, which Venables (1975),
 ## Fleishman (1980), and Steiger (2004) used in turn. Steiger describes it
 ## as five groups of 11 and reports F as 11.221, the value used here.
-## The exact confidence interval for the proportion of variance accounted for of that example:
+## The exact confidence interval for the proportion of variance accounted for
+## of that example:
 ci_pvaf(F_value = 11.221, df_1 = 4, df_2 = 50, N = 55)
 #>  term            value prob_less prob_greater
 #>  ci_lower        0.226 0.025     0.975       
@@ -220,7 +247,7 @@ ci_pvaf(F_value = 11.221, df_1 = 4, df_2 = 50, N = 55)
 #> 
 #> Confidence level: 95%
 
-ci_pvaf(F_value = 11.221, df_1 = 4, df_2 = 50, N = 55, conf_level = .90)
+ci_pvaf(F_value = 11.221, df_1 = 4, df_2 = 50, N = 55, conf_level = 0.90)
 #>  term            value prob_less prob_greater
 #>  ci_lower        0.261 0.050     0.950       
 #>  pvaf            0.473 <NA>      <NA>        
@@ -229,7 +256,10 @@ ci_pvaf(F_value = 11.221, df_1 = 4, df_2 = 50, N = 55, conf_level = .90)
 #> 
 #> Confidence level: 90%
 
-ci_pvaf(F_value = 11.221, df_1 = 4, df_2 = 50, N = 55, alpha_lower = 0, alpha_upper = .05)
+ci_pvaf(
+  F_value = 11.221, df_1 = 4, df_2 = 50, N = 55, alpha_lower = 0,
+  alpha_upper = 0.05
+)
 #>  term            value prob_less prob_greater
 #>  ci_lower        0.000 0.000     1.000       
 #>  pvaf            0.473 <NA>      <NA>        

@@ -37,7 +37,7 @@ criterion. A fitted model requires lavaan (in Suggests)."><meta property="og:ima
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -184,7 +184,9 @@ order of <code>parameter_estimate</code>.</p></dd>
 <dt id="arg-information-expected">information_expected<a class="anchor" aria-label="anchor" href="#arg-information-expected"></a></dt>
 <dd><p>For IBIC from summary input, the expected
 (Fisher) information matrix \(I_E(\hat{\theta})\) at the estimates,
-in the free parameters. The inverse of a robust (sandwich) covariance
+in the free parameters. For a Gaussian model with a fully observed
+anchor and a specified response design, see
+<code><a href="sem_fiml_information.html">sem_fiml_information</a></code>. The inverse of a robust covariance
 matrix of the estimates is not an information matrix and is no
 substitute.</p></dd>
 
@@ -212,7 +214,7 @@ matrices.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A <code>dmar_tbl</code> (class <code>dmar_sem_information</code>) with
+    <p>A <code><a href="dmar_tbl.html">dmar_tbl</a></code> (class <code>dmar_sem_information</code>) with
   columns <code>term</code> and <code>value</code> and, always in this order, the
   rows <code>AIC</code>, <code>BIC</code>, <code>SABIC</code>, <code>HBIC</code>, <code>IBIC</code>,
   and <code>SPBIC</code> (<code>NA</code> for a criterion not requested),
@@ -231,7 +233,10 @@ matrices.</p></dd>
   such cases there are, whether the fit was computed again with all of
   them (<code>corrected</code>), and whether its estimates depend on the
   counts, so that they were computed again too (<code>reestimated</code>);
-  and the lines of the printed footer.</p>
+  for a fit with parameters held at a bound, <code>on_bound</code>, their
+  names and bounds; and the lines of the printed footer.</p>
+<p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -288,7 +293,7 @@ penalty per parameter is smaller than BIC's, and it is not
 positive when \(N \le 22\), where the function warns. Lin et al. (2017)
 found that it improved on BIC in selecting path models mainly with small
 samples or small misspecifications, and that HBIC and SPBIC did best
-overall. AIC estimates the relative expected Kullback-Leibler
+overall. AIC estimates the relative expected Kullback–Leibler
 discrepancy of a model rather than its marginal likelihood (Burnham &amp;
 Anderson, 2004). AICc is not offered: its correction is derived for the
 univariate linear model and is not justified for structural equation
@@ -413,12 +418,35 @@ matrices have their likelihood justification. For a two-level model the
 sample size in the BIC family's penalty is ambiguous (Bollen et al., 2012,
 p. 295), so only AIC is computed from the fit, and the others need
 summary input with the <em>N</em> the user chooses. Automatic IBIC and
-SPBIC further need a single group, single level ML fit (not MLM or MLR)
-of complete data whose free parameters are unconstrained, with no
+SPBIC further need a single-level normal-theory ML fit with independent
+free coordinates. For a simple equality of like parameters, one shared
+original-unit coefficient represents all tied copies. Each information
+matrix is projected using the Jacobian that duplicates its value. More
+general constraints require explicitly parameterized summary input.
+Complete groups can have distinct parameters. Their
+total information is the sum of each group's information in its own
+coordinates, and the sample size is the total over the fixed groups.
+For a single-group FIML fit, SPBIC uses the observed-data likelihood and
+its negative Hessian, under ignorability. IBIC for incomplete data needs
+an expected information averaged over a specified missingness design.
+The automatic extraction retains complete observations for IBIC, with no
 exploratory (rotated) blocks (their information matrices are singular)
 and with the exogenous observed variables modeled (<code>fixed.x =
 FALSE</code>). Each refusal says why and what to do; for another
 parameterization, supply the quantities as summary input.</p>
+<p>A fit with a free parameter held at a bound (<span class="pkg">lavaan</span>'s
+<code>bounds</code>, or <code>lower()</code> and <code>upper()</code> in the model
+syntax; a variance held at zero by <code>bounds = "pos.var"</code> is the
+common case) has its maximum on the boundary of the parameter space.
+The quadratic approximation of the log likelihood that IBIC and SPBIC
+rest on does not hold there, so both are refused, with class
+<code>dmar_parameter_on_bound</code>, which names the parameters. The other
+criteria are computed, with a warning of class
+<code>dmar_result_qualified</code>: the log likelihood is that of the model
+with those parameters fixed at the bound, while <code>npar</code> counts them
+as free, as <span class="pkg">lavaan</span> does, so each criterion exceeds that model's
+by the penalty for those parameters. A bounded fit whose estimates are
+all inside their bounds is treated as any other.</p>
 </div>
 
 <div class="section">
@@ -487,23 +515,30 @@ criterion cannot be reconstructed from \(T\) and \(df\) alone.</p>
 <code><a href="common_method_marker.html">common_method_marker()</a></code>,
 <code><a href="common_method_single_factor.html">common_method_single_factor()</a></code>,
 <code><a href="compare_sem.html">compare_sem()</a></code>,
+<code><a href="cov_sem.html">cov_sem()</a></code>,
 <code><a href="dmacs.html">dmacs()</a></code>,
 <code><a href="ecvi.html">ecvi()</a></code>,
 <code><a href="equivalence_rmsea.html">equivalence_rmsea()</a></code>,
 <code><a href="fa_bifactor.html">fa_bifactor()</a></code>,
+<code><a href="fa_compare_loadings.html">fa_compare_loadings()</a></code>,
 <code><a href="fa_confirmatory.html">fa_confirmatory()</a></code>,
+<code><a href="fa_exploratory.html">fa_exploratory()</a></code>,
 <code><a href="fa_second_order.html">fa_second_order()</a></code>,
 <code><a href="factor_congruence.html">factor_congruence()</a></code>,
+<code><a href="factor_count.html">factor_count()</a></code>,
 <code><a href="factor_scores.html">factor_scores()</a></code>,
 <code><a href="htmt.html">htmt()</a></code>,
 <code><a href="irt_grm.html">irt_grm()</a></code>,
 <code><a href="irt_information.html">irt_information()</a></code>,
 <code><a href="measurement_alignment.html">measurement_alignment()</a></code>,
 <code><a href="measurement_invariance.html">measurement_invariance()</a></code>,
+<code><a href="parallel_analysis.html">parallel_analysis()</a></code>,
 <code><a href="procrustes_phi.html">procrustes_phi()</a></code>,
 <code><a href="sem_exact_fit_bootstrap.html">sem_exact_fit_bootstrap()</a></code>,
+<code><a href="sem_fiml_information.html">sem_fiml_information()</a></code>,
 <code><a href="sem_fit_measures.html">sem_fit_measures()</a></code>,
 <code><a href="sem_residual_fit.html">sem_residual_fit()</a></code>,
+<code><a href="sem_sam.html">sem_sam()</a></code>,
 <code><a href="simple_structure.html">simple_structure()</a></code></p></div>
     </div>
     <div class="section level2">
@@ -520,7 +555,8 @@ criterion cannot be reconstructed from \(T\) and \(df\) alone.</p>
 <span class="r-in"><span><span class="st">   textual =~ t6_paragraph_comprehension + t7_sentence + t9_word_meaning</span></span></span>
 <span class="r-in"><span><span class="st">   speed   =~ t10_addition + t12_counting_groups_of_dots +</span></span></span>
 <span class="r-in"><span><span class="st">              t13_straight_and_curved_capitals"</span>,</span></span>
-<span class="r-in"><span>  data <span class="op">=</span> <span class="va">holzinger_swineford</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  data <span class="op">=</span> <span class="va">holzinger_swineford</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">sem_information_criteria</span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term           value    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  AIC            19198.131</span>
@@ -556,19 +592,25 @@ criterion cannot be reconstructed from \(T\) and \(df\) alone.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Summary input: the autoregressive model of Bollen et al. (2014,</span></span></span>
 <span class="r-in"><span><span class="co"># Table 6), whose BIC relative to the saturated model is T - df log N.</span></span></span>
-<span class="r-in"><span><span class="va">ar</span> <span class="op">&lt;-</span> <span class="fu">sem_information_criteria</span><span class="op">(</span>log_likelihood <span class="op">=</span> <span class="op">-</span><span class="fl">534.27</span> <span class="op">/</span> <span class="fl">2</span>, npar <span class="op">=</span> <span class="fl">14</span>,</span></span>
-<span class="r-in"><span>                               N <span class="op">=</span> <span class="fl">3912</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">saturated</span> <span class="op">&lt;-</span> <span class="fu">sem_information_criteria</span><span class="op">(</span>log_likelihood <span class="op">=</span> <span class="fl">0</span>, npar <span class="op">=</span> <span class="fl">20</span>,</span></span>
-<span class="r-in"><span>                                      N <span class="op">=</span> <span class="fl">3912</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">ar</span> <span class="op">&lt;-</span> <span class="fu">sem_information_criteria</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  log_likelihood <span class="op">=</span> <span class="op">(</span><span class="op">-</span><span class="fl">534.27</span><span class="op">)</span><span class="op">/</span><span class="fl">2</span>, npar <span class="op">=</span> <span class="fl">14</span>,</span></span>
+<span class="r-in"><span>  N <span class="op">=</span> <span class="fl">3912</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">saturated</span> <span class="op">&lt;-</span> <span class="fu">sem_information_criteria</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  log_likelihood <span class="op">=</span> <span class="fl">0</span>, npar <span class="op">=</span> <span class="fl">20</span>,</span></span>
+<span class="r-in"><span>  N <span class="op">=</span> <span class="fl">3912</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">ar</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">ar</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"BIC"</span><span class="op">]</span> <span class="op">-</span> <span class="va">saturated</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">saturated</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"BIC"</span><span class="op">]</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 484.6392</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># SPBIC from summary input, with an explicit prior mean.</span></span></span>
-<span class="r-in"><span><span class="fu">sem_information_criteria</span><span class="op">(</span>log_likelihood <span class="op">=</span> <span class="op">-</span><span class="fl">120</span>, npar <span class="op">=</span> <span class="fl">2</span>, N <span class="op">=</span> <span class="fl">200</span>,</span></span>
-<span class="r-in"><span>                         measures <span class="op">=</span> <span class="st">"SPBIC"</span>,</span></span>
-<span class="r-in"><span>                         parameter_estimate <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.4</span>, <span class="fl">1</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>                         prior_mean <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>                         information_observed <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">100</span>, <span class="fl">50</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">sem_information_criteria</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  log_likelihood <span class="op">=</span> <span class="op">-</span><span class="fl">120</span>, npar <span class="op">=</span> <span class="fl">2</span>, N <span class="op">=</span> <span class="fl">200</span>,</span></span>
+<span class="r-in"><span>  measures <span class="op">=</span> <span class="st">"SPBIC"</span>,</span></span>
+<span class="r-in"><span>  parameter_estimate <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.4</span>, <span class="fl">1</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  prior_mean <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  information_observed <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">100</span>, <span class="fl">50</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term           value   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  AIC            &lt;NA&gt;    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  BIC            &lt;NA&gt;    </span>

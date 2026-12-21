@@ -25,7 +25,7 @@ it implies. A fitted model requires lavaan (in Suggests)."><meta property="og:im
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -81,7 +81,7 @@ it implies. A fitted model requires <span class="pkg">lavaan</span> (in Suggests
 <span>  baseline_chisq <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  baseline_df <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  p <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  n_groups <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  n_groups <span class="op">=</span> <span class="fl">1L</span>,</span>
 <span>  conf_level <span class="op">=</span> <span class="fl">0.9</span>,</span>
 <span>  close_fit <span class="op">=</span> <span class="fl">0.05</span>,</span>
 <span>  not_close_fit <span class="op">=</span> <span class="fl">0.05</span>,</span>
@@ -141,12 +141,12 @@ its own number of groups.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence level of the RMSEA interval and of the
+<dd><p>Nominal confidence level of the RMSEA interval and of the
 gamma hat and adjusted gamma hat intervals, which come from the same
-noncentrality limits. Defaults to 0.90, the conventional level of the
-RMSEA interval, whose two limits decide the tests of close and not
-close fit at .05 (see Details); <code>conf_level = 0.95</code> gives 95
-percent intervals.</p></dd>
+noncentrality limits. Defaults to 0.90, the conventional level of the RMSEA
+interval, whose two limits decide the tests of close and not close fit at
+.05 (see Details); <code>conf_level = 0.95</code> gives 95 percent intervals.
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-close-fit">close_fit<a class="anchor" aria-label="anchor" href="#arg-close-fit"></a></dt>
@@ -180,7 +180,7 @@ its own convention.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A <code>dmar_tbl</code> (class <code>dmar_sem_fit</code>) with columns
+    <p>A <code><a href="dmar_tbl.html">dmar_tbl</a></code> (class <code>dmar_sem_fit</code>) with columns
   <code>term</code> and <code>value</code> and, always in this order, the rows
   <code>chi_square</code>, <code>df</code>, <code>p_chi_square</code> (the test of exact
   fit); <code>rmsea</code>, <code>rmsea_ci_lower</code>, <code>rmsea_ci_upper</code>;
@@ -189,7 +189,8 @@ its own convention.</p></dd>
   <code>ifi</code>, <code>rni</code>; <code>srmr</code>; <code>gamma_hat</code>,
   <code>gamma_hat_ci_lower</code>, <code>gamma_hat_ci_upper</code>,
   <code>adjusted_gamma_hat</code>, <code>adjusted_gamma_hat_ci_lower</code>,
-  <code>adjusted_gamma_hat_ci_upper</code>; <code>N</code> and <code>n_groups</code>. A row the input
+  <code>adjusted_gamma_hat_ci_upper</code>; <code>N</code> and <code>n_groups</code>. A row the
+  input
   or the version does not compute is <code>NA</code>. The <code>sem_fit</code>
   attribute records the source, the version requested and reported and
   why, the statistic in the <code>chi_square</code> row, the correction behind
@@ -197,6 +198,8 @@ its own convention.</p></dd>
   rows of a ULS fit of continuous data are <code>NA</code> (<code>uls</code>;
   <code>NA</code> otherwise), the boundary conventions that applied, and the
   lines of the printed footer.</p>
+<p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -253,8 +256,8 @@ beneath it.</p>
 <p>A statistic in the millions, as from a large model fitted to a very
 large sample, puts the noncentrality where R's noncentral chi square
 distribution function, which lavaan uses, loses its accuracy (above
-about \(10^5\)) and then fails (above about \(2 \times 10^6\), where
-it once returned an interval collapsed to a point below its estimate).
+about \(10^5\)) and then fails (above about \(2 \times 10^6\)).
+An inaccurate inversion can collapse the interval below its estimate.
 The limits and the tests of close and not close fit are then computed
 here, from the <code>chi_square</code> and <code>df</code> rows, with the Poisson
 mixture described in <code><a href="ci_nc_chisq.html">ci_nc_chisq</a></code>; for a robust version
@@ -292,7 +295,7 @@ are \(T_b\) and \(df_b\). The comparative fit index is \(CFI = 1
 are zero (Bentler, 1990). Without the truncation at zero it is the
 relative noncentrality index, \(RNI = 1 - (T - df)/(T_b - df_b)\)
 (Bentler, 1990; McDonald &amp; Marsh, 1990), which can fall outside
-\([0, 1]\). The Tucker-Lewis index (Tucker &amp; Lewis, 1973), also called
+\([0, 1]\). The Tucker–Lewis index (Tucker &amp; Lewis, 1973), also called
 the nonnormed fit index (Bentler &amp; Bonett, 1980), is \(TLI =
 (T_b/df_b - T/df)/(T_b/df_b - 1)\); it rewards parsimony and can also
 exceed 1. The normed fit index is \(NFI = (T_b - T)/T_b\) (Bentler &amp;
@@ -378,7 +381,7 @@ of the examples), and lavaan's <code>gfi_lisrel</code> and <code>agfi_lisrel</co
 are the sample GFI and adjusted GFI of LISREL, not estimates of their
 population values. lavaan also reports robust versions, and so does this
 table: for a robust ML fit of complete continuous data with a
-Satorra-Bentler, Yuan-Bentler, scaled and shifted, or mean and variance
+Satorra–Bentler, Yuan–Bentler, scaled and shifted, or mean and variance
 adjusted statistic (MLM, MLR, MLMV, MLMVS), the robust version
 estimates the noncentrality as \(s(T_s - df_s)\), for the corrected
 statistic \(T_s\), its scaling constant \(s\), and its degrees of
@@ -442,7 +445,7 @@ computes the fit measures from each.</p><dl><dt><code>"standard"</code></dt>
   the one lavaan reported when Brosseau-Liard et al. (2012, p. 911)
   wrote, and the one a published table of scaled measures was computed
   with. It is not
-  lavaan's default for a Satorra-Bentler or Yuan-Bentler statistic (MLM,
+  lavaan's default for a Satorra–Bentler or Yuan–Bentler statistic (MLM,
   MLR) or a mean and variance adjusted one (MLMVS): lavaan 0.7-3 refers
   the unscaled \(T\) to the noncentral chi square on \(c \cdot df\)
   degrees of freedom, the trace of \(U\Gamma\) for scaling constant
@@ -473,7 +476,8 @@ computes the fit measures from each.</p><dl><dt><code>"standard"</code></dt>
   Appendix B, writes \(T_{MVold}\) and no longer recommends; her mean
   and variance adjusted statistic is the scaled and shifted one), whose
   scaling constant \(s\) and degrees of freedom \(df_s\) give
-  \(c = s \cdot df_s / df\), so they are computed here, for the model and for its
+  \(c = s \cdot df_s / df\), so they are computed here, for the model and
+  for its
   baseline, with the interval and the tests of close and not close fit
   from \(T/c\) on \(df\) (Brosseau-Liard et al., 2012, Eq. 10); they
   equal lavaan's robust measures for the same model fitted by MLM, and
@@ -482,7 +486,11 @@ computes the fit measures from each.</p><dl><dt><code>"standard"</code></dt>
   zero, nothing is computed from \(c\), and the footer names the
   corrections alone, as for MLM). For ordered categorical data
   (WLSMV), the correction of
-  Savalei (2021); and for a FIML fit (<code>missing = "ml"</code>), the FIML
+  Savalei (2021), which rests on the polychoric correlations alone, so
+  that a fit that restricts the thresholds has none (from version 0.7-4
+  on, lavaan leaves it <code>NA</code> for a fit that estimates the items'
+  residual variances or scale factors, and it is then computed here from
+  the same formulas); and for a FIML fit (<code>missing = "ml"</code>), the FIML
   corrected indices of Zhang and Savalei (2023). The last are not
   corrections for nonnormality: they evaluate the complete data ML fit
   function at the FIML estimates, with the saturated FIML estimates in
@@ -501,7 +509,8 @@ computes the fit measures from each.</p><dl><dt><code>"standard"</code></dt>
   theory analog, which takes the asymptotic covariance matrix of the
   stage one moments to be the inverse of their observed information where
   TS V2 takes the sandwich of the observed and first order information,
-  and which they did not study (see <code><a href="fa_confirmatory.html">fa_confirmatory</a></code>). Under FIML and
+  and which they did not study (see <code><a href="fa_confirmatory.html">fa_confirmatory</a></code>). Under
+  FIML and
   two-stage estimation alike, Zhang and Savalei define only the RMSEA and
   the CFI; the robust TLI and RNI, the RMSEA interval, and the tests of
   close and not close fit are lavaan's extension of the correction. NFI
@@ -531,7 +540,8 @@ statistic. Full WLS is the exception among the
 estimators for ordered data: its weight matrix is the inverse of the
 asymptotic covariance matrix of the thresholds and polychoric
 correlations, its statistic is asymptotically chi square (Browne, 1984;
-Muthén, 1984), lavaan reports its <em>p</em>-value, and <code>"auto"</code>
+Muthén, 1984), lavaan reports its <em>p</em>-value, and
+<code>"auto"</code>
 reports its standard measures without a warning (a request for the
 robust version says that they are the ones to report). The reason in
 the footer names the estimator. The measures of a ULS fit of continuous
@@ -545,7 +555,8 @@ statistic but no robust measures for it (and DMAR cannot compute them),
 continuous ML fit, whose standard measures estimate the population
 values of the ML measures as the robust ones do and the scaled ones do
 not (Savalei, 2018), though their interval and tests assume normal
-data, and the scaled version for any other fit. The <code>chi_square</code>, <code>df</code>, and
+data, and the scaled version for any other fit. The <code>chi_square</code>,
+<code>df</code>, and
 <code>p_chi_square</code> rows show the scaled statistic under the scaled and
 robust versions when the fit has one, and the standard statistic
 otherwise. The <code>sem_fit</code> attribute and the printed footer name the
@@ -620,12 +631,14 @@ distributed, so its standard measures (TS V0 in the terms of Zhang &amp;
 Savalei, 2023) are refused, and so are its scaled measures, which put an
 approximate statistic into the standard formulas; the default
 <code>"auto"</code> reports the robust version. The <code>chi_square</code> row is
-then the residual based statistic of Savalei and Bentler (2009, Eq. 8; Eq. 14 with auxiliaries)
+then the residual based statistic of Savalei and Bentler (2009, Eq. 8; Eq. 14
+with auxiliaries)
 after normal theory two-stage estimation (<code>missing = "two.stage"</code>),
 computed by DMAR from lavaan's moments and the observed information of
 the saturated model, and lavaan's scaled statistic after robust two-stage
 estimation (Savalei &amp; Falk, 2014): the statistics
-<code><a href="fa_confirmatory.html">fa_confirmatory</a></code> and <code><a href="measurement_invariance.html">measurement_invariance</a></code> report for
+<code><a href="fa_confirmatory.html">fa_confirmatory</a></code> and <code><a href="measurement_invariance.html">measurement_invariance</a></code> report
+for
 the same fits. The indices are not computed from either statistic but
 from the naive one and its expectation, as Zhang and Savalei (2023)
 define them: TS V2 after robust two-stage estimation and its normal
@@ -642,7 +655,8 @@ case, so the rows of the table do not describe one set of cases (and
 lavaan's two-stage standard errors are too large by the square root of
 the ratio of the two counts). <code>sem_fit_measures()</code> reports the
 rows of a fit as <span class="pkg">lavaan</span> computed them, and warns when a fit has
-such cases and counts them. <code><a href="fa_confirmatory.html">fa_confirmatory</a>(missing = "two_stage")</code>
+such cases and counts them. <code><a href="fa_confirmatory.html">fa_confirmatory</a>(missing =
+"two_stage")</code>
 and <code><a href="measurement_invariance.html">measurement_invariance</a></code> keep such cases and compute
 their fits again with the sample size set to every case the first stage
 read, so that the fits they return, and the tables of this function for
@@ -877,7 +891,8 @@ No detected obstacle is not a proof of likelihood existence or uniqueness.</p>
   goodness-of-fit statistics are due to the size of the covariance
   matrix. <em>Structural Equation Modeling, 19</em>(1), 86–98.
   <a href="https://doi.org/10.1080/10705511.2012.634724" class="external-link">doi:10.1080/10705511.2012.634724</a></p>
-<p>Muthén, B. (1984). A general structural equation model with dichotomous,
+<p>Muthén, B. (1984). A general structural equation model with
+dichotomous,
   ordered categorical, and continuous latent variable indicators.
   <em>Psychometrika, 49</em>(1), 115–132.</p>
 <p>Savalei, V. (2018). On the computation of the RMSEA and CFI from the
@@ -931,7 +946,8 @@ No detected obstacle is not a proof of likelihood existence or uniqueness.</p>
     <div class="dont-index"><p><code><a href="sem_residual_fit.html">sem_residual_fit</a></code> for the unbiased SRMR with its
   interval and tests, <code><a href="equivalence_rmsea.html">equivalence_rmsea</a></code> for the test of not
   close fit with its verdict, <code><a href="ci_rmsea.html">ci_rmsea</a></code> for an interval from
-  a reported RMSEA, <code><a href="sem_information_criteria.html">sem_information_criteria</a></code> and
+  a reported RMSEA, <code><a href="sem_fit_growth_ci.html">sem_fit_growth_ci</a></code> for an empirical-moment
+  interval for growth models, <code><a href="sem_information_criteria.html">sem_information_criteria</a></code> and
   <code><a href="compare_sem.html">compare_sem</a></code> for comparing models, and the vignette
   <code><a href="../articles/sem_fit_measures.html">vignette("sem_fit_measures", package = "DMAR")</a></code>.</p>
 <p>Other multivariate and latent variable methods:
@@ -945,23 +961,30 @@ No detected obstacle is not a proof of likelihood existence or uniqueness.</p>
 <code><a href="common_method_marker.html">common_method_marker()</a></code>,
 <code><a href="common_method_single_factor.html">common_method_single_factor()</a></code>,
 <code><a href="compare_sem.html">compare_sem()</a></code>,
+<code><a href="cov_sem.html">cov_sem()</a></code>,
 <code><a href="dmacs.html">dmacs()</a></code>,
 <code><a href="ecvi.html">ecvi()</a></code>,
 <code><a href="equivalence_rmsea.html">equivalence_rmsea()</a></code>,
 <code><a href="fa_bifactor.html">fa_bifactor()</a></code>,
+<code><a href="fa_compare_loadings.html">fa_compare_loadings()</a></code>,
 <code><a href="fa_confirmatory.html">fa_confirmatory()</a></code>,
+<code><a href="fa_exploratory.html">fa_exploratory()</a></code>,
 <code><a href="fa_second_order.html">fa_second_order()</a></code>,
 <code><a href="factor_congruence.html">factor_congruence()</a></code>,
+<code><a href="factor_count.html">factor_count()</a></code>,
 <code><a href="factor_scores.html">factor_scores()</a></code>,
 <code><a href="htmt.html">htmt()</a></code>,
 <code><a href="irt_grm.html">irt_grm()</a></code>,
 <code><a href="irt_information.html">irt_information()</a></code>,
 <code><a href="measurement_alignment.html">measurement_alignment()</a></code>,
 <code><a href="measurement_invariance.html">measurement_invariance()</a></code>,
+<code><a href="parallel_analysis.html">parallel_analysis()</a></code>,
 <code><a href="procrustes_phi.html">procrustes_phi()</a></code>,
 <code><a href="sem_exact_fit_bootstrap.html">sem_exact_fit_bootstrap()</a></code>,
+<code><a href="sem_fiml_information.html">sem_fiml_information()</a></code>,
 <code><a href="sem_information_criteria.html">sem_information_criteria()</a></code>,
 <code><a href="sem_residual_fit.html">sem_residual_fit()</a></code>,
+<code><a href="sem_sam.html">sem_sam()</a></code>,
 <code><a href="simple_structure.html">simple_structure()</a></code></p></div>
     </div>
     <div class="section level2">
@@ -974,9 +997,11 @@ No detected obstacle is not a proof of likelihood existence or uniqueness.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># The statistics lavaan reports for the three-factor model of nine of</span></span></span>
 <span class="r-in"><span><span class="co"># the holzinger_swineford tests (N = 301), with its baseline.</span></span></span>
 <span class="r-in"><span><span class="co"># lavaan forms the statistic with N under its default likelihood.</span></span></span>
-<span class="r-in"><span><span class="fu">sem_fit_measures</span><span class="op">(</span>chisq <span class="op">=</span> <span class="fl">85.3055</span>, df <span class="op">=</span> <span class="fl">24</span>, N <span class="op">=</span> <span class="fl">301</span>,</span></span>
-<span class="r-in"><span>                 baseline_chisq <span class="op">=</span> <span class="fl">918.8516</span>, baseline_df <span class="op">=</span> <span class="fl">36</span>, p <span class="op">=</span> <span class="fl">9</span>,</span></span>
-<span class="r-in"><span>                 sample_size_convention <span class="op">=</span> <span class="st">"N"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">sem_fit_measures</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  chisq <span class="op">=</span> <span class="fl">85.3055</span>, df <span class="op">=</span> <span class="fl">24</span>, N <span class="op">=</span> <span class="fl">301</span>,</span></span>
+<span class="r-in"><span>  baseline_chisq <span class="op">=</span> <span class="fl">918.8516</span>, baseline_df <span class="op">=</span> <span class="fl">36</span>, p <span class="op">=</span> <span class="fl">9</span>,</span></span>
+<span class="r-in"><span>  sample_size_convention <span class="op">=</span> <span class="st">"N"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                        value   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  chi_square                  85.305  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  df                          24      </span>
@@ -1016,7 +1041,8 @@ No detected obstacle is not a proof of likelihood existence or uniqueness.</p>
 <span class="r-in"><span><span class="st">   textual =~ t6_paragraph_comprehension + t7_sentence + t9_word_meaning</span></span></span>
 <span class="r-in"><span><span class="st">   speed   =~ t10_addition + t12_counting_groups_of_dots +</span></span></span>
 <span class="r-in"><span><span class="st">              t13_straight_and_curved_capitals"</span>,</span></span>
-<span class="r-in"><span>  data <span class="op">=</span> <span class="va">holzinger_swineford</span>, std.lv <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  data <span class="op">=</span> <span class="va">holzinger_swineford</span>, std.lv <span class="op">=</span> <span class="cn">TRUE</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">sem_fit_measures</span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                        value   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  chi_square                  85.306  </span>
@@ -1090,7 +1116,8 @@ No detected obstacle is not a proof of likelihood existence or uniqueness.</p>
 <span class="r-in"><span><span class="st">   textual =~ t6_paragraph_comprehension + t7_sentence + t9_word_meaning</span></span></span>
 <span class="r-in"><span><span class="st">   speed   =~ t10_addition + t12_counting_groups_of_dots +</span></span></span>
 <span class="r-in"><span><span class="st">              t13_straight_and_curved_capitals"</span>,</span></span>
-<span class="r-in"><span>  data <span class="op">=</span> <span class="va">holzinger_swineford</span>, std.lv <span class="op">=</span> <span class="cn">TRUE</span>, estimator <span class="op">=</span> <span class="st">"MLR"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  data <span class="op">=</span> <span class="va">holzinger_swineford</span>, std.lv <span class="op">=</span> <span class="cn">TRUE</span>, estimator <span class="op">=</span> <span class="st">"MLR"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">sem_fit_measures</span><span class="op">(</span><span class="va">fit_mlr</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                        value   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  chi_square                  87.132  </span>
@@ -1126,8 +1153,10 @@ No detected obstacle is not a proof of likelihood existence or uniqueness.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># The model fitted in each of the two schools: the multiple group RMSEA</span></span></span>
 <span class="r-in"><span><span class="co"># needs the number of groups (Steiger, 1998).</span></span></span>
-<span class="r-in"><span><span class="fu">sem_fit_measures</span><span class="op">(</span>chisq <span class="op">=</span> <span class="fl">115.8513</span>, df <span class="op">=</span> <span class="fl">48</span>, N <span class="op">=</span> <span class="fl">301</span>, n_groups <span class="op">=</span> <span class="fl">2</span>,</span></span>
-<span class="r-in"><span>                 sample_size_convention <span class="op">=</span> <span class="st">"N"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">sem_fit_measures</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  chisq <span class="op">=</span> <span class="fl">115.8513</span>, df <span class="op">=</span> <span class="fl">48</span>, N <span class="op">=</span> <span class="fl">301</span>, n_groups <span class="op">=</span> <span class="fl">2</span>,</span></span>
+<span class="r-in"><span>  sample_size_convention <span class="op">=</span> <span class="st">"N"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                        value   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  chi_square                  115.851 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  df                          48      </span>

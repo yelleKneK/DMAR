@@ -27,8 +27,8 @@ ss_power_reg_coef_sensitivity(
   desired_power = 0.85,
   alpha_level = 0.05,
   directional = FALSE,
-  G = 1000,
-  print_iter = TRUE,
+  G = 1000L,
+  progress = TRUE,
   filename = NULL,
   seed = NULL
 )
@@ -89,9 +89,9 @@ ss_power_reg_coef_sensitivity(
 
 - G:
 
-  Number of Monte Carlo replications
+  The number of data sets generated for the run.
 
-- print_iter:
+- progress:
 
   Whether to print the iteration number during the simulation
 
@@ -133,6 +133,11 @@ carries the `dmar_ss_power_sensitivity` class, so
 planned sample size beside the empirical and analytic power, and
 [`glance`](https://generics.r-lib.org/reference/glance.html) adds the
 simulated estimator distribution beside the echoed inputs.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -194,7 +199,7 @@ read with `attr(x, "simulation")`:
 
 - `width_target_mc_ci`:
 
-  the exact binomial (Clopper-Pearson) limits for that proportion, at
+  the exact binomial (Clopper–Pearson) limits for that proportion, at
   the confidence level of the table. They describe the error of the
   simulation, which shrinks as `G` grows, and nothing else.
 
@@ -282,12 +287,12 @@ Ken Kelley <kkelley@nd.edu>
 # default G = 1000 replications is used in practice; G is reduced here
 # so the example runs quickly.
 set.seed(113)
-cov_XX  <- matrix(c(1, 0.3, 0.3, 1), nrow = 2)
-cov_YX  <- c(0.4, 0.3)
+cov_XX <- matrix(c(1, 0.3, 0.3, 1), nrow = 2)
+cov_YX <- c(0.4, 0.3)
 ss_power_reg_coef_sensitivity(
   true_var_Y = 1, true_cov_YX = cov_YX, true_cov_XX = cov_XX,
   which_predictor = 1, desired_power = 0.80,
-  G = 100, print_iter = FALSE
+  G = 100, progress = FALSE
 )
 #>  term                 value
 #>  total_N              62   

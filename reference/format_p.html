@@ -27,7 +27,7 @@ table."><meta property="og:image" content="https://yelleknek.github.io/DMAR/logo
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -84,14 +84,9 @@ table.</p>
 
 
 <dl><dt id="arg-p">p<a class="anchor" aria-label="anchor" href="#arg-p"></a></dt>
-<dd><p>Numeric vector of <em>p</em>-values. <code>NA</code> values pass
-through as <code>NA_character_</code>. The function only formats: it shows
-each value as given and does not check that it is a probability. A
-value below 0 (and <code>-Inf</code>) is below the floor and shows as the
-floor label, a value above 1 is shown at <code>digits_p</code> decimal
-places (1.1 as “1.1000”), <code>Inf</code> is shown as Inf (with
-the leading spaces <code><a href="https://rdrr.io/r/base/formatc.html" class="external-link">formatC</a></code> gives it), and
-<code>NaN</code> is returned as <code>NA_character_</code>.</p></dd>
+<dd><p>Numeric vector of probabilities between 0 and 1, inclusive.
+Missing values return <code>NA_character_</code>. A value of <code>NaN</code>
+indicates a failed computation and raises <code>dmar_argument_invalid</code>.</p></dd>
 
 
 <dt id="arg-digits-p">digits_p<a class="anchor" aria-label="anchor" href="#arg-digits-p"></a></dt>
@@ -119,7 +114,12 @@ string is rounded.</p>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="print_anova.html">print_anova</a></code>, <code><a href="print_summary.html">print_summary</a></code>,
-  <code><a href="dmar_tbl.html">dmar_tbl</a></code>.</p></div>
+  <code><a href="dmar_tbl.html">dmar_tbl</a></code>.</p>
+<p>Other reporting utilities:
+<code><a href="dmar_metadata.html">dmar_metadata()</a></code>,
+<code><a href="now.html">now()</a></code>,
+<code><a href="print_anova.html">print_anova()</a></code>,
+<code><a href="print_summary.html">print_summary()</a></code></p></div>
     </div>
     <div class="section level2">
     <h2 id="author">Author<a class="anchor" aria-label="anchor" href="#author"></a></h2>
@@ -136,11 +136,20 @@ string is rounded.</p>
 <span class="r-in"><span><span class="fu">format_p</span><span class="op">(</span><span class="fl">0.0001234</span>, digits_p <span class="op">=</span> <span class="fl">6</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "0.000123"</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Use inline in prose for a publication-style summary:</span></span></span>
+<span class="r-in"><span><span class="co"># Report an ordinary p-value or a bound in prose.</span></span></span>
+<span class="r-in"><span><span class="va">p_label</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">p</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>  <span class="va">label</span> <span class="op">&lt;-</span> <span class="fu">format_p</span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/startsWith.html" class="external-link">startsWith</a></span><span class="op">(</span><span class="va">label</span>, <span class="st">"&lt;"</span><span class="op">)</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"p"</span>, <span class="va">label</span><span class="op">)</span> <span class="kw">else</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"p ="</span>, <span class="va">label</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">weight</span> <span class="op">~</span> <span class="va">Time</span> <span class="op">+</span> <span class="va">Diet</span>, data <span class="op">=</span> <span class="va">ChickWeight</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">p_time</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">$</span><span class="va">coefficients</span><span class="op">[</span><span class="st">"Time"</span>, <span class="st">"Pr(&gt;|t|)"</span><span class="op">]</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"The Time coefficient was significant (p = "</span>, <span class="fu">format_p</span><span class="op">(</span><span class="va">p_time</span><span class="op">)</span>, <span class="st">")."</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "The Time coefficient was significant (p = &lt; 0.0001)."</span>
+<span class="r-in"><span><span class="va">p_values</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">)</span><span class="op">[</span>, <span class="st">"Pr(&gt;|t|)"</span><span class="op">]</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="st">"The Time coefficient was significant ("</span>, <span class="fu">p_label</span><span class="op">(</span><span class="va">p_values</span><span class="op">[[</span><span class="st">"Time"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  <span class="st">")."</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "The Time coefficient was significant (p &lt; 0.0001)."</span>
+<span class="r-in"><span><span class="fu">p_label</span><span class="op">(</span><span class="va">p_values</span><span class="op">[[</span><span class="st">"(Intercept)"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "p = 0.0012"</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

@@ -44,8 +44,8 @@ ss_aipe_mixed_effects_sensitivity(
   centering = c("cluster_mean", "grand_mean", "none"),
   true_icc_X = 0,
   supposed_icc_X = true_icc_X,
-  G = 1000,
-  print_iter = FALSE,
+  G = 1000L,
+  progress = FALSE,
   filename = NULL,
   seed = NULL
 )
@@ -100,7 +100,8 @@ ss_aipe_mixed_effects_sensitivity(
 
 - conf_level:
 
-  Confidence level (default `0.95`).
+  Nominal confidence level (default `0.95`). A numeric level must be
+  greater than 0 and less than 1.
 
 - predictor_level, centering:
 
@@ -124,9 +125,9 @@ ss_aipe_mixed_effects_sensitivity(
 
 - G:
 
-  Number of Monte Carlo replications.
+  The number of data sets generated for the run.
 
-- print_iter:
+- progress:
 
   Logical.
 
@@ -158,6 +159,11 @@ above and their sum, the design simulated (`n_clusters`, `cluster_size`,
 [`ss_aipe_mixed_effects`](https://yelleknek.github.io/DMAR/reference/ss_aipe_mixed_effects.md)
 gives for that design at the population values, and the inputs. The
 centering is recorded in `attr(x, "centering")`.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -221,7 +227,7 @@ read with `attr(x, "simulation")`:
 
 - `width_target_mc_ci`:
 
-  the exact binomial (Clopper-Pearson) limits for that proportion, at
+  the exact binomial (Clopper–Pearson) limits for that proportion, at
   the confidence level of the table. They describe the error of the
   simulation, which shrinks as `G` grows, and nothing else.
 
@@ -260,6 +266,7 @@ Other AIPE sample size planning:
 [`ss_aipe_composite_sem()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_composite_sem.md),
 [`ss_aipe_crossed()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_crossed.md),
 [`ss_aipe_crossed_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_crossed_sensitivity.md),
+[`ss_aipe_cv_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_cv_sensitivity.md),
 [`ss_aipe_equivalence_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_r.md),
 [`ss_aipe_equivalence_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_r_sensitivity.md),
 [`ss_aipe_equivalence_smd()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_smd.md),
@@ -278,6 +285,7 @@ Other AIPE sample size planning:
 [`ss_aipe_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_r.md),
 [`ss_aipe_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_r_sensitivity.md),
 [`ss_aipe_reliability_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_reliability_sensitivity.md),
+[`ss_aipe_rmsea_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_rmsea_sensitivity.md),
 [`ss_aipe_semipartial_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_semipartial_r.md),
 [`ss_aipe_semipartial_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_semipartial_r_sensitivity.md),
 [`ss_aipe_two_phase()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_two_phase.md),
@@ -302,8 +310,10 @@ Ken Kelley <kkelley@nd.edu>
 
 ``` r
 # Plan, then check the plan (few replications, for a fast example).
-ss_aipe_mixed_effects(true_total_var = 1, true_var_X = 1, true_icc = 0.10,
-                      width = 0.40, cluster_size = 10)
+ss_aipe_mixed_effects(
+  true_total_var = 1, true_var_X = 1, true_icc = 0.10,
+  width = 0.40, cluster_size = 10
+)
 #>  term                 value
 #>  necessary_n_clusters 10   
 #>  total_N              100  
@@ -321,7 +331,7 @@ ss_aipe_mixed_effects_sensitivity(
   true_reg_coef = 0.30,
   supposed_total_var = 1, supposed_var_X = 1, supposed_icc = 0.10,
   width = 0.40, cluster_size = 10,
-  G = 50, print_iter = FALSE, seed = 113
+  G = 50, progress = FALSE, seed = 113
 )
 #>  term               value
 #>  mean_reg_coef      0.311
@@ -361,7 +371,7 @@ ss_aipe_mixed_effects_sensitivity(
   true_reg_coef = 0.30,
   specified_n_clusters = 25, cluster_size = 10, width = 0.40,
   predictor_level = 2, centering = "grand_mean",
-  G = 50, print_iter = FALSE, seed = 113
+  G = 50, progress = FALSE, seed = 113
 )
 #>  term               value
 #>  mean_reg_coef      0.287

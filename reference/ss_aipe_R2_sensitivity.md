@@ -1,11 +1,8 @@
 # Sensitivity Analysis for Sample Size Planning With the Goal of Accuracy in Parameter Estimation (I.e., a Narrow Observed Confidence Interval)
 
-Given `supposed_R2` and `true_R2`, one can perform a sensitivity
-analysis to determine the effect of a misspecified population squared
-multiple correlation coefficient using the Accuracy in Parameter
-Estimation (AIPE) approach to sample size planning. The function
-evaluates the effect of a misspecified `true_R2` on the width of
-obtained confidence intervals.
+Simulate studies at the population squared multiple correlation
+`true_R2` to assess interval width and coverage at a specified sample
+size or at a sample size planned from `supposed_R2`.
 
 ## Usage
 
@@ -22,10 +19,11 @@ ss_aipe_R2_sensitivity(
   generate_random_predictors = TRUE,
   true_cor_YX = 0.3,
   true_cor_XX = 0.3,
-  G = 10000,
-  print_iter = TRUE,
+  G = 10000L,
+  progress = TRUE,
   filename = NULL,
-  seed = NULL
+  seed = NULL,
+  method = "simulation"
 )
 ```
 
@@ -37,8 +35,8 @@ ss_aipe_R2_sensitivity(
 
 - supposed_R2:
 
-  Supposed value of the squared multiple correlation coefficient, the
-  planning value from which the sample size is planned
+  Population squared multiple correlation used to plan the sample size
+  before simulating studies at `true_R2`.
 
 - width:
 
@@ -50,9 +48,9 @@ ss_aipe_R2_sensitivity(
 
 - random_predictors:
 
-  Whether or not the sample size procedure and the simulation itself
-  should be based on random (set to `TRUE`) or fixed predictors (set to
-  `FALSE`)
+  Use random-predictor (`TRUE`) or fixed-predictor (`FALSE`) theory for
+  sample size planning and the confidence interval computed in each
+  replication.
 
 - specified_N:
 
@@ -68,7 +66,8 @@ ss_aipe_R2_sensitivity(
 
 - conf_level:
 
-  Confidence interval coverage (symmetric coverage)
+  Nominal confidence level (default `0.95`). A numeric level must be
+  greater than 0 and less than 1.
 
 - generate_random_predictors:
 
@@ -77,19 +76,26 @@ ss_aipe_R2_sensitivity(
 
 - true_cor_YX:
 
-  Value of the correlation between *y* (dependent variable) and each of
-  the *x* variables (independent variables)
+  Finite nonzero starting covariance of the outcome with each predictor.
+  The outcome variance is scaled to attain `true_R2`. With \\c\\ equal
+  to this starting covariance and \\r\\ equal to `true_cor_XX`, the
+  resulting correlation of the outcome with each predictor is
+  \\\mathrm{sign}(c)\sqrt{\rho^2\[1+(p-1)r\]/p}\\, where \\\rho^2\\ is
+  `true_R2`.
 
 - true_cor_XX:
 
-  Value of the correlation among the *x* variables (independent
-  variables)
+  Common correlation between distinct predictors. For \\p\>1\\ it lies
+  strictly between \\-1/(p-1)\\ and 1. A single predictor has no
+  off-diagonal correlations.
 
 - G:
 
-  Number of generations (i.e., replications) of the simulation
+  Number of data sets in the sensitivity run and, when planning by
+  simulation, per size in the final search (up to 500 in the initial
+  search).
 
-- print_iter:
+- progress:
 
   Should the iteration number (between 1 and `G`) during the run of the
   function
@@ -111,6 +117,11 @@ ss_aipe_R2_sensitivity(
   a single number that makes the run reproducible; a supplied seed is
   set for this call only, and the caller's random number state is
   restored when the function returns.
+
+- method:
+
+  Computation used to select a size from `supposed_R2`. Use
+  `"simulation"` (default) or `"analytic"`.
 
 ## Value
 
@@ -136,38 +147,39 @@ percentages. The number of replications on which a confidence interval
 could not be obtained is `attr(x, "simulation")$failed` (see the section
 on the record of the simulation).
 
+The limit, width and noncoverage summaries use only replications with
+both confidence limits. An interval that ends at the population value
+covers it. If no replication returns both limits, these summaries are
+missing. The summaries of observed \\R^2\\ use all finite point
+estimates. The `simulation` attribute records all attempted and failed
+replications, so the unconditional failure proportion is
+`failed / attempted`.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
 
-When `supposed_R2`=`true_R2`, the results are that of a simulation study
-when all assumptions are satisfied. Rather than specifying
-`supposed_R2`, one can specify `specified_N` to determine the results of
-a particular sample size (when doing this `supposed_R2` cannot be
-specified).
+With `supposed_R2`,
+[`ss_aipe_R2`](https://yelleknek.github.io/DMAR/reference/ss_aipe_R2.md)
+first chooses a size. The sensitivity run then uses fresh draws. Give
+`specified_N` to evaluate a sample size directly.
 
-The sample size estimation procedure technically assumes multivariate
-normal variables (`p`+1) with fixed predictors (`x`/independent
-variables), yet the function assumes random multivariate normal
-predictors (having a `p`+1 multivariate distribution). As Gatsonis and
-Sampson (1989) note in the context of statistical power analysis (recall
-this function is used in the context of precision), there is little
-difference in the outcome.
+For measured predictors that vary across samples, as in many social
+science studies, the defaults draw new predictor and response values in
+each replication from a multivariate normal population and compute a
+random-predictor interval. For a fixed design, set both
+`random_predictors = FALSE` and `generate_random_predictors = FALSE` to
+hold the predictor matrix fixed, simulate new responses, and compute a
+fixed-predictor interval. The two switches can also be varied separately
+to study how an interval performs under a different sampling design.
 
-In the behavioral, educational, and social sciences, predictor variables
-are almost always random, and thus `random_predictors` should generally
-be used. `random_predictors=TRUE` specifies how both the sample size
-planning procedure and the confidence intervals are calculated based on
-the random predictors/regressors. The internal simulation generates
-random or fixed predictors/regressors based on whether variables
-predictor variables are random or fixed. However, when
-`random_predictors=FALSE`, only the sample size planning procedure and
-the confidence intervals are calculated based on the parameter. The
-parameter `generate_random_predictors` (where the default is `TRUE` so
-that random predictors/regressors are generated) allows random or fixed
-predictor variables to be generated. Because the sample size planning
-procedure and the internal simulation are both specified, for purposes
-of sensitivity analysis random/fixed can be crossed to examine the
-effects of specifying sample size based on one but using it on data
-based on the other.
+When `generate_random_predictors = FALSE`, the centered predictor
+cross-product divided by \\N\\ equals the specified predictor
+covariance. The fixed design then has noncentrality \\N \rho^2/(1 -
+\rho^2)\\ at the supplied population squared multiple correlation.
 
 ## The record of the simulation
 
@@ -207,7 +219,7 @@ read with `attr(x, "simulation")`:
 
 - `width_target_mc_ci`:
 
-  the exact binomial (Clopper-Pearson) limits for that proportion, at
+  the exact binomial (Clopper–Pearson) limits for that proportion, at
   the confidence level of the table. They describe the error of the
   simulation, which shrinks as `G` grows, and nothing else.
 
@@ -271,9 +283,11 @@ Ken Kelley <kkelley@nd.edu>
 # The planner used .4 for a population squared multiple correlation
 # coefficient that is really .5. G = 25 keeps the example quick; a
 # reported sensitivity analysis deserves the default G of 10000.
-ss_aipe_R2_sensitivity(true_R2 = .5, supposed_R2 = .4, width = .10, p = 5,
-                       conf_level = 0.95, G = 25, print_iter = FALSE,
-                       seed = 113)
+ss_aipe_R2_sensitivity(
+  true_R2 = 0.5, supposed_R2 = 0.4, width = 0.10, p = 5,
+  method = "analytic", conf_level = 0.95, G = 25, progress = FALSE,
+  seed = 113
+)
 #>  term                  value
 #>  mean_ci_lower         0.455
 #>  median_ci_lower       0.452

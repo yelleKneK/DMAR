@@ -31,7 +31,7 @@ falls well short of that level."><meta property="og:image" content="https://yell
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -120,10 +120,10 @@ with a missing value in either vector is dropped. Supply either
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence level. Defaults to 0.95. A
-<code>conf_level</code> of 0.90 gives the interval whose limits are the
-one-sided 95% bounds read in noninferiority and equivalence
-decisions.</p></dd>
+<dd><p>Nominal confidence level. Defaults to 0.95. A
+<code>conf_level</code> of 0.90 gives the interval whose limits are the one-sided
+95% bounds read in noninferiority and equivalence decisions.
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-method">method<a class="anchor" aria-label="anchor" href="#arg-method"></a></dt>
@@ -132,16 +132,23 @@ decisions.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A <code>data.frame</code> (class <code>dmar_tbl</code>) with rows
+    <p>A <code>data.frame</code> (class <code><a href="dmar_tbl.html">dmar_tbl</a></code>) with rows
   <code>ci_lower</code>, <code>difference</code> (\(\hat\psi\)),
   <code>ci_upper</code>, <code>n_10</code>, <code>n_01</code>, and <code>N</code>, so the
   point estimate sits between its confidence limits. The confidence
   level is the <code>conf_level</code> attribute and the interval's method
   the <code>method</code> attribute.</p>
+<p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p><strong>Only the discordant pairs carry the difference.</strong> Classify the
+    <p>Both intervals use large-sample approximations and assume independent units,
+each observed under both conditions. Coverage depends on the two
+probabilities of discordant outcomes and the number of pairs. The example
+below gives coverage for specified population probabilities, which are
+unknown in an application.</p>
+<p><strong>Only the discordant pairs carry the difference.</strong> Classify the
 \(N\) units by their pair of outcomes: \(n_{11}\) succeed under
 both conditions, \(n_{10}\) under <code>x</code> only, \(n_{01}\) under
 <code>y</code> only, and \(n_{00}\) under neither. The two proportions are
@@ -231,17 +238,23 @@ reads against its bounds at <code>alpha_level = 0.05</code>.</p>
 <span class="r-in"><span><span class="co"># or negative by scan (x) and by pathology (y). Only the 32 and 27</span></span></span>
 <span class="r-in"><span><span class="co"># patients on whom the two disagree inform the difference in the</span></span></span>
 <span class="r-in"><span><span class="co"># positive rates.</span></span></span>
-<span class="r-in"><span><span class="va">liver</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">231</span>, <span class="fl">27</span>, <span class="fl">32</span>, <span class="fl">54</span><span class="op">)</span>, nrow <span class="op">=</span> <span class="fl">2</span>,</span></span>
-<span class="r-in"><span>                dimnames <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>scan <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"positive"</span>, <span class="st">"negative"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>                                pathology <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"positive"</span>, <span class="st">"negative"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">liver</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">231</span>, <span class="fl">27</span>, <span class="fl">32</span>, <span class="fl">54</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  nrow <span class="op">=</span> <span class="fl">2</span>,</span></span>
+<span class="r-in"><span>  dimnames <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    scan <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"positive"</span>, <span class="st">"negative"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>    pathology <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"positive"</span>, <span class="st">"negative"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">liver</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           pathology</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> scan       positive negative</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   positive      231       32</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   negative       27       54</span>
-<span class="r-in"><span><span class="fu">ci_proportion_paired</span><span class="op">(</span>n_10 <span class="op">=</span> <span class="va">liver</span><span class="op">[</span><span class="st">"positive"</span>, <span class="st">"negative"</span><span class="op">]</span>,</span></span>
-<span class="r-in"><span>                     n_01 <span class="op">=</span> <span class="va">liver</span><span class="op">[</span><span class="st">"negative"</span>, <span class="st">"positive"</span><span class="op">]</span>,</span></span>
-<span class="r-in"><span>                     N <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">liver</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ci_proportion_paired</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  n_10 <span class="op">=</span> <span class="va">liver</span><span class="op">[</span><span class="st">"positive"</span>, <span class="st">"negative"</span><span class="op">]</span>,</span></span>
+<span class="r-in"><span>  n_01 <span class="op">=</span> <span class="va">liver</span><span class="op">[</span><span class="st">"negative"</span>, <span class="st">"positive"</span><span class="op">]</span>,</span></span>
+<span class="r-in"><span>  N <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">liver</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term       value </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower   -0.030</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  difference 0.015 </span>
@@ -255,19 +268,23 @@ reads against its bounds at <code>alpha_level = 0.05</code>.</p>
 <span class="r-in"><span><span class="co"># From raw outcomes: two judges assign the same 200 cases to one of</span></span></span>
 <span class="r-in"><span><span class="co"># three diagnoses. diagnosis_agreement holds one row per cell of their</span></span></span>
 <span class="r-in"><span><span class="co"># agreement table, so repeating each row by its frequency gives one row</span></span></span>
-<span class="r-in"><span><span class="co"># per case. How much more often does Judge A (x) than Judge B (y)</span></span></span>
-<span class="r-in"><span><span class="co"># diagnose a personality disorder?</span></span></span>
-<span class="r-in"><span><span class="va">cases</span> <span class="op">&lt;-</span> <span class="va">diagnosis_agreement</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">diagnosis_agreement</span><span class="op">)</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>                                 <span class="va">diagnosis_agreement</span><span class="op">$</span><span class="va">frequency</span><span class="op">)</span>, <span class="op">]</span></span></span>
-<span class="r-in"><span><span class="fu">ci_proportion_paired</span><span class="op">(</span>x <span class="op">=</span> <span class="va">cases</span><span class="op">$</span><span class="va">judge_a</span> <span class="op">==</span> <span class="st">"Personality disorder"</span>,</span></span>
-<span class="r-in"><span>                     y <span class="op">=</span> <span class="va">cases</span><span class="op">$</span><span class="va">judge_b</span> <span class="op">==</span> <span class="st">"Personality disorder"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  term       value</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower   0.036</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  difference 0.100</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_upper   0.166</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  n_10       32   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  n_01       12   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  N          200  </span>
+<span class="r-in"><span><span class="co"># per case. Compare the proportions of personality disorder diagnoses</span></span></span>
+<span class="r-in"><span><span class="co"># assigned by Judge A (x) and Judge B (y).</span></span></span>
+<span class="r-in"><span><span class="va">cases</span> <span class="op">&lt;-</span> <span class="va">diagnosis_agreement</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">diagnosis_agreement</span><span class="op">)</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  <span class="va">diagnosis_agreement</span><span class="op">$</span><span class="va">frequency</span></span></span>
+<span class="r-in"><span><span class="op">)</span>, <span class="op">]</span></span></span>
+<span class="r-in"><span><span class="fu">ci_proportion_paired</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  x <span class="op">=</span> <span class="va">cases</span><span class="op">$</span><span class="va">judge_a</span> <span class="op">==</span> <span class="st">"Personality disorder"</span>,</span></span>
+<span class="r-in"><span>  y <span class="op">=</span> <span class="va">cases</span><span class="op">$</span><span class="va">judge_b</span> <span class="op">==</span> <span class="st">"Personality disorder"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  term       value </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower   -0.166</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  difference -0.100</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_upper   -0.036</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  n_10       12    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  n_01       32    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  N          200   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 95%</span>
 <span class="r-in"><span></span></span>

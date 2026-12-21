@@ -3,8 +3,8 @@
 Returns the point estimate of generalized eta squared (\\\eta^2_G\\;
 Olejnik & Algina, 2003) along with an *optional* confidence interval
 computed by one of two approximate methods. The default is to return
-only the point estimate (`method = "none"`), because both available CI
-methods are approximations whose coverage properties have not been
+only the point estimate (`ci_method = "none"`), because both available
+CI methods are approximations whose coverage properties have not been
 broadly validated for this estimand and warrant independent evaluation
 before being used in substantive inference.
 
@@ -23,12 +23,13 @@ ci_eta_squared_generalized(
   df_observed = NULL,
   df_error = NULL,
   N = NULL,
-  method = c("none", "parametric", "bootstrap"),
+  ci_method = c("none", "parametric", "bootstrap"),
   B = 10000L,
   conf_level = 0.95,
   alpha_lower = NULL,
   alpha_upper = NULL,
-  seed = NULL
+  seed = NULL,
+  ss_type = NULL
 )
 ```
 
@@ -92,9 +93,9 @@ ci_eta_squared_generalized(
 
   Total sample size, with which the confidence limits for the
   noncentrality parameter are converted (see Details). Required when
-  `method = "parametric"` and no fitted model is supplied; ignored when
-  `method = "none"` or when a fitted model is supplied, in which case a
-  single-stratum fit is converted with
+  `ci_method = "parametric"` and no fitted model is supplied; ignored
+  when `ci_method = "none"` or when a fitted model is supplied, in which
+  case a single-stratum fit is converted with
   [`nobs`](https://rdrr.io/r/stats/nobs.html)`(object)` and each effect
   of an `aovlist` fit with the size of its own stratum, as in
   [`ci_eta_squared`](https://yelleknek.github.io/DMAR/reference/ci_eta_squared.md).
@@ -105,32 +106,33 @@ ci_eta_squared_generalized(
   the only one tested in its stratum. `N` must be finite and at least
   `df_effect + df_error`.
 
-- method:
+- ci_method:
 
   One of `"none"` (default), `"parametric"`, or `"bootstrap"`. See
   Details.
 
 - B:
 
-  Number of bootstrap replications when `method = "bootstrap"`, a single
-  whole number. Default `10000`. The fewest accepted is 1000 through the
-  98 percent level (this function's own floor) and 2000 at the 99
-  percent level, where 10 replications beyond each limit take that many;
-  a smaller `B` is refused before anything is computed (class
+  Number of bootstrap replications when `ci_method = "bootstrap"`, a
+  single whole number. Default `10000`. The fewest accepted is 1000
+  through the 98 percent level (this function's own floor) and 2000 at
+  the 99 percent level, where 10 replications beyond each limit take
+  that many; a smaller `B` is refused before anything is computed (class
   `dmar_count_invalid`). A reported interval deserves `10000` or more.
   See *Bootstrap replications* under *Details* and
   [`dmar_bootstrap`](https://yelleknek.github.io/DMAR/reference/dmar_bootstrap.md).
 
 - conf_level:
 
-  Desired confidence coverage; default `0.95`.
+  Nominal confidence level; default `0.95`. A numeric level must be
+  greater than 0 and less than 1.
 
 - alpha_lower, alpha_upper:
 
   Optional Type I error on the lower and upper side. The table records
-  the coverage, `1 - alpha_lower - alpha_upper`, as its level and, when
-  the two tail areas differ, the areas themselves, which the line
-  beneath the printed table,
+  the nominal level, `1 - alpha_lower - alpha_upper`, and, when the two
+  tail areas differ, the areas themselves, which the line beneath the
+  printed table,
   [`results_sentence`](https://yelleknek.github.io/DMAR/reference/dmar_output_helpers.md),
   and the `alpha_lower` and `alpha_upper` columns of `tidy()` state;
   with a tail area of 0 the interval is a one-sided confidence bound.
@@ -142,17 +144,31 @@ ci_eta_squared_generalized(
   exit. Default `NULL` draws the resamples from the current random
   number stream, which advances that stream.
 
+- ss_type:
+
+  Sums-of-squares type for fitted linear models. The default uses Type
+  III in ordinary models with an intercept, with equal weights across
+  factor levels and continuous covariates at zero as entered. Type I
+  adjusts for preceding terms. Type II respects marginality. Type I
+  applies to multi-stratum and intercept-free fits. Type II and III
+  require a full-rank design with positive residual degrees of freedom.
+
 ## Value
 
 A `data.frame` with one row per focal effect and the columns `effect`,
 `eta_squared_generalized`, `ci_lower`, `ci_upper`, and `method`. For
 `aovlist` fits a `stratum` column is also present. When
-`method = "none"`, the limit columns contain `NA`. Otherwise the table
-records the confidence level of its intervals in its `conf_level`
+`ci_method = "none"`, the limit columns contain `NA`. Otherwise the
+table records the confidence level of its intervals in its `conf_level`
 attribute: `conf_level`, or `1 - alpha_lower - alpha_upper` when the
-tail areas are supplied. With `method = "bootstrap"` the attributes `B`,
-`B_used`, `n_dropped`, `B_required`, and `bootstrap_status` record the
-replications (see *Bootstrap replications* under Details).
+tail areas are supplied. With `ci_method = "bootstrap"` the attributes
+`B`, `B_used`, `n_dropped`, `B_required`, and `bootstrap_status` record
+the replications (see *Bootstrap replications* under Details).
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -165,7 +181,7 @@ population noncentrality parameter directly to \\\eta^2_G\\. Both
 methods below are approximations and are exposed for exploration rather
 than as defaults.
 
-**`method = "parametric"`.** The function first obtains a confidence
+**`ci_method = "parametric"`.** The function first obtains a confidence
 interval for the population noncentrality parameter \\\lambda\\ of the
 focal effect's *F*-test via
 [`ci_nc_F`](https://yelleknek.github.io/DMAR/reference/ci_nc_F.md) and
@@ -206,21 +222,23 @@ known and equal to its sample value, which leaves the sampling
 variability of \\r\_{\text{obs}}\\ out of it. Its coverage has not been
 validated, and it should be treated as preliminary.
 
-**`method = "bootstrap"`.** A residual bootstrap from the fitted model:
-the resampling unit is a residual, drawn nonparametrically from the
-model's own residuals rather than from a fitted distribution. For each
-of the `B` replications, the response is regenerated as \\\hat{y}\_i +
-\varepsilon^\*\_i\\ where \\\varepsilon^\*\\ is sampled with replacement
-from the model's residuals; the model is refit; \\\eta^2_G\\ is
-recomputed; and the percentile interval, the empirical quantiles of the
-`B` bootstrap values (Efron & Tibshirani, 1993), is reported. The
+**`ci_method = "bootstrap"`.** A residual bootstrap from the fitted
+model: the resampling unit is a residual, drawn nonparametrically from
+the model's own residuals rather than from a fitted distribution. For
+each of the `B` replications, the response is regenerated as
+\\\hat{y}\_i + \varepsilon^\*\_i\\ where \\\varepsilon^\*\\ is sampled
+with replacement from the model's residuals. The refit uses the original
+analyzed rows, model matrix, and offset. This procedure requires equal
+observation weights. The function recomputes generalized eta squared for
+each draw and reports the empirical quantiles of the `B` bootstrap
+values as the percentile interval (Efron & Tibshirani, 1993). The
 percentile interval is the only bootstrap interval offered; there is no
 bias-corrected and accelerated (BCa) variant. Bootstrap results vary
 from run to run; supply `seed` for reproducibility. Requires a
 single-stratum `aov`/`lm` fit. **Not yet supported for `aovlist`
 (multi-stratum / within-subjects) fits**, since the bootstrap needs to
 respect the subject-level correlation structure, which naive residual
-resampling does not. Use `method = "parametric"` for `aovlist` fits.
+resampling does not. Use `ci_method = "parametric"` for `aovlist` fits.
 Coverage has not been broadly validated for this estimand.
 
 **Bootstrap replications.** The limits are quantiles of the `B`
@@ -293,6 +311,27 @@ does, the function stops when an effect is tested in more than one
 stratum, as happens when observations are missing within subjects or a
 covariate varies within them, since no one stratum's sum of squares is
 then the effect's.
+
+## Coverage When Bootstrap Resamples Fail
+
+Percentile limits use the empirical distribution of the retained
+estimates. A bootstrap standard error uses their spread, and a BCa
+interval adjusts the percentile positions. Each calculation uses only
+the methods offered for the statistic. When all resamples yield an
+estimate, all contribute. When a failed fit or undefined estimate is
+dropped, the calculation describes the resampling distribution
+conditional on obtaining a usable estimate. If failures occur
+preferentially for small or large estimates, increasing the number
+requested can reduce Monte Carlo error while leaving that selection in
+place. The nominal confidence level alone gives no coverage guarantee
+for the unconditional target in this case.
+
+For a method that drops failed resamples, more than half of the
+requested replications lost for an estimate withholds its interval. At
+exactly half, this rule permits an interval. Other requirements of the
+selected method can still withhold or change it, as described on its
+help page. Inspect the returned counts and warnings along with the
+limits.
 
 ## References
 
@@ -383,28 +422,33 @@ Ken Kelley <kkelley@nd.edu>
 # grade is a measured classification, so grade belongs in the denominator.
 pyg <- pygmalion
 pyg$grade <- factor(pyg$grade)
-fit <- aov(iq_8 ~ treatment * grade, data = pyg)
+fit <- aov(iq_8 ~ treatment*grade, data = pyg)
 
 # The default returns the point estimate and leaves the limits NA, because
 # both interval methods are approximations.
 ci_eta_squared_generalized(fit, observed = "grade")
-#> No CI computed (method = 'none'). Set method = 'parametric' for an approximate noncentral F transformation, or method = 'bootstrap' for a residual bootstrap (requires a fitted model). Both methods are approximate; see ?ci_eta_squared_generalized.
 #>  effect          eta_squared_generalized ci_lower ci_upper method
-#>  treatment       0.020                   <NA>     <NA>     none  
-#>  grade           0.044                   <NA>     <NA>     none  
+#>  treatment       0.018                   <NA>     <NA>     none  
+#>  grade           0.027                   <NA>     <NA>     none  
 #>  treatment:grade 0.019                   <NA>     <NA>     none  
+#> 
+#> No CI computed (ci_method = 'none'). Set ci_method = 'parametric' for an approximate noncentral F transformation, or ci_method = 'bootstrap' for a residual bootstrap (requires a fitted model). Both methods are approximate; see ?ci_eta_squared_generalized.
+#> 
+#> Sum of squares: Type III
 
 # The parametric approximation maps a noncentral F interval for the focal
 # effect through the observed sums of squares. Warnings mark the method as
 # preliminary and report that the interaction's lower limit is clamped at
 # 0; treat the limits accordingly.
-ci_eta_squared_generalized(fit, observed = "grade", method = "parametric")
+ci_eta_squared_generalized(fit, observed = "grade", ci_method = "parametric")
 #> Warning: Parametric CI uses an approximate transformation that maps the partial eta squared CI through the observed sums of squares for measured factors. Coverage properties have not been broadly validated; results should be treated as preliminary and independently evaluated.
 #> Warning: The observed F_value is below the alpha_lower critical value of the central F-distribution, so the lower confidence limit on generalized eta squared is 0.
 #>  effect          eta_squared_generalized ci_lower ci_upper method    
-#>  treatment       0.020                   0.001    0.058    parametric
-#>  grade           0.044                   0.001    0.081    parametric
-#>  treatment:grade 0.019                   0.000    0.041    parametric
+#>  treatment       0.018                   0.001    0.056    parametric
+#>  grade           0.027                   0.000    0.055    parametric
+#>  treatment:grade 0.019                   0.000    0.042    parametric
+#> 
+#> Sum of squares: Type III
 #> 
 #> Confidence level: 95%
 
@@ -415,14 +459,18 @@ ci_eta_squared_generalized(fit, observed = "grade", method = "parametric")
 # interval reproducible and leaves the random number stream of the
 # surrounding session as it was.
 old <- options(dmar.bootstrap_exploratory = TRUE)
-ci_eta_squared_generalized(fit, observed = "grade",
-                           method = "bootstrap", B = 100, seed = 113)
+ci_eta_squared_generalized(fit,
+  observed = "grade",
+  ci_method = "bootstrap", B = 100, seed = 113
+)
 #> Warning: Bootstrap CI resamples the fitted model's residuals nonparametrically (B = 100). Coverage has not been broadly validated for generalized eta squared; results should be treated as preliminary.
 #> Warning: ci_eta_squared_generalized(): B = 100 is below the 1000 replications a 95% interval is reported from (10 beyond each limit). The limits are shown because options(dmar.bootstrap_exploratory = TRUE) is set. With 100 replications each limit rests on about 2.5 of them and will move from seed to seed; use the result to explore or to demonstrate, and report an interval only from B of at least 1000. B, B_used, and B_required are recorded in the result.
 #>  effect          eta_squared_generalized ci_lower ci_upper method   
-#>  treatment       0.020                   0.001    0.059    bootstrap
-#>  grade           0.044                   0.022    0.108    bootstrap
-#>  treatment:grade 0.019                   0.007    0.083    bootstrap
+#>  treatment       0.018                   0.001    0.058    bootstrap
+#>  grade           0.027                   0.012    0.086    bootstrap
+#>  treatment:grade 0.019                   0.008    0.084    bootstrap
+#> 
+#> Sum of squares: Type III
 #> 
 #> Confidence level: 95%
 #> 
@@ -436,11 +484,12 @@ options(old)
 # the number of children for the interval.
 tab <- anova(fit)
 ci_eta_squared_generalized(
-  SS_effect   = tab["treatment", "Sum Sq"],
+  SS_effect = tab["treatment", "Sum Sq"],
   SS_observed = tab[c("grade", "treatment:grade"), "Sum Sq"],
-  SS_error    = tab["Residuals", "Sum Sq"],
-  df_effect   = tab["treatment", "Df"], df_error = tab["Residuals", "Df"],
-  N = nobs(fit), method = "parametric")
+  SS_error = tab["Residuals", "Sum Sq"],
+  df_effect = tab["treatment", "Df"], df_error = tab["Residuals", "Df"],
+  N = nobs(fit), ci_method = "parametric"
+)
 #> Warning: Parametric CI uses an approximate transformation that maps the partial eta squared CI through the observed sums of squares for measured factors. Coverage properties have not been broadly validated; results should be treated as preliminary and independently evaluated.
 #>  effect  eta_squared_generalized ci_lower ci_upper method    
 #>  overall 0.020                   0.001    0.058    parametric
@@ -453,16 +502,19 @@ set.seed(113)
 n <- 20
 rm_data <- data.frame(
   subject = factor(rep(seq_len(n), each = 3)),
-  time    = factor(rep(c("Pre", "Mid", "Post"), n),
-                   levels = c("Pre", "Mid", "Post")),
-  y       = rnorm(n, sd = 1.5)[rep(seq_len(n), each = 3)] +
-            0.7 * rep(1:3, n) + rnorm(n * 3, sd = 1.2)
+  time = factor(rep(c("Pre", "Mid", "Post"), n),
+    levels = c("Pre", "Mid", "Post")
+  ),
+  y = rnorm(n, sd = 1.5)[rep(seq_len(n), each = 3)] +
+    0.7*rep(1:3, n) + rnorm(n*3, sd = 1.2)
 )
 fit_rm <- aov(y ~ time + Error(subject/time), data = rm_data)
-ci_eta_squared_generalized(fit_rm, method = "parametric")
+ci_eta_squared_generalized(fit_rm, ci_method = "parametric")
 #> Warning: Parametric CI uses an approximate transformation that maps the partial eta squared CI through the observed sums of squares for measured factors. Coverage properties have not been broadly validated; results should be treated as preliminary and independently evaluated.
 #>  effect eta_squared_generalized stratum      ci_lower ci_upper method    
 #>  time   0.097                   subject:time 0.008    0.203    parametric
+#> 
+#> Sum of squares: Type I
 #> 
 #> Confidence level: 95%
 ```

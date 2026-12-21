@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -66,7 +66,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Reading DMAR Result Tables</h1>
                         <h4 data-toc-skip class="author">Ken Kelley</h4>
             
-            <h4 data-toc-skip class="date">November 2026</h4>
+            <h4 data-toc-skip class="date">December 2026</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/yelleKneK/DMAR/blob/main/vignettes/dmar_output.Rmd" class="external-link"><code>vignettes/dmar_output.Rmd</code></a></small>
       <div class="d-none name"><code>dmar_output.Rmd</code></div>
@@ -175,14 +175,32 @@ once:</p>
 </table>
 <p>Confidence level: 95%</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>dmar.digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span>  <span class="co"># back to the default</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>dmar.digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span> <span class="co"># back to the default</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="preparing-a-table-for-a-manuscript">Preparing a Table for a Manuscript<a class="anchor" aria-label="anchor" href="#preparing-a-table-for-a-manuscript"></a>
+</h2>
+<p>Keep the fitted result for reporting. Make a separate data frame when
+you want to round a column, add a label, or rearrange the table for
+export.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">display</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"term"</span>, <span class="st">"value"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">display</span><span class="op">$</span><span class="va">value</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">display</span><span class="op">$</span><span class="va">value</span>, <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="va">display</span></span>
+<span><span class="co">#&gt;       term value</span></span>
+<span><span class="co">#&gt; 1 ci_lower   0.1</span></span>
+<span><span class="co">#&gt; 2      smd   0.5</span></span>
+<span><span class="co">#&gt; 3 ci_upper   0.9</span></span></code></pre></div>
+<p>The upper limit in <code>x</code> still has its full precision. If
+the data or the confidence level change, rerun the analysis to obtain
+the new limits.</p>
 </div>
 <div class="section level2">
 <h2 id="getting-a-single-number-out">Getting a Single Number Out<a class="anchor" aria-label="anchor" href="#getting-a-single-number-out"></a>
 </h2>
 <p>Because the result is an ordinary data frame, you select from it the
 usual ways. Any of these returns the upper confidence limit:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">x</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">x</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"ci_upper"</span><span class="op">]</span></span>
 <span><span class="co">#&gt; [1] 0.8969414</span></span>
 <span><span class="va">x</span><span class="op">[</span><span class="va">x</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"ci_upper"</span>, <span class="st">"value"</span><span class="op">]</span></span>
@@ -202,7 +220,7 @@ they ship with DMAR through the lightweight <strong>generics</strong>
 package, so nothing extra needs to be installed.</p>
 <p><code>tidy()</code> returns one row per term with tidy, predictable
 column names:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">generics</span><span class="fu">::</span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   term estimate  ci_lower  ci_upper conf_level</span></span>
 <span><span class="co">#&gt; 1  smd      0.5 0.1005857 0.8969414       0.95</span></span></code></pre></div>
@@ -210,7 +228,7 @@ column names:</p>
 result that is already a single estimate and its interval, such as
 <code><a href="../reference/ci_smd.html">ci_smd()</a></code>, the summary is the same one row, because there
 are no extra model-level statistics to add:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">generics</span><span class="fu">::</span><span class="fu"><a href="https://generics.r-lib.org/reference/glance.html" class="external-link">glance</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   term estimate  ci_lower  ci_upper conf_level</span></span>
 <span><span class="co">#&gt; 1  smd      0.5 0.1005857 0.8969414       0.95</span></span></code></pre></div>
@@ -255,9 +273,10 @@ DMAR (<code><a href="../reference/pygmalion.html">?pygmalion</a></code> describe
 310 pupils are classified by expectancy condition (bloomer or control)
 and by grade (1 through 6), and the outcome is each pupil’s change in
 total IQ from the pretest to the end of the study.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/ci_eta_squared.html">ci_eta_squared</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/aov.html" class="external-link">aov</a></span><span class="op">(</span><span class="va">iq_gain</span> <span class="op">~</span> <span class="va">treatment</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">grade</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">pygmalion</span><span class="op">)</span>,</span>
-<span>               estimand <span class="op">=</span> <span class="st">"partial"</span><span class="op">)</span></span>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/ci_eta_squared.html">ci_eta_squared</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/aov.html" class="external-link">aov</a></span><span class="op">(</span><span class="va">iq_gain</span> <span class="op">~</span> <span class="va">treatment</span><span class="op">*</span><span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">grade</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">pygmalion</span><span class="op">)</span>,</span>
+<span>  estimand <span class="op">=</span> <span class="st">"partial"</span></span>
+<span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: The observed F_value is below the alpha_lower critical value of the</span></span>
 <span><span class="co">#&gt; central F-distribution, so the lower confidence limit on partial eta squared is</span></span>
 <span><span class="co">#&gt; 0.</span></span></code></pre></div>
@@ -285,20 +304,20 @@ total IQ from the pretest to the end of the study.</p>
 <tbody>
 <tr class="odd">
 <td align="left">treatment</td>
-<td align="left">0.014</td>
+<td align="left">0.018</td>
 <td align="left">0.000</td>
-<td align="left">0.050</td>
-<td align="left">4.273</td>
+<td align="left">0.057</td>
+<td align="left">5.582</td>
 <td align="left">1</td>
 <td align="left">298</td>
 <td align="left">310</td>
 </tr>
 <tr class="even">
 <td align="left">factor(grade)</td>
-<td align="left">0.125</td>
-<td align="left">0.051</td>
-<td align="left">0.181</td>
-<td align="left">8.486</td>
+<td align="left">0.112</td>
+<td align="left">0.042</td>
+<td align="left">0.166</td>
+<td align="left">7.487</td>
 <td align="left">5</td>
 <td align="left">298</td>
 <td align="left">310</td>
@@ -315,6 +334,7 @@ total IQ from the pretest to the end of the study.</p>
 </tr>
 </tbody>
 </table>
+<p>Sum of squares: Type III</p>
 <p>Confidence level: 95%</p>
 <p>Notice that the degrees of freedom and the sample size print as whole
 numbers with no decimal point, while the effect sizes and the <em>F</em>
@@ -326,12 +346,13 @@ as 1.000; <code><a href="../reference/dmar_tbl.html">?dmar_tbl</a></code> says h
 value from a count. You did not have to configure any of that.</p>
 <p>The warning printed with the table accounts for the lower limits of
 exactly 0: when an effect’s <em>F</em> statistic is below the critical
-value that sets the lower limit, that limit is 0. The rows come from R’s
-sequential (Type I) sums of squares, each term adjusted only for the
-terms before it in the formula. Because the cells hold unequal numbers
-of pupils, Type II or III sums of squares would give different rows for
-the earlier terms; <code><a href="../reference/ci_eta_squared.html">?ci_eta_squared</a></code> describes how to supply
-those <em>F</em> statistics instead.</p>
+value that sets the lower limit, that limit is 0. The rows use Type III
+sums of squares, the default, as the line below the table says: each
+main effect compares means averaged equally over the levels of the other
+factor. Because the cells hold unequal numbers of pupils, sequential
+(Type I) or Type II sums of squares would give different rows for the
+main effects; <code>ss_type = 1</code> or <code>ss_type = 2</code> asks
+for them (<code><a href="../reference/ci_eta_squared.html">?ci_eta_squared</a></code>).</p>
 </div>
 <div class="section level2">
 <h2 id="p-values-and-information-criteria">p-Values and Information Criteria<a class="anchor" aria-label="anchor" href="#p-values-and-information-criteria"></a>
@@ -370,7 +391,7 @@ object instead, and the ANOVA effect size functions
 <code><a href="../reference/ci_eta_squared.html">ci_eta_squared()</a></code>, and their kin) return one row per effect;
 <code>tidy()</code> and <code>glance()</code> apply to these as
 well.</p>
-<!-- precomputed by tools/precompute_vignettes.R from dmar_output.Rmd.orig, md5 5cfc37149dfab15a3f9639d152e39784. Edit the .Rmd.orig and re-knit; do not edit this file. -->
+<!-- precomputed by tools/precompute_vignettes.R from dmar_output.Rmd.orig, md5 5e5060fe8387518c229b91c184b3b9db. Edit the .Rmd.orig and re-knit; do not edit this file. -->
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

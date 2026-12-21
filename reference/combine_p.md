@@ -46,10 +46,14 @@ combine_p(
 
 ## Value
 
-A `data.frame` (class `dmar_tbl`) with, per requested method, its
-statistic row(s) and a one-tailed `<method>_p` row, plus a final
-`n_studies` row. The *p* rows print to fixed decimals via the `p_terms`
-attribute.
+A `data.frame` (class
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with, per requested method, its statistic row(s) and a one-tailed
+`<method>_p` row, plus a final `n_studies` row. The *p* rows print to
+fixed decimals via the `p_terms` attribute.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -123,7 +127,7 @@ Ken Kelley <kkelley@nd.edu>
 # values), weighting the Z method by degrees of freedom.
 data(teacher_expectancy)
 study <- teacher_expectancy[-c(4, 5), ]
-p18  <- append(study$p_one_tailed, .010, after = 3)
+p18 <- append(study$p_one_tailed, 0.010, after = 3)
 df18 <- append(study$n_experimental + study$n_control - 2, 42, after = 3)
 combine_p(p18, weights = df18)
 #>  term                value 

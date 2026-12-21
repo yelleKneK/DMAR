@@ -55,16 +55,16 @@ participants per group.
 
 ``` r
 
-mu_j          <- c(90, 92, 88, 81)
+mu_j <- c(90, 92, 88, 81)
 sigma_squared <- 144
-sigma         <- sqrt(sigma_squared)
-n_j           <- 20
+sigma <- sqrt(sigma_squared)
+n_j <- 20
 
 a <- length(mu_j)
-N <- n_j * a
+N <- n_j*a
 
-mu      <- mean(mu_j)        # grand mean: the restricted model's one prediction
-alpha_j <- mu_j - mu         # treatment effects: full minus restricted
+mu <- mean(mu_j) # grand mean: the restricted model's one prediction
+alpha_j <- mu_j - mu # treatment effects: full minus restricted
 alpha_j
 #> [1]  2.25  4.25  0.25 -6.75
 ```
@@ -81,8 +81,8 @@ that drives power:
 
 ``` r
 
-reduction <- sum(n_j * alpha_j^2)   # population between-groups sum of squares
-lambda    <- reduction / sigma_squared
+reduction <- sum(n_j*(alpha_j^2)) # population between-groups sum of squares
+lambda <- reduction/sigma_squared
 lambda
 #> [1] 9.548611
 ```
@@ -104,9 +104,9 @@ By hand:
 
 ``` r
 
-sigma_squared_m <- sum(alpha_j^2) / a   # divisor a, not a - 1
-sigma_m         <- sqrt(sigma_squared_m)
-f_by_hand       <- sigma_m / sigma
+sigma_squared_m <- sum(alpha_j^2)/a # divisor a, not a - 1
+sigma_m <- sqrt(sigma_squared_m)
+f_by_hand <- sigma_m/sigma
 f_by_hand
 #> [1] 0.3454817
 ```
@@ -139,11 +139,11 @@ population PRE and back:
 
 ``` r
 
-PRE <- f^2 / (1 + f^2)
+PRE <- (f^2)/(1 + f^2)
 PRE
 #> [1] 0.1066305
 
-convert_lambda_R2(ncp = lambda, N = N)      # lambda to population PRE (= R^2)
+convert_lambda_R2(ncp = lambda, N = N) # lambda to population PRE (= R^2)
 ```
 
 | term      | value |
@@ -152,7 +152,7 @@ convert_lambda_R2(ncp = lambda, N = N)      # lambda to population PRE (= R^2)
 
 ``` r
 
-convert_R2_lambda(R2 = PRE,    N = N)       # and back to the noncentrality
+convert_R2_lambda(R2 = PRE, N = N) # and back to the noncentrality
 ```
 
 | term      | value |
@@ -174,12 +174,14 @@ that lies beyond the critical value taken from the central *F*. By hand:
 
 ``` r
 
-df_numerator   <- a - 1
+df_numerator <- a - 1
 df_denominator <- N - a
 
-critical_F <- qf(1 - .05, df1 = df_numerator, df2 = df_denominator)
-pf(critical_F, df1 = df_numerator, df2 = df_denominator,
-   ncp = lambda, lower.tail = FALSE)
+critical_F <- qf(1 - 0.05, df1 = df_numerator, df2 = df_denominator)
+pf(critical_F,
+  df1 = df_numerator, df2 = df_denominator,
+  ncp = lambda, lower.tail = FALSE
+)
 #> [1] 0.7149725
 ```
 
@@ -191,7 +193,7 @@ central critical value exactly as above:
 
 ``` r
 
-ss_power_one_way_anova(a = a, true_f = f, specified_N = N, alpha_level = .05)
+ss_power_one_way_anova(a = a, true_f = f, specified_N = N, alpha_level = 0.05)
 ```
 
 | term              | value |
@@ -209,7 +211,10 @@ reporting the necessary total sample size and the per-group *n*:
 
 ``` r
 
-ss_power_one_way_anova(a = a, true_f = f, desired_power = .80, alpha_level = .05)
+ss_power_one_way_anova(
+  a = a, true_f = f, desired_power = 0.80,
+  alpha_level = 0.05
+)
 ```
 
 | term              | value  |
@@ -234,7 +239,10 @@ means improves the fit by more than sampling noise would explain.
 
 ``` r
 
-d <- simulate_anova_data(true_mean = mu_j, true_sd = sigma, a = a, n_per_group = n_j)
+d <- simulate_anova_data(
+  true_mean = mu_j, true_sd = sigma, a = a,
+  n_per_group = n_j
+)
 head(d)
 #>   group         y
 #> 1     1  91.60025
@@ -247,8 +255,8 @@ head(d)
 
 ``` r
 
-restricted <- mlmr(y ~ 1,     data = d, ci_method = "wald", effect_sizes = FALSE)
-full       <- mlmr(y ~ group, data = d, ci_method = "wald", effect_sizes = FALSE)
+restricted <- mlmr(y ~ 1, data = d, ci_method = "wald", effect_sizes = FALSE)
+full <- mlmr(y ~ group, data = d, ci_method = "wald", effect_sizes = FALSE)
 
 # Likelihood ratio test of the nested restricted model against the full model
 anova(restricted, full)
@@ -309,8 +317,10 @@ calls ask for it with `estimand = "partial"`:
 
 ``` r
 
-os_est <- omega_squared(F_value = 11.221, df_effect = 4, df_error = 50,
-                        N = 55, estimand = "partial")
+os_est <- omega_squared(
+  F_value = 11.221, df_effect = 4, df_error = 50,
+  N = 55, estimand = "partial"
+)
 os_est
 ```
 
@@ -320,8 +330,10 @@ os_est
 
 ``` r
 
-os_ci <- ci_omega_squared(F_value = 11.221, df_effect = 4, df_error = 50,
-                          N = 55, estimand = "partial")
+os_ci <- ci_omega_squared(
+  F_value = 11.221, df_effect = 4, df_error = 50,
+  N = 55, estimand = "partial"
+)
 os_ci
 ```
 
@@ -343,7 +355,7 @@ noise ratio (which is Cohen’s *f*):
 
 ``` r
 
-ci_pvaf(F_value  = 11.221, df_1 = 4, df_2 = 50, N = 55)
+ci_pvaf(F_value = 11.221, df_1 = 4, df_2 = 50, N = 55)
 ```
 
 | term            | value | prob_less | prob_greater |
@@ -357,7 +369,7 @@ Confidence level: 95%
 
 ``` r
 
-ci_snr(F_value   = 11.221, df_1 = 4, df_2 = 50, N = 55)
+ci_snr(F_value = 11.221, df_1 = 4, df_2 = 50, N = 55)
 ```
 
 | term     | value |
@@ -407,7 +419,7 @@ Confidence level: 95%
 ``` r
 
 # The F that these summaries imply
-F_implied <- (sum(n_j * (mu_j - mean(mu_j))^2) / (a - 1)) / sigma_squared
+F_implied <- (sum(n_j*((mu_j - mean(mu_j))^2))/(a - 1))/sigma_squared
 F_implied
 #> [1] 3.18287
 ```
@@ -427,8 +439,10 @@ five-group study to that bound:
 
 ``` r
 
-lower_f <- ci_srsnr(F_value = 11.221, df_1 = 4, df_2 = 50, N = 55,
-                    alpha_lower = .20, alpha_upper = 0)
+lower_f <- ci_srsnr(
+  F_value = 11.221, df_1 = 4, df_2 = 50, N = 55,
+  alpha_lower = 0.20, alpha_upper = 0
+)
 lower_f
 ```
 
@@ -445,7 +459,7 @@ limit)
 
 
 f_lower <- lower_f$value[lower_f$term == "ci_lower"]
-ss_power_one_way_anova(a = 5, true_f = f_lower, desired_power = .80)
+ss_power_one_way_anova(a = 5, true_f = f_lower, desired_power = 0.80)
 ```
 
 | term              | value  |
@@ -465,21 +479,24 @@ now stated compactly with DMAR.
 
 ``` r
 
-mu_j_2          <- c(400, 450, 500)
-sigma_2         <- 100
+mu_j_2 <- c(400, 450, 500)
+sigma_2 <- 100
 sigma_squared_2 <- sigma_2^2
-n_j_2           <- 10
-a_2             <- length(mu_j_2)
-N_2             <- n_j_2 * a_2
+n_j_2 <- 10
+a_2 <- length(mu_j_2)
+N_2 <- n_j_2*a_2
 
 # Noncentrality from the model discrepancy, by hand
-lambda_2 <- sum(n_j_2 * (mu_j_2 - mean(mu_j_2))^2) / sigma_squared_2
+lambda_2 <- sum(n_j_2*((mu_j_2 - mean(mu_j_2))^2))/sigma_squared_2
 lambda_2
 #> [1] 5
 
 # Effect size and realized power at the planned design, from DMAR
 f_2 <- cohen_f(means = mu_j_2, var_within = sigma_squared_2)$value
-ss_power_one_way_anova(a = a_2, true_f = f_2, specified_N = N_2, alpha_level = .05)
+ss_power_one_way_anova(
+  a = a_2, true_f = f_2, specified_N = N_2,
+  alpha_level = 0.05
+)
 ```
 
 | term              | value |
@@ -493,7 +510,10 @@ ss_power_one_way_anova(a = a_2, true_f = f_2, specified_N = N_2, alpha_level = .
 
 
 # Sample size needed for power .80
-plan2 <- ss_power_one_way_anova(a = a_2, true_f = f_2, desired_power = .80, alpha_level = .05)
+plan2 <- ss_power_one_way_anova(
+  a = a_2, true_f = f_2, desired_power = 0.80,
+  alpha_level = 0.05
+)
 ```
 
 The realized power at 10 per group is modest. The sample size needed for
@@ -533,11 +553,11 @@ $`-1`$:
 ``` r
 
 c_weights <- c(1/3, 1/3, 1/3, -1)
-sum(c_weights)                  # all weights sum to zero
+sum(c_weights) # all weights sum to zero
 #> [1] 0
-sum(c_weights[c_weights > 0])   # the positive weights sum to 1
+sum(c_weights[c_weights > 0]) # the positive weights sum to 1
 #> [1] 1
-sum(c_weights[c_weights < 0])   # the negative weights sum to -1
+sum(c_weights[c_weights < 0]) # the negative weights sum to -1
 #> [1] -1
 ```
 
@@ -548,18 +568,21 @@ gives the noncentrality:
 
 ``` r
 
-psi <- sum(c_weights * mu_j)
+psi <- sum(c_weights*mu_j)
 psi
 #> [1] 9
 
-reduction_contrast <- psi^2 / sum(c_weights^2 / n_j)
-lambda_contrast    <- reduction_contrast / sigma_squared
+reduction_contrast <- (psi^2)/sum((c_weights^2)/n_j)
+lambda_contrast <- reduction_contrast/sigma_squared
 lambda_contrast
 #> [1] 8.4375
 
 # Power by hand, from the noncentral F with one numerator degree of freedom
-critical_F_c <- qf(1 - .05, df1 = 1, df2 = N - a)
-pf(critical_F_c, df1 = 1, df2 = N - a, ncp = lambda_contrast, lower.tail = FALSE)
+critical_F_c <- qf(1 - 0.05, df1 = 1, df2 = N - a)
+pf(critical_F_c,
+  df1 = 1, df2 = N - a, ncp = lambda_contrast,
+  lower.tail = FALSE
+)
 #> [1] 0.8180309
 ```
 
@@ -576,8 +599,10 @@ corresponds to a total of 80:
 ``` r
 
 # Realized power at 20 per group
-ss_power_contrast(c_weights = c_weights, true_means = mu_j,
-                  true_var_error = sigma_squared, specified_n_per_group = n_j)
+ss_power_contrast(
+  c_weights = c_weights, true_means = mu_j,
+  true_var_error = sigma_squared, specified_n_per_group = n_j
+)
 ```
 
 | term                  | value |
@@ -592,8 +617,10 @@ ss_power_contrast(c_weights = c_weights, true_means = mu_j,
 
 
 # Per-group sample size needed for power .90
-ss_power_contrast(c_weights = c_weights, true_means = mu_j,
-                  true_var_error = sigma_squared, desired_power = .90)
+ss_power_contrast(
+  c_weights = c_weights, true_means = mu_j,
+  true_var_error = sigma_squared, desired_power = 0.90
+)
 ```
 
 | term                  | value |
@@ -612,8 +639,10 @@ mean square error (the ANOVA standard deviation, not the variance):
 
 ``` r
 
-ci_c(means = mu_j, s_anova = sigma, c_weights = c_weights,
-     n_per_group = n_j, N = N, conf_level = .95)
+ci_c(
+  means = mu_j, s_anova = sigma, c_weights = c_weights,
+  n_per_group = n_j, N = N, conf_level = 0.95
+)
 ```
 
 | term     | value  |
@@ -633,7 +662,8 @@ multiple-comparison adjustments:
 ``` r
 
 contrast_test(fit_aov,
-              contrasts = list("avg of 1, 2, 3 vs 4" = c(1/3, 1/3, 1/3, -1)))
+  contrasts = list("avg of 1, 2, 3 vs 4" = c(1/3, 1/3, 1/3, -1))
+)
 ```
 
 | contrast | estimate | se | t_value | df | p_value | p_adjusted | ci_lower | ci_upper |
@@ -655,8 +685,11 @@ interval. Feed it the population contrast and its standard error:
 
 ``` r
 
-se_psi <- sqrt(sigma_squared * sum(c_weights^2 / n_j))
-design_consequences(true_effect = psi, se = se_psi, df = N - a, alpha_level = .05)
+se_psi <- sqrt(sigma_squared*sum((c_weights^2)/n_j))
+design_consequences(
+  true_effect = psi, se = se_psi, df = N - a,
+  alpha_level = 0.05
+)
 ```
 
 | term                | value  |
@@ -693,8 +726,10 @@ the goal is an expected 95 percent interval no wider than 6 points, with
 
 ``` r
 
-ss_aipe_c(true_var_error = sigma_squared, c_weights = c_weights,
-          width = 6, conf_level = .95, assurance = .90)
+ss_aipe_c(
+  true_var_error = sigma_squared, c_weights = c_weights,
+  width = 6, conf_level = 0.95, assurance = 0.90
+)
 ```
 
 | term                  | value |
@@ -718,16 +753,16 @@ uses the correct divisor internally:
 
 ``` r
 
-sigma_squared_m              # population variance of the means (divisor a)
+sigma_squared_m # population variance of the means (divisor a)
 #> [1] 17.1875
-var(mu_j)                    # sample version (divisor a - 1)
+var(mu_j) # sample version (divisor a - 1)
 #> [1] 22.91667
-var(mu_j) / sigma_squared_m  # the ratio is a / (a - 1)
+var(mu_j)/sigma_squared_m # the ratio is a / (a - 1)
 #> [1] 1.333333
 
 cohen_f(means = mu_j, var_within = sigma_squared)$value
 #> [1] 0.3454817
-sqrt(sigma_squared_m / sigma_squared)   # identical, computed by hand
+sqrt(sigma_squared_m/sigma_squared) # identical, computed by hand
 #> [1] 0.3454817
 ```
 

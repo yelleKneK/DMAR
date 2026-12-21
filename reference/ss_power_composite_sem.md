@@ -25,7 +25,7 @@ ss_power_composite_sem(
   desired_power = 0.85,
   alpha_level = 0.05,
   specified_N = NULL,
-  G = 1000,
+  G = 1000L,
   seed = NULL,
   ...
 )
@@ -98,9 +98,11 @@ ss_power_composite_sem(
 
 - G:
 
-  Number of converged Monte Carlo replications per evaluated sample size
-  (default 1000). The simulation error of each estimated power is about
-  \\\sqrt{p(1 - p)/G}\\; raise `G` for a sharper answer.
+  The number of data sets generated and fitted successfully at each
+  sample size the search tries (default 1000). A data set whose fit
+  fails is replaced, up to `20*G` attempts in all at that sample size.
+  The simulation error of each estimated power is about \\\sqrt{p(1 -
+  p)/G}\\; raise `G` for a sharper answer.
 
 - seed:
 
@@ -136,6 +138,11 @@ was planned, the `desired_power`. The result carries the `dmar_ss_power`
 class, so [`tidy`](https://generics.r-lib.org/reference/tidy.html) and
 [`glance`](https://generics.r-lib.org/reference/glance.html) summarize
 the sample size and the composite power in broom convention.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -345,8 +352,10 @@ analysis_model <- "
 # power of any one of them: the composite event sits inside each marginal
 # event, so the weakest parameter governs the design. G = 10 keeps the
 # example quick; a reported plan deserves the default G = 1000 or more.
-ss_power_composite_sem(model = analysis_model, true_model = true_model,
-                       specified_N = 200, G = 10, seed = 113)
+ss_power_composite_sem(
+  model = analysis_model, true_model = true_model,
+  specified_N = 200, G = 10, seed = 113
+)
 #>  term                   value
 #>  specified_N            200  
 #>  composite_power        0.500

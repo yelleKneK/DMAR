@@ -35,7 +35,8 @@ ci_nc_chisq(
 
 - conf_level:
 
-  The desired degree of confidence for a symmetric interval
+  Nominal confidence level (default `0.95`) for a symmetric interval. A
+  numeric level must be greater than 0 and less than 1.
 
 - df:
 
@@ -53,14 +54,14 @@ ci_nc_chisq(
 
 - tol:
 
-  The convergence tolerance passed to
+  A finite positive convergence tolerance passed to
   [`uniroot`](https://rdrr.io/r/stats/uniroot.html)
 
 - verbose:
 
-  If `TRUE` (the default), the returned data frame additionally reports
-  the achieved tail probabilities at each limit; if `FALSE`, only `term`
-  and `value` are returned
+  Logical. The default, `TRUE`, returns and prints the tail
+  probabilities alongside the values. Use `FALSE` to omit those
+  probabilities from the returned table.
 
 - ...:
 
@@ -69,7 +70,20 @@ ci_nc_chisq(
 
 ## Value
 
-A `data.frame` with one row per confidence limit and the columns:
+A clamped lower bound signals the additional warning class
+`dmar_nc_lower_boundary`. An unavailable upper bound signals
+`dmar_nc_upper_unavailable`. The existing distribution-specific warning
+classes also apply. A fitted
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+with one row per confidence limit and no point estimate. The nominal
+`conf_level` and requested `alpha_lower` and `alpha_upper` are numeric
+columns. The `result_id` identifies the calculation. For a tail
+specification whose sub-unit level rounds to one in double precision,
+`conf_level` is `NA_real_` and the two tail areas give the nominal level
+exactly as one minus their sum. The `noncentral_reference` attribute
+records the distribution, observed statistic and degrees of freedom.
+`tidy()` retains both limit rows. `glance()` places their endpoints side
+by side. The scientific columns are:
 
 - term:
 
@@ -80,8 +94,8 @@ A `data.frame` with one row per confidence limit and the columns:
   The noncentrality parameter at that limit. `0` when `alpha_lower = 0`
   or the lower limit is unattainable; `Inf` when `alpha_upper = 0`; `NA`
   when the observed `chisq` is so small that even at \\\lambda = 0\\ the
-  lower-tail probability is already at or below `alpha_upper`, so the
-  upper limit is undefined (a warning is issued).
+  lower-tail probability is already below `alpha_upper`, so the upper
+  limit is undefined (a warning is issued).
 
 - prob_less:
 
@@ -92,9 +106,11 @@ A `data.frame` with one row per confidence limit and the columns:
 - prob_greater:
 
   (`verbose = TRUE`) The complementary probability \\P(X \ge
-  \mathtt{chisq})\\. By construction this equals `alpha_lower` on the
-  `ci_lower` row and \\1 - \mathtt{alpha\\upper}\\ on the `ci_upper`
-  row.
+  \mathtt{chisq})\\. For a positive finite lower limit this equals
+  `alpha_lower` on the `ci_lower` row. At a zero limit both
+  probabilities are those of the central distribution. At a positive
+  finite upper limit it equals \\1 - \mathtt{alpha\\upper}\\ on the
+  `ci_upper` row.
 
 ## Details
 
@@ -116,10 +132,13 @@ probability \\P(X \ge \mathtt{chisq})\\ is continuous and strictly
 increasing in it. The lower limit is the \\\lambda\\ at which the upper
 tail has grown to `alpha_lower`, and the upper limit is the \\\lambda\\
 at which the lower tail has shrunk to `alpha_upper`. Each is therefore
-the unique non-negative root of a one-dimensional equation, and both are
-located with [`uniroot`](https://rdrr.io/r/stats/uniroot.html) on the
-decreasing lower-tail scale; `extendInt` is used to widen the search
-bracket if needed.
+the unique non-negative root of a one-dimensional equation. The root
+search compares log probabilities in the requested tail and widens its
+bracket as needed. For tail areas below 0.0001 it sums the
+central-distribution mixture, with an omitted Poisson mass of at most
+twice the requested tail area times \\10^{-14}\\. A search that would
+require more than 250001 mixture terms stops with a
+`dmar_computation_failed` condition.
 
 Because the noncentrality parameter is bounded below by zero, the lower
 limit is set to zero whenever the observed `chisq` is smaller than the
@@ -130,24 +149,23 @@ probabilities reported in the output reflect the actual values at
 \\\lambda = 0\\.
 
 Symmetrically, when the observed `chisq` is so small that even at
-\\\lambda = 0\\ the lower-tail probability is already at or below
+\\\lambda = 0\\ the lower-tail probability is already below
 `alpha_upper`, no \\\lambda \ge 0\\ places as much as `alpha_upper` mass
 at or below `chisq`; the upper limit is undefined and is returned as
 `NA`, with a warning.
 
-For a noncentrality above \\10^5\\, the distribution function is summed
-directly as the Poisson mixture of central chi square distributions it
-is, \\P(X \le x) = \sum_j \pi_j(\lambda/2) P(\chi^2\_{df + 2j} \le x)\\,
-where \\\pi_j(\mu)\\ is the Poisson probability of \\j\\ with mean
-\\\mu\\, over the terms that carry all but \\10^{-17}\\ of the Poisson
-mass in each tail. R's
+For a tail area of at least 0.0001 and a noncentrality above \\10^5\\,
+the distribution function is summed directly as the Poisson mixture of
+central chi square distributions it is, \\P(X \le x) = \sum_j
+\pi_j(\lambda/2) P(\chi^2\_{df + 2j} \le x)\\, where \\\pi_j(\mu)\\ is
+the Poisson probability of \\j\\ with mean \\\mu\\, over the terms that
+carry all but \\10^{-17}\\ of the Poisson mass in each tail. R's
 [`pchisq()`](https://rdrr.io/r/stats/Chisquare.html) loses accuracy
 above about \\10^5\\, as its help page warns, and above about \\2 \times
 10^6\\ its series stops before it reaches the bulk of the Poisson
 weights, which once collapsed both limits to a single value below the
-statistic. Such a noncentrality arises only from a statistic in the
-millions (a large model fitted to a very large sample); at and below
-\\10^5\\ the limits are those of
+statistic. For these ordinary tail areas at noncentralities up to
+\\10^5\\, the calculation uses
 [`pchisq()`](https://rdrr.io/r/stats/Chisquare.html).
 
 ## References
@@ -183,15 +201,21 @@ Ken Kelley <kkelley@nd.edu>
 
 ``` r
 # A typical call to the function.
-ci_nc_chisq(chisq = 30, conf_level = .95, df = 15)
-#>       term     value prob_less prob_greater
-#> 1 ci_lower  1.407074     0.975        0.025
-#> 2 ci_upper 38.876511     0.025        0.975
+ci_nc_chisq(chisq = 30, conf_level = 0.95, df = 15)
+#>  term     value  prob_less prob_greater
+#>  ci_lower 1.407  0.975     0.025       
+#>  ci_upper 38.877 0.025     0.975       
+#> 
+#> Confidence level: 95%
 
 # A one-sided (upper) confidence interval.
-ci_nc_chisq(chisq = 30, alpha_lower = 0, alpha_upper = .05,
-                     conf_level = NULL, df = 15)
-#>       term   value prob_less prob_greater
-#> 1 ci_lower  0.0000      1.00         0.00
-#> 2 ci_upper 34.6284      0.05         0.95
+ci_nc_chisq(
+  chisq = 30, alpha_lower = 0, alpha_upper = 0.05,
+  conf_level = NULL, df = 15
+)
+#>  term     value  prob_less prob_greater
+#>  ci_lower 0.000  0.988     0.012       
+#>  ci_upper 34.628 0.050     0.950       
+#> 
+#> Confidence level: 95% (one-sided: the upper limit is the 95% upper confidence bound, with tail area 0.05 above it and none below the lower limit)
 ```

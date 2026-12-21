@@ -29,7 +29,7 @@ F statistic with its degrees of freedom and N."><meta property="og:image" conten
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -88,7 +88,8 @@ model (<code><a href="https://rdrr.io/r/stats/aov.html" class="external-link">ao
 <span>  N <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  conf_level <span class="op">=</span> <span class="fl">0.95</span>,</span>
 <span>  alpha_lower <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  alpha_upper <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  alpha_upper <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  ss_type <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -140,8 +141,9 @@ its stratum. <code>N</code> must be at least <code>df_effect + df_error</code>.<
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Desired confidence coverage; default <code>0.95</code>. Used only
-when <code>alpha_lower</code> and <code>alpha_upper</code> are both <code>NULL</code>.</p></dd>
+<dd><p>Nominal confidence level; default <code>0.95</code>. Used only
+when <code>alpha_lower</code> and <code>alpha_upper</code> are both <code>NULL</code>.
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-alpha-lower-alpha-upper">alpha_lower, alpha_upper<a class="anchor" aria-label="anchor" href="#arg-alpha-lower-alpha-upper"></a></dt>
@@ -149,12 +151,22 @@ when <code>alpha_lower</code> and <code>alpha_upper</code> are both <code>NULL</
 side. If both are <code>NULL</code>, a symmetric interval at <code>conf_level</code> is
 used. If both are supplied, <code>conf_level</code> is recomputed as
 <code>1 - alpha_lower - alpha_upper</code>.
-The table records the coverage, <code>1 - alpha_lower - alpha_upper</code>,
-as its level and, when the two tail areas differ, the areas
+The table records the nominal level,
+<code>1 - alpha_lower - alpha_upper</code>, and, when the two tail areas differ,
+the areas
 themselves, which the line beneath the printed table,
 <code><a href="dmar_output_helpers.html">results_sentence</a></code>, and the <code>alpha_lower</code> and
 <code>alpha_upper</code> columns of <code>tidy()</code> state; with a tail area
 of 0 the interval is a one-sided confidence bound.</p></dd>
+
+
+<dt id="arg-ss-type">ss_type<a class="anchor" aria-label="anchor" href="#arg-ss-type"></a></dt>
+<dd><p>Sums-of-squares type for fitted linear models. The default
+uses Type III in ordinary models with an intercept, with equal weights
+across factor levels and continuous covariates at zero as entered.
+Type I adjusts for preceding terms. Type II respects marginality.
+Type I applies to multi-stratum and intercept-free fits. Type II and
+III require a full-rank design with positive residual degrees of freedom.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -182,6 +194,8 @@ of 0 the interval is a one-sided confidence bound.</p></dd>
   reason, which the console also prints. <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy()</a></code>
   gives one row per effect and estimand, with the limits in
   <code>ci_lower</code> and <code>ci_upper</code> (see <code><a href="dmar_tidiers.html">dmar_tidiers</a></code>).</p>
+<p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -189,9 +203,12 @@ of 0 the interval is a one-sided confidence bound.</p></dd>
 <code><a href="omega_squared.html">omega_squared</a></code>: the partial value, which for a fixed effect
 with <em>F</em> on \(df_{\text{effect}}\) degrees of freedom and <em>N</em>
 observations is
-$$\hat{\omega}^2_{\text{partial}} = \frac{df_{\text{effect}} (F - 1)}{df_{\text{effect}} (F - 1) + N},$$
+$$\hat{\omega}^2_{\text{partial}} = \frac{df_{\text{effect}} (F -
+1)}{df_{\text{effect}} (F - 1) + N},$$
 and the total value of a fitted model with one error stratum,
-$$\hat{\omega}^2_{\text{total}} = \frac{\mathit{SS}_{\text{effect}} - df_{\text{effect}} \mathit{MS}_{\text{error}}}{\mathit{SS}_{\text{total}} + \mathit{MS}_{\text{error}}}$$
+$$\hat{\omega}^2_{\text{total}} = \frac{\mathit{SS}_{\text{effect}} -
+df_{\text{effect}} \mathit{MS}_{\text{error}}}{\mathit{SS}_{\text{total}} +
+\mathit{MS}_{\text{error}}}$$
 (Hays, 1994; Keppel, 1991; Olejnik &amp; Algina, 2000, Table 10). In a
 one-way design the two are the same number. Values below zero are
 reported as zero. An <em>F</em> statistic does not determine the total
@@ -202,7 +219,8 @@ with an <code>Error()</code> term has no total \(\omega^2\) (see
 Proposition 1) confidence interval transformation principle: a CI for the
 noncentrality parameter \(\lambda\) of the <em>F</em> distribution is
 obtained (via <code><a href="ci_nc_F.html">ci_nc_F</a></code>) and then mapped through
-$$\omega^2_{\text{bound}} = \frac{\lambda_{\text{bound}}}{\lambda_{\text{bound}} + N},$$
+$$\omega^2_{\text{bound}} =
+\frac{\lambda_{\text{bound}}}{\lambda_{\text{bound}} + N},$$
 with the size of its stratum in place of <em>N</em> for an effect of an
 <code>aovlist</code> fit. When the lower CI on \(\lambda\) is not
 identified (i.e., the observed <em>F</em> is below the one-sided critical
@@ -226,18 +244,25 @@ statistic does not inform, and no interval is formed for it: with
 and <code>estimand = "total"</code> is refused with an error of class
 <code>dmar_estimand_undetermined</code>. The Details of
 <code><a href="ci_eta_squared.html">ci_eta_squared</a></code> give the sources and the within-subjects
-case.</p>
-<p><strong>Sums of squares in factorial designs.</strong> When a fitted model is
-supplied, the function reads the <em>F</em>-values from <code><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova()</a></code>, which
-in base <span style="R">R</span> uses Type I (sequential) sums of squares. For balanced designs,
-Types I, II, and III give identical <em>F</em>-values; for unbalanced designs
-they differ. If Type II or III <em>F</em>-values are required, compute them
-with e.g.\ <code>car::Anova(object, type = 3)</code> and pass the relevant
-<em>F</em> / df into the <em>F</em> interface. See the Details of
-<code><a href="eta_squared.html">eta_squared</a></code> on the coding of factors that Type III tests
-depend on. <code><a href="factorial_anova.html">factorial_anova</a></code> applies sum-to-zero contrasts
-itself and reports partial \(\eta^2\) and partial \(\omega^2\) with
-their confidence intervals for between-subjects factorial designs.</p>
+case. Given only an <em>F</em> statistic, the function cannot tell a
+one-way design from an effect of a larger one, so the total columns are
+<code>NA</code> under <code>estimand = "all"</code>; for a one-way design, where the
+partial value is the total, request <code>estimand = "partial"</code>.</p>
+<p>The partial limits equal those of <code><a href="ci_eta_squared.html">ci_eta_squared</a></code>: both
+invert the same noncentral <em>F</em> for the same population proportion of
+variance, of which partial \(\eta^2\) and partial \(\omega^2\) are two
+estimates, so only the point estimates differ.</p>
+<p><strong>Sums of squares of a fitted model.</strong> The ordinary single-stratum
+model defaults to Type III. DMAR applies sum-to-zero contrasts internally.
+Thus a main effect in a factorial interaction compares marginal means
+averaged equally across levels of the other factor. With an interacting
+quantitative covariate, the comparison is evaluated at its zero. Center
+that covariate before fitting to use another reference value.
+Specify <code>ss_type = 1</code> for sequential tests in formula order, or
+<code>ss_type = 2</code> to adjust each term for those outside its higher-order
+relatives. In a balanced factorial design with orthogonal effects the
+three tests agree. Adjusted sums of squares can overlap. The corrected
+total comes from the original model with its intercept.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -252,7 +277,8 @@ their confidence intervals for between-subjects factorial designs.</p>
 <p>Hays, W. L. (1994). <em>Statistics</em> (5th ed.). Fort Worth, TX:
   Harcourt Brace College Publishers.</p>
 <p>Kelley, K. (2007). Confidence intervals for standardized effect
-  sizes: Theory, application, and implementation. <em>Journal of Statistical
+  sizes: Theory, application, and implementation. <em>Journal of
+  Statistical
   Software, 20</em>(8), 1–24. <a href="https://doi.org/10.18637/jss.v020.i08" class="external-link">doi:10.18637/jss.v020.i08</a></p>
 <p>Kelley, K., &amp; Preacher, K. J. (2012). On effect size.
   <em>Psychological Methods, 17</em>, 137–152. <a href="https://doi.org/10.1037/a0028086" class="external-link">doi:10.1037/a0028086</a></p>
@@ -318,16 +344,20 @@ their confidence intervals for between-subjects factorial designs.</p>
 <span class="r-in"><span><span class="co">#    ANOVA with five groups of 11 and an observed F of 11.221 on 4 and</span></span></span>
 <span class="r-in"><span><span class="co">#    50 df, at 95% and at 90%. F determines the partial value, which in</span></span></span>
 <span class="r-in"><span><span class="co">#    a one-way design is the total.</span></span></span>
-<span class="r-in"><span><span class="fu">ci_omega_squared</span><span class="op">(</span>F_value <span class="op">=</span> <span class="fl">11.221</span>, df_effect <span class="op">=</span> <span class="fl">4</span>, df_error <span class="op">=</span> <span class="fl">50</span>, N <span class="op">=</span> <span class="fl">55</span>,</span></span>
-<span class="r-in"><span>                 estimand <span class="op">=</span> <span class="st">"partial"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ci_omega_squared</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  F_value <span class="op">=</span> <span class="fl">11.221</span>, df_effect <span class="op">=</span> <span class="fl">4</span>, df_error <span class="op">=</span> <span class="fl">50</span>, N <span class="op">=</span> <span class="fl">55</span>,</span></span>
+<span class="r-in"><span>  estimand <span class="op">=</span> <span class="st">"partial"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  effect  omega_squared_partial omega_squared_partial_ci_lower</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  overall 0.426                 0.226                         </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  omega_squared_partial_ci_upper F_value df_effect df_error N </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  0.587                          11.221  4         50       55</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 95%</span>
-<span class="r-in"><span><span class="fu">ci_omega_squared</span><span class="op">(</span>F_value <span class="op">=</span> <span class="fl">11.221</span>, df_effect <span class="op">=</span> <span class="fl">4</span>, df_error <span class="op">=</span> <span class="fl">50</span>, N <span class="op">=</span> <span class="fl">55</span>,</span></span>
-<span class="r-in"><span>                 estimand <span class="op">=</span> <span class="st">"partial"</span>, conf_level <span class="op">=</span> <span class="fl">0.90</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ci_omega_squared</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  F_value <span class="op">=</span> <span class="fl">11.221</span>, df_effect <span class="op">=</span> <span class="fl">4</span>, df_error <span class="op">=</span> <span class="fl">50</span>, N <span class="op">=</span> <span class="fl">55</span>,</span></span>
+<span class="r-in"><span>  estimand <span class="op">=</span> <span class="st">"partial"</span>, conf_level <span class="op">=</span> <span class="fl">0.90</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  effect  omega_squared_partial omega_squared_partial_ci_lower</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  overall 0.426                 0.261                         </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  omega_squared_partial_ci_upper F_value df_effect df_error N </span>
@@ -348,6 +378,8 @@ their confidence intervals for between-subjects factorial designs.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  df_effect df_error N  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  5         304      310</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Sum of squares: Type III</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 95%</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># 3. Two-factor ANOVA for the manipulated expectancy treatment and the</span></span></span>
@@ -357,17 +389,19 @@ their confidence intervals for between-subjects factorial designs.</p>
 <span class="r-in"><span><span class="va">fit_additive</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/aov.html" class="external-link">aov</a></span><span class="op">(</span><span class="va">iq_8</span> <span class="op">~</span> <span class="va">treatment</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">grade</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">pygmalion</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">ci_omega_squared</span><span class="op">(</span><span class="va">fit_additive</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  effect        omega_squared_total omega_squared_total_ci_lower</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  treatment     0.017               &lt;NA&gt;                        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  treatment     0.014               &lt;NA&gt;                        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  factor(grade) 0.028               &lt;NA&gt;                        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  omega_squared_total_ci_upper omega_squared_partial</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  &lt;NA&gt;                         0.017                </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  &lt;NA&gt;                         0.015                </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  &lt;NA&gt;                         0.028                </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  omega_squared_partial_ci_lower omega_squared_partial_ci_upper F_value</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.001                          0.062                          6.519  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.000                          0.057                          5.658  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  0.001                          0.082                          2.787  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  df_effect df_error N  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  1         303      310</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  5         303      310</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Sum of squares: Type III</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 95%</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>

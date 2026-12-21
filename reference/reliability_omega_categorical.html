@@ -29,7 +29,7 @@ bootstrap then impute (Schomaker &amp;amp; Heumann, 2018)."><meta property="og:i
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -91,7 +91,10 @@ bootstrap then impute (Schomaker &amp; Heumann, 2018).</p>
 <span>  aux <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  impute <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"pmm"</span>, <span class="st">"polr"</span><span class="op">)</span>,</span>
 <span>  imputations <span class="op">=</span> <span class="fl">20L</span>,</span>
-<span>  progress <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  progress <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  cluster <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  keys <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  weights <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -127,8 +130,9 @@ recommended method) or <code>"percentile"</code> to obtain one.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence level for the interval. Defaults to
-<code>0.95</code>.</p></dd>
+<dd><p>Nominal confidence level for the interval. Defaults to
+<code>0.95</code>.
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-b">B<a class="anchor" aria-label="anchor" href="#arg-b"></a></dt>
@@ -141,7 +145,7 @@ each, and the percentile interval is the recommended one (see
 <em>Run time under multiple imputation</em>). When no item value is
 missing, <code>missing = "mi"</code> has nothing to impute and returns
 the complete data result, whose bootstrap refits once per
-replication, so the default there is 10000, as the message says.
+replication, so the default there is 10000, as the printed note says.
 When a bootstrap is requested, <code>B</code> (supplied or
 default) must be a single whole number of at least the count the
 interval method and the level require, as in the rest of the family:
@@ -157,7 +161,9 @@ a value the interval is withheld under a warning of class
 <code>dmar_bootstrap_insufficient</code>. See
 <code><a href="dmar_bootstrap.html">dmar_bootstrap</a></code>, which also describes
 <code>options(dmar.bootstrap_exploratory = TRUE)</code> for a first look
-with a smaller <code>B</code>.</p></dd>
+with a smaller <code>B</code>.
+Supplying a count for a method that draws no bootstrap samples gives a
+<code>dmar_argument_invalid</code> error.</p></dd>
 
 
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
@@ -182,15 +188,16 @@ recomputes the coefficient with the same denominator.</p></dd>
 <dt id="arg-ncpus">ncpus<a class="anchor" aria-label="anchor" href="#arg-ncpus"></a></dt>
 <dd><p>The number of processes over which the bootstrap
 replications are spread. The default <code>1</code> runs them in this R
-session; a larger number uses forked workers (<span class="pkg">boot</span>'s
-<code>parallel = "multicore"</code>) or, on Windows, which cannot fork, a
+session; a larger number uses forked workers or, on Windows, which cannot
+fork, a
 socket cluster (<code>"snow"</code>), whose workers load the installed
 <span class="pkg">DMAR</span>. <span class="pkg">boot</span> draws every resample before any replication
 runs, so a given <code>seed</code> returns the same interval, counts, and
 replicates whatever <code>ncpus</code> is. A session that forks workers and also
 starts background processes through <span class="pkg">callr</span> or <span class="pkg">processx</span>
 needs the environment variable <code>PROCESSX_NOTIFY_OLD_SIGCHLD</code> set
-before <span class="pkg">processx</span> is loaded (see <code><a href="sem_exact_fit_bootstrap.html">sem_exact_fit_bootstrap</a></code>). Ignored unless a bootstrap
+before <span class="pkg">processx</span> is loaded (see
+<code><a href="sem_exact_fit_bootstrap.html">sem_exact_fit_bootstrap</a></code>). Ignored unless a bootstrap
 method is selected.</p></dd>
 
 
@@ -271,6 +278,37 @@ callback that draws random numbers leaves the caller's stream as it
 found it. With <code>NULL</code> nothing is called. Ignored unless a
 bootstrap method is selected.</p></dd>
 
+
+<dt id="arg-cluster">cluster<a class="anchor" aria-label="anchor" href="#arg-cluster"></a></dt>
+<dd><p>Optional vector of cluster identifiers, one per input
+row (for a supplied fit, in the row order of
+<code>lavaan::lavInspect(fit, "data")</code>). Choose a bootstrap interval
+to resample independent clusters with replacement, retaining all
+analyzed rows in each selected cluster. BCa estimates influence at
+the cluster level, including any explicit leave-one-cluster-out refits.
+The point estimand uses the pooled item scores with each observation
+contributing once. The bootstrap attribute records the number and
+sizes of clusters. This design assumes exchangeable independent
+clusters and does not model stratification or survey weights. See
+Field and Welsh (2007), <a href="https://doi.org/10.1111/j.1467-9868.2007.00593.x" class="external-link">doi:10.1111/j.1467-9868.2007.00593.x</a>
+.</p></dd>
+
+
+<dt id="arg-keys">keys<a class="anchor" aria-label="anchor" href="#arg-keys"></a></dt>
+<dd><p>Optional named list of category scores. For each keyed item,
+supply a numeric vector named by its original category codes, for
+example <code>list(y1 = c("1" = 4, "2" = 2, "3" = 0))</code>.
+Unspecified items use consecutive ranks. Keys may reverse an item
+or use uneven score steps independently of the ordered response model.</p></dd>
+
+
+<dt id="arg-weights">weights<a class="anchor" aria-label="anchor" href="#arg-weights"></a></dt>
+<dd><p>Optional finite item weights in column order, or named
+by item. They multiply the keyed responses in the composite; at
+least one weighted item must vary. The same scores and weights apply
+in each resample and each completed data set. If a category vanishes
+in a resample, the remaining categories keep their assigned values.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -287,7 +325,8 @@ observed item, and under multiple imputation with <code>aux</code> also the
 rows with an observed auxiliary variable), <code>"N_complete"</code> (the
 rows complete on the items;
 equal to <code>"N"</code> under listwise deletion, and carried so the whole
-reliability family returns one shape), and <code>"n_items"</code> (number of items); the rows are
+reliability family returns one shape), and <code>"n_items"</code> (number of
+items); the rows are
 the same under every <code>missing</code>. Under <code>missing = "mi"</code> the
 estimate is the mean over the imputations of the observed data and
 <code>se</code> is the standard error of that mean from the bootstrap (see
@@ -328,6 +367,9 @@ left a polychoric correlation undetermined is, and, under either, as
 one whose determined correlations leave the loadings unidentified is),
 <code>error_messages</code> (the
 distinct error messages with their counts, empty when none),
+<code>error_replicates</code> (present when a fit raises an error in the ordinary
+case bootstrap,
+with the replication number, original message and too-few-cases indicator),
 <code>undetermined</code> (the replications set aside because the resample
 left a polychoric correlation undetermined, which the observed
 setting needs, or left correlations undetermined whose absence leaves
@@ -376,7 +418,8 @@ every replication, with levels <code>"proper"</code>, <code>"improper"</code>,
 than <code>required</code>, no interval is formed). The attributes
 <code>n_dropped</code>, <code>B_required</code>, and <code>bootstrap_status</code>
 repeat the counts in the names every bootstrap result of the package
-carries (see <code><a href="dmar_bootstrap.html">dmar_bootstrap</a></code>). The printed table shows these counts in one line,
+carries (see <code><a href="dmar_bootstrap.html">dmar_bootstrap</a></code>). The printed table shows these
+counts in one line,
 and a warning states them whenever a replication was set aside or
 the caution applies.</p>
 <p>Under <code>missing = "mi"</code> the <code>bootstrap</code> attribute has the
@@ -428,6 +471,8 @@ adds a line naming the treatment and its assumption, and under
 <code>"mi"</code> a line giving the number of imputations, the fraction of
 missing information, and the widening (none when no interval is
 reported).</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -435,12 +480,15 @@ reported).</p>
 categorical scale (e.g., Likert items). It uses a probit-link
 single-factor model in which each observed item \(X_j\) is modeled
 as a categorization of an underlying continuous response variable
-\(X_j^{*}\) via thresholds \(t_{j,c}\) (Muthén, 1984; Millsap &amp;
+\(X_j^{*}\) via thresholds \(t_{j,c}\) (Muthén, 1984;
+Millsap &amp;
 Yun-Tein, 2004), fit by diagonally weighted least squares with mean-
 and variance-adjusted test statistic (WLSMV), the standard estimator
 for ordered categorical items. With the delta parameterization
 (\(Var(X_j^{*}) = 1\)), the population categorical omega is
-$$\omega_C = \frac{\sum_{j=1}^{J} \sum_{j'=1}^{J} \sigma_{jj'}\!\left(\lambda_{j}\lambda_{j'}\right)}{\sum_{j=1}^{J} \sum_{j'=1}^{J} \sigma_{jj'}\!\left(\rho_{X_{j}^{*} X_{j'}^{*}}\right)},$$
+$$\omega_C = \frac{\sum_{j=1}^{J} \sum_{j'=1}^{J}
+\sigma_{jj'}\!\left(\lambda_{j}\lambda_{j'}\right)}{\sum_{j=1}^{J}
+\sum_{j'=1}^{J} \sigma_{jj'}\!\left(\rho_{X_{j}^{*} X_{j'}^{*}}\right)},$$
 where \(\sigma_{jj'}(r)\) is the covariance of
 \((X_{j}, X_{j'})\) computed from a bivariate normal CDF over pairs
 of category thresholds and a latent-response correlation \(r\)
@@ -507,20 +555,21 @@ the data and need not be taken from a model that may be wrong; Green
 and Yang (2009) used the model implied setting, which is the
 reliability of the sum score under the fitted model.</p>
 <p><strong>How the categories are scored.</strong> Categorical omega is the
-reliability of a sum in which each item's categories are scored as
+reliability of a sum in which, by default, each item's categories are scored
+as
 consecutive ranks, 0, 1, ..., \(C - 1\), in the order of the
 item's codes: Green and Yang (2009, Eq. 11) and Kelley and
 Pornprasertmanit (2016, Eq. 16) define the observed item as
 \(X_{ij} = c\) for \(c = 0, 1, \ldots, C - 1\), and <span class="pkg">MBESS</span>
 and <span class="pkg">semTools</span> compute the same coefficient. The
-function therefore uses the order of the codes in <code>data</code>, not
+default therefore uses the order of the codes in <code>data</code>, not
 their values, and the coefficient is that of the sum of the codes as
 given whenever every item's codes are equally spaced with one step
 shared by all the items (codes 0, 2, 4, 6 on every item give the same
 result as 1, 2, 3, 4). When they are not, as with codes -2, -1, 1, 2,
 with items stepping by 2 beside items stepping by 1, or with a
 category between two used ones that no respondent chose, the sum of
-the codes is a different composite, and a message says so and names
+the codes is a different composite. A printed result note names
 the items; the coefficient is still that of the ranks. In the
 examples behind this paragraph the coded sum's reliability was lower
 by 0.009 to 0.012 for codes -2, -1, 1, 2 on every item and by 0.034
@@ -541,7 +590,8 @@ and include at least one cycle of an odd number of items, such as
 three items whose three correlations are all determined (the graph
 whose edges are the determined pairs must be connected and not
 bipartite); an item joined to the rest by a single determined
-correlation is then identified as well. When every correlation between <code>y1</code> or <code>y2</code>
+correlation is then identified as well. When every correlation between
+<code>y1</code> or <code>y2</code>
 and <code>y3</code> or <code>y4</code> of the example below is undetermined, the
 determined ones fix only the products of the loadings of
 <code>y1</code> and <code>y2</code> and of <code>y3</code> and <code>y4</code>: the relative
@@ -565,8 +615,13 @@ a second, saturated fit whenever every correlation is determined.
 <span class="pkg">MBESS</span> computes them from such a saturated fit, which returns 0
 for an undetermined correlation and so removes the pair from the total
 variance without a message. The example below uses Green and Yang's
-design at a sample size where samples rarely have this problem; at
-\(N = 500\) most of them do.</p>
+design at a larger sample size. In 2,000 independent samples of
+500 generated as in that example, all fits converged and 1,044
+(52.2 percent, exact 95 percent Monte Carlo interval 50.0 to 54.4
+percent) had at least one undetermined pair. Among all 2,000
+samples, 110 left the loadings unidentified. Among the 1,890
+identified samples, 15 had an improper solution. These counts
+describe independently generated samples.</p>
 <p>A bootstrap meets the problem far more often than the sample does.
 The few respondents in the sparse cells of an oppositely skewed pair
 are what determine its polychoric correlation, and a resample omits
@@ -622,9 +677,10 @@ across a wide variety of threshold patterns, sample sizes, item
 counts, and population reliability values, with one documented
 exception: coverage dipped somewhat below the acceptable range when
 the number of items and the population reliability were both high.
-They specifically recommend BCa for categorical omega. Because no bootstrap runs in
+They specifically recommend BCa for categorical omega. Because no bootstrap
+runs in
 <span class="pkg">DMAR</span> unless the user requests one, the default output is the
-point estimate with a message naming the call that produces the
+point estimate with a stored note naming the call that produces the
 recommended interval; request <code>ci_method = "bca"</code> to obtain it.
 The interval is not a quick one. Every replication refits the
 ordered-categorical factor model, whose sample statistics also
@@ -679,7 +735,8 @@ a value, and their spread would describe those resamples rather than
 the sampling distribution of the coefficient; this is the criterion by
 which the point estimate under <code>missing = "mi"</code> stops when fewer
 than half of its completed data sets return a value (Lim &amp; Cheung,
-2022, p. 1069). The remedy is a larger sample, which fills the sparse cells of
+2022, p. 1069). The remedy is a larger sample, which fills the sparse cells
+of
 the bivariate tables. Bootstrap results vary from run to run; supply
 <code>seed</code> for reproducibility.</p><dl><dt><code>"bca"</code></dt>
 <dd><p>The bias-corrected and accelerated bootstrap,
@@ -737,7 +794,7 @@ and <code>"mi"</code>, rows with no observed item, which carry no
 information about the items, are set aside, as under full
 information maximum likelihood elsewhere in the family, and when no
 item value is missing in the rows that remain both return the
-complete data result, with a message. Under multiple imputation a
+complete data result and record that choice. Under multiple imputation a
 row with no observed item is kept when an auxiliary variable is
 observed on it, and its items are imputed from the auxiliaries, as
 full information maximum likelihood elsewhere in the family keeps
@@ -760,7 +817,8 @@ missing together at random given the auxiliaries.</p><dl><dt><code>"listwise"</c
   "pairwise"</code>); the single-factor fit, both denominators, and the
   assembly are otherwise unchanged. Pairwise deletion is the default
   treatment of missing data under WLSMV estimation in Mplus (Shi,
-  Lee, Fairchild, &amp; Maydeu-Olivares, 2020). Asparouhov and Muthén
+  Lee, Fairchild, &amp; Maydeu-Olivares, 2020). Asparouhov and
+  Muthén
   (2010) show it consistent when the missingness depends only on
   covariates in the model; a single-factor model of the items has no
   covariates, so here it is consistent only under MCAR, the
@@ -838,6 +896,16 @@ the 61, against 13) but estimates lower than the complete data value
 by 0.066 on average, and predictive mean matching with ten donors in
 place of five lowered the average share of improper sets only from
 3% to 2%.</p>
+<p>These counts, and the simulation results under <em>The imputation
+model</em> below, are from <span class="pkg">mice</span> 3.19.0. Predictive mean matching
+breaks ties among donors at random, and ties are common when the
+predictors are items with few categories. Version 3.19.0 broke them
+once per completed data set, and versions from 3.20.0 on break them
+separately for each missing value, which makes improper sets fewer: of
+100 completed data sets of one sample of the example's design, 10 were
+improper under version 3.19.0 and 3 under version 3.20.0. Results under
+<code>impute = "pmm"</code> with a given <code>seed</code> therefore differ between
+the two; those under <code>"polr"</code> do not.</p>
 <p>Categorical omega is not defined for an improper solution, so such a
 completed data set has no estimate, and Rubin's rules, which average
 an estimate from every completed data set, need one. Stopping
@@ -874,7 +942,8 @@ value and is set aside when fewer than half do, because the bootstrap
 distribution is that of the statistic computed as the point estimate
 is computed. The interval follows it too: when fewer than half of the
 replications return a value, none is reported, as for the other
-treatments (see the confidence interval methods above). Setting a replication aside whenever any one of its
+treatments (see the confidence interval methods above). Setting a replication
+aside whenever any one of its
 completed data sets returned no value would be a different statistic,
 and the argument above applies to it unchanged: a replication would
 be set aside with probability \(1 - (1 - p)^{M_b}\), so raising
@@ -942,25 +1011,24 @@ anything is imputed, and an item <span class="pkg">mice</span> still does not im
 stops the call with its name.</p>
 <p>The same check also set aside an auxiliary variable that duplicates
 another (a score and its rescaling, age in years and in months).
-Without it both reach every item's regression, and when the
-predictors carry a second exact dependency (a second such pair, or an
-auxiliary variable computed from complete items) <span class="pkg">mice</span> 3.19.0
-removes only one of them and falls back to a ridge penalty, after
-which its imputations are unstable: on the five-item example of the
-tests, an auxiliary variable computed from the first three items and
-its rescaling gave 0.768 with a between-imputation standard deviation
-of 0.062, against 0.800 and 0.008 without them. So the auxiliary
-variables are screened before anything is imputed: one whose multiple
-correlation with the columns observed on every row that observes it
-(the items and the auxiliary variables kept before it) reaches .999,
-<span class="pkg">mice</span>'s own threshold for a pair, is a linear function of
-predictors already in the model, carries no information about the
-missing values, and is left out, with a message naming it; the items
-are not screened, so a planned missing design is still imputed in
-full. When <span class="pkg">mice</span> still applies its ridge penalty, which it does
-when the predictors of an item are (nearly) linearly dependent, the
-warning says how often, and the <code>imputation</code> attribute counts it
-(<code>ridge</code>).</p>
+Without it both reach every item's regression, and when the predictors
+carry a second exact dependency (a second such pair, or an auxiliary
+variable computed from complete items) <span class="pkg">mice</span> before version 3.20.0
+removes only one of them and falls back to a ridge penalty, after which
+its imputations are unstable: on the five-item example of the tests, an
+auxiliary variable computed from the first three items and its
+rescaling gave 0.768 with a between-imputation standard deviation of
+0.062, against 0.800 and 0.008 without them. So the auxiliary variables
+are screened before anything is imputed: one whose multiple correlation
+with the columns observed on every row that observes it (the items and
+the auxiliary variables kept before it) reaches .999, <span class="pkg">mice</span>'s own
+threshold for a pair, is a linear function of predictors already in the
+model, carries no information about the missing values, and is left
+out. The result names it. The items are not screened, so a planned
+missing design is still imputed in full. When <span class="pkg">mice</span> still applies
+its ridge penalty, which it does when the predictors of an item are
+(nearly) linearly dependent, the warning says how often, and the
+<code>imputation</code> attribute counts it (<code>ridge</code>).</p>
 <p>The items are imputed as plain integer codes, whatever their class: a
 column read with <span class="pkg">haven</span>, which carries value labels, and a
 factor whose labels are whole numbers are both accepted (see the
@@ -986,7 +1054,8 @@ and warns when it exceeds 5%, naming the value of <code>imputations</code>
 that would bring it under; when no interval is reported (fewer than
 half of the replications returned a value) neither the warning nor the
 printed line gives a widening, and the printed fraction of missing
-information is marked as that of the replications that returned one. A replication that sets some of its
+information is marked as that of the replications that returned one. A
+replication that sets some of its
 completed data sets aside averages \(n_b &lt; M_b\) of them, and the
 analysis of variance is then the unbalanced one (Searle, Casella, &amp;
 McCulloch, 1992, Sec. 3.6), whose interval for the ratio of the
@@ -1042,17 +1111,20 @@ about eight minutes and well over an hour, respectively, on one
 core with five imputations. The default of 20 imputations per
 replication does about four times that imputation and fitting work.
 This larger default reduces imputation noise; it has not been
-separately calibrated for interval coverage. The default <code>B</code> is 1000 under
+separately calibrated for interval coverage. The default <code>B</code> is 1000
+under
 <code>missing = "mi"</code> rather than the 10000 of the other two
 treatments (a percentile interval reads its limits from less extreme
 quantiles than BCa), and why BCa, whose jackknife would add
 <code>imputations</code> imputations per case, is refused. <code>ncpus</code>
-spreads the replications over processes; every resample, and a seed
-for each replication's imputations, is drawn before any replication
-runs, so a given <code>seed</code> returns the same result whatever
-<code>ncpus</code> is.</p>
+spreads the replications over processes. Resampling indices are drawn in
+the calling session. Each replication's imputations use an independent
+L'Ecuyer-CMRG stream indexed by replication number. The same seed and
+caller generator reproduce the result across worker counts and restarts.
+R keeps a pending Box–Muller normal draw outside its saved state.
+A caller using that generator can lose the pending draw.</p>
 <p><strong>Comparison with other packages.</strong> The <span class="pkg">psych</span> package's
-<code>omega</code> fits a Schmid-Leiman hierarchical factor
+<code>omega</code> fits a Schmid–Leiman hierarchical factor
 model to Pearson correlations or, with <code>poly = TRUE</code>, to
 polychoric correlations, and does not implement categorical omega in
 the sense of Green and Yang (2009), which
@@ -1061,9 +1133,35 @@ items; <code>polychoric</code> provides polychoric correlation
 estimation as a separate tool.</p>
     </div>
     <div class="section level2">
+    <h2 id="coverage-when-bootstrap-resamples-fail">Coverage When Bootstrap Resamples Fail<a class="anchor" aria-label="anchor" href="#coverage-when-bootstrap-resamples-fail"></a></h2>
+
+
+<p>Percentile limits use the empirical distribution of the retained estimates.
+A bootstrap standard error uses their spread, and a BCa interval adjusts
+the percentile positions. Each calculation uses only the methods offered
+for the statistic. When all resamples yield an estimate, all contribute.
+When a failed fit or undefined estimate is dropped, the calculation
+describes the resampling distribution conditional on obtaining a usable
+estimate. If failures occur preferentially for small or large estimates,
+increasing the number requested can reduce Monte Carlo error while leaving
+that selection in place. The nominal confidence level alone gives no
+coverage guarantee for the unconditional target in this case.</p>
+<p>For a method that drops failed resamples, more than half of the requested
+replications lost for an estimate withholds its interval. At exactly half,
+this rule permits an interval. Other requirements of the selected method
+can still withhold or change it, as described on its help page. Inspect the
+returned counts and warnings along with the limits.</p>
+    </div>
+    <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>Asparouhov, T., &amp; Muthén, B. (2010). <em>Weighted least squares
-  estimation with missing data</em> (Mplus technical appendix). Muthén &amp;
+    <p>Field, C. A., &amp; Welsh, A. H. (2007). Bootstrapping clustered data.
+<em>Journal of the Royal Statistical Society, Series B, 69</em>(3),
+369–390. <a href="https://doi.org/10.1111/j.1467-9868.2007.00593.x" class="external-link">doi:10.1111/j.1467-9868.2007.00593.x</a>
+.</p>
+<p>Asparouhov, T., &amp; Muthén, B. (2010). <em>Weighted least
+squares
+  estimation with missing data</em> (Mplus technical appendix).
+  Muthén &amp;
   Muthén.</p>
 <p>Bartlett, J. W., &amp; Hughes, R. A. (2020). Bootstrap inference for
   multiple imputation under uncongeniality and misspecification.
@@ -1167,30 +1265,33 @@ estimation as a separate tool.</p>
 <span class="r-in"><span><span class="co"># into the top category and two into the bottom. Their population</span></span></span>
 <span class="r-in"><span><span class="co"># categorical omega for this design is 0.716.</span></span></span>
 <span class="r-in"><span><span class="va">N</span> <span class="op">&lt;-</span> <span class="fl">1000</span></span></span>
-<span class="r-in"><span><span class="va">p_top</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.011</span>, <span class="fl">.027</span>, <span class="fl">.047</span>, <span class="fl">.118</span>, <span class="fl">.797</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">p_top</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.011</span>, <span class="fl">0.027</span>, <span class="fl">0.047</span>, <span class="fl">0.118</span>, <span class="fl">0.797</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">cut_top</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="cn">Inf</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">qnorm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cumsum.html" class="external-link">cumsum</a></span><span class="op">(</span><span class="va">p_top</span><span class="op">)</span><span class="op">[</span><span class="op">-</span><span class="fl">5</span><span class="op">]</span><span class="op">)</span>, <span class="cn">Inf</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">cut_bottom</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="cn">Inf</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">qnorm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cumsum.html" class="external-link">cumsum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rev.html" class="external-link">rev</a></span><span class="op">(</span><span class="va">p_top</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="op">-</span><span class="fl">5</span><span class="op">]</span><span class="op">)</span>, <span class="cn">Inf</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">latent</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/outer.html" class="external-link">outer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">N</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">0.8</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span></span>
-<span class="r-in"><span>          <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">N</span> <span class="op">*</span> <span class="fl">4</span>, sd <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span>, <span class="va">N</span>, <span class="fl">4</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">items</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>y1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut</a></span><span class="op">(</span><span class="va">latent</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span>, <span class="va">cut_top</span>, labels <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>               y2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut</a></span><span class="op">(</span><span class="va">latent</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span>, <span class="va">cut_top</span>, labels <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>               y3 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut</a></span><span class="op">(</span><span class="va">latent</span><span class="op">[</span>, <span class="fl">3</span><span class="op">]</span>, <span class="va">cut_bottom</span>, labels <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>               y4 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut</a></span><span class="op">(</span><span class="va">latent</span><span class="op">[</span>, <span class="fl">4</span><span class="op">]</span>, <span class="va">cut_bottom</span>, labels <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">N</span><span class="op">*</span><span class="fl">4</span>, sd <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span>, <span class="va">N</span>, <span class="fl">4</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">items</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  y1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut</a></span><span class="op">(</span><span class="va">latent</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span>, <span class="va">cut_top</span>, labels <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  y2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut</a></span><span class="op">(</span><span class="va">latent</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span>, <span class="va">cut_top</span>, labels <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  y3 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut</a></span><span class="op">(</span><span class="va">latent</span><span class="op">[</span>, <span class="fl">3</span><span class="op">]</span>, <span class="va">cut_bottom</span>, labels <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  y4 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut</a></span><span class="op">(</span><span class="va">latent</span><span class="op">[</span>, <span class="fl">4</span><span class="op">]</span>, <span class="va">cut_bottom</span>, labels <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Categorical omega as Green and Yang defined it: the total variance</span></span></span>
 <span class="r-in"><span><span class="co"># of the summed categories comes from the correlations the fitted</span></span></span>
 <span class="r-in"><span><span class="co"># single-factor model reproduces.</span></span></span>
 <span class="r-in"><span><span class="fu">reliability_omega_categorical</span><span class="op">(</span>data <span class="op">=</span> <span class="va">items</span>, denominator <span class="op">=</span> <span class="st">"model_implied"</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Categorical omega is reported without a confidence interval by default because its interval is bootstrap based. Request it with ci_method = "bca" (the recommended method) or "percentile"; B = 10000 replications is the default when you do.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  term       value</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  estimate   0.714</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  se         &lt;NA&gt; </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower   &lt;NA&gt; </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_upper   &lt;NA&gt; </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  conf_level 0.950</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  N          1000 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  N_complete 1000 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  n_items    4    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  term       value ci_method</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  estimate   0.714 none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  se         &lt;NA&gt;  none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower   &lt;NA&gt;  none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_upper   &lt;NA&gt;  none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  conf_level 0.950 none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  N          1000  none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  N_complete 1000  none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  n_items    4     none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Categorical omega is reported without a confidence interval by default because its interval is bootstrap based. Request it with ci_method = "bca" (the recommended method) or "percentile"; B = 10000 replications is the default when you do.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Denominator: variance of the summed categories from the model implied polychoric correlations (Green &amp; Yang, 2009)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Largest residual correlation under the single-factor model: 0.028 (y1 with y4)</span>
@@ -1201,16 +1302,17 @@ estimation as a separate tool.</p>
 <span class="r-in"><span><span class="co"># this design, so the two agree to within about 0.01; they part ways</span></span></span>
 <span class="r-in"><span><span class="co"># as the model misfits.</span></span></span>
 <span class="r-in"><span><span class="fu">reliability_omega_categorical</span><span class="op">(</span>data <span class="op">=</span> <span class="va">items</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Categorical omega is reported without a confidence interval by default because its interval is bootstrap based. Request it with ci_method = "bca" (the recommended method) or "percentile"; B = 10000 replications is the default when you do.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  term       value</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  estimate   0.720</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  se         &lt;NA&gt; </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower   &lt;NA&gt; </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_upper   &lt;NA&gt; </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  conf_level 0.950</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  N          1000 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  N_complete 1000 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  n_items    4    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  term       value ci_method</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  estimate   0.720 none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  se         &lt;NA&gt;  none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower   &lt;NA&gt;  none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_upper   &lt;NA&gt;  none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  conf_level 0.950 none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  N          1000  none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  N_complete 1000  none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  n_items    4     none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Categorical omega is reported without a confidence interval by default because its interval is bootstrap based. Request it with ci_method = "bca" (the recommended method) or "percentile"; B = 10000 replications is the default when you do.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Denominator: variance of the summed categories from the unrestricted polychoric correlations (Kelley &amp; Pornprasertmanit, 2016)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Largest residual correlation under the single-factor model: 0.028 (y1 with y4)</span>
@@ -1220,16 +1322,17 @@ estimation as a separate tool.</p>
 <span class="r-in"><span><span class="co"># pile up at opposite ends relate to the factor far from linearly,</span></span></span>
 <span class="r-in"><span><span class="co"># which is the case Green and Yang designed their coefficient for.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="reliability_omega.html">reliability_omega</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">items</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Robust omega is reported without a confidence interval by default because its interval is bootstrap based. Request it with ci_method = "percentile" (or "bca"); B = 10000 replications is the default when you do.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  term       value</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  estimate   0.549</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  se         &lt;NA&gt; </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower   &lt;NA&gt; </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_upper   &lt;NA&gt; </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  conf_level 0.950</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  N          1000 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  N_complete 1000 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  n_items    4    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  term       value ci_method</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  estimate   0.549 none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  se         &lt;NA&gt;  none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower   &lt;NA&gt;  none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_upper   &lt;NA&gt;  none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  conf_level 0.950 none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  N          1000  none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  N_complete 1000  none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  n_items    4     none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Robust omega is reported without a confidence interval by default because its interval is bootstrap based. Request it with ci_method = "percentile" (or "bca"); B = 10000 replications is the default when you do.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Denominator: observed composite variance (robust omega)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Largest residual correlation under the single-factor model: 0.283 (y3 with y4)</span>
@@ -1245,28 +1348,31 @@ estimation as a separate tool.</p>
 <span class="r-in"><span><span class="co"># so (see Details).</span></span></span>
 <span class="r-in"><span><span class="va">z</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/scale.html" class="external-link">scale</a></span><span class="op">(</span><span class="va">items</span><span class="op">[</span>, <span class="st">"y1"</span><span class="op">]</span> <span class="op">+</span> <span class="va">items</span><span class="op">[</span>, <span class="st">"y2"</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">items_mar</span> <span class="op">&lt;-</span> <span class="va">items</span></span></span>
-<span class="r-in"><span><span class="va">items_mar</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">N</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1.5</span> <span class="op">-</span> <span class="fl">1.2</span> <span class="op">*</span> <span class="va">z</span><span class="op">)</span>, <span class="st">"y3"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span></span>
-<span class="r-in"><span><span class="va">items_mar</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">N</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1.5</span> <span class="op">-</span> <span class="fl">1.2</span> <span class="op">*</span> <span class="va">z</span><span class="op">)</span>, <span class="st">"y4"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span></span>
+<span class="r-in"><span><span class="va">items_mar</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">N</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1.5</span> <span class="op">-</span> <span class="fl">1.2</span><span class="op">*</span><span class="va">z</span><span class="op">)</span>, <span class="st">"y3"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span></span>
+<span class="r-in"><span><span class="va">items_mar</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">N</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1.5</span> <span class="op">-</span> <span class="fl">1.2</span><span class="op">*</span><span class="va">z</span><span class="op">)</span>, <span class="st">"y4"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Pairwise deletion estimates each polychoric correlation from the rows</span></span></span>
 <span class="r-in"><span><span class="co"># that observe both items, so every row contributes. It still assumes</span></span></span>
 <span class="r-in"><span><span class="co"># values missing completely at random, as listwise deletion does.</span></span></span>
 <span class="r-in"><span><span class="co"># Multiple imputation, which assumes only that they are missing at</span></span></span>
 <span class="r-in"><span><span class="co"># random, takes longer than an example here can (see Details).</span></span></span>
-<span class="r-in"><span><span class="fu">reliability_omega_categorical</span><span class="op">(</span>data <span class="op">=</span> <span class="va">items_mar</span>,</span></span>
-<span class="r-in"><span>                              denominator <span class="op">=</span> <span class="st">"model_implied"</span>,</span></span>
-<span class="r-in"><span>                              missing <span class="op">=</span> <span class="st">"pairwise"</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> The data do not determine the polychoric correlation of y2 and y3 (the bivariate table has empty cells). The model implied denominator does not need it, and the correlations the data do determine identify the single-factor loadings; its residual correlation is reported as NA.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Categorical omega is reported without a confidence interval by default because its interval is bootstrap based. Request it with ci_method = "bca" (the recommended method) or "percentile"; B = 10000 replications is the default when you do.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  term       value</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  estimate   0.691</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  se         &lt;NA&gt; </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower   &lt;NA&gt; </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_upper   &lt;NA&gt; </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  conf_level 0.950</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  N          1000 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  N_complete 686  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  n_items    4    </span>
+<span class="r-in"><span><span class="fu">reliability_omega_categorical</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  data <span class="op">=</span> <span class="va">items_mar</span>,</span></span>
+<span class="r-in"><span>  denominator <span class="op">=</span> <span class="st">"model_implied"</span>,</span></span>
+<span class="r-in"><span>  missing <span class="op">=</span> <span class="st">"pairwise"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  term       value ci_method</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  estimate   0.691 none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  se         &lt;NA&gt;  none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower   &lt;NA&gt;  none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_upper   &lt;NA&gt;  none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  conf_level 0.950 none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  N          1000  none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  N_complete 686   none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  n_items    4     none     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> The data do not determine the polychoric correlation of y2 and y3 (the bivariate table has empty cells). The model implied denominator does not need it, and the correlations the data do determine identify the single-factor loadings; its residual correlation is reported as NA.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Categorical omega is reported without a confidence interval by default because its interval is bootstrap based. Request it with ci_method = "bca" (the recommended method) or "percentile"; B = 10000 replications is the default when you do.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Denominator: variance of the summed categories from the model implied polychoric correlations (Green &amp; Yang, 2009)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Largest residual correlation under the single-factor model: 0.029 (y2 with y4)</span>

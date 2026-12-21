@@ -29,7 +29,7 @@
 
     <a class="navbar-brand me-2" href="index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -75,14 +75,12 @@
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># The released version, from CRAN:</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"DMAR"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># The development version, from GitHub:</span></span>
-<span><span class="co"># install.packages("remotes")</span></span>
-<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"yelleKneK/DMAR"</span><span class="op">)</span></span></code></pre></div>
-<p>Each CRAN release is tagged on GitHub (<code>v1.0.0</code> for the first); between releases the GitHub copy carries the changes of the next one, listed in NEWS.</p>
-<p>R &gt;= 4.0.0 is required. Most estimation, inference, and planning functions return a tidy <code>data.frame(term, value)</code> that composes naturally with <code>dplyr</code> / <code>ggplot2</code> pipelines and with <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">broom::tidy()</a></code> / <code><a href="https://generics.r-lib.org/reference/glance.html" class="external-link">broom::glance()</a></code>. Heavier dependencies (e.g., <code>lavaan</code>, <code>lme4</code>, <code>OpenMx</code>) are in <code>Suggests</code> and gated by <code><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace()</a></code>; install them only when you need the functions that use them.</p>
+<code class="sourceCode R"><span><span class="co"># Install from CRAN:</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"DMAR"</span><span class="op">)</span></span></code></pre></div>
+<p>To install the development version, install <code>remotes</code> with <code>install.packages("remotes")</code> and then run</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"yelleKneK/DMAR"</span><span class="op">)</span></span></code></pre></div>
+<p>DMAR requires R 4.5.0 or later. Most estimation, inference, and planning functions return a fitted table with named terms, numeric values, and a result identifier. Use <code>tidy()</code> or <code>glance()</code> to extract results for a report, and <code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code> for an editable display copy. Heavier dependencies (e.g., <code>lavaan</code>, <code>lme4</code>, <code>OpenMx</code>) are in <code>Suggests</code> and gated by <code><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace()</a></code>; install them only when you need the functions that use them.</p>
 </div>
 <div class="section level2">
 <h2 id="function-families">Function Families<a class="anchor" aria-label="anchor" href="#function-families"></a>
@@ -133,7 +131,7 @@
 <div class="section level3">
 <h3 id="id_1-standardized-mean-difference-with-a-noncentral-t-confidence-interval">1. Standardized Mean Difference With a Noncentral <em>t</em> Confidence Interval<a class="anchor" aria-label="anchor" href="#id_1-standardized-mean-difference-with-a-noncentral-t-confidence-interval"></a>
 </h3>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://kenkelley.org" class="external-link">DMAR</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># From summary statistics:</span></span>
@@ -148,7 +146,7 @@
 <td align="left">0.500</td>
 </tr></tbody>
 </table>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
 <span><span class="co"># CI on the standardized mean difference (Cohen's d) via the noncentral t:</span></span>
 <span><span class="fu"><a href="reference/ci_smd.html">ci_smd</a></span><span class="op">(</span>smd <span class="op">=</span> <span class="fl">0.5</span>, n_1 <span class="op">=</span> <span class="fl">30</span>, n_2 <span class="op">=</span> <span class="fl">30</span>, conf_level <span class="op">=</span> <span class="fl">0.95</span><span class="op">)</span></span></code></pre></div>
@@ -175,10 +173,11 @@
 <p>Confidence level: 95%</p>
 </div>
 <div class="section level3">
-<h3 id="id_2-r²-with-a-noncentral-f-confidence-interval-and-aipe-sample-size">2. R² With a Noncentral <em>F</em> Confidence Interval and AIPE Sample Size<a class="anchor" aria-label="anchor" href="#id_2-r%C2%B2-with-a-noncentral-f-confidence-interval-and-aipe-sample-size"></a>
+<h3 id="id_2-r²-with-random-predictors-and-aipe-sample-size">2. R² With Random Predictors and AIPE Sample Size<a class="anchor" aria-label="anchor" href="#id_2-r%C2%B2-with-random-predictors-and-aipe-sample-size"></a>
 </h3>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/ci_R2.html">ci_R2</a></span><span class="op">(</span>R2 <span class="op">=</span> <span class="fl">0.30</span>, N <span class="op">=</span> <span class="fl">100</span>, p <span class="op">=</span> <span class="fl">4</span>, conf_level <span class="op">=</span> <span class="fl">0.95</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># With random predictors, invert the sampling distribution of R^2.</span></span>
+<span><span class="fu"><a href="reference/ci_R2.html">ci_R2</a></span><span class="op">(</span>R2 <span class="op">=</span> <span class="fl">0.30</span>, N <span class="op">=</span> <span class="fl">100</span>, p <span class="op">=</span> <span class="fl">4</span>, conf_level <span class="op">=</span> <span class="fl">0.95</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <thead><tr>
 <th align="left">term</th>
@@ -208,10 +207,11 @@
 </tbody>
 </table>
 <p>Confidence level: 95%</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
-<span><span class="co"># What N is needed so the 95% CI on R^2 has full width &lt;= 0.20?</span></span>
-<span><span class="fu"><a href="reference/ss_aipe_R2.html">ss_aipe_R2</a></span><span class="op">(</span>true_R2 <span class="op">=</span> <span class="fl">0.30</span>, width <span class="op">=</span> <span class="fl">0.20</span>, p <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span></code></pre></div>
+<span><span class="co"># At population R^2 = 0.30, target an expected full width of 0.20 for a 95% CI.</span></span>
+<span><span class="co"># Use the fast analytical plan here. The default uses simulation.</span></span>
+<span><span class="fu"><a href="reference/ss_aipe_R2.html">ss_aipe_R2</a></span><span class="op">(</span>true_R2 <span class="op">=</span> <span class="fl">0.30</span>, width <span class="op">=</span> <span class="fl">0.20</span>, p <span class="op">=</span> <span class="fl">4</span>, method <span class="op">=</span> <span class="st">"analytic"</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <thead><tr>
 <th align="left">term</th>
@@ -222,12 +222,13 @@
 <td align="left">228</td>
 </tr></tbody>
 </table>
+<p>For this analytical plan, check the mean full interval width by simulation at the proposed N. See ?ss_aipe_R2.</p>
 <p>Confidence level: 95%</p>
 </div>
 <div class="section level3">
 <h3 id="id_3-aipe-planning-with-a-sensitivity-check">3. AIPE Planning With a Sensitivity Check<a class="anchor" aria-label="anchor" href="#id_3-aipe-planning-with-a-sensitivity-check"></a>
 </h3>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Plan N for a half-width of .10 on the SMD at a population SMD of 0.40.</span></span>
 <span><span class="fu"><a href="reference/ss_aipe_smd.html">ss_aipe_smd</a></span><span class="op">(</span>true_smd <span class="op">=</span> <span class="fl">0.40</span>, width <span class="op">=</span> <span class="fl">0.20</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
@@ -251,16 +252,16 @@
 </tbody>
 </table>
 <p>Confidence level: 95%</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
 <span><span class="co"># How does that plan hold up if the population SMD is actually 0.25?</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">113</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/ss_aipe_smd_sensitivity.html">ss_aipe_smd_sensitivity</a></span><span class="op">(</span></span>
-<span>  true_smd      <span class="op">=</span> <span class="fl">0.25</span>,</span>
-<span>  supposed_smd  <span class="op">=</span> <span class="fl">0.40</span>,</span>
-<span>  width         <span class="op">=</span> <span class="fl">0.20</span>,</span>
-<span>  G               <span class="op">=</span> <span class="fl">200</span>,</span>
-<span>  print_iter      <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  true_smd <span class="op">=</span> <span class="fl">0.25</span>,</span>
+<span>  supposed_smd <span class="op">=</span> <span class="fl">0.40</span>,</span>
+<span>  width <span class="op">=</span> <span class="fl">0.20</span>,</span>
+<span>  G <span class="op">=</span> <span class="fl">200</span>,</span>
+<span>  progress <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <thead><tr>
@@ -348,7 +349,7 @@
 <div class="section level3">
 <h3 id="id_4-welchs-t-test-with-a-tidy-return">4. Welch’s <em>t</em> Test With a Tidy Return<a class="anchor" aria-label="anchor" href="#id_4-welchs-t-test-with-a-tidy-return"></a>
 </h3>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">113</span><span class="op">)</span></span>
 <span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">20</span>, mean <span class="op">=</span> <span class="fl">100</span>, sd <span class="op">=</span> <span class="fl">15</span><span class="op">)</span></span>
 <span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">20</span>, mean <span class="op">=</span> <span class="fl">110</span>, sd <span class="op">=</span> <span class="fl">25</span><span class="op">)</span></span>
@@ -414,56 +415,69 @@
 <div class="section level3">
 <h3 id="id_5-reliability-with-a-confidence-interval">5. Reliability With a Confidence Interval<a class="anchor" aria-label="anchor" href="#id_5-reliability-with-a-confidence-interval"></a>
 </h3>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Cronbach's alpha plus the Bonett (2002) CI from a covariance matrix.</span></span>
 <span><span class="va">S</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.0</span>, <span class="fl">0.6</span>, <span class="fl">0.5</span>, <span class="fl">0.5</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>    <span class="fl">1.0</span>, <span class="fl">0.6</span>, <span class="fl">0.5</span>, <span class="fl">0.5</span>,</span>
 <span>    <span class="fl">0.6</span>, <span class="fl">1.0</span>, <span class="fl">0.6</span>, <span class="fl">0.5</span>,</span>
 <span>    <span class="fl">0.5</span>, <span class="fl">0.6</span>, <span class="fl">1.0</span>, <span class="fl">0.6</span>,</span>
-<span>    <span class="fl">0.5</span>, <span class="fl">0.5</span>, <span class="fl">0.6</span>, <span class="fl">1.0</span><span class="op">)</span>,</span>
-<span>  nrow <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span>
+<span>    <span class="fl">0.5</span>, <span class="fl">0.5</span>, <span class="fl">0.6</span>, <span class="fl">1.0</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  nrow <span class="op">=</span> <span class="fl">4</span></span>
+<span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/reliability_alpha.html">reliability_alpha</a></span><span class="op">(</span>S <span class="op">=</span> <span class="va">S</span>, N <span class="op">=</span> <span class="fl">250</span>, ci_method <span class="op">=</span> <span class="st">"bonett"</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <thead><tr>
 <th align="left">term</th>
 <th align="left">value</th>
+<th align="left">ci_method</th>
 </tr></thead>
 <tbody>
 <tr>
 <td align="left">estimate</td>
 <td align="left">0.830</td>
+<td align="left">bonett</td>
 </tr>
 <tr>
 <td align="left">se</td>
 <td align="left">0.018</td>
+<td align="left">bonett</td>
 </tr>
 <tr>
 <td align="left">se_transformed</td>
 <td align="left">0.104</td>
+<td align="left">bonett</td>
 </tr>
 <tr>
 <td align="left">ci_lower</td>
 <td align="left">0.792</td>
+<td align="left">bonett</td>
 </tr>
 <tr>
 <td align="left">ci_upper</td>
 <td align="left">0.861</td>
+<td align="left">bonett</td>
 </tr>
 <tr>
 <td align="left">conf_level</td>
 <td align="left">0.950</td>
+<td align="left">bonett</td>
 </tr>
 <tr>
 <td align="left">N</td>
 <td align="left">250</td>
+<td align="left">bonett</td>
 </tr>
 <tr>
 <td align="left">N_complete</td>
 <td align="left">250</td>
+<td align="left">bonett</td>
 </tr>
 <tr>
 <td align="left">n_items</td>
 <td align="left">4</td>
+<td align="left">bonett</td>
 </tr>
 </tbody>
 </table>
@@ -471,11 +485,13 @@
 <div class="section level3">
 <h3 id="id_6-kishs-design-effect-in-a-clustered-sample">6. Kish’s Design Effect in a Clustered Sample<a class="anchor" aria-label="anchor" href="#id_6-kishs-design-effect-in-a-clustered-sample"></a>
 </h3>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># 25 schools with attendance ranging from 0 (closed) to 30 (full class),</span></span>
 <span><span class="co"># ICC = .10. How much clustering information do we actually have?</span></span>
-<span><span class="va">sizes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">5</span>, <span class="fl">8</span>, <span class="fl">10</span>, <span class="fl">12</span>, <span class="fl">15</span>, <span class="fl">18</span>, <span class="fl">20</span>, <span class="fl">22</span>,</span>
-<span>           <span class="fl">22</span>, <span class="fl">25</span>, <span class="fl">26</span>, <span class="fl">28</span>, <span class="fl">28</span>, <span class="fl">30</span>, <span class="fl">30</span>, <span class="fl">30</span>, <span class="fl">30</span>, <span class="fl">30</span><span class="op">)</span></span>
+<span><span class="va">sizes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">5</span>, <span class="fl">8</span>, <span class="fl">10</span>, <span class="fl">12</span>, <span class="fl">15</span>, <span class="fl">18</span>, <span class="fl">20</span>, <span class="fl">22</span>,</span>
+<span>  <span class="fl">22</span>, <span class="fl">25</span>, <span class="fl">26</span>, <span class="fl">28</span>, <span class="fl">28</span>, <span class="fl">30</span>, <span class="fl">30</span>, <span class="fl">30</span>, <span class="fl">30</span>, <span class="fl">30</span></span>
+<span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/design_effect.html">design_effect</a></span><span class="op">(</span>cluster_sizes <span class="op">=</span> <span class="va">sizes</span>, icc <span class="op">=</span> <span class="fl">0.10</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <thead><tr>
@@ -538,7 +554,7 @@
 <div class="section level2">
 <h2 id="numerical-validation">Numerical Validation<a class="anchor" aria-label="anchor" href="#numerical-validation"></a>
 </h2>
-<p>DMAR ships a dedicated numerical-correctness test suite (<code>tests/testthat/test-numerical-correctness.R</code> and companion files) that pins its output against authoritative reference implementations and published values, so results are reproducible and checkable:</p>
+<p>The following comparisons give independent references for selected designs and quantities.</p>
 <table class="table">
 <colgroup>
 <col width="33%">
@@ -594,11 +610,11 @@
 <td>
 <code>PMCMRplus</code>, <code>PropCIs</code>, <code>mratios</code>, <code>semTools</code>
 </td>
-<td>pinned values, compared live by the maintainer’s release tooling</td>
+<td>reference-package values for the corresponding designs</td>
 </tr>
 </tbody>
 </table>
-<p>The machine-precision rows hold for the model and design classes the test suite pins, including the boundary cases the tests cover. The mixed-effects R-squared functions match <code>r2mlm</code> and the direct Johnson quadratic form across random-intercept, correlated random-slope, split (<code>||</code>) random-slope, multi-slope, and nested two-level models; on split random-slope models <code>performance</code>/<code>insight</code> omits the random-slope variance, so DMAR agrees with <code>r2mlm</code> and the Johnson form there and not with <code>performance</code>. The agreement procedures match <code>irr</code> and <code>irrCAC</code> on the ordinary rating designs and on the boundary cases the tests cover: the zero-distance case of ratio-metric Krippendorff’s alpha, all-missing units in <code><a href="reference/gwet_ac.html">gwet_ac()</a></code>, and incomplete category sets in <code><a href="reference/cohen_kappa.html">cohen_kappa()</a></code>.</p>
+<p>The machine-precision comparisons apply to the model and design classes listed. The mixed-effects R-squared functions match <code>r2mlm</code> and the direct Johnson quadratic form across random-intercept, correlated random-slope, split (<code>||</code>) random-slope, multi-slope, and nested two-level models; on split random-slope models <code>performance</code>/<code>insight</code> omits the random-slope variance, so DMAR agrees with <code>r2mlm</code> and the Johnson form there and not with <code>performance</code>. The agreement procedures match <code>irr</code> and <code>irrCAC</code> on the ordinary rating designs and on three boundary cases, the zero-distance case of ratio-metric Krippendorff’s alpha, all-missing units in <code><a href="reference/gwet_ac.html">gwet_ac()</a></code>, and incomplete category sets in <code><a href="reference/cohen_kappa.html">cohen_kappa()</a></code>.</p>
 </div>
 <div class="section level2">
 <h2 id="learn-more">Learn More<a class="anchor" aria-label="anchor" href="#learn-more"></a>
@@ -633,7 +649,7 @@
 </h2>
 <p>If you use DMAR in published work, please cite</p>
 <blockquote>
-<p>Kelley, K. (2026). <em>DMAR: Design, Measurement, and Analysis in R</em>. R package version 1.1.0. <a href="https://doi.org/10.5281/zenodo.22960335" class="external-link uri">https://doi.org/10.5281/zenodo.22960335</a></p>
+<p>Kelley, K. (2026). <em>DMAR: Design, Measurement, and Analysis in R</em>. R package version 1.2.0. <a href="https://doi.org/10.5281/zenodo.22960335" class="external-link uri">https://doi.org/10.5281/zenodo.22960335</a></p>
 </blockquote>
 <p>and, where appropriate, the original MBESS references for the methodological lineage:</p>
 <blockquote>

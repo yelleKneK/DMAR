@@ -21,7 +21,7 @@ estimate."><meta property="og:image" content="https://yelleknek.github.io/DMAR/l
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -103,14 +103,18 @@ fitted model it is taken from the fit.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence level for the interval. Defaults to 0.95.</p></dd>
+<dd><p>Nominal confidence level for the interval. Defaults to
+0.95.
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A <code>data.frame</code> (class <code>dmar_tbl</code>) with rows
+    <p>A <code>data.frame</code> (class <code><a href="dmar_tbl.html">dmar_tbl</a></code>) with rows
   <code>ecvi</code>, <code>ci_lower</code>, and <code>ci_upper</code> in the
   <code>value</code> column.</p>
+<p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -125,7 +129,8 @@ for maximum likelihood under lavaan's default normal likelihood
 (including MLR, whose unscaled statistic is used, and FIML), and \(n =
 N - G\) for \(G\) groups under <code>likelihood = "wishart"</code> and for the
 least squares estimators (GLS, WLS, ULS, DWLS). With summary statistics,
-<code>multiplier</code> is used as given: pass \(N - G\) when the published chi square
+<code>multiplier</code> is used as given: pass \(N - G\) when the published chi
+square
 was formed as \((N - G)\hat{F}\), as by programs that follow the
 Wishart convention. Writing \(\hat\lambda = \chi^2 - df\) for the
 estimated noncentrality, the ECVI is \((\hat\lambda + df + 2q)/n\);
@@ -138,9 +143,10 @@ model with \(\chi^2 &lt; df\) the estimate lies below the lower limit,
 \((df + 2q)/n\). When the chi square lies at or below the upper
 \(\alpha/2\) quantile of the central chi square distribution, for
 \(\alpha\) = 1 - <code>conf_level</code>, the lower noncentrality limit is 0
-and the lower limit is that same \((df + 2q)/n\). When it lies at or
-below the lower \(\alpha/2\) quantile, no noncentrality is consistent
-with it at that level, and the upper limit is <code>NA</code>, with a warning.
+and the lower limit is that same \((df + 2q)/n\). At the lower quantile
+the two limits coincide. When it lies below the lower \(\alpha/2\)
+quantile, no noncentrality is consistent with it at that level, and the
+upper limit is <code>NA</code>, with a warning.
 <code><a href="sem_fit_measures.html">sem_fit_measures</a></code> reports the upper RMSEA limit as 0 in
 that case, so that it agrees with the test of not close fit, but the
 ECVI has no such test, and an upper limit of \((df + 2q)/n\) would make
@@ -185,23 +191,30 @@ interval are interpretable on their own.</p>
 <code><a href="common_method_marker.html">common_method_marker()</a></code>,
 <code><a href="common_method_single_factor.html">common_method_single_factor()</a></code>,
 <code><a href="compare_sem.html">compare_sem()</a></code>,
+<code><a href="cov_sem.html">cov_sem()</a></code>,
 <code><a href="dmacs.html">dmacs()</a></code>,
 <code><a href="equivalence_rmsea.html">equivalence_rmsea()</a></code>,
 <code><a href="fa_bifactor.html">fa_bifactor()</a></code>,
+<code><a href="fa_compare_loadings.html">fa_compare_loadings()</a></code>,
 <code><a href="fa_confirmatory.html">fa_confirmatory()</a></code>,
+<code><a href="fa_exploratory.html">fa_exploratory()</a></code>,
 <code><a href="fa_second_order.html">fa_second_order()</a></code>,
 <code><a href="factor_congruence.html">factor_congruence()</a></code>,
+<code><a href="factor_count.html">factor_count()</a></code>,
 <code><a href="factor_scores.html">factor_scores()</a></code>,
 <code><a href="htmt.html">htmt()</a></code>,
 <code><a href="irt_grm.html">irt_grm()</a></code>,
 <code><a href="irt_information.html">irt_information()</a></code>,
 <code><a href="measurement_alignment.html">measurement_alignment()</a></code>,
 <code><a href="measurement_invariance.html">measurement_invariance()</a></code>,
+<code><a href="parallel_analysis.html">parallel_analysis()</a></code>,
 <code><a href="procrustes_phi.html">procrustes_phi()</a></code>,
 <code><a href="sem_exact_fit_bootstrap.html">sem_exact_fit_bootstrap()</a></code>,
+<code><a href="sem_fiml_information.html">sem_fiml_information()</a></code>,
 <code><a href="sem_fit_measures.html">sem_fit_measures()</a></code>,
 <code><a href="sem_information_criteria.html">sem_information_criteria()</a></code>,
 <code><a href="sem_residual_fit.html">sem_residual_fit()</a></code>,
+<code><a href="sem_sam.html">sem_sam()</a></code>,
 <code><a href="simple_structure.html">simple_structure()</a></code></p></div>
     </div>
     <div class="section level2">
@@ -223,7 +236,8 @@ interval are interpretable on their own.</p>
 <span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">lavaan</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lavaan/man/cfa.html" class="external-link">cfa</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="st">"visual =~ t1_visual_perception + t2_cubes + t4_lozenges</span></span></span>
 <span class="r-in"><span><span class="st">   verbal =~ t6_paragraph_comprehension + t7_sentence + t9_word_meaning"</span>,</span></span>
-<span class="r-in"><span>  data <span class="op">=</span> <span class="va">holzinger_swineford</span>, std.lv <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  data <span class="op">=</span> <span class="va">holzinger_swineford</span>, std.lv <span class="op">=</span> <span class="cn">TRUE</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">ecvi</span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term     value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  ecvi     0.167</span>

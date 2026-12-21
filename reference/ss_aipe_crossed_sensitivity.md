@@ -33,11 +33,11 @@ ss_aipe_crossed_sensitivity(
   rater_cost = 0,
   judgment_cost = 1,
   quantile = c("t", "normal"),
-  max_units = 1e+05,
-  max_raters = 500,
+  max_units = 100000L,
+  max_raters = 500L,
   true_grand_mean = 0,
-  G = 1000,
-  print_iter = FALSE,
+  G = 1000L,
+  progress = FALSE,
   filename = NULL,
   seed = NULL
 )
@@ -71,7 +71,8 @@ ss_aipe_crossed_sensitivity(
 
 - conf_level:
 
-  Confidence level of the interval (default `0.95`).
+  Nominal confidence level of the interval (default `0.95`). A numeric
+  level must be greater than 0 and less than 1.
 
 - assurance:
 
@@ -94,9 +95,9 @@ ss_aipe_crossed_sensitivity(
 
 - G:
 
-  Number of Monte Carlo replications (default `1000`).
+  The number of data sets generated for the run. The default is 1000.
 
-- print_iter:
+- progress:
 
   Logical. Print the replication index as the simulation runs; default
   `FALSE`.
@@ -119,18 +120,22 @@ ss_aipe_crossed_sensitivity(
 
 ## Value
 
-A `data.frame` (class `dmar_tbl`) with rows `mean_grand_mean`,
-`median_grand_mean`, and `sd_grand_mean` (summaries of the \\G\\
-estimates); `mean_ci_width`, `median_ci_width`, and `sd_ci_width` (of
-the realized widths); `pct_ci_less_width` (the proportion of intervals
-no wider than `width`); `pct_ci_miss_low` (the proportion lying entirely
-above the true mean), `pct_ci_miss_high` (entirely below it), and
-`total_type_I_error` (their sum); `mean_df` (the mean Satterthwaite
-degrees of freedom); and the echoes `n_units` and `n_raters` (the design
-evaluated), the three `true_var_*` and three `supposed_var_*` components
-(the latter `NA` for a specified design), `true_grand_mean`, `width`,
-`conf_level`, and `assurance` when one was supplied. The proportions are
-on the 0 to 1 scale.
+A `data.frame` (class
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with rows `mean_grand_mean`, `median_grand_mean`, and `sd_grand_mean`
+(summaries of the \\G\\ estimates); `mean_ci_width`, `median_ci_width`,
+and `sd_ci_width` (of the realized widths); `pct_ci_less_width` (the
+proportion of intervals no wider than `width`); `pct_ci_miss_low` (the
+proportion lying entirely above the true mean), `pct_ci_miss_high`
+(entirely below it), and `total_type_I_error` (their sum); `mean_df`
+(the mean Satterthwaite degrees of freedom); and the echoes `n_units`
+and `n_raters` (the design evaluated), the three `true_var_*` and three
+`supposed_var_*` components (the latter `NA` for a specified design),
+`true_grand_mean`, `width`, `conf_level`, and `assurance` when one was
+supplied. The proportions are on the 0 to 1 scale.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -189,7 +194,7 @@ read with `attr(x, "simulation")`:
 
 - `width_target_mc_ci`:
 
-  the exact binomial (Clopper-Pearson) limits for that proportion, at
+  the exact binomial (Clopper–Pearson) limits for that proportion, at
   the confidence level of the table. They describe the error of the
   simulation, which shrinks as `G` grows, and nothing else.
 
@@ -217,6 +222,7 @@ Other AIPE sample size planning:
 [`ss_aipe_cliff_delta_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_cliff_delta_sensitivity.md),
 [`ss_aipe_composite_sem()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_composite_sem.md),
 [`ss_aipe_crossed()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_crossed.md),
+[`ss_aipe_cv_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_cv_sensitivity.md),
 [`ss_aipe_equivalence_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_r.md),
 [`ss_aipe_equivalence_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_r_sensitivity.md),
 [`ss_aipe_equivalence_smd()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_smd.md),
@@ -236,6 +242,7 @@ Other AIPE sample size planning:
 [`ss_aipe_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_r.md),
 [`ss_aipe_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_r_sensitivity.md),
 [`ss_aipe_reliability_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_reliability_sensitivity.md),
+[`ss_aipe_rmsea_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_rmsea_sensitivity.md),
 [`ss_aipe_semipartial_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_semipartial_r.md),
 [`ss_aipe_semipartial_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_semipartial_r_sensitivity.md),
 [`ss_aipe_two_phase()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_two_phase.md),
@@ -256,7 +263,8 @@ ss_aipe_crossed_sensitivity(
   true_var_unit = 0.50, true_var_rater = 0.10, true_var_residual = 0.40,
   supposed_var_unit = 0.50, supposed_var_rater = 0.10,
   supposed_var_residual = 0.40,
-  width = 0.40, G = 200, seed = 113)
+  width = 0.40, G = 200, seed = 113
+)
 #>  term                  value 
 #>  mean_grand_mean       -0.015
 #>  median_grand_mean     -0.003
@@ -292,7 +300,8 @@ ss_aipe_crossed_sensitivity(
   true_var_unit = 0.50, true_var_rater = 0.20, true_var_residual = 0.40,
   supposed_var_unit = 0.50, supposed_var_rater = 0.10,
   supposed_var_residual = 0.40,
-  width = 0.40, G = 200, seed = 113)
+  width = 0.40, G = 200, seed = 113
+)
 #>  term                  value 
 #>  mean_grand_mean       -0.019
 #>  median_grand_mean     -0.009

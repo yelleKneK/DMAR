@@ -29,7 +29,7 @@ Comparison Perspective, 4th ed., Routledge), Table 1.4."><meta property="og:imag
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -223,10 +223,14 @@ the normal distribution and the role of astronomical errors.)</p>
 <span class="r-in"><span><span class="co"># individual observations by the bin midpoints. Because every</span></span></span>
 <span class="r-in"><span><span class="co"># bin lower edge is at or above zero, this is the mean</span></span></span>
 <span class="r-in"><span><span class="co"># absolute error rather than the mean error itself.</span></span></span>
-<span class="r-in"><span><span class="va">wmean_obs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">bessel_errors</span>,</span></span>
-<span class="r-in"><span>                  <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">observed</span> <span class="op">*</span> <span class="va">midpoint</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">observed</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">wmean_exp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">bessel_errors</span>,</span></span>
-<span class="r-in"><span>                  <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">expected</span> <span class="op">*</span> <span class="va">midpoint</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">expected</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">wmean_obs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="va">bessel_errors</span>,</span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">observed</span><span class="op">*</span><span class="va">midpoint</span><span class="op">)</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">observed</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">wmean_exp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="va">bessel_errors</span>,</span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">expected</span><span class="op">*</span><span class="va">midpoint</span><span class="op">)</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">expected</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>observed <span class="op">=</span> <span class="va">wmean_obs</span>, expected_under_normal <span class="op">=</span> <span class="va">wmean_exp</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>              observed expected_under_normal </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             0.1770000             0.1746667 </span>
@@ -234,11 +238,15 @@ the normal distribution and the role of astronomical errors.)</p>
 <span class="r-in"><span><span class="co"># Weighted variance and standard deviation of the absolute</span></span></span>
 <span class="r-in"><span><span class="co"># error, using bin midpoints as plug-in values for the</span></span></span>
 <span class="r-in"><span><span class="co"># individual observations.</span></span></span>
-<span class="r-in"><span><span class="va">wvar_obs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">bessel_errors</span>,</span></span>
-<span class="r-in"><span>                 <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">observed</span> <span class="op">*</span> <span class="op">(</span><span class="va">midpoint</span> <span class="op">-</span> <span class="va">wmean_obs</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span></span></span>
-<span class="r-in"><span>                 <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">observed</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>weighted_variance <span class="op">=</span> <span class="va">wvar_obs</span>,</span></span>
-<span class="r-in"><span>  weighted_sd       <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">wvar_obs</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">wvar_obs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="va">bessel_errors</span>,</span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">observed</span><span class="op">*</span><span class="op">(</span><span class="op">(</span><span class="va">midpoint</span> <span class="op">-</span> <span class="va">wmean_obs</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span><span class="op">/</span></span></span>
+<span class="r-in"><span>    <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">observed</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  weighted_variance <span class="op">=</span> <span class="va">wvar_obs</span>,</span></span>
+<span class="r-in"><span>  weighted_sd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">wvar_obs</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> weighted_variance       weighted_sd </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        0.02084047        0.14436228 </span>
 <span class="r-in"><span></span></span>
@@ -249,16 +257,21 @@ the normal distribution and the role of astronomical errors.)</p>
 <span class="r-in"><span><span class="co"># the normal model predicts.</span></span></span>
 <span class="r-in"><span><span class="va">op</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">4</span>, <span class="fl">4</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/barplot.html" class="external-link">barplot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">bessel_errors</span><span class="op">$</span><span class="va">observed</span>, <span class="va">bessel_errors</span><span class="op">$</span><span class="va">expected</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>        beside    <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
-<span class="r-in"><span>        names.arg <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.1f-%.1f"</span>,</span></span>
-<span class="r-in"><span>                            <span class="va">bessel_errors</span><span class="op">$</span><span class="va">lower</span>,</span></span>
-<span class="r-in"><span>                            <span class="va">bessel_errors</span><span class="op">$</span><span class="va">upper</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>        legend.text <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Observed (Bradley)"</span>,</span></span>
-<span class="r-in"><span>                        <span class="st">"Expected under normal model"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>        args.legend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"topright"</span>, bty <span class="op">=</span> <span class="st">"n"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>        xlab <span class="op">=</span> <span class="st">"Absolute error (seconds of arc)"</span>,</span></span>
-<span class="r-in"><span>        ylab <span class="op">=</span> <span class="st">"Frequency"</span>,</span></span>
-<span class="r-in"><span>        main <span class="op">=</span> <span class="st">"Bessel (1818) on Bradley's 300 stellar positions"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  beside <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
+<span class="r-in"><span>  names.arg <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="st">"%.1f-%.1f"</span>,</span></span>
+<span class="r-in"><span>    <span class="va">bessel_errors</span><span class="op">$</span><span class="va">lower</span>,</span></span>
+<span class="r-in"><span>    <span class="va">bessel_errors</span><span class="op">$</span><span class="va">upper</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span>,</span></span>
+<span class="r-in"><span>  legend.text <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="st">"Observed (Bradley)"</span>,</span></span>
+<span class="r-in"><span>    <span class="st">"Expected under normal model"</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span>,</span></span>
+<span class="r-in"><span>  args.legend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"topright"</span>, bty <span class="op">=</span> <span class="st">"n"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  xlab <span class="op">=</span> <span class="st">"Absolute error (seconds of arc)"</span>,</span></span>
+<span class="r-in"><span>  ylab <span class="op">=</span> <span class="st">"Frequency"</span>,</span></span>
+<span class="r-in"><span>  main <span class="op">=</span> <span class="st">"Bessel (1818) on Bradley's 300 stellar positions"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="bessel_errors-1.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span><span class="va">op</span><span class="op">)</span></span></span>
 </code></pre></div>

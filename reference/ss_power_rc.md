@@ -23,7 +23,7 @@ ss_power_rc(
   which_predictor = NULL,
   true_f2 = NULL,
   specified_N = NULL,
-  print_iter = FALSE
+  progress = FALSE
 )
 ```
 
@@ -112,10 +112,9 @@ ss_power_rc(
   Sample size for which power should be evaluated. This is the *total*
   sample size.
 
-- print_iter:
+- progress:
 
-  If the progress of the iterative procedure is printed to the screen as
-  the iterations are occurring
+  Logical. Report progress with a message during the search.
 
 ## Value
 
@@ -131,6 +130,11 @@ result carries the `dmar_ss_power` class, so
 [`tidy`](https://generics.r-lib.org/reference/tidy.html) and
 [`glance`](https://generics.r-lib.org/reference/glance.html) summarize
 it in broom convention.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -245,14 +249,17 @@ Cor.Mat <- rbind(
   c(0.58, 0.35, 1.00, 0.18, 0.29, 0.50),
   c(0.60, 0.07, 0.18, 1.00, 0.30, 0.26),
   c(0.46, 0.14, 0.29, 0.30, 1.00, 0.30),
-  c(0.66, 0.43, 0.50, 0.26, 0.30, 1.00))
+  c(0.66, 0.43, 0.50, 0.26, 0.30, 1.00)
+)
 
 true_cor_XX <- Cor.Mat[2:6, 2:6]
 true_cor_YX <- Cor.Mat[1, 2:6]
 
 # Method 1
-ss_power_rc(true_R2_Y_X = 0.7826786, true_R2_Y_X_without_j = 0.7363697, p = 5,
-            alpha_level = .05, directional = FALSE, desired_power = .80)
+ss_power_rc(
+  true_R2_Y_X = 0.7826786, true_R2_Y_X_without_j = 0.7363697, p = 5,
+  alpha_level = 0.05, directional = FALSE, desired_power = 0.80
+)
 #>  term              value
 #>  necessary_N       40   
 #>  actual_power      0.810
@@ -260,9 +267,11 @@ ss_power_rc(true_R2_Y_X = 0.7826786, true_R2_Y_X_without_j = 0.7363697, p = 5,
 #>  true_f            0.462
 
 # Method 2
-ss_power_rc(alpha_level = .05, true_cor_XX = true_cor_XX, true_cor_YX = true_cor_YX,
-            which_predictor = 5,
-            directional = FALSE, desired_power = .80)
+ss_power_rc(
+  alpha_level = 0.05, true_cor_XX = true_cor_XX, true_cor_YX = true_cor_YX,
+  which_predictor = 5,
+  directional = FALSE, desired_power = 0.80
+)
 #>  term              value
 #>  necessary_N       40   
 #>  actual_power      0.810
@@ -270,30 +279,38 @@ ss_power_rc(alpha_level = .05, true_cor_XX = true_cor_XX, true_cor_YX = true_cor
 #>  true_f            0.462
 
 # Method 3
-# Here, true_reg_coef_j is the standardized regression coefficient. Had true_reg_coef_j
+# Here, true_reg_coef_j is the standardized regression coefficient. Had
+# true_reg_coef_j
 # been the unstandardized regression coefficient, true_sd_X and true_sd_Y
 # would have been the standard deviation for the X variable of interest
 # and Y, respectively.
-ss_power_rc(true_R2_Y_X = 0.7826786, true_R2_j_X_without_j = 0.3652136,
-            true_reg_coef_j = 0.2700964, p = 5,
-            alpha_level = .05, true_sd_X = 1, true_sd_Y = 1,
-            directional = FALSE, desired_power = .80)
+ss_power_rc(
+  true_R2_Y_X = 0.7826786, true_R2_j_X_without_j = 0.3652136,
+  true_reg_coef_j = 0.2700964, p = 5,
+  alpha_level = 0.05, true_sd_X = 1, true_sd_Y = 1,
+  directional = FALSE, desired_power = 0.80
+)
 #>  term              value
 #>  necessary_N       40   
 #>  actual_power      0.810
 #>  noncentral_t_parm 2.920
 #>  true_f            0.462
 # Method 4
-ss_power_rc(alpha_level = .05, true_f2 = 0.2130898, p = 5,
-            directional = FALSE, desired_power = .80)
+ss_power_rc(
+  alpha_level = 0.05, true_f2 = 0.2130898, p = 5,
+  directional = FALSE, desired_power = 0.80
+)
 #>  term              value
 #>  necessary_N       40   
 #>  actual_power      0.810
 #>  noncentral_t_parm 2.920
 #>  true_f            0.462
 # Power given a specified N and squared multiple correlation coefficients.
-ss_power_rc(true_R2_Y_X = 0.7826786, true_R2_Y_X_without_j = 0.7363697, specified_N = 25, p = 5,
-            alpha_level = .05, directional = FALSE)
+ss_power_rc(
+  true_R2_Y_X = 0.7826786, true_R2_Y_X_without_j = 0.7363697,
+  specified_N = 25, p = 5,
+  alpha_level = 0.05, directional = FALSE
+)
 #>  term              value
 #>  specified_N       25   
 #>  actual_power      0.591
@@ -301,7 +318,10 @@ ss_power_rc(true_R2_Y_X = 0.7826786, true_R2_Y_X_without_j = 0.7363697, specifie
 #>  true_f            0.462
 
 # Power given a specified N and effect size.
-ss_power_rc(alpha_level = .05, true_f2 = 0.2130898, p = 5, specified_N = 25, directional = FALSE)
+ss_power_rc(
+  alpha_level = 0.05, true_f2 = 0.2130898, p = 5, specified_N = 25,
+  directional = FALSE
+)
 #>  term              value
 #>  specified_N       25   
 #>  actual_power      0.591
@@ -310,12 +330,12 @@ ss_power_rc(alpha_level = .05, true_f2 = 0.2130898, p = 5, specified_N = 25, dir
 
 # Reproducing Maxwell's (2000, p. 445) Example
 Cor.Mat.Maxwell <- rbind(
-    c(1.00, 0.35,  0.20, 0.20, 0.20, 0.20),
-    c(0.35, 1.00,  0.40, 0.40, 0.40, 0.40),
-    c(0.20, 0.40,  1.00, 0.45, 0.45, 0.45),
-    c(0.20, 0.40,  0.45, 1.00, 0.45, 0.45),
-    c(0.20, 0.40,  0.45, 0.45, 1.00, 0.45),
-    c(0.20, 0.40,  0.45, 0.45, 0.45, 1.00)
+  c(1.00, 0.35, 0.20, 0.20, 0.20, 0.20),
+  c(0.35, 1.00, 0.40, 0.40, 0.40, 0.40),
+  c(0.20, 0.40, 1.00, 0.45, 0.45, 0.45),
+  c(0.20, 0.40, 0.45, 1.00, 0.45, 0.45),
+  c(0.20, 0.40, 0.45, 0.45, 1.00, 0.45),
+  c(0.20, 0.40, 0.45, 0.45, 0.45, 1.00)
 )
 
 RHO.XX.Maxwell <- Cor.Mat.Maxwell[2:6, 2:6]
@@ -324,15 +344,18 @@ R2.Maxwell <- Rho.YX.Maxwell %*% solve(RHO.XX.Maxwell) %*% Rho.YX.Maxwell
 
 RHO.XX.Maxwell.no.1 <- Cor.Mat.Maxwell[3:6, 3:6]
 Rho.YX.Maxwell.no.1 <- Cor.Mat.Maxwell[1, 3:6]
-R2.Maxwell.no.1 <- Rho.YX.Maxwell.no.1 %*% solve(RHO.XX.Maxwell.no.1) %*% Rho.YX.Maxwell.no.1
+R2.Maxwell.no.1 <- Rho.YX.Maxwell.no.1 %*% solve(RHO.XX.Maxwell.no.1) %*%
+  Rho.YX.Maxwell.no.1
 
 
 # Note that Maxwell arrives at N=113, whereas this procedure arrives at 111.
 # This seems to be the case becuase of rounding error in calculations
 # and tables (Cohen, 1988) used. The present procedure is correct and
 # contains no rounding error in the application of the method.
-ss_power_rc(true_R2_Y_X = R2.Maxwell, true_R2_Y_X_without_j = R2.Maxwell.no.1, p = 5,
-            alpha_level = .05, directional = FALSE, desired_power = .80)
+ss_power_rc(
+  true_R2_Y_X = R2.Maxwell, true_R2_Y_X_without_j = R2.Maxwell.no.1, p = 5,
+  alpha_level = 0.05, directional = FALSE, desired_power = 0.80
+)
 #>  term              value
 #>  necessary_N       111  
 #>  actual_power      0.801

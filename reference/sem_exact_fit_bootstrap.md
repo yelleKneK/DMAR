@@ -19,7 +19,7 @@ as it was to the data. Requires lavaan (in Suggests).
 ``` r
 sem_exact_fit_bootstrap(
   fit,
-  B = 1000,
+  B = 1000L,
   transformation = c("common", "pattern"),
   improper = c("keep", "drop"),
   conf_level = 0.95,
@@ -76,8 +76,9 @@ sem_exact_fit_bootstrap(
 
 - conf_level:
 
-  Confidence level of the interval for the Monte Carlo error of the
-  bootstrap *p*-value. Defaults to 0.95.
+  Nominal confidence level of the interval for the Monte Carlo error of
+  the bootstrap *p*-value. Defaults to 0.95. A numeric level must be
+  greater than 0 and less than 1.
 
 - seed:
 
@@ -105,9 +106,10 @@ sem_exact_fit_bootstrap(
 
 ## Value
 
-A `dmar_tbl` (class `dmar_sem_fit`) with columns `term` and `value` and,
-always in this order, the rows `chi_square`, `df`, `p_chi_square` (the
-asymptotic *p*-value of the standard statistic), `p_bootstrap`,
+A [`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+(class `dmar_sem_fit`) with columns `term` and `value` and, always in
+this order, the rows `chi_square`, `df`, `p_chi_square` (the asymptotic
+*p*-value of the standard statistic), `p_bootstrap`,
 `p_bootstrap_ci_lower`, `p_bootstrap_ci_upper`, `bootstrap_mean`, `B`,
 `B_used`, `B_improper`, `B_failed`, `N`, and `n_groups`. The attributes
 `B`, `B_used`, `n_dropped`, `B_required` (100), and `bootstrap_status`
@@ -123,7 +125,19 @@ implied ones; and the `sem_fit` attribute records the statistic and its
 degrees of freedom, the transformation requested and the ones applied,
 the counts, and the lines of the printed footer.
 
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
+
 ## Details
+
+A null resample contributes to the reference distribution only if the
+fitted model returns a usable test statistic. When resamples fail, the
+reported bootstrap *p* value estimates the null tail probability
+conditional on a usable refit. Its Wilson interval describes Monte Carlo
+uncertainty in that probability. Increasing `B` can reduce this
+uncertainty but does not undo selection of successful fits. If fewer
+than half of the requested resamples yield a usable statistic, the
+bootstrap *p* value and its Monte Carlo limits are withheld.
 
 ### The Model Based Bootstrap
 
@@ -254,7 +268,7 @@ rather than infinitely many
 it is not an interval for anything about the model. The row
 `bootstrap_mean` is the mean of the used statistics, the bootstrap
 estimate of the expected statistic under the model, which the
-Bollen-Stine adjustments of fit indices use in place of the degrees of
+Bollen–Stine adjustments of fit indices use in place of the degrees of
 freedom.
 
 ### What Is Refused
@@ -331,23 +345,30 @@ Other multivariate and latent variable methods:
 [`common_method_marker()`](https://yelleknek.github.io/DMAR/reference/common_method_marker.md),
 [`common_method_single_factor()`](https://yelleknek.github.io/DMAR/reference/common_method_single_factor.md),
 [`compare_sem()`](https://yelleknek.github.io/DMAR/reference/compare_sem.md),
+[`cov_sem()`](https://yelleknek.github.io/DMAR/reference/cov_sem.md),
 [`dmacs()`](https://yelleknek.github.io/DMAR/reference/dmacs.md),
 [`ecvi()`](https://yelleknek.github.io/DMAR/reference/ecvi.md),
 [`equivalence_rmsea()`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md),
 [`fa_bifactor()`](https://yelleknek.github.io/DMAR/reference/fa_bifactor.md),
+[`fa_compare_loadings()`](https://yelleknek.github.io/DMAR/reference/fa_compare_loadings.md),
 [`fa_confirmatory()`](https://yelleknek.github.io/DMAR/reference/fa_confirmatory.md),
+[`fa_exploratory()`](https://yelleknek.github.io/DMAR/reference/fa_exploratory.md),
 [`fa_second_order()`](https://yelleknek.github.io/DMAR/reference/fa_second_order.md),
 [`factor_congruence()`](https://yelleknek.github.io/DMAR/reference/factor_congruence.md),
+[`factor_count()`](https://yelleknek.github.io/DMAR/reference/factor_count.md),
 [`factor_scores()`](https://yelleknek.github.io/DMAR/reference/factor_scores.md),
 [`htmt()`](https://yelleknek.github.io/DMAR/reference/htmt.md),
 [`irt_grm()`](https://yelleknek.github.io/DMAR/reference/irt_grm.md),
 [`irt_information()`](https://yelleknek.github.io/DMAR/reference/irt_information.md),
 [`measurement_alignment()`](https://yelleknek.github.io/DMAR/reference/measurement_alignment.md),
 [`measurement_invariance()`](https://yelleknek.github.io/DMAR/reference/measurement_invariance.md),
+[`parallel_analysis()`](https://yelleknek.github.io/DMAR/reference/parallel_analysis.md),
 [`procrustes_phi()`](https://yelleknek.github.io/DMAR/reference/procrustes_phi.md),
+[`sem_fiml_information()`](https://yelleknek.github.io/DMAR/reference/sem_fiml_information.md),
 [`sem_fit_measures()`](https://yelleknek.github.io/DMAR/reference/sem_fit_measures.md),
 [`sem_information_criteria()`](https://yelleknek.github.io/DMAR/reference/sem_information_criteria.md),
 [`sem_residual_fit()`](https://yelleknek.github.io/DMAR/reference/sem_residual_fit.md),
+[`sem_sam()`](https://yelleknek.github.io/DMAR/reference/sem_sam.md),
 [`simple_structure()`](https://yelleknek.github.io/DMAR/reference/simple_structure.md)
 
 ## Author
@@ -367,16 +388,19 @@ Ken Kelley <kkelley@nd.edu>
 # is below the 100 a reported p-value needs; the option lets it run
 # and the warning says so. Use the default of 1000 or more in an
 # analysis.
-d <- holzinger_swineford[c("t1_visual_perception", "t2_cubes", "t4_lozenges",
-                           "t6_paragraph_comprehension", "t7_sentence",
-                           "t9_word_meaning", "t5_general_information")]
+d <- holzinger_swineford[c(
+  "t1_visual_perception", "t2_cubes", "t4_lozenges",
+  "t6_paragraph_comprehension", "t7_sentence",
+  "t9_word_meaning", "t5_general_information"
+)]
 set.seed(113)
-drop <- runif(nrow(d)) < plogis((d$t5_general_information - 30) / 10) - 0.35
+drop <- runif(nrow(d)) < plogis((d$t5_general_information - 30)/10) - 0.35
 d[drop, c("t2_cubes", "t7_sentence")] <- NA
 fit <- lavaan::cfa(
   "visual  =~ t1_visual_perception + t2_cubes + t4_lozenges
    textual =~ t6_paragraph_comprehension + t7_sentence + t9_word_meaning",
-  data = d, missing = "ml", std.lv = TRUE, aux = "t5_general_information")
+  data = d, missing = "ml", std.lv = TRUE, aux = "t5_general_information"
+)
 #> lavaan NOTE:  
 #>    auxiliary (aux) variable(s) added to the model as saturated correlates 
 #>    (estimated with FIML and hidden from the output): t5_general_information

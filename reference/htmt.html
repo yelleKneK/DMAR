@@ -23,7 +23,7 @@ compared against the cutoff in the validity literature."><meta property="og:imag
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,7 +70,15 @@ compared against the cutoff in the validity literature.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">htmt</span><span class="op">(</span><span class="va">data</span>, <span class="va">blocks</span>, B <span class="op">=</span> <span class="fl">0</span>, conf_level <span class="op">=</span> <span class="fl">0.95</span>, seed <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">htmt</span><span class="op">(</span></span>
+<span>  <span class="va">data</span>,</span>
+<span>  <span class="va">blocks</span>,</span>
+<span>  B <span class="op">=</span> <span class="fl">10000L</span>,</span>
+<span>  conf_level <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  ci_method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"none"</span>, <span class="st">"percentile"</span><span class="op">)</span>,</span>
+<span>  progress <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -90,36 +98,54 @@ once, in one block, and each construct has a name of its own (see
 
 
 <dt id="arg-b">B<a class="anchor" aria-label="anchor" href="#arg-b"></a></dt>
-<dd><p>Number of bootstrap resamples for the upper confidence bound,
-a single whole number; <code>0</code> (default) skips the bootstrap and
-reports the point estimates only. When positive it must be at least
-200 at the default <code>conf_level</code> (100 at 0.90, 1000 at 0.99): the
-bound is one quantile of the resamples, reported only when at least 10
-of them lie beyond it and never from fewer than 100. A smaller
-positive <code>B</code> is refused before anything is computed (class
-<code>dmar_count_invalid</code>). See <em>Bootstrap replications</em> under
-<em>Details</em> and <code><a href="dmar_bootstrap.html">dmar_bootstrap</a></code>.</p></dd>
+<dd><p>Number of bootstrap resamples when <code>ci_method = "percentile"</code>.
+Defaults to 10000. At a nominal 95 percent level at least 200 resamples
+are required. See <code><a href="dmar_bootstrap.html">dmar_bootstrap</a></code> for the resampling rule.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence level for the one-sided upper bound.
-Defaults to 0.95.</p></dd>
+<dd><p>Nominal confidence level for the one-sided upper bound.
+Defaults to 0.95.
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
 <dd><p>Optional integer seed for the bootstrap, used locally (the
 caller's random number generator state is restored on exit).</p></dd>
 
+
+<dt id="arg-ci-method">ci_method<a class="anchor" aria-label="anchor" href="#arg-ci-method"></a></dt>
+<dd><p>Interval method. The default, <code>"none"</code>, reports
+the HTMT estimates alone. Select <code>"percentile"</code> for a one-sided
+upper percentile bound from resampled participants.</p></dd>
+
+
+<dt id="arg-progress">progress<a class="anchor" aria-label="anchor" href="#arg-progress"></a></dt>
+<dd><p>Optional function called as <code>progress(done, total)</code>
+after each attempted bootstrap replication, including a failed one.
+Both counts are integers and <code>total</code> is <code>B</code>. Returning
+exactly <code>FALSE</code> stops with a <code>dmar_bootstrap_cancelled</code>
+error carrying <code>done</code> and <code>total</code>. Any other return value
+continues the bootstrap. An error in the callback stops the call with
+a <code>dmar_progress_error</code> carrying both counts and the original
+condition as <code>parent</code>. The callback runs with the random seed
+preserved. With the default <code>NULL</code>, or when no bootstrap runs,
+nothing is called.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A <code>data.frame</code> (class <code>dmar_tbl</code>) with one row
-  per construct pair and the same four columns whatever <code>B</code>:
-  <code>construct_1</code>, <code>construct_2</code>, <code>htmt</code>, and
+    <p>A <code>data.frame</code> (class <code><a href="dmar_tbl.html">dmar_tbl</a></code>) with one row
+  per construct pair. The pair is named by <code>construct_1</code> and
+  <code>construct_2</code>. Its ratio is <code>htmt</code> and its upper bound is
   <code>ci_upper</code>, the one-sided <code>conf_level</code> bootstrap
-  percentile bound, which is <code>NA</code> when <code>B = 0</code> (no bootstrap
+  percentile bound, which is <code>NA</code> with <code>ci_method = "none"</code> (no
+  bootstrap
   was run). Both are <code>NA</code> for a pair whose ratio is undefined on
-  the data (see Details). With <code>B &gt; 0</code> the table also carries the
+  the data (see Details). The columns <code>ci_method</code>, <code>conf_level</code>,
+  and <code>result_id</code> record the interval method, its requested level
+  (<code>NA</code> for point estimates), and the originating result. With
+  <code>ci_method = "percentile"</code> the table also carries the
   attributes <code>conf_level</code>, <code>B</code> (requested), <code>B_used</code>
   (the number of resamples the bound was computed from),
   <code>n_dropped</code>, <code>B_required</code>, and <code>bootstrap_status</code>
@@ -177,7 +203,8 @@ items of two blocks to different respondents. That pair's
 <code>htmt</code> (and <code>ci_upper</code>) is <code>NA</code>, with a warning that
 names it, and the other pairs are reported; the call stops only when
 no pair is defined.</p>
-<p>The bootstrap, when requested (<code>B &gt; 0</code>), resamples the rows of
+<p>The bootstrap, when requested (<code>ci_method = "percentile"</code>), resamples
+the rows of
 <code>data</code> with replacement <code>B</code> times and recomputes every
 pairwise HTMT on each resample; the reported <code>ci_upper</code> is
 the <code>conf_level</code> empirical quantile of each pair's bootstrap
@@ -218,6 +245,26 @@ result is not one to report. See <code><a href="dmar_bootstrap.html">dmar_bootst
 rule and its reasons.</p>
     </div>
     <div class="section level2">
+    <h2 id="coverage-when-bootstrap-resamples-fail">Coverage When Bootstrap Resamples Fail<a class="anchor" aria-label="anchor" href="#coverage-when-bootstrap-resamples-fail"></a></h2>
+
+
+<p>Percentile limits use the empirical distribution of the retained estimates.
+A bootstrap standard error uses their spread, and a BCa interval adjusts
+the percentile positions. Each calculation uses only the methods offered
+for the statistic. When all resamples yield an estimate, all contribute.
+When a failed fit or undefined estimate is dropped, the calculation
+describes the resampling distribution conditional on obtaining a usable
+estimate. If failures occur preferentially for small or large estimates,
+increasing the number requested can reduce Monte Carlo error while leaving
+that selection in place. The nominal confidence level alone gives no
+coverage guarantee for the unconditional target in this case.</p>
+<p>For a method that drops failed resamples, more than half of the requested
+replications lost for an estimate withholds its interval. At exactly half,
+this rule permits an interval. Other requirements of the selected method
+can still withhold or change it, as described on its help page. Inspect the
+returned counts and warnings along with the limits.</p>
+    </div>
+    <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Efron, B., &amp; Tibshirani, R. J. (1993). <em>An introduction to the
   bootstrap</em>. New York, NY: Chapman &amp; Hall/CRC.</p>
@@ -244,23 +291,30 @@ rule and its reasons.</p>
 <code><a href="common_method_marker.html">common_method_marker()</a></code>,
 <code><a href="common_method_single_factor.html">common_method_single_factor()</a></code>,
 <code><a href="compare_sem.html">compare_sem()</a></code>,
+<code><a href="cov_sem.html">cov_sem()</a></code>,
 <code><a href="dmacs.html">dmacs()</a></code>,
 <code><a href="ecvi.html">ecvi()</a></code>,
 <code><a href="equivalence_rmsea.html">equivalence_rmsea()</a></code>,
 <code><a href="fa_bifactor.html">fa_bifactor()</a></code>,
+<code><a href="fa_compare_loadings.html">fa_compare_loadings()</a></code>,
 <code><a href="fa_confirmatory.html">fa_confirmatory()</a></code>,
+<code><a href="fa_exploratory.html">fa_exploratory()</a></code>,
 <code><a href="fa_second_order.html">fa_second_order()</a></code>,
 <code><a href="factor_congruence.html">factor_congruence()</a></code>,
+<code><a href="factor_count.html">factor_count()</a></code>,
 <code><a href="factor_scores.html">factor_scores()</a></code>,
 <code><a href="irt_grm.html">irt_grm()</a></code>,
 <code><a href="irt_information.html">irt_information()</a></code>,
 <code><a href="measurement_alignment.html">measurement_alignment()</a></code>,
 <code><a href="measurement_invariance.html">measurement_invariance()</a></code>,
+<code><a href="parallel_analysis.html">parallel_analysis()</a></code>,
 <code><a href="procrustes_phi.html">procrustes_phi()</a></code>,
 <code><a href="sem_exact_fit_bootstrap.html">sem_exact_fit_bootstrap()</a></code>,
+<code><a href="sem_fiml_information.html">sem_fiml_information()</a></code>,
 <code><a href="sem_fit_measures.html">sem_fit_measures()</a></code>,
 <code><a href="sem_information_criteria.html">sem_information_criteria()</a></code>,
 <code><a href="sem_residual_fit.html">sem_residual_fit()</a></code>,
+<code><a href="sem_sam.html">sem_sam()</a></code>,
 <code><a href="simple_structure.html">simple_structure()</a></code></p></div>
     </div>
     <div class="section level2">
@@ -273,22 +327,26 @@ rule and its reasons.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Two clean constructs and their six items.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">113</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">300</span></span></span>
-<span class="r-in"><span><span class="va">f1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>; <span class="va">f2</span> <span class="op">&lt;-</span> <span class="fl">0.3</span> <span class="op">*</span> <span class="va">f1</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fl">0.09</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">f1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">f2</span> <span class="op">&lt;-</span> <span class="fl">0.3</span><span class="op">*</span><span class="va">f1</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fl">0.09</span><span class="op">)</span><span class="op">*</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>  a1 <span class="op">=</span> <span class="fl">.8</span> <span class="op">*</span> <span class="va">f1</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">0</span>, <span class="fl">.6</span><span class="op">)</span>, a2 <span class="op">=</span> <span class="fl">.7</span> <span class="op">*</span> <span class="va">f1</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">0</span>, <span class="fl">.7</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  a3 <span class="op">=</span> <span class="fl">.6</span> <span class="op">*</span> <span class="va">f1</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">0</span>, <span class="fl">.8</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  b1 <span class="op">=</span> <span class="fl">.8</span> <span class="op">*</span> <span class="va">f2</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">0</span>, <span class="fl">.6</span><span class="op">)</span>, b2 <span class="op">=</span> <span class="fl">.7</span> <span class="op">*</span> <span class="va">f2</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">0</span>, <span class="fl">.7</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  b3 <span class="op">=</span> <span class="fl">.6</span> <span class="op">*</span> <span class="va">f2</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">0</span>, <span class="fl">.8</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">h</span> <span class="op">&lt;-</span> <span class="fu">htmt</span><span class="op">(</span><span class="va">d</span>, blocks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>A <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a1"</span>, <span class="st">"a2"</span>, <span class="st">"a3"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>                           B <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"b1"</span>, <span class="st">"b2"</span>, <span class="st">"b3"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  a1 <span class="op">=</span> <span class="fl">0.8</span><span class="op">*</span><span class="va">f1</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">0</span>, <span class="fl">0.6</span><span class="op">)</span>, a2 <span class="op">=</span> <span class="fl">0.7</span><span class="op">*</span><span class="va">f1</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">0</span>, <span class="fl">0.7</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  a3 <span class="op">=</span> <span class="fl">0.6</span><span class="op">*</span><span class="va">f1</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">0</span>, <span class="fl">0.8</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  b1 <span class="op">=</span> <span class="fl">0.8</span><span class="op">*</span><span class="va">f2</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">0</span>, <span class="fl">0.6</span><span class="op">)</span>, b2 <span class="op">=</span> <span class="fl">0.7</span><span class="op">*</span><span class="va">f2</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">0</span>, <span class="fl">0.7</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  b3 <span class="op">=</span> <span class="fl">0.6</span><span class="op">*</span><span class="va">f2</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">0</span>, <span class="fl">0.8</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">h</span> <span class="op">&lt;-</span> <span class="fu">htmt</span><span class="op">(</span><span class="va">d</span>, blocks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  A <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a1"</span>, <span class="st">"a2"</span>, <span class="st">"a3"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  B <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"b1"</span>, <span class="st">"b2"</span>, <span class="st">"b3"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">h</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  construct_1 construct_2 htmt  ci_upper</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  A           B           0.269 &lt;NA&gt;    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  construct_1 construct_2 htmt  ci_upper ci_method conf_level</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  A           B           0.269 &lt;NA&gt;     none      &lt;NA&gt;      </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># The broom verbs: one row per construct pair.</span></span></span>
 <span class="r-in"><span><span class="fu">generics</span><span class="fu">::</span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></span><span class="op">(</span><span class="va">h</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   term  estimate ci_upper</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1  A:B 0.2691979       NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   term  estimate ci_upper conf_level ci_method</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1  A:B 0.2691979       NA         NA      none</span>
 <span class="r-in"><span><span class="fu">generics</span><span class="fu">::</span><span class="fu"><a href="https://generics.r-lib.org/reference/glance.html" class="external-link">glance</a></span><span class="op">(</span><span class="va">h</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   n_terms conf_level B_used</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1       1         NA     NA</span>
@@ -299,11 +357,15 @@ rule and its reasons.</p>
 <span class="r-in"><span><span class="co"># fills the ci_upper column, NA above. B = 500 keeps the example</span></span></span>
 <span class="r-in"><span><span class="co"># quick; a claim about discriminant validity deserves the bound at</span></span></span>
 <span class="r-in"><span><span class="co"># B = 10000 rather than the point estimate alone.</span></span></span>
-<span class="r-in"><span><span class="fu">htmt</span><span class="op">(</span><span class="va">d</span>, blocks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>A <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a1"</span>, <span class="st">"a2"</span>, <span class="st">"a3"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>                      B <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"b1"</span>, <span class="st">"b2"</span>, <span class="st">"b3"</span><span class="op">)</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>     B <span class="op">=</span> <span class="fl">500</span>, seed <span class="op">=</span> <span class="fl">113</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  construct_1 construct_2 htmt  ci_upper</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  A           B           0.269 0.378   </span>
+<span class="r-in"><span><span class="fu">htmt</span><span class="op">(</span><span class="va">d</span>,</span></span>
+<span class="r-in"><span>  blocks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    A <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a1"</span>, <span class="st">"a2"</span>, <span class="st">"a3"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>    B <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"b1"</span>, <span class="st">"b2"</span>, <span class="st">"b3"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span>,</span></span>
+<span class="r-in"><span>  ci_method <span class="op">=</span> <span class="st">"percentile"</span>, B <span class="op">=</span> <span class="fl">500</span>, seed <span class="op">=</span> <span class="fl">113</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  construct_1 construct_2 htmt  ci_upper ci_method  conf_level</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  A           B           0.269 0.378    percentile 0.950     </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 95%</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>

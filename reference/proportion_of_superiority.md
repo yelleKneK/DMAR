@@ -34,7 +34,8 @@ proportion_of_superiority(
 
 - conf_level:
 
-  Confidence level for the CI. Default `0.95`.
+  Nominal confidence level for the CI. Default `0.95`. A numeric level
+  must be greater than 0 and less than 1.
 
 - smd_ci_lower, smd_ci_upper:
 
@@ -56,6 +57,11 @@ reports the proportion of superiority with them; and `ci_source`, which
 names `smd` as the estimate whose interval that interval is computed
 from, so that `tidy()` gives the confidence level on the rows of the
 proportion of superiority and its limits alone.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -112,6 +118,8 @@ ed.). Routledge.
 Other effect size estimates:
 [`cles()`](https://yelleknek.github.io/DMAR/reference/cles.md),
 [`cliff_delta()`](https://yelleknek.github.io/DMAR/reference/cliff_delta.md),
+[`cohen_f()`](https://yelleknek.github.io/DMAR/reference/cohen_f.md),
+[`cohen_h()`](https://yelleknek.github.io/DMAR/reference/cohen_h.md),
 [`correction_for_attenuation()`](https://yelleknek.github.io/DMAR/reference/correction_for_attenuation.md),
 [`eta_squared()`](https://yelleknek.github.io/DMAR/reference/eta_squared.md),
 [`eta_squared_generalized()`](https://yelleknek.github.io/DMAR/reference/eta_squared_generalized.md),
@@ -122,7 +130,9 @@ Other effect size estimates:
 [`omega_squared()`](https://yelleknek.github.io/DMAR/reference/omega_squared.md),
 [`probability_of_superiority_paired()`](https://yelleknek.github.io/DMAR/reference/probability_of_superiority_paired.md),
 [`responder_analysis()`](https://yelleknek.github.io/DMAR/reference/responder_analysis.md),
-[`smd_trimmed()`](https://yelleknek.github.io/DMAR/reference/smd_trimmed.md)
+[`smd_trimmed()`](https://yelleknek.github.io/DMAR/reference/smd_trimmed.md),
+[`unbiased_R2()`](https://yelleknek.github.io/DMAR/reference/unbiased_R2.md),
+[`vargha_delaney_A()`](https://yelleknek.github.io/DMAR/reference/vargha_delaney_A.md)
 
 ## Author
 

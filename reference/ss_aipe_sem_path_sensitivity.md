@@ -18,7 +18,7 @@ ss_aipe_sem_path_sensitivity(
   specified_N = NULL,
   conf_level = 0.95,
   assurance = NULL,
-  G = 100,
+  G = 100L,
   filename = NULL,
   ...,
   seed = NULL
@@ -72,7 +72,8 @@ ss_aipe_sem_path_sensitivity(
 
 - conf_level:
 
-  confidence level (i.e., 1- Type I error rate)
+  Nominal confidence level (default `0.95`). A numeric level must be
+  greater than 0 and less than 1.
 
 - assurance:
 
@@ -82,7 +83,9 @@ ss_aipe_sem_path_sensitivity(
 
 - G:
 
-  number of replications in the Monte Carlo simulation
+  The number of data sets generated and fitted successfully for the run.
+  The simulation replaces a data set whose fit fails, up to `20*G` data
+  sets in all.
 
 - filename:
 
@@ -133,6 +136,11 @@ on the 0 to 1 scale, not percentages. The number of replications that
 gave an interval is `attr(x, "simulation")$returned`, and the number of
 data sets drawn again is `attr(x, "simulation")$n_redrawn` (see the
 sections below).
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -225,7 +233,7 @@ read with `attr(x, "simulation")`:
 
 - `width_target_mc_ci`:
 
-  the exact binomial (Clopper-Pearson) limits for that proportion, at
+  the exact binomial (Clopper–Pearson) limits for that proportion, at
   the confidence level of the table. They describe the error of the
   simulation, which shrinks as `G` grows, and nothing else.
 
@@ -313,10 +321,12 @@ true_cov_matrix <- cov_sem(true_model)$sigma_theta
 # the planning values were right. G = 10 keeps the example quick; a
 # reported sensitivity study deserves the default G = 100 or more.
 set.seed(113)
-ss_aipe_sem_path_sensitivity(model = analysis_model,
-                             supposed_cov_matrix = supposed_cov_matrix,
-                             true_cov_matrix = true_cov_matrix,
-                             which_path = "b", width = 0.30, G = 10)
+ss_aipe_sem_path_sensitivity(
+  model = analysis_model,
+  supposed_cov_matrix = supposed_cov_matrix,
+  true_cov_matrix = true_cov_matrix,
+  which_path = "b", width = 0.30, G = 10
+)
 #>  term               value
 #>  mean_path          0.497
 #>  median_path        0.502

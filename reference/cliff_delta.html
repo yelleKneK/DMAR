@@ -21,7 +21,7 @@ interval comes from a variance formula, not from resampling."><meta property="og
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -84,13 +84,14 @@ is refused, and why</em>.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence level for the CI. Default <code>0.95</code>.</p></dd>
+<dd><p>Nominal confidence level for the CI. Default <code>0.95</code>.
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A <code>data.frame</code> (classes <code>dmar_cliff_delta</code> and
-  <code>dmar_tbl</code>) with columns <code>term</code> and <code>value</code> and these
+  <code><a href="dmar_tbl.html">dmar_tbl</a></code>) with columns <code>term</code> and <code>value</code> and these
   rows:</p><dl><dt><code>cliff_delta</code></dt>
 <dd><p>The estimate \(\hat\delta\), in
     \([-1, 1]\).</p></dd>
@@ -126,6 +127,8 @@ is refused, and why</em>.</p></dd>
   <code>tidy()</code> and <code>glance()</code> verbs (see
   <code><a href="dmar_tidiers.html">dmar_tidiers</a></code>) add a logical column
   <code>interval_degenerate</code>.</p>
+<p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -133,7 +136,7 @@ is refused, and why</em>.</p></dd>
 \(Y_1\) from the first population and \(Y_2\) from the second,
 $$\delta \;=\; \Pr(Y_1 &gt; Y_2) - \Pr(Y_1 &lt; Y_2)
   \;=\; 2 \cdot A - 1,$$
-where \(A\) is the Vargha-Delaney (2000) statistic. The sampling
+where \(A\) is the Vargha–Delaney (2000) statistic. The sampling
 units are the \(n_1 + n_2\) individuals, each observed once and each
 in one group. The interval is a large-sample confidence interval for
 the population \(\delta\), formed on the inverse hyperbolic tangent
@@ -280,8 +283,8 @@ it in the column <code>interval_degenerate</code>,
 replication as one without an interval. The randomization test remains
 valid in both cases.</p>
 <p><strong>Relation to other measures.</strong> Cliff's \(\delta\) is a linear
-function of the Vargha-Delaney (2000) \(A\) statistic
-(\(\delta = 2A - 1\)) and of the Mann-Whitney \(U\) statistic
+function of the Vargha–Delaney (2000) \(A\) statistic
+(\(\delta = 2A - 1\)) and of the Mann–Whitney \(U\) statistic
 (\(U / (n_1 n_2) = A\)). The common language effect size computed by
 <code><a href="cles.html">cles</a></code> is \(\Pr(Y_1 &gt; Y_2)\) for normal distributions
 with a common variance; \((\delta + 1)/2\) estimates that probability
@@ -324,6 +327,8 @@ and the same number in 11.4 percent (<code>p_tied</code>), which gives
   <code><a href="ss_aipe_cliff_delta.html">ss_aipe_cliff_delta</a></code></p>
 <p>Other effect size estimates:
 <code><a href="cles.html">cles()</a></code>,
+<code><a href="cohen_f.html">cohen_f()</a></code>,
+<code><a href="cohen_h.html">cohen_h()</a></code>,
 <code><a href="correction_for_attenuation.html">correction_for_attenuation()</a></code>,
 <code><a href="eta_squared.html">eta_squared()</a></code>,
 <code><a href="eta_squared_generalized.html">eta_squared_generalized()</a></code>,
@@ -335,7 +340,9 @@ and the same number in 11.4 percent (<code>p_tied</code>), which gives
 <code><a href="probability_of_superiority_paired.html">probability_of_superiority_paired()</a></code>,
 <code><a href="proportion_of_superiority.html">proportion_of_superiority()</a></code>,
 <code><a href="responder_analysis.html">responder_analysis()</a></code>,
-<code><a href="smd_trimmed.html">smd_trimmed()</a></code></p></div>
+<code><a href="smd_trimmed.html">smd_trimmed()</a></code>,
+<code><a href="unbiased_R2.html">unbiased_R2()</a></code>,
+<code><a href="vargha_delaney_A.html">vargha_delaney_A()</a></code></p></div>
     </div>
     <div class="section level2">
     <h2 id="author">Author<a class="anchor" aria-label="anchor" href="#author"></a></h2>
@@ -404,8 +411,10 @@ and the same number in 11.4 percent (<code>p_tied</code>), which gives
 <span class="r-in"><span><span class="va">rating_1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"low"</span>, <span class="st">"mid"</span>, <span class="st">"high"</span>, <span class="st">"high"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">rating_2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"low"</span>, <span class="st">"low"</span>, <span class="st">"mid"</span>, <span class="st">"high"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">lev</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"low"</span>, <span class="st">"mid"</span>, <span class="st">"high"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">cliff_delta</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">rating_1</span>, levels <span class="op">=</span> <span class="va">lev</span>, ordered <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>            <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">rating_2</span>, levels <span class="op">=</span> <span class="va">lev</span>, ordered <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">cliff_delta</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">rating_1</span>, levels <span class="op">=</span> <span class="va">lev</span>, ordered <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">rating_2</span>, levels <span class="op">=</span> <span class="va">lev</span>, ordered <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term            value </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  cliff_delta     0.312 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower        -0.517</span>

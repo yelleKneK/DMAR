@@ -15,7 +15,7 @@ deviations but an analysis needs the covariances."><meta property="og:image" con
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,11 +70,15 @@ deviations but an analysis needs the covariances.</p>
 
 
 <dt id="arg-sd">sd<a class="anchor" aria-label="anchor" href="#arg-sd"></a></dt>
-<dd><p>A vector that contains the standard deviations of the variables in the correlation matrix</p></dd>
+<dd><p>A vector that contains the standard deviations of the variables in
+the correlation matrix</p></dd>
 
 
 <dt id="arg-discrepancy">discrepancy<a class="anchor" aria-label="anchor" href="#arg-discrepancy"></a></dt>
-<dd><p>A small nonnegative tolerance (near 0; default <code>1e-5</code>). A value on the main diagonal of the correlation matrix is treated as equal to 1 when it is within <code>discrepancy</code> of 1, that is, when \(|d - 1| \le\) <code>discrepancy</code></p></dd>
+<dd><p>A small nonnegative tolerance (near 0; default
+<code>1e-5</code>). A value on the main diagonal of the correlation matrix is
+treated as equal to 1 when it is within <code>discrepancy</code> of 1, that is,
+when \(|d - 1| \le\) <code>discrepancy</code></p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -85,12 +89,18 @@ deviations but an analysis needs the covariances.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>The correlation matrix to convert can be either symmetric or triangular. The covariance matrix returned is always a symmetric matrix.</p>
+    <p>The correlation matrix to convert can be either symmetric or
+triangular. The covariance matrix returned is always a symmetric matrix.</p>
     </div>
     <div class="section level2">
     <h2 id="note">Note<a class="anchor" aria-label="anchor" href="#note"></a></h2>
-    <p>The correlation matrix input should be a square matrix, and the length of <code>sd</code> should be equal to the number of variables in the correlation matrix (i.e., the number of rows/columns).
-Sometimes the correlation matrix input may not have exactly 1's on the main diagonal, due to, e.g., rounding; <code>discrepancy</code> specifies the allowable discrepancy so that the function still considers the input as a correlation matrix and can proceed
+    <p>The correlation matrix input should be a square matrix, and the length of
+<code>sd</code> should be equal to the number of variables in the correlation
+matrix (i.e., the number of rows/columns).
+Sometimes the correlation matrix input may not have exactly 1's on the main
+diagonal, due to, e.g., rounding; <code>discrepancy</code> specifies the allowable
+discrepancy so that the function still considers the input as a correlation
+matrix and can proceed
 (but the function does not change the numbers on the main diagonal).</p>
     </div>
     <div class="section level2">
@@ -112,18 +122,25 @@ Sometimes the correlation matrix input may not have exactly 1's on the main diag
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">Cor.Mat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.0000</span>, <span class="fl">0.8254</span>, <span class="fl">0.4261</span>, <span class="fl">0.6237</span>, <span class="fl">0.5901</span>, <span class="fl">0.1564</span>, <span class="fl">0.1551</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>              <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.8254</span>, <span class="fl">1.0000</span>, <span class="fl">0.5583</span>, <span class="fl">0.5967</span>, <span class="fl">0.6692</span>, <span class="fl">0.1877</span>, <span class="fl">0.2246</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>              <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.4261</span>, <span class="fl">0.5583</span>, <span class="fl">1.0000</span>, <span class="fl">0.4933</span>, <span class="fl">0.4455</span>, <span class="fl">0.1472</span>, <span class="fl">0.3433</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>              <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.6237</span>, <span class="fl">0.5967</span>, <span class="fl">0.4933</span>, <span class="fl">1.0000</span>, <span class="fl">0.6403</span>, <span class="fl">0.1160</span>, <span class="fl">0.5316</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>              <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5901</span>, <span class="fl">0.6692</span>, <span class="fl">0.4455</span>, <span class="fl">0.6403</span>, <span class="fl">1.0000</span>, <span class="fl">0.3769</span>, <span class="fl">0.5742</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>              <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1564</span>, <span class="fl">0.1877</span>, <span class="fl">0.1472</span>, <span class="fl">0.1160</span>, <span class="fl">0.3769</span>, <span class="fl">1.0000</span>, <span class="fl">0.2833</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>              <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1551</span>, <span class="fl">0.2246</span>, <span class="fl">0.3433</span>, <span class="fl">0.5316</span>, <span class="fl">0.5742</span>, <span class="fl">0.2833</span>, <span class="fl">1.0000</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">Cor.Mat</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">Cor.Mat</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"rating"</span>, <span class="st">"complaints"</span>, <span class="st">"privileges"</span>,</span></span>
-<span class="r-in"><span><span class="st">"learning"</span>, <span class="st">"raises"</span>, <span class="st">"critical"</span>, <span class="st">"advance"</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">Cor.Mat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.0000</span>, <span class="fl">0.8254</span>, <span class="fl">0.4261</span>, <span class="fl">0.6237</span>, <span class="fl">0.5901</span>, <span class="fl">0.1564</span>, <span class="fl">0.1551</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.8254</span>, <span class="fl">1.0000</span>, <span class="fl">0.5583</span>, <span class="fl">0.5967</span>, <span class="fl">0.6692</span>, <span class="fl">0.1877</span>, <span class="fl">0.2246</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.4261</span>, <span class="fl">0.5583</span>, <span class="fl">1.0000</span>, <span class="fl">0.4933</span>, <span class="fl">0.4455</span>, <span class="fl">0.1472</span>, <span class="fl">0.3433</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.6237</span>, <span class="fl">0.5967</span>, <span class="fl">0.4933</span>, <span class="fl">1.0000</span>, <span class="fl">0.6403</span>, <span class="fl">0.1160</span>, <span class="fl">0.5316</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5901</span>, <span class="fl">0.6692</span>, <span class="fl">0.4455</span>, <span class="fl">0.6403</span>, <span class="fl">1.0000</span>, <span class="fl">0.3769</span>, <span class="fl">0.5742</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1564</span>, <span class="fl">0.1877</span>, <span class="fl">0.1472</span>, <span class="fl">0.1160</span>, <span class="fl">0.3769</span>, <span class="fl">1.0000</span>, <span class="fl">0.2833</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1551</span>, <span class="fl">0.2246</span>, <span class="fl">0.3433</span>, <span class="fl">0.5316</span>, <span class="fl">0.5742</span>, <span class="fl">0.2833</span>, <span class="fl">1.0000</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">Cor.Mat</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">Cor.Mat</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="st">"rating"</span>, <span class="st">"complaints"</span>, <span class="st">"privileges"</span>,</span></span>
+<span class="r-in"><span>  <span class="st">"learning"</span>, <span class="st">"raises"</span>, <span class="st">"critical"</span>, <span class="st">"advance"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="va">SDs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">12.172562</span>, <span class="fl">13.314757</span>, <span class="fl">12.235430</span>, <span class="fl">11.737013</span>, <span class="fl">10.397226</span>, <span class="fl">9.894908</span>, <span class="fl">10.288706</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">convert_cor_cov</span><span class="op">(</span>cor_mat<span class="op">=</span><span class="va">Cor.Mat</span>, sd<span class="op">=</span><span class="va">SDs</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">SDs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="fl">12.172562</span>, <span class="fl">13.314757</span>, <span class="fl">12.235430</span>, <span class="fl">11.737013</span>, <span class="fl">10.397226</span>, <span class="fl">9.894908</span>,</span></span>
+<span class="r-in"><span>  <span class="fl">10.288706</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">convert_cor_cov</span><span class="op">(</span>cor_mat <span class="op">=</span> <span class="va">Cor.Mat</span>, sd <span class="op">=</span> <span class="va">SDs</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>               rating complaints privileges  learning    raises critical</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> rating     148.17127  133.77646   63.46186  89.10772  74.68357 18.83781</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> complaints 133.77646  177.28275   90.95365  93.24958  92.64173 24.72916</span>

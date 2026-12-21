@@ -15,7 +15,7 @@ standardized contrast."><meta property="og:image" content="https://yelleknek.git
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -66,7 +66,9 @@ standardized contrast.</p>
 <span>  alpha_lower <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  alpha_upper <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  assurance <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  assurance_method <span class="op">=</span> <span class="st">"analytic"</span></span>
+<span>  method <span class="op">=</span> <span class="st">"analytic"</span>,</span>
+<span>  G <span class="op">=</span> <span class="fl">1000L</span>,</span>
+<span>  seed <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -95,35 +97,55 @@ integer weights such as <code>-1:1</code> are accepted, as they are by
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>The desired confidence interval coverage (i.e., 1 - Type I error rate). Default is <code>.95</code>, which gives a symmetric two-sided interval. Specify either <code>conf_level</code> or both of <code>alpha_lower</code> and <code>alpha_upper</code>, not both. A level above .999999998, whose tail areas are below 1e-9, is refused.</p></dd>
+<dd><p>Nominal confidence level. Default is <code>.95</code>, which
+gives a symmetric two-sided interval. Specify either <code>conf_level</code> or
+both of <code>alpha_lower</code> and <code>alpha_upper</code>, not both. A level above
+.999999998, whose tail areas are below 1e-9, is refused.
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-alpha-lower">alpha_lower<a class="anchor" aria-label="anchor" href="#arg-alpha-lower"></a></dt>
-<dd><p>Lower-tail Type I error rate, used to plan an asymmetric confidence interval. When supplied together with <code>alpha_upper</code>, the planned interval has lower-tail probability <code>alpha_lower</code> and upper-tail probability <code>alpha_upper</code>. Set <code>conf_level = NULL</code> when supplying these.</p></dd>
+<dd><p>Lower-tail Type I error rate, used to plan an asymmetric
+confidence interval. When supplied together with <code>alpha_upper</code>, the
+planned interval has lower-tail probability <code>alpha_lower</code> and
+upper-tail probability <code>alpha_upper</code>. Set <code>conf_level = NULL</code>
+when supplying these.</p></dd>
 
 
 <dt id="arg-alpha-upper">alpha_upper<a class="anchor" aria-label="anchor" href="#arg-alpha-upper"></a></dt>
-<dd><p>Upper-tail Type I error rate, used together with <code>alpha_lower</code> to plan an asymmetric confidence interval. Each tail area must be at least 1e-9: below it the noncentral <em>t</em> limits lose accuracy (see "Small tail areas" in <code><a href="ci_nc_t.html">ci_nc_t</a></code>).</p></dd>
+<dd><p>Upper-tail Type I error rate, used together with
+<code>alpha_lower</code> to plan an asymmetric confidence interval. Each tail
+area must be at least 1e-9: below it the noncentral <em>t</em> limits lose
+accuracy (see "Small tail areas" in <code><a href="ci_nc_t.html">ci_nc_t</a></code>).</p></dd>
 
 
 <dt id="arg-assurance">assurance<a class="anchor" aria-label="anchor" href="#arg-assurance"></a></dt>
-<dd><p>Parameter to ensure that the obtained confidence interval width is narrower than the desired width with a specified degree of certainty (must be NULL or greater than .5 and less than 1). An assurance above .999999998 is refused: the floor of 1e-9 on a tail area (see "Small tail areas" in <code><a href="ci_nc_t.html">ci_nc_t</a></code>) applies to <code>(1 - assurance) / 2</code>.</p></dd>
+<dd><p>Parameter to ensure that the obtained confidence interval
+width is narrower than the desired width with a specified degree of
+certainty (must be NULL or greater than .5 and less than 1). An assurance
+above .999999998 is refused: the floor of 1e-9 on a tail area (see "Small
+tail areas" in <code><a href="ci_nc_t.html">ci_nc_t</a></code>) applies to <code>(1 - assurance) /
+2</code>.</p></dd>
 
 
-<dt id="arg-assurance-method">assurance_method<a class="anchor" aria-label="anchor" href="#arg-assurance-method"></a></dt>
-<dd><p>How the probability that the
-<code><a href="ci_sc.html">ci_sc</a></code> interval is no wider than <code>width</code> is found,
-used only with <code>assurance</code>. Only <code>"analytic"</code> (the default)
-is offered here: the probability is computed exactly, and the plan is
-the smallest sample size per group, not below the plan without
-<code>assurance</code>, at which it reaches <code>assurance</code>.
-<code>"simulation"</code>, which <code><a href="ss_aipe_sc_ancova.html">ss_aipe_sc_ancova</a></code>,
-<code><a href="ss_aipe_reg_coef.html">ss_aipe_reg_coef</a></code> with <code>noncentral = TRUE</code>, and
-<code><a href="ss_aipe_src.html">ss_aipe_src</a></code> offer, where the probability has no exact
-form, is refused with a condition of class
-<code>dmar_argument_invalid</code>, whether or not <code>assurance</code> is given,
-since a simulated estimate of an exact probability would only add Monte
-Carlo error.</p></dd>
+<dt id="arg-method">method<a class="anchor" aria-label="anchor" href="#arg-method"></a></dt>
+<dd><p>How to select the sample size. The default,
+<code>"analytic"</code>, approximates mean width by evaluating the interval
+at the population planning value and computes the assurance probability
+exactly under the model. With <code>"simulation"</code>, the planner estimates
+mean width or assurance from realized intervals in repeated studies.</p></dd>
+
+
+<dt id="arg-g">G<a class="anchor" aria-label="anchor" href="#arg-g"></a></dt>
+<dd><p>Number of simulated studies at each candidate size, at least 100.
+Supply this argument only with <code>method = "simulation"</code>.</p></dd>
+
+
+<dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
+<dd><p><code>NULL</code> (the default) to draw from the current random
+number stream, or a single number that makes the call reproducible; a
+supplied seed is set for this call only, and the caller's random
+number state is restored when the function returns.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -134,28 +156,48 @@ Carlo error.</p></dd>
 <dd><p>Necessary sample size <em>per group</em></p></dd>
 
 <dt>assurance, assurance_attained</dt>
-<dd><p>With <code>assurance</code> only: the
-  request, and the exact probability at <code>necessary_n_per_group</code>
-  that the <code><a href="ci_sc.html">ci_sc</a></code> interval is no wider than <code>width</code>
-  (at least <code>assurance</code>). The printed footer names the assurance
-  method, which the attribute <code>assurance_method</code> records, with
-  <code>assurance_probability</code> <code>"exact"</code>.</p></dd>
+<dd><p>With assurance, the request and the
+  exact or simulated probability that the interval at the selected size
+  is no wider than <code>width</code>. The attributes <code>assurance_method</code>
+  and <code>assurance_probability</code> record how this probability was found.
+  The latter is <code>"exact"</code> or <code>"simulation"</code>.</p></dd>
 
-</dl></div>
+<dt>G, mean_ci_width</dt>
+<dd><p>Simulation plans report the number of generated
+  studies. Mean-width plans also report the estimated mean width and its
+  Monte Carlo standard error as the attribute <code>mean_width_mc_se</code>.
+  Assurance plans report the Monte Carlo standard error of the estimated
+  proportion as the attribute <code>assurance_mc_se</code>.</p></dd>
+
+</dl><p>The <code>planning_method</code> attribute identifies the calculation.</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
+    </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>The plan is for the interval of <code><a href="ci_sc.html">ci_sc</a></code>, the limits for the
+    <p>With <code>method = "simulation"</code>, independent normal groups have equal
+sizes and a common variance. The planner draws the normal numerator and
+independent chi-square denominator of the observed <em>t</em> statistic,
+then evaluates the width of the same noncentral <em>t</em> interval.
+The same random draws are used across candidate sizes. Without assurance,
+the criterion is the mean full width at or below <code>width</code>. With
+assurance, the search starts at that simulated mean-width plan and finds
+the first size whose estimated qualifying proportion reaches the request.
+A fresh seed gives an independent check on Monte Carlo uncertainty.</p>
+<p>The plan is for the interval of <code><a href="ci_sc.html">ci_sc</a></code>, the limits for the
 noncentrality parameter of a noncentral <em>t</em> on \(J(n - 1)\)
 degrees of freedom at the observed <em>t</em> times
-\(\sqrt{\sum_j c_j^2 / n}\). Without <code>assurance</code> it is the
-smallest <em>n</em> per group, and at least 4, at which that interval,
+\(\sqrt{\sum_j c_j^2 / n}\). With the analytic method and no assurance,
+it is the smallest <em>n</em> per group, at least 4, at which that interval,
 evaluated at the planning value, is no wider than <code>width</code>; a
-<code>width</code> that would need more than \(2^{53}\) (about \(9.0 \times 10^{15}\), the largest number up to which R holds every whole number exactly) per group is refused
+<code>width</code> that would need more than \(2^{53}\) (about \(9.0 \times
+10^{15}\), the largest number up to which R holds every whole number exactly)
+per group is refused
 with a condition of class <code>dmar_argument_invalid</code>.</p>
 <p>With <code>assurance</code> the plan is the smallest sample size per group,
 not below the plan without assurance, at which the probability that the
 interval is no wider than <code>width</code> is at least <code>assurance</code>
-(<code>assurance_method = "analytic"</code>), and that probability, computed
+(<code>method = "analytic"</code>), and that probability, computed
 exactly, is <code>assurance_attained</code>. The observed <em>t</em> is
 noncentral <em>t</em> on \(J(n - 1)\) degrees of freedom with
 noncentrality \(\delta / \sqrt{\sum_j c_j^2 / n}\), the width is
@@ -225,14 +267,17 @@ With equal tails the plan does not depend on the sign.</p>
   calculation of confidence intervals that are based on central and
   noncentral distributions. <em>Educational and Psychological
   Measurement, 61</em>(4), 532–574. <a href="https://doi.org/10.1177/0013164401614002" class="external-link">doi:10.1177/0013164401614002</a></p>
-<p>Hedges, L. V. (1981). Distribution theory for Glass's Estimator of effect size and related estimators.
+<p>Hedges, L. V. (1981). Distribution theory for Glass's Estimator of effect
+size and related estimators.
 <em>Journal of Educational Statistics, 6</em>(2), 107–128.</p>
-<p>Kelley, K. (2005). The effects of nonnormal distributions on confidence intervals around the
+<p>Kelley, K. (2005). The effects of nonnormal distributions on confidence
+intervals around the
 standardized mean difference: Bootstrap and parametric confidence intervals,
 <em>Educational and Psychological Measurement, 65</em>, 51–69.
   <a href="https://doi.org/10.1177/0013164404264850" class="external-link">doi:10.1177/0013164404264850</a></p>
 <p>Kelley, K. (2007). Confidence intervals for standardized effect sizes:
-Theory, application, and implementation. <em>Journal of Statistical Software, 20</em>(8), 1–24.
+Theory, application, and implementation. <em>Journal of Statistical
+Software, 20</em>(8), 1–24.
   <a href="https://doi.org/10.18637/jss.v020.i08" class="external-link">doi:10.18637/jss.v020.i08</a></p>
 <p>Kelley, K., &amp; Rausch, J. R. (2006). Sample size planning for the
   standardized mean difference: Accuracy in parameter estimation via
@@ -271,7 +316,10 @@ confidence intervals.
 <span class="r-in"><span><span class="co"># contrast is, with 90 percent assurance, no wider than .4 (the last row</span></span></span>
 <span class="r-in"><span><span class="co"># is the exact probability at that sample size):</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="fu">ss_aipe_sc</span><span class="op">(</span>true_std_contrast<span class="op">=</span><span class="fl">.6</span>, c_weights<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.5</span>, <span class="fl">.5</span>, <span class="op">-</span><span class="fl">.5</span>, <span class="op">-</span><span class="fl">.5</span>, <span class="fl">0</span><span class="op">)</span>, width<span class="op">=</span><span class="fl">.4</span>, assurance<span class="op">=</span><span class="fl">.90</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ss_aipe_sc</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  true_std_contrast <span class="op">=</span> <span class="fl">0.6</span>, c_weights <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">0.5</span>, <span class="op">-</span><span class="fl">0.5</span>, <span class="op">-</span><span class="fl">0.5</span>, <span class="fl">0</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  width <span class="op">=</span> <span class="fl">0.4</span>, assurance <span class="op">=</span> <span class="fl">0.90</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                  value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  necessary_n_per_group 102  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  assurance             0.900</span>
@@ -284,10 +332,15 @@ confidence intervals.
 <span class="r-in"><span><span class="co"># Asymmetric confidence interval: most of the alpha goes in the upper tail</span></span></span>
 <span class="r-in"><span><span class="co"># (e.g., when a one-sided concern dominates). Pass alpha_lower and</span></span></span>
 <span class="r-in"><span><span class="co"># alpha_upper instead of conf_level.</span></span></span>
-<span class="r-in"><span><span class="fu">ss_aipe_sc</span><span class="op">(</span>true_std_contrast <span class="op">=</span> <span class="fl">.6</span>, c_weights <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.5</span>, <span class="fl">.5</span>, <span class="op">-</span><span class="fl">.5</span>, <span class="op">-</span><span class="fl">.5</span>, <span class="fl">0</span><span class="op">)</span>, width <span class="op">=</span> <span class="fl">.4</span>,</span></span>
-<span class="r-in"><span>           conf_level <span class="op">=</span> <span class="cn">NULL</span>, alpha_lower <span class="op">=</span> <span class="fl">.01</span>, alpha_upper <span class="op">=</span> <span class="fl">.04</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ss_aipe_sc</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  true_std_contrast <span class="op">=</span> <span class="fl">0.6</span>, c_weights <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">0.5</span>, <span class="op">-</span><span class="fl">0.5</span>, <span class="op">-</span><span class="fl">0.5</span>, <span class="fl">0</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  width <span class="op">=</span> <span class="fl">0.4</span>,</span></span>
+<span class="r-in"><span>  conf_level <span class="op">=</span> <span class="cn">NULL</span>, alpha_lower <span class="op">=</span> <span class="fl">0.01</span>, alpha_upper <span class="op">=</span> <span class="fl">0.04</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                  value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  necessary_n_per_group 108  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 95%</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

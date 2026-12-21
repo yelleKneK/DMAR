@@ -31,7 +31,8 @@ ci_bifactor_indices(
   seed = NULL,
   ncpus = 1L,
   improper = c("drop", "keep"),
-  progress = NULL
+  progress = NULL,
+  cluster = NULL
 )
 
 # S3 method for class 'dmar_ci_bifactor'
@@ -51,9 +52,10 @@ glance(x, ...)
   factors, each item on one group factor at most (an item on none is on
   the general factor alone). A fit that
   [`bifactor_indices()`](https://yelleknek.github.io/DMAR/reference/bifactor_indices.md)
-  refuses is refused here, and so are a multiple-group fit, a fit with a
-  cluster variable or sampling weights, a fit to a covariance matrix,
-  and a fit that did not converge (see *Details*).
+  refuses is refused here, and so are a multiple-group fit, a fit with
+  sampling weights, a cluster-robust fit whose cluster memberships are
+  not supplied, a fit to a covariance matrix, and a fit that did not
+  converge (see *Details*).
 
 - general:
 
@@ -76,7 +78,8 @@ glance(x, ...)
 
 - conf_level:
 
-  Confidence level of the intervals. Defaults to `0.95`.
+  Nominal confidence level of the intervals. Defaults to `0.95`. A
+  numeric level must be greater than 0 and less than 1.
 
 - B:
 
@@ -109,13 +112,13 @@ glance(x, ...)
 
   The number of processes over which the replications are spread. The
   default `1` runs them in this R session; a larger number uses forked
-  workers (boot's `parallel = "multicore"`) or, on Windows, a socket
-  cluster (`"snow"`), whose workers load the installed DMAR. boot draws
-  every resample before any replication runs, so a given `seed` returns
-  the same intervals, counts, and replicates whatever `ncpus` is. A
-  session that forks workers and also starts background processes
-  through callr or processx needs the environment variable
-  `PROCESSX_NOTIFY_OLD_SIGCHLD` set before processx is loaded (see
+  workers or, on Windows, a socket cluster (`"snow"`), whose workers
+  load the installed DMAR. boot draws every resample before any
+  replication runs, so a given `seed` returns the same intervals,
+  counts, and replicates whatever `ncpus` is. A session that forks
+  workers and also starts background processes through callr or processx
+  needs the environment variable `PROCESSX_NOTIFY_OLD_SIGCHLD` set
+  before processx is loaded (see
   [`sem_exact_fit_bootstrap`](https://yelleknek.github.io/DMAR/reference/sem_exact_fit_bootstrap.md)).
 
 - improper:
@@ -165,6 +168,21 @@ glance(x, ...)
   leaves the caller's stream as it found it. With `NULL` nothing is
   called. Ignored unless a bootstrap method is selected.
 
+- cluster:
+
+  Optional vector of cluster identifiers, one per input row (for a
+  supplied fit, in the row order of `lavaan::lavInspect(fit, "data")`).
+  Choose a bootstrap interval to resample independent clusters with
+  replacement, retaining all analyzed rows in each selected cluster. BCa
+  estimates influence at the cluster level, including any explicit
+  leave-one-cluster-out refits. The point estimand uses the pooled item
+  scores with each observation contributing once. The bootstrap
+  attribute records the number and sizes of clusters. This design
+  assumes exchangeable independent clusters and does not model
+  stratification or survey weights. See Field and Welsh (2007),
+  [doi:10.1111/j.1467-9868.2007.00593.x](https://doi.org/10.1111/j.1467-9868.2007.00593.x)
+  .
+
 - x:
 
   A `dmar_ci_bifactor` table returned by `ci_bifactor_indices()`.
@@ -175,13 +193,14 @@ glance(x, ...)
 
 ## Value
 
-A `data.frame` (class `dmar_ci_bifactor`, `dmar_tbl`) with one row for
-each index that applies to a factor, the general factor first (ECV,
-omega, omega_H, PUC, H, maximal_reliability) and then each group factor
-(ECV, omega, omega_HS, H, maximal_reliability; its ECV is the general
-factor's share of the common variance of that factor's items, and its
-omega the reliability of their total score, as defined under *Details*
-of
+A `data.frame` (class `dmar_ci_bifactor`,
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with one row for each index that applies to a factor, the general factor
+first (ECV, omega, omega_H, PUC, H, maximal_reliability) and then each
+group factor (ECV, omega, omega_HS, H, maximal_reliability; its ECV is
+the general factor's share of the common variance of that factor's
+items, and its omega the reliability of their total score, as defined
+under *Details* of
 [`bifactor_indices`](https://yelleknek.github.io/DMAR/reference/bifactor_indices.md),
 which the printed table repeats), and columns `factor`, `index`,
 `estimate` (the value
@@ -292,18 +311,21 @@ returns one row per index with `term` (`"factor:index"`), `estimate`,
 [`generics::glance()`](https://generics.r-lib.org/reference/glance.html)
 returns one row with the counts and the settings.
 
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
+
 ## Details
 
 **Why intervals.** The bifactor indices are estimates, and the decisions
 they are read for (whether a total score is close enough to
 unidimensional to report alone, whether a subscale carries reliable
 variance beyond the general factor) are decisions about the population
-values. A confidence interval says how precisely the sample has located
-each of them. In the bifactor model of 15 Holzinger and Swineford tests
-described under *Improper replications* below, omega_H is 0.577 with a
-95 percent interval from 0.468 to 0.672 (`B = 1000`, `seed = 113`): 301
-cases locate the share of total score variance due to the general factor
-only to within an interval about 0.2 wide.
+values. A confidence interval gives a range of plausible population
+values for each index. In the bifactor model of 15 Holzinger and
+Swineford tests described under *Improper replications* below, omega_H
+is 0.577 with a 95 percent interval from 0.468 to 0.672 (`B = 1000`,
+`seed = 113`): 301 cases locate the share of total score variance due to
+the general factor only to within an interval about 0.2 wide.
 [`bifactor_indices()`](https://yelleknek.github.io/DMAR/reference/bifactor_indices.md)
 reports the point estimates alone. The intervals are a separate
 function, rather than an argument of
@@ -517,10 +539,10 @@ refuses (correlated factors, no factor that loads on every item, fewer
 than two group factors, an item on more than one) is refused, with the
 same message. So is a multiple-group fit, since resampling the pooled
 rows would let the group sizes vary from replication to replication (fit
-each group separately); a fit with a `cluster` variable, whose cases are
-not independent and cannot be resampled one at a time; a fit with
-sampling weights, which a resample of rows does not carry; a fit to a
-covariance matrix, which has no cases to resample; and a fit that did
+each group separately); a fit with a `cluster` variable unless matching
+cluster memberships are supplied for whole-cluster resampling; a fit
+with sampling weights, which a resample of rows does not carry; a fit to
+a covariance matrix, which has no cases to resample; and a fit that did
 not converge.
 
 Bootstrap intervals from supplied two-stage fits currently refuse
@@ -528,7 +550,33 @@ separately stored auxiliary variables: each refit must resample and
 carry those values with the items. Use an eligible delta interval where
 available, or explicitly resample and refit them together.
 
+## Coverage When Bootstrap Resamples Fail
+
+Percentile limits use the empirical distribution of the retained
+estimates. A bootstrap standard error uses their spread, and a BCa
+interval adjusts the percentile positions. Each calculation uses only
+the methods offered for the statistic. When all resamples yield an
+estimate, all contribute. When a failed fit or undefined estimate is
+dropped, the calculation describes the resampling distribution
+conditional on obtaining a usable estimate. If failures occur
+preferentially for small or large estimates, increasing the number
+requested can reduce Monte Carlo error while leaving that selection in
+place. The nominal confidence level alone gives no coverage guarantee
+for the unconditional target in this case.
+
+For a method that drops failed resamples, more than half of the
+requested replications lost for an estimate withholds its interval. At
+exactly half, this rule permits an interval. Other requirements of the
+selected method can still withhold or change it, as described on its
+help page. Inspect the returned counts and warnings along with the
+limits.
+
 ## References
+
+Field, C. A., & Welsh, A. H. (2007). Bootstrapping clustered data.
+*Journal of the Royal Statistical Society, Series B, 69*(3), 369–390.
+[doi:10.1111/j.1467-9868.2007.00593.x](https://doi.org/10.1111/j.1467-9868.2007.00593.x)
+.
 
 Aguirre-Urreta, M. I., Rönkkö, M., & McIntosh, C. N. (2019). A
 cautionary note on the finite sample behavior of maximal reliability.
@@ -591,24 +639,31 @@ Other multivariate and latent variable methods:
 [`common_method_marker()`](https://yelleknek.github.io/DMAR/reference/common_method_marker.md),
 [`common_method_single_factor()`](https://yelleknek.github.io/DMAR/reference/common_method_single_factor.md),
 [`compare_sem()`](https://yelleknek.github.io/DMAR/reference/compare_sem.md),
+[`cov_sem()`](https://yelleknek.github.io/DMAR/reference/cov_sem.md),
 [`dmacs()`](https://yelleknek.github.io/DMAR/reference/dmacs.md),
 [`ecvi()`](https://yelleknek.github.io/DMAR/reference/ecvi.md),
 [`equivalence_rmsea()`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md),
 [`fa_bifactor()`](https://yelleknek.github.io/DMAR/reference/fa_bifactor.md),
+[`fa_compare_loadings()`](https://yelleknek.github.io/DMAR/reference/fa_compare_loadings.md),
 [`fa_confirmatory()`](https://yelleknek.github.io/DMAR/reference/fa_confirmatory.md),
+[`fa_exploratory()`](https://yelleknek.github.io/DMAR/reference/fa_exploratory.md),
 [`fa_second_order()`](https://yelleknek.github.io/DMAR/reference/fa_second_order.md),
 [`factor_congruence()`](https://yelleknek.github.io/DMAR/reference/factor_congruence.md),
+[`factor_count()`](https://yelleknek.github.io/DMAR/reference/factor_count.md),
 [`factor_scores()`](https://yelleknek.github.io/DMAR/reference/factor_scores.md),
 [`htmt()`](https://yelleknek.github.io/DMAR/reference/htmt.md),
 [`irt_grm()`](https://yelleknek.github.io/DMAR/reference/irt_grm.md),
 [`irt_information()`](https://yelleknek.github.io/DMAR/reference/irt_information.md),
 [`measurement_alignment()`](https://yelleknek.github.io/DMAR/reference/measurement_alignment.md),
 [`measurement_invariance()`](https://yelleknek.github.io/DMAR/reference/measurement_invariance.md),
+[`parallel_analysis()`](https://yelleknek.github.io/DMAR/reference/parallel_analysis.md),
 [`procrustes_phi()`](https://yelleknek.github.io/DMAR/reference/procrustes_phi.md),
 [`sem_exact_fit_bootstrap()`](https://yelleknek.github.io/DMAR/reference/sem_exact_fit_bootstrap.md),
+[`sem_fiml_information()`](https://yelleknek.github.io/DMAR/reference/sem_fiml_information.md),
 [`sem_fit_measures()`](https://yelleknek.github.io/DMAR/reference/sem_fit_measures.md),
 [`sem_information_criteria()`](https://yelleknek.github.io/DMAR/reference/sem_information_criteria.md),
 [`sem_residual_fit()`](https://yelleknek.github.io/DMAR/reference/sem_residual_fit.md),
+[`sem_sam()`](https://yelleknek.github.io/DMAR/reference/sem_sam.md),
 [`simple_structure()`](https://yelleknek.github.io/DMAR/reference/simple_structure.md)
 
 ## Author
@@ -625,16 +680,20 @@ Ken Kelley <kkelley@nd.edu>
 # in a fifth of its resamples, each of which took seconds to fit.)
 set.seed(113)
 n <- 600
-g <- rnorm(n); grp <- list(rnorm(n), rnorm(n), rnorm(n))
-X <- vapply(1:9, function(i)
-  0.5 * g + 0.5 * grp[[ceiling(i / 3)]] + sqrt(0.5) * rnorm(n), numeric(n))
+g <- rnorm(n)
+grp <- list(rnorm(n), rnorm(n), rnorm(n))
+X <- vapply(1:9, function(i) {
+  0.5*g + 0.5*grp[[ceiling(i/3)]] + sqrt(0.5)*rnorm(n)
+}, numeric(n))
 colnames(X) <- paste0("x", 1:9)
 model <- "g  =~ x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9
           f1 =~ x1 + x2 + x3
           f2 =~ x4 + x5 + x6
           f3 =~ x7 + x8 + x9"
-fit <- lavaan::cfa(model, data = as.data.frame(X),
-                   orthogonal = TRUE, std.lv = TRUE)
+fit <- lavaan::cfa(model,
+  data = as.data.frame(X),
+  orthogonal = TRUE, std.lv = TRUE
+)
 
 # Every replication refits the bifactor model. B = 10 keeps the
 # example quick and is below the 400 a reported interval needs; the
@@ -683,8 +742,10 @@ ci
 #> Bootstrap: 10 replications attempted, 10 returned a value; at least 400 are required for a reported interval. Exploratory: below the number required for a reported interval
 
 # Every replication's indices, and what happened to it.
-head(attr(ci, "bootstrap")$t[, c("g:omega", "g:omega_H", "g:H",
-                                 "g:maximal_reliability")])
+head(attr(ci, "bootstrap")$t[, c(
+  "g:omega", "g:omega_H", "g:H",
+  "g:maximal_reliability"
+)])
 #>        g:omega g:omega_H       g:H g:maximal_reliability
 #> [1,] 0.8521588 0.6695526 0.7664138             0.6787335
 #> [2,] 0.8507987 0.6567387 0.7573378             0.6661037

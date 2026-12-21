@@ -41,7 +41,7 @@ tradition."><meta property="og:image" content="https://yelleknek.github.io/DMAR/
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -132,7 +132,8 @@ categorical data. The choices differ in the weight matrix applied
 to the polychoric correlations and in whether the test statistic is
 corrected. <code>"WLSMV"</code> (the default) is diagonally weighted
 least squares with a mean- and variance-adjusted test statistic
-(Muthén, 1984; Muthén, du Toit, &amp; Spisic, 1997), the standard
+(Muthén, 1984; Muthén, du Toit, &amp; Spisic,
+1997), the standard
 estimator for ordered categorical items; <code>"WLSM"</code> applies the
 mean adjustment only. <code>"DWLS"</code> is the same diagonal-weight
 estimator with no correction. <code>"WLS"</code> uses the full weight
@@ -155,7 +156,7 @@ locations <code>b</code> are identical under the two metrics.</p></dd>
 
 
 <dt id="arg-rmsea-conf-level">rmsea_conf_level<a class="anchor" aria-label="anchor" href="#arg-rmsea-conf-level"></a></dt>
-<dd><p>Confidence level of the RMSEA interval in the
+<dd><p>Nominal confidence level of the RMSEA interval in the
 <code>"fit_measures"</code> attribute (its <code>rmsea.ci.lower</code> and
 <code>rmsea.ci.upper</code>, with the level in <code>rmsea.ci.level</code>).
 Defaults to 0.90, the conventional level, whose limits decide the
@@ -167,7 +168,7 @@ interval. The table itself has no intervals.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A <code>data.frame</code> (class <code>dmar_tbl</code>) with one row per
+    <p>A <code>data.frame</code> (class <code><a href="dmar_tbl.html">dmar_tbl</a></code>) with one row per
   item and category boundary and the columns</p><dl><dt><code>item</code></dt>
 <dd><p>Item name, taken from the column name.</p></dd>
 
@@ -223,6 +224,8 @@ interval. The table itself has no intervals.</p></dd>
   <code>"a_logistic"</code> or
   <code>"a_normal_ogive"</code> was not reported in the <code>a</code> column (a
   named numeric vector, one element per item).</p>
+<p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -347,7 +350,8 @@ number.</p>
 <p>Muthén, B. (1984). A general structural equation model with
   dichotomous, ordered categorical, and continuous latent variable
   indicators. <em>Psychometrika, 49</em>(1), 115–132.</p>
-<p>Muthén, B., du Toit, S. H. C., &amp; Spisic, D. (1997). <em>Robust
+<p>Muthén, B., du Toit, S. H. C., &amp; Spisic, D. (1997).
+<em>Robust
   inference using weighted least squares and quadratic estimating
   equations in latent variable modeling with categorical and continuous
   outcomes</em>. Unpublished technical report.</p>
@@ -378,23 +382,30 @@ number.</p>
 <code><a href="common_method_marker.html">common_method_marker()</a></code>,
 <code><a href="common_method_single_factor.html">common_method_single_factor()</a></code>,
 <code><a href="compare_sem.html">compare_sem()</a></code>,
+<code><a href="cov_sem.html">cov_sem()</a></code>,
 <code><a href="dmacs.html">dmacs()</a></code>,
 <code><a href="ecvi.html">ecvi()</a></code>,
 <code><a href="equivalence_rmsea.html">equivalence_rmsea()</a></code>,
 <code><a href="fa_bifactor.html">fa_bifactor()</a></code>,
+<code><a href="fa_compare_loadings.html">fa_compare_loadings()</a></code>,
 <code><a href="fa_confirmatory.html">fa_confirmatory()</a></code>,
+<code><a href="fa_exploratory.html">fa_exploratory()</a></code>,
 <code><a href="fa_second_order.html">fa_second_order()</a></code>,
 <code><a href="factor_congruence.html">factor_congruence()</a></code>,
+<code><a href="factor_count.html">factor_count()</a></code>,
 <code><a href="factor_scores.html">factor_scores()</a></code>,
 <code><a href="htmt.html">htmt()</a></code>,
 <code><a href="irt_information.html">irt_information()</a></code>,
 <code><a href="measurement_alignment.html">measurement_alignment()</a></code>,
 <code><a href="measurement_invariance.html">measurement_invariance()</a></code>,
+<code><a href="parallel_analysis.html">parallel_analysis()</a></code>,
 <code><a href="procrustes_phi.html">procrustes_phi()</a></code>,
 <code><a href="sem_exact_fit_bootstrap.html">sem_exact_fit_bootstrap()</a></code>,
+<code><a href="sem_fiml_information.html">sem_fiml_information()</a></code>,
 <code><a href="sem_fit_measures.html">sem_fit_measures()</a></code>,
 <code><a href="sem_information_criteria.html">sem_information_criteria()</a></code>,
 <code><a href="sem_residual_fit.html">sem_residual_fit()</a></code>,
+<code><a href="sem_sam.html">sem_sam()</a></code>,
 <code><a href="simple_structure.html">simple_structure()</a></code></p></div>
     </div>
     <div class="section level2">
@@ -408,12 +419,14 @@ number.</p>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">113</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">800</span></span></span>
 <span class="r-in"><span><span class="va">a_pop</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.2</span>, <span class="fl">0.9</span>, <span class="fl">1.5</span>, <span class="fl">1.0</span>, <span class="fl">1.3</span>, <span class="fl">1.1</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">b_pop</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1.6</span>, <span class="op">-</span><span class="fl">0.6</span>, <span class="fl">0.3</span>, <span class="fl">1.2</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1.4</span>, <span class="op">-</span><span class="fl">0.4</span>, <span class="fl">0.5</span>, <span class="fl">1.5</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>               <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1.8</span>, <span class="op">-</span><span class="fl">0.7</span>, <span class="fl">0.2</span>, <span class="fl">1.1</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1.2</span>, <span class="op">-</span><span class="fl">0.2</span>, <span class="fl">0.7</span>, <span class="fl">1.6</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>               <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1.5</span>, <span class="op">-</span><span class="fl">0.5</span>, <span class="fl">0.4</span>, <span class="fl">1.3</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1.3</span>, <span class="op">-</span><span class="fl">0.3</span>, <span class="fl">0.6</span>, <span class="fl">1.4</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">b_pop</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1.6</span>, <span class="op">-</span><span class="fl">0.6</span>, <span class="fl">0.3</span>, <span class="fl">1.2</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1.4</span>, <span class="op">-</span><span class="fl">0.4</span>, <span class="fl">0.5</span>, <span class="fl">1.5</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1.8</span>, <span class="op">-</span><span class="fl">0.7</span>, <span class="fl">0.2</span>, <span class="fl">1.1</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1.2</span>, <span class="op">-</span><span class="fl">0.2</span>, <span class="fl">0.7</span>, <span class="fl">1.6</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1.5</span>, <span class="op">-</span><span class="fl">0.5</span>, <span class="fl">0.4</span>, <span class="fl">1.3</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1.3</span>, <span class="op">-</span><span class="fl">0.3</span>, <span class="fl">0.6</span>, <span class="fl">1.4</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">theta</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">responses</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">a_pop</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span>  <span class="va">p_star</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/outer.html" class="external-link">outer</a></span><span class="op">(</span><span class="va">theta</span>, <span class="va">b_pop</span><span class="op">[</span><span class="va">i</span>, <span class="op">]</span>, <span class="kw">function</span><span class="op">(</span><span class="va">z</span>, <span class="va">b</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">pnorm</a></span><span class="op">(</span><span class="va">a_pop</span><span class="op">[</span><span class="va">i</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="va">z</span> <span class="op">-</span> <span class="va">b</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="va">p_star</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/outer.html" class="external-link">outer</a></span><span class="op">(</span><span class="va">theta</span>, <span class="va">b_pop</span><span class="op">[</span><span class="va">i</span>, <span class="op">]</span>, <span class="kw">function</span><span class="op">(</span><span class="va">z</span>, <span class="va">b</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">pnorm</a></span><span class="op">(</span><span class="va">a_pop</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">*</span><span class="op">(</span><span class="va">z</span> <span class="op">-</span> <span class="va">b</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span> <span class="op">&lt;</span> <span class="va">p_star</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span>, <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">integer</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">responses</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"item"</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">a_pop</span><span class="op">)</span><span class="op">)</span></span></span>
@@ -454,8 +467,10 @@ number.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Model fit travels with the item parameters, the RMSEA with its 90</span></span></span>
 <span class="r-in"><span><span class="co"># percent interval.</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">grm</span>, <span class="st">"fit_measures"</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"cfi"</span>, <span class="st">"tli"</span>, <span class="st">"rmsea"</span>, <span class="st">"rmsea.ci.lower"</span>,</span></span>
-<span class="r-in"><span>                            <span class="st">"rmsea.ci.upper"</span>, <span class="st">"rmsea.ci.level"</span>, <span class="st">"srmr"</span><span class="op">)</span><span class="op">]</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">grm</span>, <span class="st">"fit_measures"</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="st">"cfi"</span>, <span class="st">"tli"</span>, <span class="st">"rmsea"</span>, <span class="st">"rmsea.ci.lower"</span>,</span></span>
+<span class="r-in"><span>  <span class="st">"rmsea.ci.upper"</span>, <span class="st">"rmsea.ci.level"</span>, <span class="st">"srmr"</span></span></span>
+<span class="r-in"><span><span class="op">)</span><span class="op">]</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            cfi            tli          rmsea rmsea.ci.lower rmsea.ci.upper </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    1.000000000    1.001314397    0.000000000    0.000000000    0.008435663 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> rmsea.ci.level           srmr </span>
@@ -508,7 +523,7 @@ number.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># The boundary response function of the first item at theta = 0.</span></span></span>
 <span class="r-in"><span><span class="va">first</span> <span class="op">&lt;-</span> <span class="va">grm</span><span class="op">[</span><span class="va">grm</span><span class="op">$</span><span class="va">item</span> <span class="op">==</span> <span class="st">"item1"</span>, <span class="op">]</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">pnorm</a></span><span class="op">(</span><span class="va">first</span><span class="op">$</span><span class="va">a</span> <span class="op">*</span> <span class="op">(</span><span class="fl">0</span> <span class="op">-</span> <span class="va">first</span><span class="op">$</span><span class="va">b</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">pnorm</a></span><span class="op">(</span><span class="va">first</span><span class="op">$</span><span class="va">a</span><span class="op">*</span><span class="op">(</span><span class="fl">0</span> <span class="op">-</span> <span class="va">first</span><span class="op">$</span><span class="va">b</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.98069860 0.78564848 0.36591990 0.08279093</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>

@@ -19,7 +19,7 @@ ss_power_composite_factorial_ancova(
   true_means = NULL,
   true_sd = NULL,
   true_covariate_R2 = 0,
-  n_covariates = 0,
+  n_covariates = 0L,
   desired_power = 0.85,
   alpha_level = 0.05,
   specified_n_per_cell = NULL
@@ -128,6 +128,11 @@ the per-cell size and the composite power in broom convention, and a
 `dmar_composite_power_factorial` class so
 [`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws the
 figure.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -283,10 +288,13 @@ Ken Kelley <kkelley@nd.edu>
 # 25 percent of the within-cell variance (one covariate).
 ss_power_composite_factorial_ancova(
   factor_levels = c(2, 3),
-  effects = list(list(factors = 1, true_f = 0.25),
-                 list(factors = 2, true_f = 0.20)),
+  effects = list(
+    list(factors = 1, true_f = 0.25),
+    list(factors = 2, true_f = 0.20)
+  ),
   true_covariate_R2 = 0.25, n_covariates = 1,
-  desired_power = 0.80)
+  desired_power = 0.80
+)
 #>  term                 value 
 #>  necessary_n_per_cell 32    
 #>  total_N              192   
@@ -310,9 +318,12 @@ ss_power_composite_factorial_ancova(
 # interaction of a 2 by 2 design, effect sizes given as partial eta squared.
 ss_power_composite_factorial_ancova(
   factor_levels = c(2, 2),
-  effects = list(list(factors = 1,        true_eta_squared_partial = 0.06),
-                 list(factors = c(1, 2),  true_eta_squared_partial = 0.04)),
-  specified_n_per_cell = 40)
+  effects = list(
+    list(factors = 1, true_eta_squared_partial = 0.06),
+    list(factors = c(1, 2), true_eta_squared_partial = 0.04)
+  ),
+  specified_n_per_cell = 40
+)
 #>  term                  value 
 #>  specified_n_per_cell  40    
 #>  total_N               160   
@@ -334,7 +345,8 @@ ss_power_composite_factorial_ancova(
 # Naming one effect reproduces the single-effect planner exactly.
 ss_power_composite_factorial_ancova(
   factor_levels = c(2, 3), effects = list(list(factors = 2, true_f = 0.25)),
-  specified_n_per_cell = 20)
+  specified_n_per_cell = 20
+)
 #>  term                 value
 #>  specified_n_per_cell 20   
 #>  total_N              120  
@@ -348,8 +360,10 @@ ss_power_composite_factorial_ancova(
 #>  n_covariates         0    
 #>  cells                6    
 #>  alpha_level          0.050
-ss_power_factorial_anova(factor_levels = c(2, 3), effect_indices = 2,
-                         true_f = 0.25, specified_n_per_cell = 20)
+ss_power_factorial_anova(
+  factor_levels = c(2, 3), effect_indices = 2,
+  true_f = 0.25, specified_n_per_cell = 20
+)
 #>  term                 value
 #>  specified_n_per_cell 20   
 #>  total_N              120  
@@ -363,9 +377,12 @@ ss_power_factorial_anova(factor_levels = c(2, 3), effect_indices = 2,
 # the larger of the two.
 plan <- ss_power_composite_factorial_ancova(
   factor_levels = c(2, 2, 3),
-  effects = list(list(factors = 1, true_f = 0.30, label = "A"),
-                 list(factors = c(1, 3), true_f = 0.25, label = "AxC")),
-  specified_n_per_cell = 15)
+  effects = list(
+    list(factors = 1, true_f = 0.30, label = "A"),
+    list(factors = c(1, 3), true_f = 0.25, label = "AxC")
+  ),
+  specified_n_per_cell = 15
+)
 plan$value[plan$term == "composite_power"]
 #> [1] 0.836889
 prod(plan$value[plan$term %in% c("power_A", "power_AxC")])
@@ -374,9 +391,12 @@ prod(plan$value[plan$term %in% c("power_A", "power_AxC")])
 # A one-row broom summary of the plan.
 generics::tidy(ss_power_composite_factorial_ancova(
   factor_levels = c(2, 3),
-  effects = list(list(factors = 1, true_f = 0.25),
-                 list(factors = 2, true_f = 0.20)),
-  desired_power = 0.80))
+  effects = list(
+    list(factors = 1, true_f = 0.25),
+    list(factors = 2, true_f = 0.20)
+  ),
+  desired_power = 0.80
+))
 #>          term estimate     power
 #> 1 sample_size       43 0.8064647
 
@@ -384,21 +404,30 @@ generics::tidy(ss_power_composite_factorial_ancova(
 # given sample size delivers.
 plot(ss_power_composite_factorial_ancova(
   factor_levels = c(2, 3),
-  effects = list(list(factors = 1, true_f = 0.25),
-                 list(factors = 2, true_f = 0.20)),
-  specified_n_per_cell = 30))
+  effects = list(
+    list(factors = 1, true_f = 0.25),
+    list(factors = 2, true_f = 0.20)
+  ),
+  specified_n_per_cell = 30
+))
 
 
-# The effects can instead be stated as a full pattern of population cell means
+# The effects can instead be stated as a full pattern of population cell
+# means
 # with a common within-cell SD. Rows are the 2-level factor, columns the
 # 3-level factor. plot() then draws the mean pattern itself.
-cell_means <- matrix(c(10, 12, 11,
-                       13, 12, 16), nrow = 2, byrow = TRUE)
+cell_means <- matrix(c(
+  10, 12, 11,
+  13, 12, 16
+), nrow = 2, byrow = TRUE)
 fit <- ss_power_composite_factorial_ancova(
   factor_levels = c(2, 3), true_means = cell_means, true_sd = 4,
-  effects = list(list(factors = 1, label = "A"),
-                 list(factors = 2, label = "B")),
-  specified_n_per_cell = 30)
+  effects = list(
+    list(factors = 1, label = "A"),
+    list(factors = 2, label = "B")
+  ),
+  specified_n_per_cell = 30
+)
 fit
 #>  term                 value 
 #>  specified_n_per_cell 30    

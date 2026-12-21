@@ -3,7 +3,7 @@
 Computes \\\mathrm{E}\[r\_{XY \cdot Z_1 \cdots Z\_{p-1}} \mid \rho, N,
 p\]\\, the exact expected value of the sample partial Pearson
 correlation coefficient under multivariate normality, applying the
-Olkin-Pratt (1958) / Hotelling (1953) result for the simple Pearson
+Olkin–Pratt (1958) / Hotelling (1953) result for the simple Pearson
 correlation to the partial-correlation setting, an extension Olkin and
 Pratt (1958, Section 2.3) give themselves. Like the simple *r*, the
 partial *r* is downward-biased as an estimator of the population partial
@@ -52,6 +52,11 @@ A `data.frame` with one row per (`true_cor`, `N`, `p`) input and the
 columns `true_cor`, `N`, `p`, `expected_partial_r`, `bias`, and
 `relative_bias`.
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
 
 The formula is the same as for the simple *r* but with the degrees of
@@ -68,14 +73,14 @@ sample size plans that assume \\\rho\_{XY \cdot Z}\\ as the value to be
 observed will under-deliver on the expected width or power of a CI on
 the partial correlation by an amount that grows in \\p\\.
 
-**Generalization of Olkin-Pratt.** Under multivariate normality, the
+**Generalization of Olkin–Pratt.** Under multivariate normality, the
 partial correlation \\r\_{XY \cdot Z}\\ computed from a sample of size
 \\N\\ has the same sampling distribution as a simple Pearson correlation
 from a sample of size \\N - (p - 1)\\ (Anderson, 2003, Theorem 4.3.5,
 Section 4.3.2, p. 143, who credits the derivation to Fisher). The bias
 formula for the simple *r* (Hotelling, 1953; Olkin & Pratt, 1958)
 therefore applies directly to the partial *r* with the substitution \\N
-\to N - (p - 1)\\. The Olkin-Pratt (1958) unbiased estimator extends in
+\to N - (p - 1)\\. The Olkin–Pratt (1958) unbiased estimator extends in
 the same way: given an observed \\r\_{XY \cdot Z}\\, the unbiased
 estimator of \\\rho\_{XY \cdot Z}\\ is \\r \cdot {}\_2F_1(1/2, 1/2; (N -
 p - 1)/2; 1 - r^2)\\ (Olkin & Pratt, 1958, Section 2.3, where the
@@ -127,6 +132,8 @@ correlation coefficients. *The Annals of Mathematical Statistics,
 Other effect size estimates:
 [`cles()`](https://yelleknek.github.io/DMAR/reference/cles.md),
 [`cliff_delta()`](https://yelleknek.github.io/DMAR/reference/cliff_delta.md),
+[`cohen_f()`](https://yelleknek.github.io/DMAR/reference/cohen_f.md),
+[`cohen_h()`](https://yelleknek.github.io/DMAR/reference/cohen_h.md),
 [`correction_for_attenuation()`](https://yelleknek.github.io/DMAR/reference/correction_for_attenuation.md),
 [`eta_squared()`](https://yelleknek.github.io/DMAR/reference/eta_squared.md),
 [`eta_squared_generalized()`](https://yelleknek.github.io/DMAR/reference/eta_squared_generalized.md),
@@ -137,7 +144,9 @@ Other effect size estimates:
 [`probability_of_superiority_paired()`](https://yelleknek.github.io/DMAR/reference/probability_of_superiority_paired.md),
 [`proportion_of_superiority()`](https://yelleknek.github.io/DMAR/reference/proportion_of_superiority.md),
 [`responder_analysis()`](https://yelleknek.github.io/DMAR/reference/responder_analysis.md),
-[`smd_trimmed()`](https://yelleknek.github.io/DMAR/reference/smd_trimmed.md)
+[`smd_trimmed()`](https://yelleknek.github.io/DMAR/reference/smd_trimmed.md),
+[`unbiased_R2()`](https://yelleknek.github.io/DMAR/reference/unbiased_R2.md),
+[`vargha_delaney_A()`](https://yelleknek.github.io/DMAR/reference/vargha_delaney_A.md)
 
 ## Author
 

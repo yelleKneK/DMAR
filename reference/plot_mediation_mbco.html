@@ -25,7 +25,7 @@ range the data can support either statement."><meta property="og:image" content=
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -77,10 +77,10 @@ range the data can support either statement.</p>
 <span>  <span class="va">x</span>,</span>
 <span>  effects <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  conf_level <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  B <span class="op">=</span> <span class="fl">10000</span>,</span>
+<span>  D <span class="op">=</span> <span class="fl">10000L</span>,</span>
 <span>  from <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  to <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  n_grid <span class="op">=</span> <span class="fl">200</span>,</span>
+<span>  n_grid <span class="op">=</span> <span class="fl">200L</span>,</span>
 <span>  show_probe_values <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  show_rug <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  palette <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"okabe_ito"</span>, <span class="st">"tableau"</span><span class="op">)</span>,</span>
@@ -111,16 +111,17 @@ drawn.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence level for the band. Defaults to the
-level used when the object was fit.</p></dd>
+<dd><p>Nominal confidence level for the band. Defaults to the
+level used when the object was fit.
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
-<dt id="arg-b">B<a class="anchor" aria-label="anchor" href="#arg-b"></a></dt>
+<dt id="arg-d">D<a class="anchor" aria-label="anchor" href="#arg-d"></a></dt>
 <dd><p>Number of Monte Carlo draws behind the band, a single whole
 number. Defaults to 10000, because a draw costs one evaluation of each
 effect and no refit. The limits of the band are quantiles of the
 draws, so the fewest accepted is 400 at a 95 percent level (200 at
-0.90, 2000 at 0.99), 10 draws beyond each limit; a smaller <code>B</code> is
+0.90, 2000 at 0.99), 10 draws beyond each limit; a smaller <code>D</code> is
 refused (class <code>dmar_count_invalid</code>). A draw whose conditional
 effect is not a finite number at a value of the moderator is dropped
 there and counted; one warning (class
@@ -128,7 +129,7 @@ there and counted; one warning (class
 than half were dropped the band is not drawn (class
 <code>dmar_bootstrap_insufficient</code>).
 <code>options(dmar.bootstrap_exploratory = TRUE)</code> lets a smaller
-<code>B</code> run, with a warning of class
+<code>D</code> run, with a warning of class
 <code>dmar_bootstrap_exploratory</code>. See <code><a href="dmar_bootstrap.html">dmar_bootstrap</a></code>.</p></dd>
 
 
@@ -156,7 +157,7 @@ the observed moderator values along the horizontal axis.</p></dd>
 
 <dt id="arg-palette">palette<a class="anchor" aria-label="anchor" href="#arg-palette"></a></dt>
 <dd><p>Character string naming the color palette. Defaults
-to <code>"okabe_ito"</code>, base R's colorblind-safe Okabe-Ito
+to <code>"okabe_ito"</code>, base R's colorblind-safe Okabe–Ito
 palette; <code>"tableau"</code> is also available.</p></dd>
 
 
@@ -181,7 +182,7 @@ number stream, which advances that stream.</p></dd>
   <code>band_upper</code>, so the numbers behind the picture are
   recoverable from the object itself. The band limits are <code>NA</code>
   at a value of the moderator where no interval is formed (see
-  <code>B</code>).</p>
+  <code>D</code>).</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -203,7 +204,7 @@ evaluated along the grid, and the band connects the pointwise
 quantiles. Read vertically at a single moderator value of interest,
 it is an ordinary confidence interval. Read horizontally, the
 moderator values where the band crosses zero estimate the
-Johnson-Neyman boundaries (Johnson &amp; Neyman, 1936; Preacher,
+Johnson–Neyman boundaries (Johnson &amp; Neyman, 1936; Preacher,
 Rucker, &amp; Hayes, 2007), the values separating "interval excludes
 zero" from "interval includes zero". That horizontal reading scans
 many intervals at once, so the pointwise band understates the
@@ -283,8 +284,8 @@ scales) can be added to the returned value with <code>+</code>.</p>
 <span class="r-in"><span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">300</span></span></span>
 <span class="r-in"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">w</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="va">x</span> <span class="op">+</span> <span class="fl">0.3</span> <span class="op">*</span> <span class="va">w</span> <span class="op">+</span> <span class="fl">0.4</span> <span class="op">*</span> <span class="va">x</span> <span class="op">*</span> <span class="va">w</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="va">m</span> <span class="op">+</span> <span class="fl">0.1</span> <span class="op">*</span> <span class="va">w</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fl">0.5</span><span class="op">*</span><span class="va">x</span> <span class="op">+</span> <span class="fl">0.3</span><span class="op">*</span><span class="va">w</span> <span class="op">+</span> <span class="fl">0.4</span><span class="op">*</span><span class="va">x</span><span class="op">*</span><span class="va">w</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fl">0.5</span><span class="op">*</span><span class="va">m</span> <span class="op">+</span> <span class="fl">0.1</span><span class="op">*</span><span class="va">w</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">d_mod</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">x</span>, w <span class="op">=</span> <span class="va">w</span>, m <span class="op">=</span> <span class="va">m</span>, y <span class="op">=</span> <span class="va">y</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Fit with the moderator declared. Every reported row costs its own</span></span></span>
@@ -296,23 +297,27 @@ scales) can be added to the returned value with <code>+</code>.</p>
 <span class="r-in"><span><span class="st">  m ~ x + w + x:w</span></span></span>
 <span class="r-in"><span><span class="st">  y ~ m + w</span></span></span>
 <span class="r-in"><span><span class="st">"</span></span></span>
-<span class="r-in"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="mediation_mbco.html">mediation_mbco</a></span><span class="op">(</span><span class="va">model_mod</span>, data <span class="op">=</span> <span class="va">d_mod</span>, x <span class="op">=</span> <span class="st">"x"</span>, y <span class="op">=</span> <span class="st">"y"</span>,</span></span>
-<span class="r-in"><span>                      moderator <span class="op">=</span> <span class="st">"w"</span>, ci_method <span class="op">=</span> <span class="st">"wald"</span>,</span></span>
-<span class="r-in"><span>                      probe_values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>low <span class="op">=</span> <span class="op">-</span><span class="fl">1</span>, high <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="mediation_mbco.html">mediation_mbco</a></span><span class="op">(</span><span class="va">model_mod</span>,</span></span>
+<span class="r-in"><span>  data <span class="op">=</span> <span class="va">d_mod</span>, x <span class="op">=</span> <span class="st">"x"</span>, y <span class="op">=</span> <span class="st">"y"</span>,</span></span>
+<span class="r-in"><span>  moderator <span class="op">=</span> <span class="st">"w"</span>, ci_method <span class="op">=</span> <span class="st">"wald"</span>,</span></span>
+<span class="r-in"><span>  probe_values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>low <span class="op">=</span> <span class="op">-</span><span class="fl">1</span>, high <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># The band draws B coefficient vectors from their joint normal</span></span></span>
-<span class="r-in"><span><span class="co"># approximation. B = 2000 keeps the example quick; a reported figure</span></span></span>
-<span class="r-in"><span><span class="co"># deserves the default B = 10000. The probed values are marked on</span></span></span>
+<span class="r-in"><span><span class="co"># The band draws D coefficient vectors from their joint normal</span></span></span>
+<span class="r-in"><span><span class="co"># approximation. D = 2000 keeps the example quick; a reported figure</span></span></span>
+<span class="r-in"><span><span class="co"># deserves the default D = 10000. The probed values are marked on</span></span></span>
 <span class="r-in"><span><span class="co"># the curve, and the rug shows where w was observed.</span></span></span>
-<span class="r-in"><span><span class="fu">plot_mediation_mbco</span><span class="op">(</span><span class="va">res</span>, B <span class="op">=</span> <span class="fl">2000</span>, seed <span class="op">=</span> <span class="fl">113</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">plot_mediation_mbco</span><span class="op">(</span><span class="va">res</span>, D <span class="op">=</span> <span class="fl">2000</span>, seed <span class="op">=</span> <span class="fl">113</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="plot_mediation_mbco-1.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># The same curve over a chosen range of w, with a 90% band. The</span></span></span>
 <span class="r-in"><span><span class="co"># 'effects' argument names the pathway to draw; in a model that also</span></span></span>
 <span class="r-in"><span><span class="co"># carries a direct path the total effect is moderated too, and it is</span></span></span>
 <span class="r-in"><span><span class="co"># drawn as a second curve unless 'effects' selects one of them.</span></span></span>
-<span class="r-in"><span><span class="fu">plot_mediation_mbco</span><span class="op">(</span><span class="va">res</span>, effects <span class="op">=</span> <span class="st">"indirect_via_m"</span>, from <span class="op">=</span> <span class="op">-</span><span class="fl">2</span>,</span></span>
-<span class="r-in"><span>                    to <span class="op">=</span> <span class="fl">2</span>, conf_level <span class="op">=</span> <span class="fl">0.90</span>, B <span class="op">=</span> <span class="fl">2000</span>, seed <span class="op">=</span> <span class="fl">113</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">plot_mediation_mbco</span><span class="op">(</span><span class="va">res</span>,</span></span>
+<span class="r-in"><span>  effects <span class="op">=</span> <span class="st">"indirect_via_m"</span>, from <span class="op">=</span> <span class="op">-</span><span class="fl">2</span>,</span></span>
+<span class="r-in"><span>  to <span class="op">=</span> <span class="fl">2</span>, conf_level <span class="op">=</span> <span class="fl">0.90</span>, D <span class="op">=</span> <span class="fl">2000</span>, seed <span class="op">=</span> <span class="fl">113</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="plot_mediation_mbco-2.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>

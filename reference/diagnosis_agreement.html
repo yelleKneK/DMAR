@@ -25,7 +25,7 @@ times N."><meta property="og:image" content="https://yelleknek.github.io/DMAR/lo
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -114,7 +114,7 @@ agreement matrix) on 6 variables.</p><dl><dt><code>judge_b</code></dt>
 </dl></div>
     <div class="section level2">
     <h2 id="source">Source<a class="anchor" aria-label="anchor" href="#source"></a></h2>
-    <p>Cohen, J. (1968). Weighted kappa: Nominal scale agreement provision
+    <p>Cohen, J. (1968). Weighted kappa: Nominal scale agreement with provision
 for scaled disagreement or partial credit. <em>Psychological
 Bulletin, 70</em>(4), 213–220 (Table 1, p. 214).</p>
     </div>
@@ -129,9 +129,9 @@ level in the heavily weighted neurosis-psychosis cells, so
 \(\kappa = .492\) while \(\kappa_W = .348\): they disagree least
 where it matters least. Interchanging the 6 and 1 weights reverses
 the conclusion (\(\kappa_W = .574\)).</p>
-<p>The reconstruction was verified against every quantity Cohen
-computes from the table: the marginals (.50/.30/.20 for Judge B,
-.60/.30/.10 for Judge A), the chance-expected cell proportions, the
+<p>Cohen's printed table
+gives the marginals (.60/.30/.10 for Judge B,
+.50/.30/.20 for Judge A), the chance-expected cell proportions, the
 weighted disagreement sums \(q'_o = .90\) and \(q'_c = 1.38\),
 \(\kappa = .492\), \(\kappa_W = .348\), and his Formula 10 and
 13 standard errors (.0901 and .0916). The <code><a href="cohen_kappa.html">cohen_kappa</a></code>
@@ -142,7 +142,7 @@ asymmetric-weight validity reinterpretation.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>Cohen, J. (1968). Weighted kappa: Nominal scale agreement provision
+    <p>Cohen, J. (1968). Weighted kappa: Nominal scale agreement with provision
   for scaled disagreement or partial credit. <em>Psychological
   Bulletin, 70</em>(4), 213–220. <a href="https://doi.org/10.1037/h0026256" class="external-link">doi:10.1037/h0026256</a></p>
     </div>
@@ -174,33 +174,40 @@ examples.</p>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/xtabs.html" class="external-link">xtabs</a></span><span class="op">(</span><span class="va">frequency</span> <span class="op">~</span> <span class="va">judge_b</span> <span class="op">+</span> <span class="va">judge_a</span>, data <span class="op">=</span> <span class="va">diagnosis_agreement</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                       judge_a</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> judge_b                Personality disorder Neurosis Psychosis</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Personality disorder                   88       10         2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Neurosis                               14       40         6</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Psychosis                              18       10        12</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Personality disorder                   88       14        18</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Neurosis                               10       40        10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Psychosis                               2        6        12</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Unweighted and weighted kappa, reproducing kappa = .492 and</span></span></span>
 <span class="r-in"><span><span class="co"># kappa_w = .348.</span></span></span>
 <span class="r-in"><span><span class="va">tab</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/xtabs.html" class="external-link">xtabs</a></span><span class="op">(</span><span class="va">frequency</span> <span class="op">~</span> <span class="va">judge_b</span> <span class="op">+</span> <span class="va">judge_a</span>, data <span class="op">=</span> <span class="va">diagnosis_agreement</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">v</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/xtabs.html" class="external-link">xtabs</a></span><span class="op">(</span><span class="va">disagreement_weight</span> <span class="op">~</span> <span class="va">judge_b</span> <span class="op">+</span> <span class="va">judge_a</span>,</span></span>
-<span class="r-in"><span>             data <span class="op">=</span> <span class="va">diagnosis_agreement</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">v</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/xtabs.html" class="external-link">xtabs</a></span><span class="op">(</span><span class="va">disagreement_weight</span> <span class="op">~</span> <span class="va">judge_b</span> <span class="op">+</span> <span class="va">judge_a</span>,</span></span>
+<span class="r-in"><span>  data <span class="op">=</span> <span class="va">diagnosis_agreement</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="cohen_kappa.html">cohen_kappa</a></span><span class="op">(</span>table <span class="op">=</span> <span class="va">tab</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  weights    kappa se    ci_lower ci_upper z_value p_value  N   n_categories</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  unweighted 0.492 0.051 0.392    0.591    9.637   &lt; 0.0001 200 3           </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_method</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  wald     </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 95%</span>
-<span class="r-in"><span><span class="fu"><a href="cohen_kappa.html">cohen_kappa</a></span><span class="op">(</span>table <span class="op">=</span> <span class="va">tab</span>, weights <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/class.html" class="external-link">unclass</a></span><span class="op">(</span><span class="va">v</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>            weight_scaling <span class="op">=</span> <span class="st">"disagreement"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="cohen_kappa.html">cohen_kappa</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  table <span class="op">=</span> <span class="va">tab</span>, weights <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/class.html" class="external-link">unclass</a></span><span class="op">(</span><span class="va">v</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  weight_scaling <span class="op">=</span> <span class="st">"disagreement"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  weights             kappa se    ci_lower ci_upper z_value p_value  N  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  custom_disagreement 0.348 0.076 0.200    0.496    4.607   &lt; 0.0001 200</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  n_categories</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  3           </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  n_categories ci_method</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  3            wald     </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 95%</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Cohen's Formula 8 directly from the per-cell quantities.</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">diagnosis_agreement</span>,</span></span>
-<span class="r-in"><span>     <span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">disagreement_weight</span> <span class="op">*</span> <span class="va">observed_proportion</span><span class="op">)</span> <span class="op">/</span></span></span>
-<span class="r-in"><span>         <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">disagreement_weight</span> <span class="op">*</span> <span class="va">expected_proportion</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="va">diagnosis_agreement</span>,</span></span>
+<span class="r-in"><span>  <span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">disagreement_weight</span><span class="op">*</span><span class="va">observed_proportion</span><span class="op">)</span><span class="op">/</span></span></span>
+<span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">disagreement_weight</span><span class="op">*</span><span class="va">expected_proportion</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.3478261</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>

@@ -77,8 +77,9 @@ ss_aipe_pcm(
 
 - conf_level:
 
-  The desired level of confidence for the confidence interval that will
-  be computed at the completion of the study
+  Nominal confidence level (default `0.95`) for the interval that will
+  be computed at the completion of the study. A numeric level must be
+  greater than 0 and less than 1.
 
 - trend:
 
@@ -93,11 +94,16 @@ ss_aipe_pcm(
 
 ## Value
 
-A `data.frame` (class `dmar_tbl`) with a single row,
-`necessary_n_per_group`, giving the necessary number of subjects *per
-group* (the total study size is twice this value) for the combination of
-the desired confidence interval width, confidence level, optional
-assurance, and the population parameters at the specified design.
+A `data.frame` (class
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with a single row, `necessary_n_per_group`, giving the necessary number
+of subjects *per group* (the total study size is twice this value) for
+the combination of the desired confidence interval width, confidence
+level, optional assurance, and the population parameters at the
+specified design.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Note
 
@@ -161,7 +167,8 @@ Ken Kelley <kkelley@nd.edu>
 # between-subject slope variance is 0.003.
 # The planner finds the sample size needed for a confidence interval on the
 # group-by-time slope difference that is no wider than `width`. The returned
-# necessary_n_per_group is per group, so the total study size is twice that. Unlike
+# necessary_n_per_group is per group, so the total study size is twice that.
+# Unlike
 # power analysis, the value of the slope is not needed here: the confidence
 # interval width does not depend on it.
 
@@ -169,8 +176,10 @@ Ken Kelley <kkelley@nd.edu>
 #     (M = frequency * duration + 1 = 1 * 4 + 1) and a target width of
 #     0.025, the expected 95% confidence interval is sufficiently narrow at
 #     278 subjects per group (Kelley & Rausch, 2011, Table 1, T = 5).
-ss_aipe_pcm(true_var_trend = 0.003, true_var_error = 0.0262,
-            duration = 4, frequency = 1, width = 0.025, conf_level = .95)
+ss_aipe_pcm(
+  true_var_trend = 0.003, true_var_error = 0.0262,
+  duration = 4, frequency = 1, width = 0.025, conf_level = 0.95
+)
 #>  term                  value
 #>  necessary_n_per_group 278  
 #> 
@@ -180,8 +189,10 @@ ss_aipe_pcm(true_var_trend = 0.003, true_var_error = 0.0262,
 #     so that M = 10 (duration = 9, frequency = 1) cuts the expected-width
 #     requirement from 278 to 165 per group (Kelley & Rausch, 2011, Table 1,
 #     T = 10).
-ss_aipe_pcm(true_var_trend = 0.003, true_var_error = 0.0262,
-            duration = 9, frequency = 1, width = 0.025, conf_level = .95)
+ss_aipe_pcm(
+  true_var_trend = 0.003, true_var_error = 0.0262,
+  duration = 9, frequency = 1, width = 0.025, conf_level = 0.95
+)
 #>  term                  value
 #>  necessary_n_per_group 165  
 #> 
@@ -190,8 +201,10 @@ ss_aipe_pcm(true_var_trend = 0.003, true_var_error = 0.0262,
 # (3) A wider tolerated interval costs less. Relaxing the target width from
 #     0.025 to 0.05 at M = 5 drops the requirement from 278 to 71 per group
 #     (Kelley & Rausch, 2011, Table 1, T = 5).
-ss_aipe_pcm(true_var_trend = 0.003, true_var_error = 0.0262,
-            duration = 4, frequency = 1, width = 0.05, conf_level = .95)
+ss_aipe_pcm(
+  true_var_trend = 0.003, true_var_error = 0.0262,
+  duration = 4, frequency = 1, width = 0.05, conf_level = 0.95
+)
 #>  term                  value
 #>  necessary_n_per_group 71   
 #> 
@@ -202,9 +215,11 @@ ss_aipe_pcm(true_var_trend = 0.003, true_var_error = 0.0262,
 #     M = 5 requirement from 278 to 295 per group (Kelley & Rausch, 2011,
 #     Table 2, T = 5). Assurance guards against the expected-width plan being
 #     too small for the particular sample obtained.
-ss_aipe_pcm(true_var_trend = 0.003, true_var_error = 0.0262,
-            duration = 4, frequency = 1, width = 0.025, conf_level = .95,
-            assurance = .85)
+ss_aipe_pcm(
+  true_var_trend = 0.003, true_var_error = 0.0262,
+  duration = 4, frequency = 1, width = 0.025, conf_level = 0.95,
+  assurance = 0.85
+)
 #>  term                  value
 #>  necessary_n_per_group 295  
 #> 
@@ -212,9 +227,11 @@ ss_aipe_pcm(true_var_trend = 0.003, true_var_error = 0.0262,
 
 # (5) A higher assurance costs more. Demanding 99% assurance rather than 85%
 #     raises the per-group requirement further, from 295 to 316.
-ss_aipe_pcm(true_var_trend = 0.003, true_var_error = 0.0262,
-            duration = 4, frequency = 1, width = 0.025, conf_level = .95,
-            assurance = .99)
+ss_aipe_pcm(
+  true_var_trend = 0.003, true_var_error = 0.0262,
+  duration = 4, frequency = 1, width = 0.025, conf_level = 0.95,
+  assurance = 0.99
+)
 #>  term                  value
 #>  necessary_n_per_group 316  
 #> 

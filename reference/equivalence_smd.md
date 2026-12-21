@@ -48,6 +48,8 @@ equivalence_smd(
   equivalence region is \\\[-\delta_L, +\delta_U\]\\, with `smd_lower`
   as \\\delta_L\\ and `smd_upper` as \\\delta_U\\. If only `smd_upper`
   is supplied, the bounds are symmetric: \\\[-\delta_U, +\delta_U\]\\.
+  Supplying only the lower distance requests noninferiority. The
+  upper-margin and equivalence entries are then missing.
 
 - alpha_level:
 
@@ -68,6 +70,11 @@ the two one-sided *p*-values (`p_lower`, `p_upper`), the joint TOST
 [`results_sentence`](https://yelleknek.github.io/DMAR/reference/dmar_output_helpers.md)
 pairs the interval with the test of equivalence rather than with
 `p_lower`, the first *p*-value row.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -165,6 +172,7 @@ Other hypothesis tests:
 [`compare_cov_structures()`](https://yelleknek.github.io/DMAR/reference/compare_cov_structures.md),
 [`contrast_test()`](https://yelleknek.github.io/DMAR/reference/contrast_test.md),
 [`correlations_test()`](https://yelleknek.github.io/DMAR/reference/correlations_test.md),
+[`dunn_test()`](https://yelleknek.github.io/DMAR/reference/dunn_test.md),
 [`equivalence_proportion_paired()`](https://yelleknek.github.io/DMAR/reference/equivalence_proportion_paired.md),
 [`equivalence_r()`](https://yelleknek.github.io/DMAR/reference/equivalence_r.md),
 [`equivalence_rmsea()`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md),
@@ -202,7 +210,8 @@ Ken Kelley <kkelley@nd.edu>
 ``` r
 # 1. Two groups, raw data, symmetric equivalence bounds of 0.4:
 set.seed(113)
-x <- rnorm(50, 100, 15); y <- rnorm(50, 101, 15)
+x <- rnorm(50, 100, 15)
+y <- rnorm(50, 101, 15)
 equivalence_smd(x = x, y = y, smd_upper = 0.4)
 #>  term       value 
 #>  smd        0.230 
@@ -239,8 +248,10 @@ equivalence_smd(smd = 0.05, n_1 = 40, n_2 = 40, smd_upper = 0.3)
 #> Confidence level: 90%
 
 # 3. Asymmetric bounds (acceptable -0.2 to +0.5):
-equivalence_smd(smd = 0.10, n_1 = 80, n_2 = 80,
-         smd_lower = 0.2, smd_upper = 0.5)
+equivalence_smd(
+  smd = 0.10, n_1 = 80, n_2 = 80,
+  smd_lower = 0.2, smd_upper = 0.5
+)
 #>  term       value 
 #>  smd        0.100 
 #>  t_lower    1.896 

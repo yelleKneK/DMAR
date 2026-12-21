@@ -59,7 +59,8 @@ glance(x, ...)
 
 - conf_level:
 
-  Confidence level of the intervals (default 0.95).
+  Nominal confidence level of the intervals (default 0.95). A numeric
+  level must be greater than 0 and less than 1.
 
 - x:
 
@@ -72,20 +73,24 @@ glance(x, ...)
 
 ## Value
 
-A `data.frame` (class `dmar_tbl`) with one row per value of `marker_r`
-and pair of variables, the pairs in the order (1, 2), (1, 3), ..., (2,
-3), ... within each marker value, and the columns `marker_r`,
-`variable_1`, `variable_2`, `r` (the unadjusted correlation), `estimate`
-(the adjusted correlation), `ci_lower`, `ci_upper`, `t_value`, `df`
-(\\N - 3\\), and `p_value`. The attributes are `adjusted` (a list of the
-adjusted correlation matrices, one per value of `marker_r`, named by
-it), `N`, `conf_level`, and `marker_rule` (`"smallest_positive"` when
-the proxy was used, `"supplied"` otherwise). `tidy()` returns one row
-per pair and marker value, with `term` naming the pair
-(`"variable_1:variable_2"`) and the columns `marker_r`, `r`, `estimate`,
-`ci_lower`, `ci_upper`, `statistic` (the *t*), `df`, `p_value`, and
-`conf_level`; `glance()` returns `n_pairs`, `n_markers`, `N`, and
-`conf_level`.
+A `data.frame` (class
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with one row per value of `marker_r` and pair of variables, the pairs in
+the order (1, 2), (1, 3), ..., (2, 3), ... within each marker value, and
+the columns `marker_r`, `variable_1`, `variable_2`, `r` (the unadjusted
+correlation), `estimate` (the adjusted correlation), `ci_lower`,
+`ci_upper`, `t_value`, `df` (\\N - 3\\), and `p_value`. The attributes
+are `adjusted` (a list of the adjusted correlation matrices, one per
+value of `marker_r`, named by it), `N`, `conf_level`, and `marker_rule`
+(`"smallest_positive"` when the proxy was used, `"supplied"` otherwise).
+`tidy()` returns one row per pair and marker value, with `term` naming
+the pair (`"variable_1:variable_2"`) and the columns `marker_r`, `r`,
+`estimate`, `ci_lower`, `ci_upper`, `statistic` (the *t*), `df`,
+`p_value`, and `conf_level`; `glance()` returns `n_pairs`, `n_markers`,
+`N`, and `conf_level`.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -175,24 +180,31 @@ Other multivariate and latent variable methods:
 [`common_method_marker()`](https://yelleknek.github.io/DMAR/reference/common_method_marker.md),
 [`common_method_single_factor()`](https://yelleknek.github.io/DMAR/reference/common_method_single_factor.md),
 [`compare_sem()`](https://yelleknek.github.io/DMAR/reference/compare_sem.md),
+[`cov_sem()`](https://yelleknek.github.io/DMAR/reference/cov_sem.md),
 [`dmacs()`](https://yelleknek.github.io/DMAR/reference/dmacs.md),
 [`ecvi()`](https://yelleknek.github.io/DMAR/reference/ecvi.md),
 [`equivalence_rmsea()`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md),
 [`fa_bifactor()`](https://yelleknek.github.io/DMAR/reference/fa_bifactor.md),
+[`fa_compare_loadings()`](https://yelleknek.github.io/DMAR/reference/fa_compare_loadings.md),
 [`fa_confirmatory()`](https://yelleknek.github.io/DMAR/reference/fa_confirmatory.md),
+[`fa_exploratory()`](https://yelleknek.github.io/DMAR/reference/fa_exploratory.md),
 [`fa_second_order()`](https://yelleknek.github.io/DMAR/reference/fa_second_order.md),
 [`factor_congruence()`](https://yelleknek.github.io/DMAR/reference/factor_congruence.md),
+[`factor_count()`](https://yelleknek.github.io/DMAR/reference/factor_count.md),
 [`factor_scores()`](https://yelleknek.github.io/DMAR/reference/factor_scores.md),
 [`htmt()`](https://yelleknek.github.io/DMAR/reference/htmt.md),
 [`irt_grm()`](https://yelleknek.github.io/DMAR/reference/irt_grm.md),
 [`irt_information()`](https://yelleknek.github.io/DMAR/reference/irt_information.md),
 [`measurement_alignment()`](https://yelleknek.github.io/DMAR/reference/measurement_alignment.md),
 [`measurement_invariance()`](https://yelleknek.github.io/DMAR/reference/measurement_invariance.md),
+[`parallel_analysis()`](https://yelleknek.github.io/DMAR/reference/parallel_analysis.md),
 [`procrustes_phi()`](https://yelleknek.github.io/DMAR/reference/procrustes_phi.md),
 [`sem_exact_fit_bootstrap()`](https://yelleknek.github.io/DMAR/reference/sem_exact_fit_bootstrap.md),
+[`sem_fiml_information()`](https://yelleknek.github.io/DMAR/reference/sem_fiml_information.md),
 [`sem_fit_measures()`](https://yelleknek.github.io/DMAR/reference/sem_fit_measures.md),
 [`sem_information_criteria()`](https://yelleknek.github.io/DMAR/reference/sem_information_criteria.md),
 [`sem_residual_fit()`](https://yelleknek.github.io/DMAR/reference/sem_residual_fit.md),
+[`sem_sam()`](https://yelleknek.github.io/DMAR/reference/sem_sam.md),
 [`simple_structure()`](https://yelleknek.github.io/DMAR/reference/simple_structure.md)
 
 ## Author
@@ -206,12 +218,19 @@ Ken Kelley <kkelley@nd.edu>
 # Swineford tests in the primary set, each the mean of three tests.
 hs <- holzinger_swineford
 scores <- data.frame(
-  visual  = rowMeans(hs[c("t1_visual_perception", "t2_cubes",
-                          "t4_lozenges")]),
-  textual = rowMeans(hs[c("t6_paragraph_comprehension", "t7_sentence",
-                          "t9_word_meaning")]),
-  speed   = rowMeans(hs[c("t10_addition", "t12_counting_groups_of_dots",
-                          "t13_straight_and_curved_capitals")]))
+  visual = rowMeans(hs[c(
+    "t1_visual_perception", "t2_cubes",
+    "t4_lozenges"
+  )]),
+  textual = rowMeans(hs[c(
+    "t6_paragraph_comprehension", "t7_sentence",
+    "t9_word_meaning"
+  )]),
+  speed = rowMeans(hs[c(
+    "t10_addition", "t12_counting_groups_of_dots",
+    "t13_straight_and_curved_capitals"
+  )])
+)
 R <- stats::cor(scores)
 
 # The smallest positive correlation as the proxy marker; the pair that
@@ -231,8 +250,10 @@ common_method_adjusted_r(R, N = nrow(scores))
 #> Confidence level: 95%
 
 # A grid of marker correlations, from no adjustment to a large one.
-grid <- common_method_adjusted_r(R, N = nrow(scores),
-                                 marker_r = c(0, 0.1, 0.2, 0.3))
+grid <- common_method_adjusted_r(R,
+  N = nrow(scores),
+  marker_r = c(0, 0.1, 0.2, 0.3)
+)
 grid[grid$variable_1 == "visual" & grid$variable_2 == "textual", ]
 #>  marker_r variable_1 variable_2 r     estimate ci_lower ci_upper t_value df 
 #>  0.000    visual     textual    0.312 0.312    0.206    0.411    5.670   298

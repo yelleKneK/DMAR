@@ -153,6 +153,11 @@ The result carries the `dmar_ss_power` class, so
 [`glance`](https://generics.r-lib.org/reference/glance.html) apply, and
 the attribute `random_predictors` records the predictor model.
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
 
 **The effect.** Write \\\rho^2\_{full}\\ and \\\rho^2\_{restricted}\\
@@ -173,9 +178,9 @@ the restricted model's predictors do not explain: the squared multiple
 semipartial correlation of the added set (Cohen et al., 2003, Section
 5.4.3), and with one added predictor its squared semipartial correlation
 (Kelley & Maxwell, 2008, Equation 20, p. 176; Aloe & Becker, 2012,
-Equation 1). So the answer to whether the change in \\R^2\\ is the
-squared semipartial correlation is yes, for one added predictor, and for
-a set it is the multiple version of the same quantity. Dividing the
+Equation 1, p. 280). So the answer to whether the change in \\R^2\\ is
+the squared semipartial correlation is yes, for one added predictor, and
+for a set it is the multiple version of the same quantity. Dividing the
 change by \\1 - \rho^2\_{restricted}\\ gives the squared multiple
 partial correlation (the squared partial correlation for one added
 predictor). Cohen's effect size divides the change by the full model's
@@ -232,26 +237,20 @@ squared multiple correlation has with \\q\\ predictors and a sample size
 of \\N - w\\ (Gatsonis & Sampson, 1989, p. 518). The critical value is
 the same as with fixed predictors, since under the null hypothesis the
 statistic has the central *F* distribution in both models; only the
-power differs. The power is computed from that distribution with the
-noncentral *F* approximation of Lee (1971, Section 5.1) that
+power differs. The power is computed from that exact distribution, a
+negative binomial mixture of beta distributions (Gurland, 1968, p. 280,
+Equations 38 and 39), as in
 [`ss_power_R2`](https://yelleknek.github.io/DMAR/reference/ss_power_R2.md)
-and [`ci_R2`](https://yelleknek.github.io/DMAR/reference/ci_R2.md) use.
-Against the exact distribution, the power by Lee's approximation
-differed by at most .0043 over the combinations examined (squared
-partial correlations up to .95, `alpha_level` from .001 to .10, and one
-or more error degrees of freedom) and by at most .0004 with 25 or more
-error degrees of freedom; the necessary sample size differed from the
-one the exact distribution gives, by one case, in 20 of 1,500 searches,
-and in those the power by the exact distribution at the size returned
-was within .0011 of `desired_power`. At the levels of power used in
-planning, power is lower and the necessary sample size larger than with
-fixed predictors, and the difference grows with the number of predictors
-in the restricted model relative to the sample size. When power is very
-low the order can reverse by a small amount (at most .0005 in 1,920
-combinations examined, all with no predictors in the restricted model,
-`alpha_level` of .001, and power below .09). Predictors are random in
-most studies in the behavioral, educational, and social sciences, so
-`random_predictors = TRUE` is the default.
+and [`ci_R2`](https://yelleknek.github.io/DMAR/reference/ci_R2.md). At
+the levels of power used in planning, power is lower and the necessary
+sample size larger than with fixed predictors, and the difference grows
+with the number of predictors in the restricted model relative to the
+sample size. When power is very low the order can reverse by a small
+amount (at most .0006 in 1,920 combinations examined, all with no
+predictors in the restricted model, `alpha_level` of .001, and power
+below .08). Predictors are random in most studies in the behavioral,
+educational, and social sciences, so `random_predictors = TRUE` is the
+default.
 
 **Relation to the test of one regression coefficient.** With one added
 predictor and `random_predictors = FALSE` this function and
@@ -328,9 +327,7 @@ estimation planner for the change in \\R^2\\ from a set of predictors.
 
 The sample size returned is the smallest whole number at which power is
 no less than `desired_power`, so `actual_power` is slightly above the
-target. With random predictors that power is the one Lee's approximation
-gives; the paragraph on random predictors in Details says how closely
-that approximation follows the exact distribution.
+target.
 
 ## References
 
@@ -349,14 +346,15 @@ multiple regression/correlation analysis for the behavioral sciences*
 Gatsonis, C., & Sampson, A. R. (1989). Multiple correlation: Exact power
 and sample size calculations. *Psychological Bulletin, 106*(3), 516–524.
 
+Gurland, J. (1968). A relatively simple form of the distribution of the
+multiple correlation coefficient. *Journal of the Royal Statistical
+Society, Series B, 30*(2), 276–283.
+[doi:10.1111/j.2517-6161.1968.tb00726.x](https://doi.org/10.1111/j.2517-6161.1968.tb00726.x)
+
 Kelley, K., & Maxwell, S. E. (2008). Sample size planning with
 applications to multiple regression: Power and accuracy for omnibus and
 targeted effects. In P. Alasuutari, L. Bickman, & J. Brannen (Eds.),
 *The Sage handbook of social research methods* (pp. 166–192). Sage.
-
-Lee, Y. S. (1971). Some results on the sampling distribution of the
-multiple correlation coefficient. *Journal of the Royal Statistical
-Society, Series B, 33*(1), 117–130.
 
 Maxwell, S. E. (2000). Sample size and multiple regression analysis.
 *Psychological Methods, 5*(4), 434–458.
@@ -417,9 +415,11 @@ Ken Kelley <kkelley@nd.edu>
 # Five predictors are expected to explain .25 of the variance and four
 # added predictors to raise that to .30. Necessary sample size for power
 # .80 at alpha .01, with random predictors (the default).
-ss_power_R2_change(true_R2_restricted = .25, true_R2_full = .30,
-                   p_restricted = 5, p_full = 9, alpha_level = .01,
-                   desired_power = .80)
+ss_power_R2_change(
+  true_R2_restricted = 0.25, true_R2_full = 0.30,
+  p_restricted = 5, p_full = 9, alpha_level = 0.01,
+  desired_power = 0.80
+)
 #>  term              value
 #>  necessary_N       250  
 #>  actual_power      0.802
@@ -432,9 +432,11 @@ ss_power_R2_change(true_R2_restricted = .25, true_R2_full = .30,
 #>  df_2              240  
 
 # The same plan with predictors fixed by design.
-ss_power_R2_change(true_R2_restricted = .25, true_R2_full = .30,
-                   p_restricted = 5, p_full = 9, alpha_level = .01,
-                   desired_power = .80, random_predictors = FALSE)
+ss_power_R2_change(
+  true_R2_restricted = 0.25, true_R2_full = 0.30,
+  p_restricted = 5, p_full = 9, alpha_level = 0.01,
+  desired_power = 0.80, random_predictors = FALSE
+)
 #>  term              value 
 #>  necessary_N       242   
 #>  actual_power      0.802 
@@ -448,9 +450,11 @@ ss_power_R2_change(true_R2_restricted = .25, true_R2_full = .30,
 
 # The effect given as the change with the full model's value, and as
 # Cohen's f squared. Power at a sample size of 90, fixed predictors.
-ss_power_R2_change(true_R2_change = .05, true_R2_full = .30,
-                   p_restricted = 5, p_full = 9, alpha_level = .01,
-                   specified_N = 90, random_predictors = FALSE)
+ss_power_R2_change(
+  true_R2_change = 0.05, true_R2_full = 0.30,
+  p_restricted = 5, p_full = 9, alpha_level = 0.01,
+  specified_N = 90, random_predictors = FALSE
+)
 #>  term              value
 #>  specified_N       90   
 #>  actual_power      0.241
@@ -461,9 +465,11 @@ ss_power_R2_change(true_R2_change = .05, true_R2_full = .30,
 #>  q                 4    
 #>  df_1              4    
 #>  df_2              80   
-ss_power_R2_change(true_f2 = .05 / .70, p_restricted = 5, p_full = 9,
-                   alpha_level = .01, specified_N = 90,
-                   random_predictors = FALSE)
+ss_power_R2_change(
+  true_f2 = 0.05/0.70, p_restricted = 5, p_full = 9,
+  alpha_level = 0.01, specified_N = 90,
+  random_predictors = FALSE
+)
 #>  term              value
 #>  specified_N       90   
 #>  actual_power      0.241
@@ -477,9 +483,11 @@ ss_power_R2_change(true_f2 = .05 / .70, p_restricted = 5, p_full = 9,
 
 # The effect given as the restricted model's value and the change, the
 # way a hierarchical regression is often described. Random predictors.
-ss_power_R2_change(true_R2_restricted = .25, true_R2_change = .05,
-                   p_restricted = 5, p_full = 9, alpha_level = .01,
-                   desired_power = .80)
+ss_power_R2_change(
+  true_R2_restricted = 0.25, true_R2_change = 0.05,
+  p_restricted = 5, p_full = 9, alpha_level = 0.01,
+  desired_power = 0.80
+)
 #>  term              value
 #>  necessary_N       250  
 #>  actual_power      0.802
@@ -493,9 +501,11 @@ ss_power_R2_change(true_R2_restricted = .25, true_R2_change = .05,
 
 # One added predictor with fixed predictors is the test of its regression
 # coefficient: the two functions return the same sample size.
-ss_power_R2_change(true_R2_restricted = .30, true_R2_full = .40,
-                   p_restricted = 4, p_full = 5, desired_power = .80,
-                   random_predictors = FALSE)
+ss_power_R2_change(
+  true_R2_restricted = 0.30, true_R2_full = 0.40,
+  p_restricted = 4, p_full = 5, desired_power = 0.80,
+  random_predictors = FALSE
+)
 #>  term              value
 #>  necessary_N       50   
 #>  actual_power      0.806
@@ -506,8 +516,10 @@ ss_power_R2_change(true_R2_restricted = .30, true_R2_full = .40,
 #>  q                 1    
 #>  df_1              1    
 #>  df_2              44   
-ss_power_reg_coef(true_R2_Y_X = .40, true_R2_Y_X_without_j = .30, p = 5,
-                  desired_power = .80)
+ss_power_reg_coef(
+  true_R2_Y_X = 0.40, true_R2_Y_X_without_j = 0.30, p = 5,
+  desired_power = 0.80
+)
 #>  term              value
 #>  necessary_N       50   
 #>  actual_power      0.806
@@ -518,9 +530,11 @@ ss_power_reg_coef(true_R2_Y_X = .40, true_R2_Y_X_without_j = .30, p = 5,
 # f squared times (N - w) with w = 5: four predictors and no restricted
 # model, with specified_N set to 90 - 5 so the noncentrality matches
 # Cohen's. The study's sample size is still 90.
-ss_power_R2_change(true_f2 = .05 / .70, p_restricted = 0, p_full = 4,
-                   alpha_level = .01, specified_N = 85,
-                   random_predictors = FALSE)
+ss_power_R2_change(
+  true_f2 = 0.05/0.70, p_restricted = 0, p_full = 4,
+  alpha_level = 0.01, specified_N = 85,
+  random_predictors = FALSE
+)
 #>  term              value
 #>  specified_N       85   
 #>  actual_power      0.223

@@ -52,8 +52,9 @@ ci_smd(
 
 - conf_level:
 
-  The confidence level (1-Type I error rate). A level above .999999998,
-  whose tail areas are below 1e-9, is refused
+  Nominal confidence level (default `0.95`). A level above .999999998,
+  whose tail areas are below 1e-9, is refused. A numeric level must be
+  greater than 0 and less than 1.
 
 - alpha_lower:
 
@@ -61,9 +62,9 @@ ci_smd(
 
 - alpha_upper:
 
-  The Type I error rate for the upper tail. The table records the
-  coverage, `1 - alpha_lower - alpha_upper`, as its level and, when the
-  two tail areas differ, the areas themselves, which the line beneath
+  The Type I error rate for the upper tail. The table records
+  `1 - alpha_lower - alpha_upper` as the nominal level. When the two
+  tail areas differ, it also records both areas, which the line beneath
   the printed table,
   [`results_sentence`](https://yelleknek.github.io/DMAR/reference/dmar_output_helpers.md),
   and the `alpha_lower` and `alpha_upper` columns of `tidy()` state;
@@ -86,6 +87,11 @@ A 3-row `data.frame` with columns `term` and `value`. The `term` values
 are `"ci_lower"` (the lower bound of the confidence interval on the
 standardized mean difference), `"smd"` (the point estimate), and
 `"ci_upper"` (the upper bound).
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -227,14 +233,14 @@ Ken Kelley <kkelley@nd.edu>
 
 ``` r
 # Steiger and Fouladi (1997) example values.
-ci_smd(ncp = 2.6, n_1 = 10, n_2 = 10, conf_level = 1 - .05)
+ci_smd(ncp = 2.6, n_1 = 10, n_2 = 10, conf_level = 1 - 0.05)
 #>  term     value
 #>  ci_lower 0.195
 #>  smd      1.163
 #>  ci_upper 2.103
 #> 
 #> Confidence level: 95%
-ci_smd(ncp = 2.4, n_1 = 300, n_2 = 300, conf_level = 1 - .05)
+ci_smd(ncp = 2.4, n_1 = 300, n_2 = 300, conf_level = 1 - 0.05)
 #>  term     value
 #>  ci_lower 0.035
 #>  smd      0.196

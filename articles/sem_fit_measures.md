@@ -59,13 +59,16 @@ the nine tests?
 ``` r
 
 library(DMAR)
-tests <- c("t1_visual_perception", "t2_cubes", "t4_lozenges",
-           "t6_paragraph_comprehension", "t7_sentence", "t9_word_meaning",
-           "t10_addition", "t12_counting_groups_of_dots",
-           "t13_straight_and_curved_capitals")
+tests <- c(
+  "t1_visual_perception", "t2_cubes", "t4_lozenges",
+  "t6_paragraph_comprehension", "t7_sentence", "t9_word_meaning",
+  "t10_addition", "t12_counting_groups_of_dots",
+  "t13_straight_and_curved_capitals"
+)
 d <- descriptives(holzinger_swineford[tests])$descriptives
 print(d[, c("variable", "n", "mean", "sd", "skewness", "kurtosis")],
-      digits = 3)
+  digits = 3
+)
 #>                           variable   n   mean    sd skewness kurtosis
 #> 1             t1_visual_perception 301  29.61  7.00   -0.257    0.355
 #> 2                         t2_cubes 301  24.35  4.71    0.475    0.381
@@ -99,7 +102,14 @@ three <- "
 fit_three <- lavaan::cfa(three, data = holzinger_swineford, std.lv = TRUE)
 
 # One or more values of a DMAR table, by the names of their rows.
-v <- function(x, term) x$value[match(term, x$term)]
+v <- function(x, term) {
+  columns <- c("term", "value")
+  stopifnot(all(columns %in% names(x)),
+            !anyDuplicated(names(x)[names(x) %in% columns]))
+  labels <- x[["term"]]
+  stopifnot(all(term %in% labels), !anyDuplicated(labels[labels %in% term]))
+  x[["value"]][match(term, labels)]
+}
 ```
 
 ## The Discrepancy and the Test Statistic
@@ -316,10 +326,12 @@ three-factor model a tolerable approximation for their purpose.
 
 ``` r
 
-equivalence_three <- equivalence_rmsea(chisq = v(fit_measures, "chi_square"),
-                                       df = v(fit_measures, "df"), N = 301,
-                                       rmsea_bound = 0.08,
-                                       sample_size_convention = "N")
+equivalence_three <- equivalence_rmsea(
+  chisq = v(fit_measures, "chi_square"),
+  df = v(fit_measures, "df"), N = 301,
+  rmsea_bound = 0.08,
+  sample_size_convention = "N"
+)
 equivalence_three
 ```
 
@@ -381,17 +393,25 @@ statistics taken from their output take `"N"`.
 
 fm <- lavaan::fitMeasures(fit_three)
 summary_input <- function(convention) {
-  sem_fit_measures(chisq = fm[["chisq"]], df = fm[["df"]], N = 301,
-                   baseline_chisq = fm[["baseline.chisq"]],
-                   baseline_df = fm[["baseline.df"]], p = 9,
-                   sample_size_convention = convention)
+  sem_fit_measures(
+    chisq = fm[["chisq"]], df = fm[["df"]], N = 301,
+    baseline_chisq = fm[["baseline.chisq"]],
+    baseline_df = fm[["baseline.df"]], p = 9,
+    sample_size_convention = convention
+  )
 }
-rows <- c("rmsea", "rmsea_ci_lower", "rmsea_ci_upper", "p_close_fit",
-          "gamma_hat")
-print(data.frame(row = rows, fitted = v(fit_measures, rows),
-                 summary_N = v(summary_input("N"), rows),
-                 summary_N_minus_1 = v(summary_input("N-1"), rows)),
-      digits = 4)
+rows <- c(
+  "rmsea", "rmsea_ci_lower", "rmsea_ci_upper", "p_close_fit",
+  "gamma_hat"
+)
+print(
+  data.frame(
+    row = rows, fitted = v(fit_measures, rows),
+    summary_N = v(summary_input("N"), rows),
+    summary_N_minus_1 = v(summary_input("N-1"), rows)
+  ),
+  digits = 4
+)
 #>              row    fitted summary_N summary_N_minus_1
 #> 1          rmsea 0.0921215 0.0921215         0.0922749
 #> 2 rmsea_ci_lower 0.0714185 0.0714185         0.0715374
@@ -410,8 +430,10 @@ also 90%, and the call below names it:
 
 ``` r
 
-ci_rmsea(rmsea = v(fit_measures, "rmsea"), df = 24, N = 301,
-         conf_level = 0.90, sample_size_convention = "N")
+ci_rmsea(
+  rmsea = v(fit_measures, "rmsea"), df = 24, N = 301,
+  conf_level = 0.90, sample_size_convention = "N"
+)
 ```
 
 | term     | value |
@@ -441,11 +463,15 @@ one statistic on twice the degrees of freedom.
 
 ``` r
 
-fit_schools <- lavaan::cfa(three, data = holzinger_swineford, std.lv = TRUE,
-                           group = "school")
+fit_schools <- lavaan::cfa(three,
+  data = holzinger_swineford, std.lv = TRUE,
+  group = "school"
+)
 schools <- sem_fit_measures(fit_schools)
-schools[schools$term %in% c("chi_square", "df", "rmsea", "rmsea_ci_lower",
-                            "rmsea_ci_upper", "N", "n_groups"), ]
+schools[schools$term %in% c(
+  "chi_square", "df", "rmsea", "rmsea_ci_lower",
+  "rmsea_ci_upper", "N", "n_groups"
+), ]
 ```
 
 | term           | value   |
@@ -479,14 +505,22 @@ fitted model supplies $`G`$, and summary input takes it as `n_groups`:
 
 rmsea_rows <- c("rmsea", "rmsea_ci_lower", "rmsea_ci_upper")
 from_summary <- function(groups) {
-  v(sem_fit_measures(chisq = v(schools, "chi_square"),
-                     df = v(schools, "df"), N = 301, n_groups = groups,
-                     sample_size_convention = "N"),
-    rmsea_rows)
+  v(
+    sem_fit_measures(
+      chisq = v(schools, "chi_square"),
+      df = v(schools, "df"), N = 301, n_groups = groups,
+      sample_size_convention = "N"
+    ),
+    rmsea_rows
+  )
 }
-print(data.frame(row = rmsea_rows, fitted = v(schools, rmsea_rows),
-                 groups_2 = from_summary(2), groups_1 = from_summary(1)),
-      digits = 4)
+print(
+  data.frame(
+    row = rmsea_rows, fitted = v(schools, rmsea_rows),
+    groups_2 = from_summary(2), groups_1 = from_summary(1)
+  ),
+  digits = 4
+)
 #>              row  fitted groups_2 groups_1
 #> 1          rmsea 0.09691  0.09691  0.06853
 #> 2 rmsea_ci_lower 0.07451  0.07451  0.05268
@@ -519,7 +553,7 @@ IFI=\frac{T_b-T}{T_b-df}.
 
 The comparative fit index is due to Bentler (1990), and without its
 truncation at zero it is the relative noncentrality index (Bentler,
-1990; McDonald & Marsh, 1990). The Tucker-Lewis index (Tucker & Lewis,
+1990; McDonald & Marsh, 1990). The Tucker–Lewis index (Tucker & Lewis,
 1973) is also called the nonnormed fit index (Bentler & Bonett, 1980),
 who also proposed the normed fit index; the incremental fit index is due
 to Bollen (1989). Hu and Bentler (1998, Table 1) collect these
@@ -592,7 +626,7 @@ more than one statistic, and each fit measure has a version for each:
   put in place of $`T`$ and $`df`$ in the standard formulas, for the
   RMSEA, its interval, and the tests of close and not close fit alike,
   the substitution EQS and Mplus report. lavaan’s default for a
-  Satorra-Bentler or Yuan-Bentler statistic instead refers the unscaled
+  Satorra–Bentler or Yuan–Bentler statistic instead refers the unscaled
   $`T`$ to the noncentral chi square on $`c\cdot df`$ degrees of
   freedom, for the scaling constant $`c`$, which gives the same point
   estimate but another interval;
@@ -651,8 +685,10 @@ footer name the version, the reason, and the statistic in the
 
 ``` r
 
-fit_three_mlr <- lavaan::cfa(three, data = holzinger_swineford,
-                             std.lv = TRUE, estimator = "MLR")
+fit_three_mlr <- lavaan::cfa(three,
+  data = holzinger_swineford,
+  std.lv = TRUE, estimator = "MLR"
+)
 mlr_measures <- sem_fit_measures(fit_three_mlr)
 mlr_measures
 ```
@@ -717,8 +753,10 @@ uses every pupil’s observed scores.
 ``` r
 
 four_visual <- sub("t4_lozenges", "t4_lozenges + t26_flags", three)
-fit_fiml <- lavaan::cfa(four_visual, data = holzinger_swineford,
-                        std.lv = TRUE, missing = "ml")
+fit_fiml <- lavaan::cfa(four_visual,
+  data = holzinger_swineford,
+  std.lv = TRUE, missing = "ml"
+)
 fiml_measures <- sem_fit_measures(fit_fiml)
 fiml_measures
 ```
@@ -877,7 +915,8 @@ residual, a sample value.
 
 r2_three <- lavaan::lavInspect(fit_three, "rsquare")
 residual_three <- sem_residual_fit(fit_three,
-                                   close_fit = 0.05 * mean(r2_three))
+  close_fit = 0.05*mean(r2_three)
+)
 residual_three
 ```
 
@@ -926,7 +965,8 @@ display.
 
 residuals_three <- attr(residual_three, "standardized_residuals")
 dimnames(residuals_three) <- lapply(dimnames(residuals_three), sub,
-                                    pattern = "_.*", replacement = "")
+  pattern = "_.*", replacement = ""
+)
 round(residuals_three, 2)
 #>        t1    t2    t4    t6    t7    t9   t10   t12   t13
 #> t1   0.00                                                
@@ -955,26 +995,42 @@ data.
 ``` r
 
 cross <- paste(three, "visual =~ t13_straight_and_curved_capitals",
-               sep = "\n")
+  sep = "\n"
+)
 fit_cross <- lavaan::cfa(cross, data = holzinger_swineford, std.lv = TRUE)
 cross_measures <- sem_fit_measures(fit_cross)
 residual_cross <- sem_residual_fit(
   fit_cross,
-  close_fit = 0.05 * mean(lavaan::lavInspect(fit_cross, "rsquare")))
-equivalence_cross <- equivalence_rmsea(chisq = v(cross_measures, "chi_square"),
-                                       df = v(cross_measures, "df"), N = 301,
-                                       rmsea_bound = 0.08,
-                                       sample_size_convention = "N")
-fit_rows <- c("chi_square", "df", "rmsea", "rmsea_ci_lower",
-              "rmsea_ci_upper", "cfi", "tli", "srmr")
-residual_rows <- c("unbiased_srmr", "unbiased_srmr_ci_lower",
-                   "unbiased_srmr_ci_upper", "largest_absolute_residual")
-print(data.frame(row = c(fit_rows, residual_rows),
-                 three_factor = c(v(fit_measures, fit_rows),
-                                  v(residual_three, residual_rows)),
-                 cross_loading = c(v(cross_measures, fit_rows),
-                                   v(residual_cross, residual_rows))),
-      digits = 3)
+  close_fit = 0.05*mean(lavaan::lavInspect(fit_cross, "rsquare"))
+)
+equivalence_cross <- equivalence_rmsea(
+  chisq = v(cross_measures, "chi_square"),
+  df = v(cross_measures, "df"), N = 301,
+  rmsea_bound = 0.08,
+  sample_size_convention = "N"
+)
+fit_rows <- c(
+  "chi_square", "df", "rmsea", "rmsea_ci_lower",
+  "rmsea_ci_upper", "cfi", "tli", "srmr"
+)
+residual_rows <- c(
+  "unbiased_srmr", "unbiased_srmr_ci_lower",
+  "unbiased_srmr_ci_upper", "largest_absolute_residual"
+)
+print(
+  data.frame(
+    row = c(fit_rows, residual_rows),
+    three_factor = c(
+      v(fit_measures, fit_rows),
+      v(residual_three, residual_rows)
+    ),
+    cross_loading = c(
+      v(cross_measures, fit_rows),
+      v(residual_cross, residual_rows)
+    )
+  ),
+  digits = 3
+)
 #>                          row three_factor cross_loading
 #> 1                 chi_square      85.3055       52.3821
 #> 2                         df      24.0000       23.0000
@@ -1043,7 +1099,7 @@ observation. Multiplied by $`-2`$, the criteria keep different terms:
   is little known, and the function warns when it applies.
 
 Two criteria rest on other arguments. $`AIC=-2\ell+2d`$ (Akaike, 1974)
-estimates the relative expected Kullback-Leibler discrepancy between a
+estimates the relative expected Kullback–Leibler discrepancy between a
 model and the process that generated the data (Burnham & Anderson,
 2004). $`SABIC=-2\ell+d\log\{(N+2)/24\}`$, the sample size adjusted BIC
 (lavaan’s `bic2`), has a penalty that Sclove (1987) presents among the
@@ -1058,8 +1114,11 @@ information matrix, IBIC among them, did poorly.
 ``` r
 
 sem_information_criteria(fit_three,
-                         measures = c("AIC", "BIC", "SABIC", "HBIC",
-                                      "IBIC", "SPBIC"))
+  measures = c(
+    "AIC", "BIC", "SABIC", "HBIC",
+    "IBIC", "SPBIC"
+  )
+)
 ```
 
 | term           | value     |
@@ -1134,18 +1193,27 @@ common scale.
 ``` r
 
 with_covariance <- paste(three, "t1_visual_perception ~~ t4_lozenges",
-                         sep = "\n")
+  sep = "\n"
+)
 criteria <- c("BIC", "HBIC", "IBIC", "SPBIC")
+# The standardized tests are analyzed as any other variables are, through
+# their covariance matrix (correlation = FALSE).
 difference <- function(data) {
-  without <- lavaan::cfa(three, data = data, std.lv = TRUE)
-  with <- lavaan::cfa(with_covariance, data = data, std.lv = TRUE)
+  without <- lavaan::cfa(three,
+    data = data, std.lv = TRUE, correlation = FALSE
+  )
+  with <- lavaan::cfa(with_covariance,
+    data = data, std.lv = TRUE, correlation = FALSE
+  )
   v(sem_information_criteria(with, measures = criteria), criteria) -
     v(sem_information_criteria(without, measures = criteria), criteria)
 }
 standardized <- holzinger_swineford
 standardized[tests] <- scale(standardized[tests])
-units <- rbind(original_units = difference(holzinger_swineford),
-               standardized = difference(standardized))
+units <- rbind(
+  original_units = difference(holzinger_swineford),
+  standardized = difference(standardized)
+)
 colnames(units) <- criteria
 units
 #>                     BIC     HBIC      IBIC    SPBIC
@@ -1155,8 +1223,10 @@ units
 # The change in the IBIC difference, and twice the log of the product of
 # the standard deviations of the two tests the added covariance joins.
 ibic_change <- units["standardized", "IBIC"] - units["original_units", "IBIC"]
-log_units <- 2 * log(prod(d$sd[match(c("t1_visual_perception", "t4_lozenges"),
-                                     d$variable)]))
+log_units <- 2*log(prod(d$sd[match(
+  c("t1_visual_perception", "t4_lozenges"),
+  d$variable
+)]))
 c(ibic_change = ibic_change, log_units = log_units)
 #> ibic_change   log_units 
 #>    8.298199    8.298183
@@ -1207,15 +1277,18 @@ logdet_model <- c(102.61, 74.26, 130.18, 102.77, 94.19)
 logdet_saturated <- 134.89
 Q_model <- c(1137006314, 180774515, 214642815, 251962808, 189536063)
 Q_saturated <- 195428707
-spbic_penalty <- function(Q, d) ifelse(Q > d, d * (1 + log(Q / d)), Q)
+spbic_penalty <- function(Q, d) ifelse(Q > d, d*(1 + log(Q/d)), Q)
 table_six <- data.frame(
-  model = c("autoregressive", "latent growth curve", "ALT, rho free",
-            "ALT, rho equal", "ALT, rho zero"),
-  BIC = T_ml - df_ml * log(N_ml),
-  HBIC = T_ml - df_ml * log(N_ml / (2 * pi)),
-  IBIC = T_ml - df_ml * log(N_ml / (2 * pi)) - logdet_saturated + logdet_model,
+  model = c(
+    "autoregressive", "latent growth curve", "ALT, rho free",
+    "ALT, rho equal", "ALT, rho zero"
+  ),
+  BIC = T_ml - df_ml*log(N_ml),
+  HBIC = T_ml - df_ml*log(N_ml/(2*pi)),
+  IBIC = T_ml - df_ml*log(N_ml/(2*pi)) - logdet_saturated + logdet_model,
   SPBIC = T_ml + spbic_penalty(Q_model, c(9, 3, 10, 7, 6)) -
-    spbic_penalty(Q_saturated, 15))
+    spbic_penalty(Q_saturated, 15)
+)
 table_six
 #>                 model        BIC       HBIC       IBIC     SPBIC
 #> 1      autoregressive 484.639176 495.666438 463.386438 450.42012
@@ -1251,8 +1324,10 @@ nine tests, joins the two models above.
 
 one <- paste("general =~", paste(tests, collapse = " + "))
 fit_one <- lavaan::cfa(one, data = holzinger_swineford, std.lv = TRUE)
-candidates <- list(one_factor = fit_one, three_factor = fit_three,
-                   cross_loading = fit_cross)
+candidates <- list(
+  one_factor = fit_one, three_factor = fit_three,
+  cross_loading = fit_cross
+)
 by_bic <- compare_sem(candidates)
 by_bic
 ```
@@ -1282,7 +1357,7 @@ probability, and $`\Delta_k/2`$ approximates the log Bayes factor of the
 best model over model $`k`$ (Bollen et al., 2012; Burnham & Anderson,
 2004). For AIC the weights are Akaike weights, the weight of evidence
 that a model is the one in the set closest to the data generating
-process in Kullback-Leibler discrepancy (Burnham & Anderson, 2004), and
+process in Kullback–Leibler discrepancy (Burnham & Anderson, 2004), and
 SABIC approximates no marginal likelihood; for both the log evidence
 column is `NA`.
 
@@ -1344,7 +1419,8 @@ ranked by IBIC against the models above, which fix the factor variances:
 
 fit_three_marker <- lavaan::cfa(three, data = holzinger_swineford)
 compare_sem(list(marker = fit_three_marker, cross_loading = fit_cross),
-            criterion = "IBIC")
+  criterion = "IBIC"
+)
 #> Error:
 #> ! IBIC depends on how the latent variables are identified, so compare_sem() requires every latent variable of every model to be identified the same way, and these models use more than one identification (fits$marker: marker indicator; fits$cross_loading: variance fixed). Refit every model with one identification: std.lv = TRUE for all (each latent variance fixed at 1) or the marker indicator for all (lavaan's default).
 ```
@@ -1369,8 +1445,9 @@ with an interval.
 
 ``` r
 
-ecvi_values <- t(sapply(candidates, function(fit)
-  v(ecvi(fit, conf_level = 0.90), c("ecvi", "ci_lower", "ci_upper"))))
+ecvi_values <- t(vapply(candidates, function(fit) {
+  v(ecvi(fit, conf_level = 0.90), c("ecvi", "ci_lower", "ci_upper"))
+}, FUN.VALUE = numeric(3L)))
 colnames(ecvi_values) <- c("ecvi", "ci_lower", "ci_upper")
 ecvi_values
 #>                    ecvi  ci_lower  ci_upper

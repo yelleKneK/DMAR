@@ -13,7 +13,7 @@ ss_aipe_sem_path(
   which_path,
   conf_level = 0.95,
   assurance = NULL,
-  detail = FALSE,
+  verbose = FALSE,
   internal = FALSE,
   ...
 )
@@ -49,7 +49,8 @@ ss_aipe_sem_path(
 
 - conf_level:
 
-  Confidence level (i.e., 1 - Type I error rate)
+  Nominal confidence level (default `0.95`). A numeric level must be
+  greater than 0 and less than 1.
 
 - assurance:
 
@@ -57,10 +58,11 @@ ss_aipe_sem_path(
   study will be no wider than desired (must be `NULL` or a value between
   0.50 and 1)
 
-- detail:
+- verbose:
 
-  if `TRUE`, additionally print the model parameter names and the
-  observed variable names (the returned table is unchanged)
+  Logical. With `TRUE`, report fitting diagnostics from lavaan and, for
+  the ordinary result, list the model parameters and observed variables.
+  The default is `FALSE`.
 
 - internal:
 
@@ -81,13 +83,18 @@ ss_aipe_sem_path(
 
 ## Value
 
-A `data.frame` (a `dmar_tbl`) with `term` and `value` columns whose rows
-are `necessary_N` (the planned sample size), `path_index` (the position
-of the target path among the model parameters), and `var_theta_j` (the
-population sampling variance of the target path at the planned sample
-size). The returned table is the same whether or not `detail = TRUE`.
-When `internal = TRUE` a list is returned for use by
+A `data.frame` (a
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with `term` and `value` columns whose rows are `necessary_N` (the
+planned sample size), `path_index` (the position of the target path
+among the model parameters), and `var_theta_j` (the population sampling
+variance of the target path at the planned sample size). The returned
+table is the same whether or not `verbose = TRUE`. When
+`internal = TRUE` a list is returned for use by
 [`ss_aipe_sem_path_sensitivity`](https://yelleknek.github.io/DMAR/reference/ss_aipe_sem_path_sensitivity.md).
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -111,6 +118,13 @@ zero while the likelihood is flat or still rising (see
 stops the function with an error of class `dmar_no_maximum` that prints
 the lavaan code of the fit, since the asymptotic covariance matrix would
 describe where the optimizer stopped rather than the model.
+
+A labeled latent covariance also targets a factor correlation when both
+factors are exogenous and their variances are fixed at one. Fit a
+correlated CFA with `std.lv = TRUE` and label the covariance, for
+example `f1 ~~ rho*f2`. Apply the same scaling in the sensitivity
+analysis. With an endogenous factor, unit disturbance variance does not
+fix its total variance at one.
 
 When `assurance` is supplied, the assurance adjustment is based on a chi
 square approximation to the sampling variability of the confidence
@@ -171,8 +185,10 @@ analysis_model <- "
   f2 =~ y4 + y5 + y6
   f2 ~ b*f1
 "
-ss_aipe_sem_path(model = analysis_model, true_cov_matrix = Sigma,
-                 width = 0.30, which_path = "b")
+ss_aipe_sem_path(
+  model = analysis_model, true_cov_matrix = Sigma,
+  width = 0.30, which_path = "b"
+)
 #>  term        value
 #>  necessary_N 264  
 #>  path_index  5    
@@ -180,13 +196,30 @@ ss_aipe_sem_path(model = analysis_model, true_cov_matrix = Sigma,
 #> 
 #> Confidence level: 95%
 
+# Plan for a factor correlation on the same population covariance.
+cor_model <- "
+  f1 =~ y1 + y2 + y3
+  f2 =~ y4 + y5 + y6
+  f1 ~~ rho*f2
+"
+ss_aipe_sem_path(cor_model, Sigma, width = 0.25, which_path = "rho",
+                 std.lv = TRUE)
+#>  term        value
+#>  necessary_N 236  
+#>  path_index  7    
+#>  var_theta_j 0.004
+#> 
+#> Confidence level: 95%
+
 # That sample size holds the interval to the desired width on average, so
 # about half of the studies it plans return a wider one. Adding assurance
 # plans for the width to be met in 90 percent of studies instead, at the
 # cost of a larger sample size.
-ss_aipe_sem_path(model = analysis_model, true_cov_matrix = Sigma,
-                 width = 0.30, which_path = "b",
-                 assurance = 0.90)
+ss_aipe_sem_path(
+  model = analysis_model, true_cov_matrix = Sigma,
+  width = 0.30, which_path = "b",
+  assurance = 0.90
+)
 #>  term        value
 #>  necessary_N 293  
 #>  path_index  5    

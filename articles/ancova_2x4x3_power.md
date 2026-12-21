@@ -32,29 +32,39 @@ its target *f*:
 ``` r
 
 sigma <- 10
-mu0   <- 50
-f_target <- c(A = .10, B = .40, C = .25,
-              AB = .10, AC = .10, BC = .10, ABC = .15)
+mu0 <- 50
+f_target <- c(
+  A = 0.10, B = 0.40, C = 0.25,
+  AB = 0.10, AC = 0.10, BC = 0.10, ABC = 0.15
+)
 
 # Unit-RMS, zero-mean patterns for each factor.
-pA <- c(-1, 1)                          # RMS 1
-pB <- c(-3, -1, 1, 3) / sqrt(5)         # RMS 1
-pC <- c(-1, 0, 1) / sqrt(2/3)           # RMS 1
+scores_a <- c(-1, 1) # RMS 1
+scores_b <- c(-3, -1, 1, 3)/sqrt(5) # RMS 1
+scores_c <- c(-1, 0, 1)/sqrt(2/3) # RMS 1
 
 cells <- expand.grid(A = 1:2, B = 1:4, C = 1:3)
-mu <- with(cells, mu0 + sigma * (
-  f_target["A"]   * pA[A] +
-  f_target["B"]   * pB[B] +
-  f_target["C"]   * pC[C] +
-  f_target["AB"]  * pA[A] * pB[B] +
-  f_target["AC"]  * pA[A] * pC[C] +
-  f_target["BC"]  * pB[B] * pC[C] +
-  f_target["ABC"] * pA[A] * pB[B] * pC[C]))
+mu <- with(cells, {
+  effect <- f_target["A"]*scores_a[A] +
+    f_target["B"]*scores_b[B] +
+    f_target["C"]*scores_c[C] +
+    f_target["AB"]*scores_a[A]*scores_b[B] +
+    f_target["AC"]*scores_a[A]*scores_c[C] +
+    f_target["BC"]*scores_b[B]*scores_c[C] +
+    f_target["ABC"]*scores_a[A]*scores_b[B]*scores_c[C]
+  mu0 + sigma*effect
+})
 mu <- as.numeric(mu)
-round(matrix(mu, nrow = 2,
-             dimnames = list(paste0("A", 1:2),
-                             paste0(rep(paste0("B", 1:4), 3), ":",
-                                    rep(paste0("C", 1:3), each = 4)))), 1)
+round(matrix(mu,
+  nrow = 2,
+  dimnames = list(
+    paste0("A", 1:2),
+    paste0(
+      rep(paste0("B", 1:4), 3), ":",
+      rep(paste0("C", 1:3), each = 4)
+    )
+  )
+), 1)
 #>    B1:C1 B2:C1 B3:C1 B4:C1 B1:C2 B2:C2 B3:C2 B4:C2 B1:C3 B2:C3 B3:C3 B4:C3
 #> A1  42.3  45.5  48.8  52.0  45.0  47.7  50.3  53.0  47.6  49.8  51.9  54.0
 #> A2  44.1  45.8  47.6  49.3  44.3  48.8  53.2  57.7  44.5  51.7  58.9  66.1
@@ -70,16 +80,22 @@ vector, confirming the construction (this is also how you would compute
 f_from_means <- function(mu, cells, which) {
   dat <- cbind(cells, mu = mu)
   # Marginal (or interaction) deviations by sweeping out lower-order terms.
-  full <- aov(mu ~ factor(A) * factor(B) * factor(C), data = dat)
+  full <- aov(mu ~ factor(A)*factor(B)*factor(C), data = dat)
   ss <- summary(full)[[1]][["Sum Sq"]]
   names(ss) <- trimws(rownames(summary(full)[[1]]))
-  sqrt(ss[which] / length(mu)) / sigma
+  sqrt(ss[which]/length(mu))/sigma
 }
-round(sapply(c("factor(A)", "factor(B)", "factor(C)",
-               "factor(A):factor(B)", "factor(A):factor(C)",
-               "factor(B):factor(C)",
-               "factor(A):factor(B):factor(C)"),
-             function(w) f_from_means(mu, cells, w)), 3)
+terms <- c(
+  "factor(A)", "factor(B)", "factor(C)",
+  "factor(A):factor(B)", "factor(A):factor(C)", "factor(B):factor(C)",
+  "factor(A):factor(B):factor(C)"
+)
+effects_f <- vapply(terms, function(term) {
+  f_from_means(mu, cells, term)
+}, numeric(1L))
+# Label each value by the requested term and its ANOVA effect.
+names(effects_f) <- paste(terms, names(effects_f), sep = ".")
+round(effects_f, 3)
 #>                                         factor(A).factor(A) 
 #>                                                        0.10 
 #>                                         factor(B).factor(B) 
@@ -115,18 +131,25 @@ Per-cell sample sizes for power .80, for every named effect:
 
 ``` r
 
-effects <- list(A = 1, B = 2, C = 3,
-                AB = c(1, 2), AC = c(1, 3), BC = c(2, 3),
-                ABC = c(1, 2, 3))
+effects <- list(
+  A = 1, B = 2, C = 3,
+  AB = c(1, 2), AC = c(1, 3), BC = c(2, 3),
+  ABC = c(1, 2, 3)
+)
 plan <- function(R2, q) {
-  sapply(names(effects), function(e)
-    ss_power_factorial_ancova(c(2, 4, 3), effects[[e]], true_f = f_target[e],
-                              true_covariate_R2 = R2, n_covariates = q,
-                              desired_power = .80)$value[1])
+  vapply(names(effects), function(e) {
+    ss_power_factorial_ancova(c(2, 4, 3), effects[[e]],
+      true_f = f_target[e],
+      true_covariate_R2 = R2, n_covariates = q,
+      desired_power = 0.80
+    )[["value"]][1]
+  }, FUN.VALUE = numeric(1L))
 }
-tab <- cbind(anova      = plan(0,    0),
-             ancova_R2_.10 = plan(.10, 2),
-             ancova_R2_.25 = plan(.25, 2))
+tab <- cbind(
+  anova = plan(0, 0),
+  ancova_R2_.10 = plan(0.10, 2),
+  ancova_R2_.25 = plan(0.25, 2)
+)
 tab
 #>     anova ancova_R2_.10 ancova_R2_.25
 #> A      33            30            25
@@ -155,7 +178,7 @@ column) is what the study must recruit if every named effect matters:
 
 ``` r
 
-apply(tab, 2, function(n_cell) max(n_cell) * 24)
+apply(tab, 2, function(n_cell) max(n_cell)*24)
 #>         anova ancova_R2_.10 ancova_R2_.25 
 #>          1392          1248          1032
 ```
@@ -177,11 +200,11 @@ dat$B <- factor(paste0("B", dat$B))
 dat$C <- factor(paste0("C", dat$C))
 dat$mu <- rep(mu, each = n_cell)
 
-b <- sqrt(.25 * sigma^2 / 2)        # each covariate's slope: R2 = .25 total
+b <- sqrt(0.25*(sigma^2)/2) # each covariate's slope: R2 = .25 total
 dat$x1 <- rnorm(nrow(dat))
 dat$x2 <- rnorm(nrow(dat))
-dat$y  <- dat$mu + b * dat$x1 + b * dat$x2 +
-  rnorm(nrow(dat), 0, sqrt(sigma^2 * (1 - .25)))
+dat$y <- dat$mu + b*dat$x1 + b*dat$x2 +
+  rnorm(nrow(dat), 0, sqrt((sigma^2)*(1 - 0.25)))
 ```
 
 ## 4. Type III Analysis
@@ -195,7 +218,7 @@ all others. Type III requires sum-to-zero contrasts (requires the
 ``` r
 
 op <- options(contrasts = c("contr.sum", "contr.poly"))
-fit <- lm(y ~ A * B * C + x1 + x2, data = dat)
+fit <- lm(y ~ A*B*C + x1 + x2, data = dat)
 print_anova(car::Anova(fit, type = 3))
 #> Anova Table (Type III tests)
 #> 
@@ -232,12 +255,14 @@ the covariate means) come from the fitted model:
 
 ``` r
 
-grid <- expand.grid(A = levels(dat$A), B = levels(dat$B), C = levels(dat$C),
-                    x1 = 0, x2 = 0)
+grid <- expand.grid(
+  A = levels(dat$A), B = levels(dat$B), C = levels(dat$C),
+  x1 = 0, x2 = 0
+)
 pr <- predict(fit, newdata = grid, se.fit = TRUE)
 grid$fit <- pr$fit
-grid$lo  <- pr$fit - qt(.975, df.residual(fit)) * pr$se.fit
-grid$hi  <- pr$fit + qt(.975, df.residual(fit)) * pr$se.fit
+grid$lo <- pr$fit - qt(0.975, df.residual(fit))*pr$se.fit
+grid$hi <- pr$fit + qt(0.975, df.residual(fit))*pr$se.fit
 
 library(ggplot2)
 pos <- position_dodge(width = 0.25)
@@ -245,18 +270,25 @@ ggplot(grid, aes(x = B, y = fit, group = A, color = A)) +
   geom_line(position = pos, linewidth = 0.5) +
   geom_errorbar(aes(ymin = lo, ymax = hi), width = 0.15, position = pos) +
   geom_point(position = pos, size = 2) +
-  facet_wrap(~ C, labeller = label_both) +
+  facet_wrap(~C, labeller = label_both) +
   scale_color_manual(values = unname(grDevices::palette.colors(2))) +
-  labs(y = "Covariate-adjusted mean of y",
-       title = "A x B profiles within each level of C",
-       subtitle = "Points are adjusted cell means with 95% confidence intervals") +
+  labs(
+    y = "Covariate-adjusted mean of y",
+    title = "A x B profiles within each level of C",
+    subtitle = "Points are adjusted cell means with 95% confidence intervals"
+  ) +
   theme_minimal(base_size = 12)
 ```
 
-![plot of chunk
-interaction-plot](ancova_2x4x3_power-fig-interaction-plot-1.png)
+![Three panels, one for each level of C, with the adjusted mean of y
+across B1 to B4 for A1 and A2. At C1 the two profiles rise together,
+from about 45 to 53. At C2 they cross, and A2 ends higher, at about 61
+against 52 at B4. At C3 the A2 profile rises steeply, from about 39 at
+B1, below A1, to 63 at B4, above A1 at
+50.](ancova_2x4x3_power-fig-interaction-plot-1.png)
 
-plot of chunk interaction-plot
+Covariate-adjusted cell means with 95% confidence intervals: the
+profiles of A across the levels of B, within each level of C.
 
 Read the plot before any table: the B profiles climb steeply (the large
 main effect), the two A lines separate modestly and not identically
@@ -293,7 +325,7 @@ levels differ from the last level, marginally over A and C?
 ``` r
 
 w_B <- c(1/3, 1/3, 1/3, -1)
-L1 <- w_B[cell_grid$B] / (2 * 3)        # spread over the 2 x 3 cells of A x C
+L1 <- w_B[cell_grid$B]/(2*3) # spread over the 2 x 3 cells of A x C
 contrast_adjusted(fit_cm, contrast = L1)
 ```
 
@@ -313,7 +345,7 @@ interest when, say, C3 is a control condition):
 
 ``` r
 
-L2 <- ifelse(cell_grid$C %in% c(1, 2), w_B[cell_grid$B] / (2 * 2), 0)
+L2 <- ifelse(cell_grid$C %in% c(1, 2), w_B[cell_grid$B]/(2*2), 0)
 contrast_adjusted(fit_cm, contrast = L2)
 ```
 
@@ -349,9 +381,9 @@ intervals. *British Journal of Mathematical and Statistical Psychology,
 [`ci_c_ancova()`](https://yelleknek.github.io/DMAR/reference/ci_c_ancova.md)
 and
 [`ss_aipe_sc_ancova()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_sc_ancova.md)
-implement the precision (accuracy in parameter estimation) counterpart
-to the power planning shown here, sizing a study so a covariate-adjusted
-contrast is estimated with a confidence interval no wider than a target.
+implement the confidence interval and AIPE planning methods for
+covariate-adjusted contrasts. A researcher can choose a sample size to
+attain a specified interval width at the chosen confidence level.
 
 Cohen, J. (1988). *Statistical power analysis for the behavioral
 sciences* (2nd ed.). Erlbaum.

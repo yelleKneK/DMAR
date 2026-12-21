@@ -19,7 +19,7 @@ ss_power_contrast(
   alpha_level = 0.05,
   directional = FALSE,
   specified_n_per_group = NULL,
-  print_iter = FALSE
+  progress = FALSE
 )
 ```
 
@@ -73,14 +73,14 @@ ss_power_contrast(
   `NULL` (default), the function instead solves for the smallest
   per-group *n* achieving `desired_power`.
 
-- print_iter:
+- progress:
 
   If `TRUE`, print the trial \\n\\ and the corresponding power as the
   iterative search proceeds.
 
 ## Value
 
-A `data.frame` with two columns, `term` and `value`:
+A `data.frame` with scientific columns `term` and `value`:
 
 - When solving for *n* (`specified_n_per_group = NULL`):
 
@@ -98,6 +98,11 @@ The result carries the `dmar_ss_power` class, so
 [`glance`](https://generics.r-lib.org/reference/glance.html) summarize
 it in broom convention; the reported size is the per-group *n* (or `NA`
 when unequal group sizes are supplied).
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -191,10 +196,10 @@ Ken Kelley <kkelley@nd.edu>
 #
 # 1. Power achieved at n = 20 per group (total N = 80). Should be ~ .80.
 ss_power_contrast(
-  c_weights           = c(1/3, 1/3, 1/3, -1),
-  true_means          = c(90, 92, 88, 81),
-  true_var_error      = 144,
-  specified_n_per_group         = 20
+  c_weights = c(1/3, 1/3, 1/3, -1),
+  true_means = c(90, 92, 88, 81),
+  true_var_error = 144,
+  specified_n_per_group = 20
 )
 #>  term                  value
 #>  specified_n_per_group 20   
@@ -219,10 +224,10 @@ ss_power_contrast(
 
 # 3. Same effect size specification using a directly given true_contrast.
 ss_power_contrast(
-  c_weights           = c(1/3, 1/3, 1/3, -1),
-  true_contrast       = 9,
-  true_var_error      = 144,
-  specified_n_per_group         = 20
+  c_weights = c(1/3, 1/3, 1/3, -1),
+  true_contrast = 9,
+  true_var_error = 144,
+  specified_n_per_group = 20
 )
 #>  term                  value
 #>  specified_n_per_group 20   
@@ -233,10 +238,10 @@ ss_power_contrast(
 
 # 4. Unequal per-group sample sizes.
 ss_power_contrast(
-  c_weights           = c(0.5, 0.5, -0.5, -0.5),
-  true_means          = c(90, 92, 88, 81),
-  true_var_error      = 144,
-  specified_n_per_group         = c(15, 25, 25, 15)
+  c_weights = c(0.5, 0.5, -0.5, -0.5),
+  true_means = c(90, 92, 88, 81),
+  true_var_error = 144,
+  specified_n_per_group = c(15, 25, 25, 15)
 )
 #>  term                  value
 #>  specified_n_per_group <NA> 

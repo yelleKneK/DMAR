@@ -113,6 +113,9 @@ coefficient), `reflected`, and `next_largest`; `glance()` gives
 `loadings`, and `mean_congruence`, the mean coefficient over the matched
 pairs.
 
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
+
 ## Details
 
 **The coefficient.** For two columns of loadings \\a\\ and \\b\\ on the
@@ -272,23 +275,30 @@ Other multivariate and latent variable methods:
 [`common_method_marker()`](https://yelleknek.github.io/DMAR/reference/common_method_marker.md),
 [`common_method_single_factor()`](https://yelleknek.github.io/DMAR/reference/common_method_single_factor.md),
 [`compare_sem()`](https://yelleknek.github.io/DMAR/reference/compare_sem.md),
+[`cov_sem()`](https://yelleknek.github.io/DMAR/reference/cov_sem.md),
 [`dmacs()`](https://yelleknek.github.io/DMAR/reference/dmacs.md),
 [`ecvi()`](https://yelleknek.github.io/DMAR/reference/ecvi.md),
 [`equivalence_rmsea()`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md),
 [`fa_bifactor()`](https://yelleknek.github.io/DMAR/reference/fa_bifactor.md),
+[`fa_compare_loadings()`](https://yelleknek.github.io/DMAR/reference/fa_compare_loadings.md),
 [`fa_confirmatory()`](https://yelleknek.github.io/DMAR/reference/fa_confirmatory.md),
+[`fa_exploratory()`](https://yelleknek.github.io/DMAR/reference/fa_exploratory.md),
 [`fa_second_order()`](https://yelleknek.github.io/DMAR/reference/fa_second_order.md),
+[`factor_count()`](https://yelleknek.github.io/DMAR/reference/factor_count.md),
 [`factor_scores()`](https://yelleknek.github.io/DMAR/reference/factor_scores.md),
 [`htmt()`](https://yelleknek.github.io/DMAR/reference/htmt.md),
 [`irt_grm()`](https://yelleknek.github.io/DMAR/reference/irt_grm.md),
 [`irt_information()`](https://yelleknek.github.io/DMAR/reference/irt_information.md),
 [`measurement_alignment()`](https://yelleknek.github.io/DMAR/reference/measurement_alignment.md),
 [`measurement_invariance()`](https://yelleknek.github.io/DMAR/reference/measurement_invariance.md),
+[`parallel_analysis()`](https://yelleknek.github.io/DMAR/reference/parallel_analysis.md),
 [`procrustes_phi()`](https://yelleknek.github.io/DMAR/reference/procrustes_phi.md),
 [`sem_exact_fit_bootstrap()`](https://yelleknek.github.io/DMAR/reference/sem_exact_fit_bootstrap.md),
+[`sem_fiml_information()`](https://yelleknek.github.io/DMAR/reference/sem_fiml_information.md),
 [`sem_fit_measures()`](https://yelleknek.github.io/DMAR/reference/sem_fit_measures.md),
 [`sem_information_criteria()`](https://yelleknek.github.io/DMAR/reference/sem_information_criteria.md),
 [`sem_residual_fit()`](https://yelleknek.github.io/DMAR/reference/sem_residual_fit.md),
+[`sem_sam()`](https://yelleknek.github.io/DMAR/reference/sem_sam.md),
 [`simple_structure()`](https://yelleknek.github.io/DMAR/reference/simple_structure.md)
 
 ## Author
@@ -298,15 +308,21 @@ Ken Kelley <kkelley@nd.edu>
 ## Examples
 
 ``` r
-items <- c("t1_visual_perception", "t2_cubes", "t4_lozenges",
-           "t6_paragraph_comprehension", "t7_sentence", "t9_word_meaning")
+items <- c(
+  "t1_visual_perception", "t2_cubes", "t4_lozenges",
+  "t6_paragraph_comprehension", "t7_sentence", "t9_word_meaning"
+)
 # Congruence compares loadings alone, so the two fits leave out the
 # standard errors, tests, and intervals (point_estimates_only = TRUE).
-oblimin <- fa_exploratory(holzinger_swineford, nfactors = 2, items = items,
-                          seed = 113, point_estimates_only = TRUE)
-geomin <- fa_exploratory(holzinger_swineford, nfactors = 2, items = items,
-                         rotation = "geomin", seed = 113,
-                         point_estimates_only = TRUE)
+oblimin <- fa_exploratory(holzinger_swineford,
+  nfactors = 2, items = items,
+  seed = 113, point_estimates_only = TRUE
+)
+geomin <- fa_exploratory(holzinger_swineford,
+  nfactors = 2, items = items,
+  rotation = "geomin", seed = 113,
+  point_estimates_only = TRUE
+)
 
 # The same two factors under two rotations, compared by their pattern
 # loadings and then by their structure loadings.
@@ -344,9 +360,14 @@ factor_congruence(oblimin, geomin, loadings = "structure")
 # A loading matrix and a copy with its items in reverse order, its
 # factors listed the other way around, and one factor reflected:
 # matching recovers the pairing and the sign.
-L <- matrix(c(0.7, 0.6, 0.8, 0.1, 0.0, 0.2,
-              0.1, 0.2, 0.0, 0.7, 0.8, 0.6), ncol = 2,
-            dimnames = list(paste0("item_", 1:6), c("A", "B")))
+L <- matrix(
+  c(
+    0.7, 0.6, 0.8, 0.1, 0.0, 0.2,
+    0.1, 0.2, 0.0, 0.7, 0.8, 0.6
+  ),
+  ncol = 2,
+  dimnames = list(paste0("item_", 1:6), c("A", "B"))
+)
 L_copy <- L[6:1, c("B", "A")]
 L_copy[, "A"] <- -L_copy[, "A"]
 matched <- factor_congruence(L, L_copy)

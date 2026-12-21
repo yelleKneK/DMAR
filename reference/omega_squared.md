@@ -23,7 +23,8 @@ omega_squared(
   F_value = NULL,
   df_effect = NULL,
   df_error = NULL,
-  N = NULL
+  N = NULL,
+  ss_type = NULL
 )
 ```
 
@@ -97,6 +98,15 @@ omega_squared(
   `df_effect + df_error` when the effect is the only one tested in its
   stratum. `N` must be at least `df_effect + df_error`.
 
+- ss_type:
+
+  Sums-of-squares type for fitted linear models. The default uses Type
+  III in ordinary models with an intercept, with equal weights across
+  factor levels and continuous covariates at zero as entered. Type I
+  adjusts for preceding terms. Type II respects marginality. Type I
+  applies to multi-stratum and intercept-free fits. Type II and III
+  require a full-rank design with positive residual degrees of freedom.
+
 ## Value
 
 A `data.frame` (class `dmar_anova_es`, printed through
@@ -117,6 +127,9 @@ the reason, which the line beneath the printed table states.
 [`tidy()`](https://generics.r-lib.org/reference/tidy.html) gives one row
 per effect and estimand (see
 [`dmar_tidiers`](https://yelleknek.github.io/DMAR/reference/dmar_tidiers.md)).
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -194,12 +207,9 @@ factors and designs with factors within subjects have \\\omega^2\\
 formulas of their own (Olejnik & Algina, 2000, Tables 11 and 12; Olejnik
 & Algina, 2003), which this function does not compute. An interaction or
 a covariate of an `lm` fit is an effect like any other, with its own sum
-of squares and degrees of freedom. The sums of squares of a fitted model
-are the sequential (Type I) ones of
-[`anova()`](https://rdrr.io/r/stats/anova.html); see the Details of
+of squares and degrees of freedom. See
 [`eta_squared`](https://yelleknek.github.io/DMAR/reference/eta_squared.md)
-on the corrected total, on Types II and III, and on the coding of
-factors.
+for the fitted-model hypotheses.
 
 **Within-subjects designs.** An effect of an `aovlist` fit is tested in
 its own error stratum, and its partial estimate is computed with the
@@ -297,6 +307,8 @@ for the confidence interval,
 Other effect size estimates:
 [`cles()`](https://yelleknek.github.io/DMAR/reference/cles.md),
 [`cliff_delta()`](https://yelleknek.github.io/DMAR/reference/cliff_delta.md),
+[`cohen_f()`](https://yelleknek.github.io/DMAR/reference/cohen_f.md),
+[`cohen_h()`](https://yelleknek.github.io/DMAR/reference/cohen_h.md),
 [`correction_for_attenuation()`](https://yelleknek.github.io/DMAR/reference/correction_for_attenuation.md),
 [`eta_squared()`](https://yelleknek.github.io/DMAR/reference/eta_squared.md),
 [`eta_squared_generalized()`](https://yelleknek.github.io/DMAR/reference/eta_squared_generalized.md),
@@ -307,7 +319,9 @@ Other effect size estimates:
 [`probability_of_superiority_paired()`](https://yelleknek.github.io/DMAR/reference/probability_of_superiority_paired.md),
 [`proportion_of_superiority()`](https://yelleknek.github.io/DMAR/reference/proportion_of_superiority.md),
 [`responder_analysis()`](https://yelleknek.github.io/DMAR/reference/responder_analysis.md),
-[`smd_trimmed()`](https://yelleknek.github.io/DMAR/reference/smd_trimmed.md)
+[`smd_trimmed()`](https://yelleknek.github.io/DMAR/reference/smd_trimmed.md),
+[`unbiased_R2()`](https://yelleknek.github.io/DMAR/reference/unbiased_R2.md),
+[`vargha_delaney_A()`](https://yelleknek.github.io/DMAR/reference/vargha_delaney_A.md)
 
 ## Author
 
@@ -318,10 +332,14 @@ Ken Kelley <kkelley@nd.edu>
 ``` r
 # 1. The sums of squares of a published two-way table: Kim (2016,
 #    Table 3), light by material, 2 by 4 with 10 per cell (N = 80).
-omega_squared(SS_effect = c(LIGHT = 34.716, MATERIAL = 1996.998,
-                            "LIGHT:MATERIAL" = 1570.389),
-              df_effect = c(1, 3, 3), SS_error = 2261.612,
-              df_error = 72, SS_total = 5863.715, N = 80)
+omega_squared(
+  SS_effect = c(
+    LIGHT = 34.716, MATERIAL = 1996.998,
+    "LIGHT:MATERIAL" = 1570.389
+  ),
+  df_effect = c(1, 3, 3), SS_error = 2261.612,
+  df_error = 72, SS_total = 5863.715, N = 80
+)
 #>  effect         omega_squared_total omega_squared_partial F_value df_effect
 #>  LIGHT          0.001               0.001                 1.105   1        
 #>  MATERIAL       0.323               0.431                 21.192  3        
@@ -336,8 +354,10 @@ omega_squared(SS_effect = c(LIGHT = 34.716, MATERIAL = 1996.998,
 #    and Steiger (2004): a one-way ANOVA with five groups of 11 and an
 #    observed F of 11.221 on 4 and 50 df. In a one-way design the
 #    partial value is the total.
-omega_squared(F_value = 11.221, df_effect = 4, df_error = 50, N = 55,
-              estimand = "partial")
+omega_squared(
+  F_value = 11.221, df_effect = 4, df_error = 50, N = 55,
+  estimand = "partial"
+)
 #>  effect  omega_squared_partial F_value df_effect df_error N 
 #>  overall 0.426                 11.221  4         50       55
 
@@ -349,6 +369,8 @@ omega_squared(fit_one)
 #>  condition 0.119               0.119                 3.035   2         27      
 #>  N 
 #>  30
+#> 
+#> Sum of squares: Type III
 
 # 4. Two-factor ANOVA for the manipulated expectancy treatment and the
 #    measured grade classification (pygmalion data, unequal cell
@@ -357,20 +379,24 @@ omega_squared(fit_one)
 fit_additive <- aov(iq_8 ~ treatment + factor(grade), data = pygmalion)
 omega_squared(fit_additive)
 #>  effect        omega_squared_total omega_squared_partial F_value df_effect
-#>  treatment     0.017               0.017                 6.519   1        
+#>  treatment     0.014               0.015                 5.658   1        
 #>  factor(grade) 0.028               0.028                 2.787   5        
 #>  df_error N  
 #>  303      310
 #>  303      310
+#> 
+#> Sum of squares: Type III
 
 # 5. The same partial values with their confidence intervals.
 ci_omega_squared(fit_additive, estimand = "partial")
 #>  effect        omega_squared_partial omega_squared_partial_ci_lower
-#>  treatment     0.017                 0.001                         
+#>  treatment     0.015                 0.000                         
 #>  factor(grade) 0.028                 0.001                         
 #>  omega_squared_partial_ci_upper F_value df_effect df_error N  
-#>  0.062                          6.519   1         303      310
+#>  0.057                          5.658   1         303      310
 #>  0.082                          2.787   5         303      310
+#> 
+#> Sum of squares: Type III
 #> 
 #> Confidence level: 95%
 ```

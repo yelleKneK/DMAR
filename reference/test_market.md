@@ -120,29 +120,34 @@ str(test_market)
 
 # Reproduce the published ANCOVA (slope 0.4079, error MS 0.01326, df 14).
 fit <- lm(brand_movement ~ panel + block + category_movement,
-          data = test_market)
+  data = test_market
+)
 coef(fit)["category_movement"]
 #> category_movement 
 #>         0.4078841 
-sum(residuals(fit)^2) / fit$df.residual
+sum(residuals(fit)^2)/fit$df.residual
 #> [1] 0.01325859
 
 # Adjusted panel means at the covariate grand mean.
 xbar <- mean(test_market$category_movement)
 adj <- vapply(levels(test_market$panel), function(p) {
-  nd <- data.frame(panel = factor(p, levels = levels(test_market$panel)),
-                   block = factor(1:4, levels = levels(test_market$block)),
-                   category_movement = xbar)
+  nd <- data.frame(
+    panel = factor(p, levels = levels(test_market[["panel"]])),
+    block = factor(1:4, levels = levels(test_market[["block"]])),
+    category_movement = xbar
+  )
   mean(predict(fit, nd))
 }, numeric(1))
-adj  # 3.595 3.619 4.102 4.515 4.618 4.876
+adj # 3.595 3.619 4.102 4.515 4.618 4.876
 #>        1        2        3        4        5        6 
 #> 3.595119 3.619463 4.101669 4.515084 4.617822 4.875843 
 
-# Bryant-Paulson simultaneous 95% intervals (s = 4 blocks => n = 4,
+# Bryant--Paulson simultaneous 95% intervals (s = 4 blocks => n = 4,
 # df 14), every one of them the difference plus or minus 0.278.
-ci_c_ancova_bp(adj_means = adj, s_ancova = sqrt(0.01326),
-               n_per_group = 4, n_covariates = 1, df = 14)
+ci_c_ancova_bp(
+  adj_means = adj, s_ancova = sqrt(0.01326),
+  n_per_group = 4, n_covariates = 1, df = 14
+)
 #>  contrast          estimate ci_lower ci_upper
 #>  group_1 - group_2 -0.024   -0.302   0.254   
 #>  group_1 - group_3 -0.507   -0.785   -0.228  

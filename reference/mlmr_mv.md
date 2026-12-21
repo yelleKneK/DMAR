@@ -29,7 +29,8 @@ mlmr_mv(
   effect_sizes = TRUE,
   enforce_es_bounds = FALSE,
   ...,
-  wald_df = Inf
+  wald_df = Inf,
+  point_estimates_only = FALSE
 )
 ```
 
@@ -62,7 +63,7 @@ mlmr_mv(
   [`mlmr`](https://yelleknek.github.io/DMAR/reference/mlmr.md); with *J*
   outcomes and *K* predictors, profile likelihood requires \\O(JK)\\
   constrained refits. `"boot"` resamples the rows of `data` `B` times
-  (or draws Bollen-Stine model-based resamples), refits on each, drops
+  (or draws Bollen–Stine model-based resamples), refits on each, drops
   resamples whose refit does not converge, and reports each
   coefficient's percentile interval, the empirical quantiles of its
   resampled estimates; as in
@@ -73,7 +74,8 @@ mlmr_mv(
 
 - conf_level:
 
-  Desired level of confidence. Defaults to `0.95`.
+  Nominal confidence level. Defaults to `0.95`. A numeric level must be
+  greater than 0 and less than 1.
 
 - B:
 
@@ -85,6 +87,8 @@ mlmr_mv(
   `dmar_count_invalid`). See *Bootstrap replications* under *Details*
   and
   [`dmar_bootstrap`](https://yelleknek.github.io/DMAR/reference/dmar_bootstrap.md).
+  A count supplied for another interval method or a point-only fit gives
+  a `dmar_argument_invalid` error.
 
 - boot_type:
 
@@ -107,6 +111,10 @@ mlmr_mv(
   Character or `NULL`; defaults to `NULL`, meaning "choose automatically
   from `estimator`" (same logic as
   [`mlmr`](https://yelleknek.github.io/DMAR/reference/mlmr.md)).
+  `"none"` is refused, as in
+  [`mlmr`](https://yelleknek.github.io/DMAR/reference/mlmr.md); the
+  estimates without standard errors are what
+  `point_estimates_only = TRUE` gives.
 
 - fixed_x:
 
@@ -162,11 +170,23 @@ mlmr_mv(
   [`mlmr`](https://yelleknek.github.io/DMAR/reference/mlmr.md). It
   follows `...`, so it must be named in full.
 
+- point_estimates_only:
+
+  `FALSE` (default) for the full analysis; `TRUE` for the same estimates
+  without their standard errors, tests, and intervals, which are then
+  not computed, as in
+  [`mlmr`](https://yelleknek.github.io/DMAR/reference/mlmr.md). It
+  follows `...`, so it must be named in full.
+
 ## Value
 
-An object of class `"mlmr_mv"`, a list with components similar to a
-univariate [`mlmr`](https://yelleknek.github.io/DMAR/reference/mlmr.md)
-fit but extended for multiple outcomes:
+A regression fit of class `"dmar_mlmr_mv"` that inherits from
+`"mlmr_mv"`. The [`summary()`](https://rdrr.io/r/base/summary.html)
+method returns a `"dmar_summary_mlmr_mv"` object that inherits from
+`"summary.mlmr_mv"`. Models saved with the earlier class continue to
+dispatch to the same methods. The list has components like a univariate
+[`mlmr`](https://yelleknek.github.io/DMAR/reference/mlmr.md) fit,
+extended for multiple outcomes:
 
 - `call`, `formula`, `terms`, `model`, `xlevels`:
 
@@ -190,10 +210,8 @@ fit but extended for multiple outcomes:
 
   A long `data.frame` with one row per (outcome, term) combination;
   columns include `outcome`, `term`, `estimate`, `se`, `test_statistic`,
-  `p_value`, `ci_lower`, `ci_upper`, `std_estimate`, carrying the
-  confidence level in its `conf_level` attribute, so that
-  [`results_sentence`](https://yelleknek.github.io/DMAR/reference/dmar_output_helpers.md)
-  on a row reports it.
+  `p_value`, `ci_lower`, `ci_upper`, and `std_estimate`. Each row
+  records its fitted `conf_level`, `ci_method`, and `result_id`.
 
 - `vcov`:
 
@@ -230,7 +248,7 @@ fit but extended for multiple outcomes:
   Matrices with rows = observations and columns = outcomes; `NA` in rows
   where any predictor is missing.
 
-- `logLik`, `N`, `N_complete`:
+- `logLik`, `N`, `N_complete`, `ci_method`, `point_estimates_only`:
 
   As in `mlmr`.
 
@@ -289,7 +307,7 @@ assumes is doubtful, since its coverage does not rest on that
 assumption. The price is `B` refits of a model that already carries *J*
 outcomes, so a bootstrap interval is a deliberate request rather than a
 default. Bootstrap results vary from run to run; supply `boot_seed` for
-reproducibility. The mechanics, including the Bollen-Stine variant, are
+reproducibility. The mechanics, including the Bollen–Stine variant, are
 given in the `ci_method` argument description and in
 [`mlmr`](https://yelleknek.github.io/DMAR/reference/mlmr.md).
 
@@ -335,6 +353,14 @@ parameters of its outcome (the slopes and the intercept), so the
 coefficients of a fully observed outcome keep nearly \\N - k\\ degrees
 of freedom while those of an outcome observed for few cases get fewer.
 
+**Standard errors that cannot be computed, and point estimates only.**
+As in [`mlmr`](https://yelleknek.github.io/DMAR/reference/mlmr.md): a
+model for which lavaan cannot compute standard errors is refused with an
+error of class `dmar_computation_failed` that gives the likely cause and
+the remedy, and `point_estimates_only = TRUE` returns the estimates with
+every standard error, test, interval, and
+[`vcov()`](https://rdrr.io/r/stats/vcov.html) entry `NA`.
+
 **Caveats.** Same as
 [`mlmr`](https://yelleknek.github.io/DMAR/reference/mlmr.md): the
 function assumes that, conditional on the predictors, the joint
@@ -343,6 +369,27 @@ covariance, and that missingness is at most MAR. Factor predictors and
 interactions are expanded through
 [`model.matrix`](https://rdrr.io/r/stats/model.matrix.html) once and
 reused for every outcome.
+
+## Coverage When Bootstrap Resamples Fail
+
+Percentile limits use the empirical distribution of the retained
+estimates. A bootstrap standard error uses their spread, and a BCa
+interval adjusts the percentile positions. Each calculation uses only
+the methods offered for the statistic. When all resamples yield an
+estimate, all contribute. When a failed fit or undefined estimate is
+dropped, the calculation describes the resampling distribution
+conditional on obtaining a usable estimate. If failures occur
+preferentially for small or large estimates, increasing the number
+requested can reduce Monte Carlo error while leaving that selection in
+place. The nominal confidence level alone gives no coverage guarantee
+for the unconditional target in this case.
+
+For a method that drops failed resamples, more than half of the
+requested replications lost for an estimate withholds its interval. At
+exactly half, this rule permits an interval. Other requirements of the
+selected method can still withhold or change it, as described on its
+help page. Inspect the returned counts and warnings along with the
+limits.
 
 ## References
 
@@ -369,6 +416,15 @@ univariate sibling; [`lm`](https://rdrr.io/r/stats/lm.html) (and the
 [`sem`](https://rdrr.io/pkg/lavaan/man/sem.html) for the underlying
 engine.
 
+Other missing data:
+[`cov_fiml()`](https://yelleknek.github.io/DMAR/reference/cov_fiml.md),
+[`df_barnard_rubin()`](https://yelleknek.github.io/DMAR/reference/df_barnard_rubin.md),
+[`df_missing()`](https://yelleknek.github.io/DMAR/reference/df_missing.md),
+[`fraction_missing_information()`](https://yelleknek.github.io/DMAR/reference/fraction_missing_information.md),
+[`missing_coverage()`](https://yelleknek.github.io/DMAR/reference/missing_coverage.md),
+[`missing_patterns()`](https://yelleknek.github.io/DMAR/reference/missing_patterns.md),
+[`mlmr()`](https://yelleknek.github.io/DMAR/reference/mlmr.md)
+
 ## Author
 
 Ken Kelley <kkelley@nd.edu>
@@ -384,11 +440,13 @@ Ken Kelley <kkelley@nd.edu>
 # back on the fit rather than in summary(), one row per outcome and
 # predictor, giving the semi-partial R^2 and Cohen's f^2, and they
 # are what fills the standardized coefficients in coef_table.
-fit <- mlmr_mv(cbind(t6_paragraph_comprehension, t9_word_meaning) ~
-                 t5_general_information + t7_sentence,
-               data = holzinger_swineford,
-               ci_method = "wald")
-coef(fit)              # matrix: rows = predictors, cols = outcomes
+fit <- mlmr_mv(
+  cbind(t6_paragraph_comprehension, t9_word_meaning) ~
+    t5_general_information + t7_sentence,
+  data = holzinger_swineford,
+  ci_method = "wald"
+)
+coef(fit) # matrix: rows = predictors, cols = outcomes
 #>                        t6_paragraph_comprehension t9_word_meaning
 #> (Intercept)                           -0.25416032      -6.3377552
 #> t5_general_information                 0.07653333       0.2844663
@@ -429,19 +487,19 @@ summary(fit)
 #> t9_word_meaning                                3.0942         22.2112
 #> 
 #> Log likelihood: -3552   AIC: 7132   BIC: 7184
-fit$R2                 # per-outcome R^2
+fit$R2 # per-outcome R^2
 #> t6_paragraph_comprehension            t9_word_meaning 
-#>                  0.5734131                  0.6211091 
-fit$residual_cov       # residual covariance among outcomes
+#>                  0.5734130                  0.6211091 
+fit$residual_cov # residual covariance among outcomes
 #>                            t6_paragraph_comprehension t9_word_meaning
 #> t6_paragraph_comprehension                   5.185583        3.094177
-#> t9_word_meaning                              3.094177       22.211178
+#> t9_word_meaning                              3.094177       22.211177
 print(fit$effect_sizes, row.names = FALSE)
-#>                     outcome                   term        sr2        f2
-#>  t6_paragraph_comprehension t5_general_information 0.03587460 0.0840968
-#>  t6_paragraph_comprehension            t7_sentence 0.14153107 0.3317754
-#>             t9_word_meaning t5_general_information 0.10277307 0.2712471
-#>             t9_word_meaning            t7_sentence 0.07456057 0.1967864
+#>                     outcome                   term        sr2         f2
+#>  t6_paragraph_comprehension t5_general_information 0.03587458 0.08409676
+#>  t6_paragraph_comprehension            t7_sentence 0.14153115 0.33177561
+#>             t9_word_meaning t5_general_information 0.10277302 0.27124699
+#>             t9_word_meaning            t7_sentence 0.07456058 0.19678641
 
 # The interval menu is profile, Wald, and bootstrap. The default,
 # ci_method = "profile", inverts the likelihood ratio test one
@@ -460,11 +518,13 @@ print(fit$effect_sizes, row.names = FALSE)
 # run to run. The effect sizes cost one constrained refit per outcome
 # and predictor, so this fit and the ones after it leave them off.
 old <- options(dmar.bootstrap_exploratory = TRUE)
-fit_boot <- mlmr_mv(cbind(t6_paragraph_comprehension, t9_word_meaning) ~
-                      t5_general_information + t7_sentence,
-                    data = holzinger_swineford,
-                    ci_method = "boot", B = 10, boot_seed = 113,
-                    effect_sizes = FALSE)
+fit_boot <- mlmr_mv(
+  cbind(t6_paragraph_comprehension, t9_word_meaning) ~
+    t5_general_information + t7_sentence,
+  data = holzinger_swineford,
+  ci_method = "boot", B = 10, boot_seed = 113,
+  effect_sizes = FALSE
+)
 #> Warning: mlmr_mv(): B = 10 is below the 400 replications a 95% interval is reported from (10 beyond each limit). The limits are shown because options(dmar.bootstrap_exploratory = TRUE) is set. With 10 replications each limit rests on about 0.3 of them and will move from seed to seed; use the result to explore or to demonstrate, and report an interval only from B of at least 400. B, B_used, and B_required are recorded in the result.
 options(old)
 confint(fit_boot)
@@ -485,24 +545,34 @@ confint(fit_boot)
 # the two sample sizes, and that the coefficients of the complete
 # outcome differ between the fits: listwise deletion drops 156 of
 # its observed rows along with the missing t26_flags values.
-fit_fiml <- mlmr_mv(cbind(t6_paragraph_comprehension,
-                          t26_flags) ~
-                      t7_sentence + t9_word_meaning,
-                    data = holzinger_swineford,
-                    ci_method = "wald", effect_sizes = FALSE)
-fit_lwd  <- mlmr_mv(cbind(t6_paragraph_comprehension,
-                          t26_flags) ~
-                      t7_sentence + t9_word_meaning,
-                    data = holzinger_swineford,
-                    missing = "listwise", ci_method = "wald",
-                    effect_sizes = FALSE)
+fit_fiml <- mlmr_mv(
+  cbind(
+    t6_paragraph_comprehension,
+    t26_flags
+  ) ~
+    t7_sentence + t9_word_meaning,
+  data = holzinger_swineford,
+  ci_method = "wald", effect_sizes = FALSE
+)
+fit_lwd <- mlmr_mv(
+  cbind(
+    t6_paragraph_comprehension,
+    t26_flags
+  ) ~
+    t7_sentence + t9_word_meaning,
+  data = holzinger_swineford,
+  missing = "listwise", ci_method = "wald",
+  effect_sizes = FALSE
+)
 c(N_fiml = nobs(fit_fiml), N_listwise = nobs(fit_lwd))
 #>     N_fiml N_listwise 
 #>        301        145 
-cbind(FIML = coef(fit_fiml)[, "t6_paragraph_comprehension"],
-      listwise = coef(fit_lwd)[, "t6_paragraph_comprehension"])
+cbind(
+  FIML = coef(fit_fiml)[, "t6_paragraph_comprehension"],
+  listwise = coef(fit_lwd)[, "t6_paragraph_comprehension"]
+)
 #>                      FIML  listwise
-#> (Intercept)     1.1169741 0.9709397
+#> (Intercept)     1.1169740 0.9709397
 #> t7_sentence     0.3174143 0.3134578
 #> t9_word_meaning 0.1669888 0.1777868
 
@@ -512,13 +582,17 @@ cbind(FIML = coef(fit_fiml)[, "t6_paragraph_comprehension"],
 # coefficients of the complete outcome are unchanged to working
 # precision, while those of t26_flags move, since the auxiliary
 # carries information about the rows where t26_flags is missing.
-fit_aux <- mlmr_mv(cbind(t6_paragraph_comprehension,
-                         t26_flags) ~
-                     t7_sentence + t9_word_meaning,
-                   data = holzinger_swineford,
-                   ci_method = "wald",
-                   auxiliary = "t13_straight_and_curved_capitals",
-                   effect_sizes = FALSE)
+fit_aux <- mlmr_mv(
+  cbind(
+    t6_paragraph_comprehension,
+    t26_flags
+  ) ~
+    t7_sentence + t9_word_meaning,
+  data = holzinger_swineford,
+  ci_method = "wald",
+  auxiliary = "t13_straight_and_curved_capitals",
+  effect_sizes = FALSE
+)
 coef(fit_aux)
 #>                 t6_paragraph_comprehension  t26_flags
 #> (Intercept)                      1.1169741 27.0919099

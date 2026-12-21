@@ -66,6 +66,11 @@ A `data.frame` with rows for `necessary_n_per_cell` (or
 [`glance`](https://generics.r-lib.org/reference/glance.html) summarize
 it in broom convention (the reported size is the per-cell count).
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
 
 For a between-subjects factorial design, the *F* statistic for the
@@ -147,9 +152,12 @@ Ken Kelley <kkelley@nd.edu>
 ## Examples
 
 ``` r
-# 2 x 3 design, main effect of factor B (the 3-level factor), f = 0.25, power = .80
-ss_power_factorial_anova(factor_levels = c(2, 3), effect_indices = 2,
-                         true_f = 0.25, desired_power = 0.80)
+# 2 x 3 design, main effect of factor B (the 3-level factor), f = 0.25, power
+# = .80
+ss_power_factorial_anova(
+  factor_levels = c(2, 3), effect_indices = 2,
+  true_f = 0.25, desired_power = 0.80
+)
 #>  term                 value 
 #>  necessary_n_per_cell 27    
 #>  total_N              162   
@@ -159,8 +167,10 @@ ss_power_factorial_anova(factor_levels = c(2, 3), effect_indices = 2,
 #>  actual_power         0.813 
 
 # 2 x 2 design, AxB interaction, partial eta squared = 0.06, power = .80
-ss_power_factorial_anova(factor_levels = c(2, 2), effect_indices = c(1, 2),
-                         true_eta_squared_partial = 0.06, desired_power = 0.80)
+ss_power_factorial_anova(
+  factor_levels = c(2, 2), effect_indices = c(1, 2),
+  true_eta_squared_partial = 0.06, desired_power = 0.80
+)
 #>  term                 value
 #>  necessary_n_per_cell 32   
 #>  total_N              128  
@@ -170,8 +180,10 @@ ss_power_factorial_anova(factor_levels = c(2, 2), effect_indices = c(1, 2),
 #>  actual_power         0.810
 
 # 2 x 2 x 3 design, three-way interaction, f = 0.20
-ss_power_factorial_anova(factor_levels = c(2, 2, 3), effect_indices = c(1, 2, 3),
-                         true_f = 0.20, desired_power = 0.80)
+ss_power_factorial_anova(
+  factor_levels = c(2, 2, 3), effect_indices = c(1, 2, 3),
+  true_f = 0.20, desired_power = 0.80
+)
 #>  term                 value 
 #>  necessary_n_per_cell 21    
 #>  total_N              252   
@@ -180,9 +192,12 @@ ss_power_factorial_anova(factor_levels = c(2, 2, 3), effect_indices = c(1, 2, 3)
 #>  noncentral_f_parm    10.080
 #>  actual_power         0.814 
 
-# Realized power for specified_n_per_cell = 20 in a 2x3 design, AxB interaction, f = 0.25
-ss_power_factorial_anova(factor_levels = c(2, 3), effect_indices = c(1, 2),
-                         true_f = 0.25, specified_n_per_cell = 20)
+# Realized power for specified_n_per_cell = 20 in a 2x3 design, AxB
+# interaction, f = 0.25
+ss_power_factorial_anova(
+  factor_levels = c(2, 3), effect_indices = c(1, 2),
+  true_f = 0.25, specified_n_per_cell = 20
+)
 #>  term                 value
 #>  specified_n_per_cell 20   
 #>  total_N              120  

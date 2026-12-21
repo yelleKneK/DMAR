@@ -42,11 +42,14 @@ variance_components_mls(
 
 - n_per_group:
 
-  Number of observations per group (assumed balanced).
+  Number of observations per group (assumed balanced). Write the full
+  name in scripts. R also matches the legacy spelling `n =` to this same
+  per-group count.
 
 - conf_level:
 
-  Confidence level for the CIs. Default `0.95`.
+  Nominal confidence level for the CIs. Default `0.95`. A numeric level
+  must be greater than 0 and less than 1.
 
 ## Value
 
@@ -57,6 +60,11 @@ correlation (\\\rho = \sigma^2_b / (\sigma^2_b + \sigma^2_w)\\): the
 rows `sigma2_between`, `sigma2_within`, and `icc`, each followed by its
 limits, `<estimate>_ci_lower` and `<estimate>_ci_upper`.
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
 
 **Point estimates.** For a one-way random-effects ANOVA on \\a\\ groups
@@ -64,7 +72,7 @@ of size \\n\\, the method-of-moments estimators are \$\$\hat\sigma^2_b
 \\=\\ \max(0,\\ (\mathit{MS}\_b - \mathit{MS}\_w)/n), \qquad
 \hat\sigma^2_w \\=\\ \mathit{MS}\_w.\$\$
 
-**Modified-large-sample CIs (Burdick-Graybill 1992).** The MLS interval
+**Modified-large-sample CIs (Burdick–Graybill 1992).** The MLS interval
 for \\\sigma^2_b\\ is \$\$\left\[\frac{\mathit{MS}\_b - \mathit{MS}\_w -
 \sqrt{V_L}}{n},\\\\ \frac{\mathit{MS}\_b - \mathit{MS}\_w +
 \sqrt{V_U}}{n}\right\],\$\$ with \$\$V_L \\=\\ G_1^2 \mathit{MS}\_b^2 +
@@ -80,7 +88,7 @@ on \\\mathit{MS}\_w\\ (Searle, Casella, & McCulloch, 1992) is used.
 
 **Caveats.** MLS intervals assume balanced data and homogeneous
 variances within groups. For unbalanced data the appropriate analog is
-the Burdick-Graybill MLS extension to unequal sample sizes (Burdick &
+the Burdick–Graybill MLS extension to unequal sample sizes (Burdick &
 Graybill, 1992, Section 2.5), which is not implemented here.
 
 ## References
@@ -95,6 +103,10 @@ components*. Wiley.
 
 ## See also
 
+[`icc_lmer`](https://yelleknek.github.io/DMAR/reference/icc_lmer.md),
+which gives the same ICC for a balanced one-way design with the interval
+of the Fisher \\L\\ transform (the two intervals rest on different
+approximations),
 [`icc`](https://yelleknek.github.io/DMAR/reference/icc.md),
 [`var_icc`](https://yelleknek.github.io/DMAR/reference/var_icc.md),
 [`ss_aipe_icc`](https://yelleknek.github.io/DMAR/reference/ss_aipe_icc.md)
@@ -117,8 +129,10 @@ Ken Kelley <kkelley@nd.edu>
 ``` r
 # 1. Balanced one-way random-effects ANOVA: a = 10 groups, n = 5.
 #        Hypothetical MS_b = 6.0, MS_w = 1.5.
-variance_components_mls(ms_between = 6.0, ms_within = 1.5,
-                        df_between = 9, df_within = 40, n_per_group = 5)
+variance_components_mls(
+  ms_between = 6.0, ms_within = 1.5,
+  df_between = 9, df_within = 40, n_per_group = 5
+)
 #>  term                    value
 #>  sigma2_between          0.900
 #>  sigma2_between_ci_lower 0.236

@@ -309,11 +309,13 @@ table(holzinger_swineford$school, holzinger_swineford$grade)
 joreskog_subset <- subset(
   holzinger_swineford,
   school == "Grant-White",
-  select = c(t1_visual_perception, t2_cubes, t4_lozenges,
-             t6_paragraph_comprehension, t7_sentence,
-             t9_word_meaning, t10_addition,
-             t12_counting_groups_of_dots,
-             t13_straight_and_curved_capitals)
+  select = c(
+    t1_visual_perception, t2_cubes, t4_lozenges,
+    t6_paragraph_comprehension, t7_sentence,
+    t9_word_meaning, t10_addition,
+    t12_counting_groups_of_dots,
+    t13_straight_and_curved_capitals
+  )
 )
 dim(joreskog_subset)
 #> [1] 145   9

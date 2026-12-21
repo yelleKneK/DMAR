@@ -79,6 +79,11 @@ carries the `dmar_ss_power` class, so
 it in broom convention (the reported size is the number of clusters per
 arm).
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
 
 This function computes power for the fixed treatment effect at the
@@ -173,8 +178,12 @@ Ken Kelley <kkelley@nd.edu>
 ## Examples
 
 ``` r
-# 30 individuals per cluster, ICC = 0.05, standardized effect 0.30, power = .80
-ss_power_mixed_effects(true_smd = 0.30, cluster_size = 30, true_icc = 0.05, desired_power = 0.80)
+# 30 individuals per cluster, ICC = 0.05, standardized effect 0.30, power =
+# .80
+ss_power_mixed_effects(
+  true_smd = 0.30, cluster_size = 30, true_icc = 0.05,
+  desired_power = 0.80
+)
 #>  term                         value
 #>  necessary_n_clusters_per_arm 16   
 #>  total_N                      960  
@@ -182,7 +191,10 @@ ss_power_mixed_effects(true_smd = 0.30, cluster_size = 30, true_icc = 0.05, desi
 #>  actual_power                 0.819
 
 # Same effect but with much higher ICC (e.g., schools or therapists)
-ss_power_mixed_effects(true_smd = 0.30, cluster_size = 30, true_icc = 0.20, desired_power = 0.80)
+ss_power_mixed_effects(
+  true_smd = 0.30, cluster_size = 30, true_icc = 0.20,
+  desired_power = 0.80
+)
 #>  term                         value
 #>  necessary_n_clusters_per_arm 41   
 #>  total_N                      2460 
@@ -190,8 +202,10 @@ ss_power_mixed_effects(true_smd = 0.30, cluster_size = 30, true_icc = 0.20, desi
 #>  actual_power                 0.805
 
 # Realized power with 25 clusters per arm
-ss_power_mixed_effects(true_smd = 0.30, cluster_size = 30, true_icc = 0.05,
-                       specified_n_clusters_per_arm = 25)
+ss_power_mixed_effects(
+  true_smd = 0.30, cluster_size = 30, true_icc = 0.05,
+  specified_n_clusters_per_arm = 25
+)
 #>  term                         value
 #>  specified_n_clusters_per_arm 25   
 #>  total_N                      1500 
@@ -199,8 +213,10 @@ ss_power_mixed_effects(true_smd = 0.30, cluster_size = 30, true_icc = 0.05,
 #>  actual_power                 0.953
 
 # directional test
-ss_power_mixed_effects(true_smd = 0.30, cluster_size = 30, true_icc = 0.05,
-                       desired_power = 0.80, directional = TRUE)
+ss_power_mixed_effects(
+  true_smd = 0.30, cluster_size = 30, true_icc = 0.05,
+  desired_power = 0.80, directional = TRUE
+)
 #>  term                         value
 #>  necessary_n_clusters_per_arm 12   
 #>  total_N                      720  

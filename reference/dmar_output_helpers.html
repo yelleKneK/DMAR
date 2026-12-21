@@ -11,7 +11,7 @@ researcher writes up an analysis: a knitted report and a results sentence."><met
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -139,7 +139,8 @@ the table's interval, for a table that records none (one assembled
 by hand, say). The default <code>NULL</code> reads the level the table
 records and refuses a table that records none, rather than assuming
 one; a value that differs from the level the table records is
-refused.</p></dd>
+refused.
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -189,7 +190,8 @@ escaped for LaTeX (a document knitted from <code>.Rnw</code>, or
 confidence level or an underscore in an item name prints as itself;
 <span class="pkg">knitr</span> escapes a table's cells and column names but writes a
 caption as it is given.</p>
-<p><code>results_sentence</code> turns a table that carries a confidence interval into the
+<p><code>results_sentence</code> turns a table that carries a confidence interval into
+the
 one sentence an author puts in a results section, for example
 “smd = 0.50, 95% CI [0.10, 0.90]”. It reads the estimate and its
 limits from the numeric columns at full precision and formats them for the
@@ -289,6 +291,12 @@ states the same split, for example “Confidence level: 95%
 limit)”, and the <code>tidy()</code> and <code>glance()</code> rows of such an
 interval carry it in <code>alpha_lower</code> and <code>alpha_upper</code>
 columns (see <code><a href="dmar_tidiers.html">dmar_tidiers</a></code>).</p>
+<p>With <code><a href="nnt_from_smd.html">nnt_from_smd</a></code> or a two-group
+<code><a href="responder_analysis.html">responder_analysis</a></code>, select <code>term = "nnt"</code> to
+report the signed number needed to treat. A source interval spanning
+zero gives two unbounded pieces. The sentence states both pieces with
+their finite ends included. For a responder threshold sweep, select
+the NNT row for one threshold from <code>tidy()</code>.</p>
 <p>A confidence set that is not an interval is written as what it is. The
 Fieller set of <code><a href="ci_ratio_of_means.html">ci_ratio_of_means</a></code> and
 <code><a href="ci_ratio_of_means_paired.html">ci_ratio_of_means_paired</a></code> can be the complement of an

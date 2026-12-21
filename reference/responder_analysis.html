@@ -31,7 +31,7 @@ that any single-threshold claim leaves implicit."><meta property="og:image" cont
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -120,7 +120,9 @@ is a responder under either direction.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence level for all intervals. Defaults to 0.95.</p></dd>
+<dd><p>Nominal confidence level for all intervals. Defaults to
+0.95.
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-sweep">sweep<a class="anchor" aria-label="anchor" href="#arg-sweep"></a></dt>
@@ -133,7 +135,7 @@ values of <code>sweep</code> in the order given, each distinct value once.</p></
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A tidy wide <code>data.frame</code> (class <code>dmar_responder</code>, a
-  <code>dmar_tbl</code>) with columns <code>group</code>, <code>n</code>,
+  <code><a href="dmar_tbl.html">dmar_tbl</a></code>) with columns <code>group</code>, <code>n</code>,
   <code>responders</code>, <code>estimate</code>, <code>ci_lower</code>,
   <code>ci_upper</code>, <code>chi_square</code>, <code>df</code>, and
   <code>p_value</code>, and these rows:</p><ul><li><p>One row per group, named by its level: the group size
@@ -164,11 +166,17 @@ values of <code>sweep</code> in the order given, each distinct value once.</p></
   <code>Inf</code>). For two intervals a line printed under the table states
   the set, and names each side by the group that responds more often
   there, from the <code>group_labels</code> attribute (the two levels of
-  <code>group</code>, in order). The attributes belong to the table itself: <code>tidy()</code>
-  and <code>glance()</code> return the rows without them, and a table made by
-  <code><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind()</a></code> or by taking rows keeps the attributes of the first
-  table, as every <code>dmar_tbl</code> does. The confidence level is in the
-  <code>conf_level</code> attribute.</p>
+  <code>group</code>, in order). The confidence level is stored in the
+  <code>conf_level</code> attribute. For an NNT row, <code>tidy()</code> preserves
+  the magnitude in <code>estimate</code> and carries the signed reciprocal in
+  <code>nnt_signed</code>. The outer limits on the signed scale are
+  <code>nnt_set_lower</code> and <code>nnt_set_upper</code>. For a union of two
+  intervals, <code>confidence_set</code> identifies the form and
+  <code>excluded_lower</code> and <code>excluded_upper</code> bound its open gap.
+  Use <code>results_sentence(x, term = "nnt")</code> to report the signed NNT.
+  For a threshold sweep, select one NNT row from <code>tidy(x)</code>.</p>
+<p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -320,6 +328,8 @@ the continuous outcome (Maxwell, Delaney, &amp; Kelley, 2027).</p>
 <p>Other effect size estimates:
 <code><a href="cles.html">cles()</a></code>,
 <code><a href="cliff_delta.html">cliff_delta()</a></code>,
+<code><a href="cohen_f.html">cohen_f()</a></code>,
+<code><a href="cohen_h.html">cohen_h()</a></code>,
 <code><a href="correction_for_attenuation.html">correction_for_attenuation()</a></code>,
 <code><a href="eta_squared.html">eta_squared()</a></code>,
 <code><a href="eta_squared_generalized.html">eta_squared_generalized()</a></code>,
@@ -330,7 +340,9 @@ the continuous outcome (Maxwell, Delaney, &amp; Kelley, 2027).</p>
 <code><a href="omega_squared.html">omega_squared()</a></code>,
 <code><a href="probability_of_superiority_paired.html">probability_of_superiority_paired()</a></code>,
 <code><a href="proportion_of_superiority.html">proportion_of_superiority()</a></code>,
-<code><a href="smd_trimmed.html">smd_trimmed()</a></code></p></div>
+<code><a href="smd_trimmed.html">smd_trimmed()</a></code>,
+<code><a href="unbiased_R2.html">unbiased_R2()</a></code>,
+<code><a href="vargha_delaney_A.html">vargha_delaney_A()</a></code></p></div>
     </div>
     <div class="section level2">
     <h2 id="author">Author<a class="anchor" aria-label="anchor" href="#author"></a></h2>
@@ -344,7 +356,7 @@ the continuous outcome (Maxwell, Delaney, &amp; Kelley, 2027).</p>
 <span class="r-in"><span><span class="co"># limits and the line under the table gives the two intervals.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">113</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">change</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">60</span>, <span class="fl">8</span>, <span class="fl">9</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">60</span>, <span class="fl">13</span>, <span class="fl">9</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">arm</span>    <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"control"</span>, <span class="st">"treatment"</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">60</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">arm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"control"</span>, <span class="st">"treatment"</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">60</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu">responder_analysis</span><span class="op">(</span><span class="va">change</span>, <span class="va">arm</span>, threshold <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">res</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  group      n    responders estimate ci_lower ci_upper chi_square df   p_value</span>

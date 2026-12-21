@@ -29,7 +29,7 @@ the variables partialed out explain none of the outcome, and warns."><meta prope
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -79,7 +79,7 @@ the variables partialed out explain none of the outcome, and warns.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">var_semipartial_r</span><span class="op">(</span><span class="va">r_sp</span>, <span class="va">N</span>, p <span class="op">=</span> <span class="fl">2</span>, R2_full <span class="op">=</span> <span class="cn">NULL</span>, under_null <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">var_semipartial_r</span><span class="op">(</span><span class="va">r_sp</span>, <span class="va">N</span>, p <span class="op">=</span> <span class="fl">2L</span>, R2_full <span class="op">=</span> <span class="cn">NULL</span>, under_null <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -145,12 +145,15 @@ correlation, evaluated at <code>r_sp</code> and <code>R2_full</code>.</p></dd>
   (either <code>"var_semipartial_r"</code> or
   <code>"var_semipartial_r_under_null"</code>) and <code>value</code> (the requested
   variance).</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p><strong>Background.</strong> The squared semipartial \(r^2_{Y(X \cdot Z)}\)
 equals the increase in \(R^2\) when \(X\) is added to a model already
-containing the variables partialed out, \(Z_1, \ldots, Z_{p-1}\), that is, the unique
+containing the variables partialed out, \(Z_1, \ldots, Z_{p-1}\), that is,
+the unique
 variance in \(Y\) attributable to \(X\). Unlike the partial, the
 semipartial is on the original scale of \(Y\) rather than on the
 partialed scale, which makes it the natural effect size companion to
@@ -177,7 +180,8 @@ larger when \(\rho_{sp}^2 &gt; 1/2\). Because the variance depends on
 \(P_r^2\), no function of \(r_{sp}\) alone stabilizes it, and Fisher's
 <em>Z</em> transformation does not apply to a semipartial correlation as
 it does to a partial correlation. The expression is the first-order
-variance of Aloe and Becker (2012, Equation 4), which they obtain from
+variance of Aloe and Becker (2012, Equation 4, p. 284), which they obtain
+from
 Alf and Graf (1999), with \(N - p\) in place of their \(n\): their
 numerator, \(P^4 - 2 P^2 + P_{(f)}^2 + 1 - P_{(f)}^4\) with
 \(P_{(f)}^2\) the squared multiple correlation of the model without
@@ -185,7 +189,8 @@ numerator, \(P^4 - 2 P^2 + P_{(f)}^2 + 1 - P_{(f)}^4\) with
 result follows from the delta
 method variance of the difference between two nested squared multiple
 correlations (Model A of Olkin &amp; Finn, 1995, for one variable partialed
-out; Alf &amp; Graf, 1999, for any number), because \(r_{sp}^2\) is that difference and
+out; Alf &amp; Graf, 1999, for any number), because \(r_{sp}^2\) is that
+difference and
 so \(\mathrm{Var}(\hat r_{sp}) \approx
   \mathrm{Var}(\widehat{\Delta R^2}) / (4 \rho_{sp}^2)\).</p>
 <p>The function evaluates the expression at <code>r_sp</code> and
@@ -257,7 +262,7 @@ interval about a nonzero \(r_{sp}\).</p>
 \((1 - R^2_{full})/(N - p - 1)\), which equals \(r_{sp}^2/t^2\) for
 the <em>t</em> statistic of the predictor's coefficient, by the identity
 \(r_{sp} = t\sqrt{(1 - R^2_{full})/(N - p - 1)}\) (Aloe &amp; Becker,
-2012, Equation 2).</p>
+2012, Equation 2, p. 280).</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -287,7 +292,18 @@ the <em>t</em> statistic of the predictor's coefficient, by the identity
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="var_partial_r.html">var_partial_r</a></code>, <code><a href="var_R2.html">var_R2</a></code>,
   <code><a href="ci_reg_coef.html">ci_reg_coef</a></code>, <code><a href="ss_aipe_semipartial_r.html">ss_aipe_semipartial_r</a></code>,
-  <code><a href="ss_power_R2_change.html">ss_power_R2_change</a></code></p></div>
+  <code><a href="ss_power_R2_change.html">ss_power_R2_change</a></code></p>
+<p>Other variance utilities:
+<code><a href="var_alpha.html">var_alpha()</a></code>,
+<code><a href="var_cv.html">var_cv()</a></code>,
+<code><a href="var_ete.html">var_ete()</a></code>,
+<code><a href="var_icc.html">var_icc()</a></code>,
+<code><a href="var_indirect_effect.html">var_indirect_effect()</a></code>,
+<code><a href="var_omega_squared.html">var_omega_squared()</a></code>,
+<code><a href="var_partial_r.html">var_partial_r()</a></code>,
+<code><a href="var_r.html">var_r()</a></code>,
+<code><a href="var_smd.html">var_smd()</a></code>,
+<code><a href="var_smd_trimmed.html">var_smd_trimmed()</a></code></p></div>
     </div>
     <div class="section level2">
     <h2 id="author">Author<a class="anchor" aria-label="anchor" href="#author"></a></h2>
@@ -299,8 +315,10 @@ the <em>t</em> statistic of the predictor's coefficient, by the identity
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># First-order variance of a semipartial r = .25 with N = 100, three</span></span></span>
 <span class="r-in"><span><span class="co">#     variables partialed out of X (p = 4 predictors in the full model),</span></span></span>
 <span class="r-in"><span><span class="co">#     and a full-model R^2 of .42.</span></span></span>
-<span class="r-in"><span><span class="fu">var_semipartial_r</span><span class="op">(</span>r_sp <span class="op">=</span> <span class="fl">0.25</span>, N <span class="op">=</span> <span class="fl">100</span>, p <span class="op">=</span> <span class="fl">4</span>, R2_full <span class="op">=</span> <span class="fl">0.42</span>,</span></span>
-<span class="r-in"><span>                  under_null <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">var_semipartial_r</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  r_sp <span class="op">=</span> <span class="fl">0.25</span>, N <span class="op">=</span> <span class="fl">100</span>, p <span class="op">=</span> <span class="fl">4</span>, R2_full <span class="op">=</span> <span class="fl">0.42</span>,</span></span>
+<span class="r-in"><span>  under_null <span class="op">=</span> <span class="cn">FALSE</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term              value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  var_semipartial_r 0.006</span>
 <span class="r-in"><span></span></span>
@@ -321,7 +339,8 @@ the <em>t</em> statistic of the predictor's coefficient, by the identity
 <span class="r-in"><span>  dmar_semipartial_r_rounded <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">w</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span>    <span class="va">noted</span><span class="op">$</span><span class="va">message</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/conditions.html" class="external-link">conditionMessage</a></span><span class="op">(</span><span class="va">w</span><span class="op">)</span></span></span>
 <span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/base/conditions.html" class="external-link">invokeRestart</a></span><span class="op">(</span><span class="st">"muffleWarning"</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="op">}</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="op">}</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">rounded</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                         value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  var_semipartial_r_under_null 0.008</span>

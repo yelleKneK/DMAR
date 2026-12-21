@@ -31,7 +31,7 @@ estimated before the rule can be trusted.
 ## Usage
 
 ``` r
-ss_seq_two_phase(y, x, x_unlabeled, half_width, alpha_level = 0.05, m0 = 30)
+ss_seq_two_phase(y, x, x_unlabeled, half_width, alpha_level = 0.05, m0 = 30L)
 ```
 
 ## Arguments
@@ -70,13 +70,17 @@ ss_seq_two_phase(y, x, x_unlabeled, half_width, alpha_level = 0.05, m0 = 30)
 
 ## Value
 
-A `data.frame` (class `dmar_tbl`) with rows `stop` (1 when the rule is
-met, so labeling stops; 0 to continue), `half_width_current` (the
-half-width of the interval now), `half_width_target`,
-`n_labeled_current` (the labeled units used, after any with a missing
-value are set aside, as in
+A `data.frame` (class
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with rows `stop` (1 when the rule is met, so labeling stops; 0 to
+continue), `half_width_current` (the half-width of the interval now),
+`half_width_target`, `n_labeled_current` (the labeled units used, after
+any with a missing value are set aside, as in
 [`ci_two_phase`](https://yelleknek.github.io/DMAR/reference/ci_two_phase.md)),
 `n_labeled_projected`, and `n_pool` (\\M\\).
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -166,12 +170,14 @@ Ken Kelley <kkelley@nd.edu>
 # measured on a random 40 of them so far. Is a 90% interval with
 # half-width 1 reached?
 set.seed(113)
-proxy  <- rnorm(5000, mean = 50, sd = 10)
-target <- 20 + 0.6 * proxy + rnorm(5000, sd = 5)
-order  <- sample(5000)
-first  <- order[1:40]
-ss_seq_two_phase(y = target[first], x = proxy[first],
-                 x_unlabeled = proxy[-first], half_width = 1)
+proxy <- rnorm(5000, mean = 50, sd = 10)
+target <- 20 + 0.6*proxy + rnorm(5000, sd = 5)
+order <- sample(5000)
+first <- order[1:40]
+ss_seq_two_phase(
+  y = target[first], x = proxy[first],
+  x_unlabeled = proxy[-first], half_width = 1
+)
 #>  term                value
 #>  stop                0    
 #>  half_width_current  1.124
@@ -185,8 +191,10 @@ ss_seq_two_phase(y = target[first], x = proxy[first],
 # Not yet; the projection suggests about 50. After labeling the next 30
 # units at random:
 first <- order[1:70]
-ss_seq_two_phase(y = target[first], x = proxy[first],
-                 x_unlabeled = proxy[-first], half_width = 1)
+ss_seq_two_phase(
+  y = target[first], x = proxy[first],
+  x_unlabeled = proxy[-first], half_width = 1
+)
 #>  term                value
 #>  stop                1    
 #>  half_width_current  0.896

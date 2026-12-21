@@ -56,7 +56,8 @@ plot_equivalence(
   `effect_lower` as \\\delta_L\\ and `effect_upper` as \\\delta_U\\).
   Taken from `x` when it carries `equivalence_c` results; required
   otherwise. If only `effect_upper` is supplied, the bounds are
-  symmetric.
+  symmetric. A lower margin supplied alone displays the noninferiority
+  decision.
 
 - xlab:
 
@@ -69,7 +70,7 @@ plot_equivalence(
 - palette:
 
   Character string naming the color palette for the verdict colors.
-  Defaults to `"okabe_ito"`, base R's colorblind-safe Okabe-Ito palette;
+  Defaults to `"okabe_ito"`, base R's colorblind-safe Okabe–Ito palette;
   `"tableau"` is also available.
 
 ## Value
@@ -142,19 +143,25 @@ Ken Kelley <kkelley@nd.edu>
 # Six constructed intervals, one per verdict, against bounds of 5
 # (A equivalent, B superior, C noninferior only, D inconclusive,
 #  E not relevantly superior only, F inferior):
-plot_equivalence(estimate = c(-1.0, 7.0, 3.5, 0.5, -1.5, -8.0),
-                 lower    = c(-3.2, 5.5, -1.4, -6.0, -6.6, -10.5),
-                 upper    = c( 1.2, 8.5,  8.4,  7.0,  3.6,  -5.5),
-                 names    = c("A", "B", "C", "D", "E", "F"),
-                 effect_upper = 5)
+plot_equivalence(
+  estimate = c(-1.0, 7.0, 3.5, 0.5, -1.5, -8.0),
+  lower = c(-3.2, 5.5, -1.4, -6.0, -6.6, -10.5),
+  upper = c(1.2, 8.5, 8.4, 7.0, 3.6, -5.5),
+  names = c("A", "B", "C", "D", "E", "F"),
+  effect_upper = 5
+)
 
 
 # From equivalence_c() results; a named list supplies the labels.
 res <- list(
-  "Focal vs. reference" = equivalence_c(contrast = -5.28, se = 2.49,
-                                 df_error = 399, contrast_upper = 5),
-  "Within pipeline"     = equivalence_c(contrast = -0.53, se = 2.66,
-                                 df_error = 399, contrast_upper = 5)
+  "Focal vs. reference" = equivalence_c(
+    contrast = -5.28, se = 2.49,
+    df_error = 399, contrast_upper = 5
+  ),
+  "Within pipeline" = equivalence_c(
+    contrast = -0.53, se = 2.66,
+    df_error = 399, contrast_upper = 5
+  )
 )
 plot_equivalence(res)
 

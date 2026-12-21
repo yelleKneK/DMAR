@@ -106,8 +106,10 @@ covmat_from_cfa(factor_loading = rep(0.7, 5), residual_var = rep(0.51, 5))
 #> 
 
 # Unequal loadings
-covmat_from_cfa(factor_loading = c(0.5, 0.6, 0.7, 0.8),
-                residual_var   = c(0.75, 0.64, 0.51, 0.36))
+covmat_from_cfa(
+  factor_loading = c(0.5, 0.6, 0.7, 0.8),
+  residual_var = c(0.75, 0.64, 0.51, 0.36)
+)
 #> $model_implied_cov
 #>      [,1] [,2] [,3] [,4]
 #> [1,] 1.00 0.30 0.35 0.40
@@ -121,12 +123,15 @@ covmat_from_cfa(factor_loading = c(0.5, 0.6, 0.7, 0.8),
 # four verbal tests of holzinger_swineford. The tests have no missing
 # scores, so the model is fit to their covariance matrix, which gives
 # the estimates the raw scores give.
-items <- c("t5_general_information", "t6_paragraph_comprehension",
-           "t7_sentence", "t9_word_meaning")
+items <- c(
+  "t5_general_information", "t6_paragraph_comprehension",
+  "t7_sentence", "t9_word_meaning"
+)
 fit <- cfa_1(S = cov(holzinger_swineford[, items]), N = 301)
 covmat_from_cfa(
   factor_loading = fit$estimate[grepl("=~", fit$syntax)],
-  residual_var = fit$estimate[fit$syntax %in% paste(items, "~~", items)])
+  residual_var = fit$estimate[fit$syntax %in% paste(items, "~~", items)]
+)
 #> $model_implied_cov
 #>           [,1]     [,2]     [,3]     [,4]
 #> [1,] 152.77322 29.55780 45.69592 67.70201

@@ -25,9 +25,10 @@ mediate(
   y,
   covariates = NULL,
   ci_method = c("boot_percentile", "boot_bca", "monte_carlo", "sobel"),
-  B = 2000,
+  B = 2000L,
   conf_level = 0.95,
-  seed = NULL
+  seed = NULL,
+  D = 2000L
 )
 ```
 
@@ -83,7 +84,8 @@ mediate(
 
 - conf_level:
 
-  Confidence level. Defaults to 0.95.
+  Nominal confidence level. Defaults to 0.95. A numeric level must be
+  greater than 0 and less than 1.
 
 - seed:
 
@@ -92,25 +94,32 @@ mediate(
   draws the resamples from the current random number stream, which
   advances that stream.
 
+- D:
+
+  Number of Monte Carlo draws for `ci_method = "monte_carlo"`. Defaults
+  to 2000.
+
 ## Value
 
-A `data.frame` (class `dmar_tbl`) with rows `indirect_effect` (with its
-`ci_method` interval), `direct_effect`, `total_effect`, the paths `a`
-and `b`, their standard errors (`se_indirect` per Sobel, `se_a`,
-`se_b`), the interval limits (`indirect_effect_ci_lower` /
-`indirect_effect_ci_upper`, `direct_effect_ci_lower` /
-`direct_effect_ci_upper`, `total_effect_ci_lower` /
-`total_effect_ci_upper`), `proportion_mediated` (\\ab/c\\; `NA` when the
-total effect is near zero, where the ratio is unstable), `N`, `B`, and
-`B_used`, the number of replications the interval of the indirect effect
-rests on (equal to `B` for the Monte Carlo interval and `NA`, as `B` is,
-for the Sobel interval). The interval method is recorded in the
-`"ci_method"` attribute and the confidence level in `"conf_level"`. For
-the bootstrap and Monte Carlo intervals the attributes `"B"`
-(requested), `"B_used"` (the number the interval rests on),
-`"n_dropped"` (their difference), and `"B_required"` (the fewest
-replications a request may ask for; that count is held to `B`, not to
-`B_used`) hold the counts as integers, which is where
+A `data.frame` (class
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with rows `indirect_effect` (with its `ci_method` interval),
+`direct_effect`, `total_effect`, the paths `a` and `b`, their standard
+errors (`se_indirect` per Sobel, `se_a`, `se_b`), the interval limits
+(`indirect_effect_ci_lower` / `indirect_effect_ci_upper`,
+`direct_effect_ci_lower` / `direct_effect_ci_upper`,
+`total_effect_ci_lower` / `total_effect_ci_upper`),
+`proportion_mediated` (\\ab/c\\; `NA` when the total effect is near
+zero, where the ratio is unstable), `N`, `B`, and `B_used`, the number
+of replications the interval of the indirect effect rests on (equal to
+`B` for the Monte Carlo interval and `NA`, as `B` is, for the Sobel
+interval). The interval method is recorded in the `"ci_method"`
+attribute and the confidence level in `"conf_level"`. For the bootstrap
+and Monte Carlo intervals the attributes `"B"` (requested), `"B_used"`
+(the number the interval rests on), `"n_dropped"` (their difference),
+and `"B_required"` (the fewest replications a request may ask for; that
+count is held to `B`, not to `B_used`) hold the counts as integers,
+which is where
 [`dmar_metadata`](https://yelleknek.github.io/DMAR/reference/dmar_metadata.md)
 reads them, and `"bootstrap_status"` is one of `"complete"`,
 `"dropped"`, `"exploratory"`, `"insufficient_count"`, or
@@ -118,6 +127,9 @@ reads them, and `"bootstrap_status"` is one of `"complete"`,
 indirect effect are `NA`). For the two bootstrap intervals
 `"n_covariate_redundant"` is the number of resamples kept in which a
 covariate column was redundant (see *Details*).
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -215,6 +227,27 @@ the usual no-unmeasured-confounding assumptions for both the \\X \to M\\
 and \\M \to Y\\ links (MacKinnon, 2008). The function computes; the
 design earns the interpretation.
 
+## Coverage When Bootstrap Resamples Fail
+
+Percentile limits use the empirical distribution of the retained
+estimates. A bootstrap standard error uses their spread, and a BCa
+interval adjusts the percentile positions. Each calculation uses only
+the methods offered for the statistic. When all resamples yield an
+estimate, all contribute. When a failed fit or undefined estimate is
+dropped, the calculation describes the resampling distribution
+conditional on obtaining a usable estimate. If failures occur
+preferentially for small or large estimates, increasing the number
+requested can reduce Monte Carlo error while leaving that selection in
+place. The nominal confidence level alone gives no coverage guarantee
+for the unconditional target in this case.
+
+For a method that drops failed resamples, more than half of the
+requested replications lost for an estimate withholds its interval. At
+exactly half, this rule permits an interval. Other requirements of the
+selected method can still withhold or change it, as described on its
+help page. Inspect the returned counts and warnings along with the
+limits.
+
 ## References
 
 DiCiccio, T. J., & Efron, B. (1996). Bootstrap confidence intervals.
@@ -266,8 +299,8 @@ Ken Kelley <kkelley@nd.edu>
 set.seed(113)
 n <- 200
 x <- rnorm(n)
-m <- 0.5 * x + rnorm(n, 0, sqrt(1 - 0.25))
-y <- 0.2 * x + 0.4 * m + rnorm(n, 0, 0.8)
+m <- 0.5*x + rnorm(n, 0, sqrt(1 - 0.25))
+y <- 0.2*x + 0.4*m + rnorm(n, 0, 0.8)
 d <- data.frame(x = x, m = m, y = y)
 
 # The percentile bootstrap is the default and is what a reported
@@ -276,25 +309,25 @@ d <- data.frame(x = x, m = m, y = y)
 # is reported from and keeps the example quick; a reported interval
 # deserves the default B = 2000 or more.
 mediate(d, x = "x", m = "m", y = "y", B = 400, seed = 113)
-#>  term                     value
-#>  indirect_effect          0.182
-#>  indirect_effect_ci_lower 0.116
-#>  indirect_effect_ci_upper 0.259
-#>  direct_effect            0.194
-#>  direct_effect_ci_lower   0.063
-#>  direct_effect_ci_upper   0.324
-#>  total_effect             0.375
-#>  total_effect_ci_lower    0.250
-#>  total_effect_ci_upper    0.501
-#>  a                        0.449
-#>  b                        0.404
-#>  se_a                     0.062
-#>  se_b                     0.068
-#>  se_indirect              0.039
-#>  proportion_mediated      0.484
-#>  N                        200  
-#>  B                        400  
-#>  B_used                   400  
+#>  term                     value ci_method      
+#>  indirect_effect          0.182 boot_percentile
+#>  indirect_effect_ci_lower 0.116 boot_percentile
+#>  indirect_effect_ci_upper 0.259 boot_percentile
+#>  direct_effect            0.194 boot_percentile
+#>  direct_effect_ci_lower   0.063 boot_percentile
+#>  direct_effect_ci_upper   0.324 boot_percentile
+#>  total_effect             0.375 boot_percentile
+#>  total_effect_ci_lower    0.250 boot_percentile
+#>  total_effect_ci_upper    0.501 boot_percentile
+#>  a                        0.449 boot_percentile
+#>  b                        0.404 boot_percentile
+#>  se_a                     0.062 boot_percentile
+#>  se_b                     0.068 boot_percentile
+#>  se_indirect              0.039 boot_percentile
+#>  proportion_mediated      0.484 boot_percentile
+#>  N                        200   boot_percentile
+#>  B                        400   boot_percentile
+#>  B_used                   400   boot_percentile
 #> 
 #> Confidence level: 95%
 #> 
@@ -303,56 +336,58 @@ mediate(d, x = "x", m = "m", y = "y", B = 400, seed = 113)
 # The Monte Carlo interval draws a and b from their joint normal
 # approximation instead of refitting, so it stays quick even at a
 # large B. Its limits sit close to the bootstrap limits here.
-mediate(d, x = "x", m = "m", y = "y", ci_method = "monte_carlo",
-        B = 10000, seed = 113)
-#>  term                     value
-#>  indirect_effect          0.182
-#>  indirect_effect_ci_lower 0.109
-#>  indirect_effect_ci_upper 0.266
-#>  direct_effect            0.194
-#>  direct_effect_ci_lower   0.063
-#>  direct_effect_ci_upper   0.324
-#>  total_effect             0.375
-#>  total_effect_ci_lower    0.250
-#>  total_effect_ci_upper    0.501
-#>  a                        0.449
-#>  b                        0.404
-#>  se_a                     0.062
-#>  se_b                     0.068
-#>  se_indirect              0.039
-#>  proportion_mediated      0.484
-#>  N                        200  
-#>  B                        10000
-#>  B_used                   10000
+mediate(d,
+  x = "x", m = "m", y = "y", ci_method = "monte_carlo",
+  D = 10000, seed = 113
+)
+#>  term                     value ci_method  
+#>  indirect_effect          0.182 monte_carlo
+#>  indirect_effect_ci_lower 0.109 monte_carlo
+#>  indirect_effect_ci_upper 0.266 monte_carlo
+#>  direct_effect            0.194 monte_carlo
+#>  direct_effect_ci_lower   0.063 monte_carlo
+#>  direct_effect_ci_upper   0.324 monte_carlo
+#>  total_effect             0.375 monte_carlo
+#>  total_effect_ci_lower    0.250 monte_carlo
+#>  total_effect_ci_upper    0.501 monte_carlo
+#>  a                        0.449 monte_carlo
+#>  b                        0.404 monte_carlo
+#>  se_a                     0.062 monte_carlo
+#>  se_b                     0.068 monte_carlo
+#>  se_indirect              0.039 monte_carlo
+#>  proportion_mediated      0.484 monte_carlo
+#>  N                        200   monte_carlo
+#>  D                        10000 monte_carlo
+#>  D_used                   10000 monte_carlo
 #> 
 #> Confidence level: 95%
 #> 
-#> Bootstrap: 10000 replications, 10000 used (0 dropped; at least 400 must be requested)
+#> Monte Carlo: 10000 replications, 10000 used (0 dropped; at least 400 must be requested)
 
 # The Sobel interval is closed form. It assumes the product ab is
 # normally distributed, which is why it is reported for comparison
 # rather than used for inference; its B and B_used rows are NA
 # because no replications are drawn.
 mediate(d, x = "x", m = "m", y = "y", ci_method = "sobel")
-#>  term                     value
-#>  indirect_effect          0.182
-#>  indirect_effect_ci_lower 0.105
-#>  indirect_effect_ci_upper 0.259
-#>  direct_effect            0.194
-#>  direct_effect_ci_lower   0.063
-#>  direct_effect_ci_upper   0.324
-#>  total_effect             0.375
-#>  total_effect_ci_lower    0.250
-#>  total_effect_ci_upper    0.501
-#>  a                        0.449
-#>  b                        0.404
-#>  se_a                     0.062
-#>  se_b                     0.068
-#>  se_indirect              0.039
-#>  proportion_mediated      0.484
-#>  N                        200  
-#>  B                        <NA> 
-#>  B_used                   <NA> 
+#>  term                     value ci_method
+#>  indirect_effect          0.182 sobel    
+#>  indirect_effect_ci_lower 0.105 sobel    
+#>  indirect_effect_ci_upper 0.259 sobel    
+#>  direct_effect            0.194 sobel    
+#>  direct_effect_ci_lower   0.063 sobel    
+#>  direct_effect_ci_upper   0.324 sobel    
+#>  total_effect             0.375 sobel    
+#>  total_effect_ci_lower    0.250 sobel    
+#>  total_effect_ci_upper    0.501 sobel    
+#>  a                        0.449 sobel    
+#>  b                        0.404 sobel    
+#>  se_a                     0.062 sobel    
+#>  se_b                     0.068 sobel    
+#>  se_indirect              0.039 sobel    
+#>  proportion_mediated      0.484 sobel    
+#>  N                        200   sobel    
+#>  B                        <NA>  sobel    
+#>  B_used                   <NA>  sobel    
 #> 
 #> Confidence level: 95%
 ```

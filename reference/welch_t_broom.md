@@ -34,3 +34,19 @@ A one-row `data.frame` with columns `term`, `estimate`, `ci_lower`,
 ## Author
 
 Ken Kelley <kkelley@nd.edu>
+
+## Examples
+
+``` r
+fit <- welch_t(c(3, 5, 4, 7, 6), c(8, 10, 5, 12))
+generics::tidy(fit)
+#>              term estimate  ci_lower  ci_upper statistic       df    p_value
+#> 1 mean_difference    -3.75 -8.200929 0.7009288  -2.26995 4.333221 0.08061125
+#>   conf_level
+#> 1       0.95
+generics::glance(fit)
+#>              term estimate  ci_lower  ci_upper statistic       df    p_value
+#> 1 mean_difference    -3.75 -8.200929 0.7009288  -2.26995 4.333221 0.08061125
+#>   conf_level
+#> 1       0.95
+```

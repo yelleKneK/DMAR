@@ -47,7 +47,7 @@ exploratory factor analysis or a parallel analysis of incomplete items."><meta p
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -322,7 +322,9 @@ belongs.</p>
 <code><a href="df_missing.html">df_missing()</a></code>,
 <code><a href="fraction_missing_information.html">fraction_missing_information()</a></code>,
 <code><a href="missing_coverage.html">missing_coverage()</a></code>,
-<code><a href="missing_patterns.html">missing_patterns()</a></code></p></div>
+<code><a href="missing_patterns.html">missing_patterns()</a></code>,
+<code><a href="mlmr.html">mlmr()</a></code>,
+<code><a href="mlmr_mv.html">mlmr_mv()</a></code></p></div>
     </div>
     <div class="section level2">
     <h2 id="author">Author<a class="anchor" aria-label="anchor" href="#author"></a></h2>
@@ -334,8 +336,10 @@ belongs.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># The six spatial tests of the Holzinger and Swineford data. The revised</span></span></span>
 <span class="r-in"><span><span class="co"># paper form board (t25) and flags (t26) tests were given only at</span></span></span>
 <span class="r-in"><span><span class="co"># Grant-White, so the 156 Pasteur pupils are missing both of them.</span></span></span>
-<span class="r-in"><span><span class="va">spatial</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"t1_visual_perception"</span>, <span class="st">"t2_cubes"</span>, <span class="st">"t3_paper_form_board"</span>,</span></span>
-<span class="r-in"><span>             <span class="st">"t4_lozenges"</span>, <span class="st">"t25_paper_form_board_r"</span>, <span class="st">"t26_flags"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">spatial</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="st">"t1_visual_perception"</span>, <span class="st">"t2_cubes"</span>, <span class="st">"t3_paper_form_board"</span>,</span></span>
+<span class="r-in"><span>  <span class="st">"t4_lozenges"</span>, <span class="st">"t25_paper_form_board_r"</span>, <span class="st">"t26_flags"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">em</span> <span class="op">&lt;-</span> <span class="fu">cov_fiml</span><span class="op">(</span><span class="va">holzinger_swineford</span><span class="op">[</span><span class="va">spatial</span><span class="op">]</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">em</span><span class="op">$</span><span class="va">N</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 301</span>
@@ -383,15 +387,19 @@ belongs.</p>
 <span class="r-in"><span><span class="co"># pupils, so without t5 the mean of t9 stays near that of the pupils who</span></span></span>
 <span class="r-in"><span><span class="co"># took it; named as an auxiliary, t5 recovers most of the difference.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">113</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="va">holzinger_swineford</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"t1_visual_perception"</span>, <span class="st">"t4_lozenges"</span>,</span></span>
-<span class="r-in"><span>                           <span class="st">"t9_word_meaning"</span>, <span class="st">"t5_general_information"</span><span class="op">)</span><span class="op">]</span></span></span>
+<span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="va">holzinger_swineford</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="st">"t1_visual_perception"</span>, <span class="st">"t4_lozenges"</span>,</span></span>
+<span class="r-in"><span>  <span class="st">"t9_word_meaning"</span>, <span class="st">"t5_general_information"</span></span></span>
+<span class="r-in"><span><span class="op">)</span><span class="op">]</span></span></span>
 <span class="r-in"><span><span class="va">z</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/scale.html" class="external-link">scale</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">t5_general_information</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">p_missing</span> <span class="op">&lt;-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.5</span> <span class="op">+</span> <span class="fl">2</span> <span class="op">*</span> <span class="va">z</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">p_missing</span> <span class="op">&lt;-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.5</span> <span class="op">+</span> <span class="fl">2</span><span class="op">*</span><span class="va">z</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">d</span><span class="op">$</span><span class="va">t9_word_meaning</span><span class="op">[</span><span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="va">p_missing</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span></span>
 <span class="r-in"><span><span class="va">without_aux</span> <span class="op">&lt;-</span> <span class="fu">cov_fiml</span><span class="op">(</span><span class="va">d</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">with_aux</span> <span class="op">&lt;-</span> <span class="fu">cov_fiml</span><span class="op">(</span><span class="va">d</span>, aux <span class="op">=</span> <span class="st">"t5_general_information"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span>without_aux <span class="op">=</span> <span class="va">without_aux</span><span class="op">$</span><span class="va">mu</span>, with_aux <span class="op">=</span> <span class="va">with_aux</span><span class="op">$</span><span class="va">mu</span>,</span></span>
-<span class="r-in"><span>      full_data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colMeans</a></span><span class="op">(</span><span class="va">holzinger_swineford</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  without_aux <span class="op">=</span> <span class="va">without_aux</span><span class="op">$</span><span class="va">mu</span>, with_aux <span class="op">=</span> <span class="va">with_aux</span><span class="op">$</span><span class="va">mu</span>,</span></span>
+<span class="r-in"><span>  full_data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colMeans</a></span><span class="op">(</span><span class="va">holzinger_swineford</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             t1_visual_perception t4_lozenges t9_word_meaning</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> without_aux             29.61462    18.00332        12.42404</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> with_aux                29.61462    18.00332        14.66152</span>

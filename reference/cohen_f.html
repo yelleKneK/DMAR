@@ -15,7 +15,7 @@ the two standard deviations."><meta property="og:image" content="https://yellekn
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -118,9 +118,11 @@ the pooled within-group mean square. Give with <code>sd_means</code>.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A one-row <code>data.frame</code> (printed through <code>dmar_tbl</code>)
+    <p>A one-row <code>data.frame</code> (printed through <code><a href="dmar_tbl.html">dmar_tbl</a></code>)
   with columns <code>term</code> and <code>value</code>; <code>term</code> is
   <code>"cohen_f"</code> and <code>value</code> is <em>f</em> at full precision.</p>
+<p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -191,7 +193,25 @@ gives its confidence interval from <em>F</em> or from the same summaries.</p>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="ci_srsnr.html">ci_srsnr</a></code>, <code><a href="ci_snr.html">ci_snr</a></code>,
-  <code><a href="ss_power_one_way_anova.html">ss_power_one_way_anova</a></code>, <code><a href="ss_power_R2.html">ss_power_R2</a></code></p></div>
+  <code><a href="ss_power_one_way_anova.html">ss_power_one_way_anova</a></code>, <code><a href="ss_power_R2.html">ss_power_R2</a></code></p>
+<p>Other effect size estimates:
+<code><a href="cles.html">cles()</a></code>,
+<code><a href="cliff_delta.html">cliff_delta()</a></code>,
+<code><a href="cohen_h.html">cohen_h()</a></code>,
+<code><a href="correction_for_attenuation.html">correction_for_attenuation()</a></code>,
+<code><a href="eta_squared.html">eta_squared()</a></code>,
+<code><a href="eta_squared_generalized.html">eta_squared_generalized()</a></code>,
+<code><a href="expected_partial_r.html">expected_partial_r()</a></code>,
+<code><a href="expected_r.html">expected_r()</a></code>,
+<code><a href="expected_smd.html">expected_smd()</a></code>,
+<code><a href="nnt_from_smd.html">nnt_from_smd()</a></code>,
+<code><a href="omega_squared.html">omega_squared()</a></code>,
+<code><a href="probability_of_superiority_paired.html">probability_of_superiority_paired()</a></code>,
+<code><a href="proportion_of_superiority.html">proportion_of_superiority()</a></code>,
+<code><a href="responder_analysis.html">responder_analysis()</a></code>,
+<code><a href="smd_trimmed.html">smd_trimmed()</a></code>,
+<code><a href="unbiased_R2.html">unbiased_R2()</a></code>,
+<code><a href="vargha_delaney_A.html">vargha_delaney_A()</a></code></p></div>
     </div>
     <div class="section level2">
     <h2 id="author">Author<a class="anchor" aria-label="anchor" href="#author"></a></h2>
@@ -208,7 +228,7 @@ gives its confidence interval from <em>F</em> or from the same summaries.</p>
 <span class="r-in"><span><span class="va">f_kim</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term    value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  cohen_f 0.583</span>
-<span class="r-in"><span><span class="fu"><a href="ss_power_one_way_anova.html">ss_power_one_way_anova</a></span><span class="op">(</span>a <span class="op">=</span> <span class="fl">4</span>, true_f <span class="op">=</span> <span class="va">f_kim</span><span class="op">$</span><span class="va">value</span>, desired_power <span class="op">=</span> <span class="fl">.80</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="ss_power_one_way_anova.html">ss_power_one_way_anova</a></span><span class="op">(</span>a <span class="op">=</span> <span class="fl">4</span>, true_f <span class="op">=</span> <span class="va">f_kim</span><span class="op">$</span><span class="va">value</span>, desired_power <span class="op">=</span> <span class="fl">0.80</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term              value </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  necessary_N       40    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  n_per_group       10    </span>
@@ -219,7 +239,7 @@ gives its confidence interval from <em>F</em> or from the same summaries.</p>
 <span class="r-in"><span><span class="co"># Cohen (1988, p. 277) places seven population means over half a</span></span></span>
 <span class="r-in"><span><span class="co"># within-population standard deviation, one at each end and five at the</span></span></span>
 <span class="r-in"><span><span class="co"># midpoint, and gives f as .13 (.267 times .5, his Equation 8.2.8).</span></span></span>
-<span class="r-in"><span><span class="fu">cohen_f</span><span class="op">(</span>means <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">.25</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">.25</span><span class="op">)</span>, var_within <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">cohen_f</span><span class="op">(</span>means <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.25</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0.25</span><span class="op">)</span>, var_within <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term    value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  cohen_f 0.134</span>
 <span class="r-in"><span></span></span>
@@ -227,21 +247,23 @@ gives its confidence interval from <em>F</em> or from the same summaries.</p>
 <span class="r-in"><span><span class="co"># with unequal groups: the group means, the pooled within-group mean</span></span></span>
 <span class="r-in"><span><span class="co"># square, and the group sizes of the three arms of drinks_trial.</span></span></span>
 <span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">log_drinks</span> <span class="op">~</span> <span class="va">treatment</span>, data <span class="op">=</span> <span class="va">drinks_trial</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">cohen_f</span><span class="op">(</span>means <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="va">drinks_trial</span><span class="op">$</span><span class="va">log_drinks</span>, <span class="va">drinks_trial</span><span class="op">$</span><span class="va">treatment</span>, <span class="va">mean</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>        var_within <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/df.residual.html" class="external-link">df.residual</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>        n_per_group <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/vector.html" class="external-link">as.vector</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">drinks_trial</span><span class="op">$</span><span class="va">treatment</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">cohen_f</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  means <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="va">drinks_trial</span><span class="op">$</span><span class="va">log_drinks</span>, <span class="va">drinks_trial</span><span class="op">$</span><span class="va">treatment</span>, <span class="va">mean</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  var_within <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">/</span><span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/df.residual.html" class="external-link">df.residual</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  n_per_group <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/vector.html" class="external-link">as.vector</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">drinks_trial</span><span class="op">$</span><span class="va">treatment</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term    value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  cohen_f 0.311</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># The sample eta squared of the same fit gives a larger plug-in value,</span></span></span>
 <span class="r-in"><span><span class="co"># by the factor sqrt(N / (N - k)) = sqrt(88 / 85) (see Details).</span></span></span>
 <span class="r-in"><span><span class="va">ss</span> <span class="op">&lt;-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">[[</span><span class="st">"Sum Sq"</span><span class="op">]</span><span class="op">]</span></span></span>
-<span class="r-in"><span><span class="fu">cohen_f</span><span class="op">(</span>eta_squared <span class="op">=</span> <span class="va">ss</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">ss</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">cohen_f</span><span class="op">(</span>eta_squared <span class="op">=</span> <span class="va">ss</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">ss</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term    value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  cohen_f 0.317</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># From eta squared, and from the two standard deviations:</span></span></span>
-<span class="r-in"><span><span class="fu">cohen_f</span><span class="op">(</span>eta_squared <span class="op">=</span> <span class="fl">.10</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">cohen_f</span><span class="op">(</span>eta_squared <span class="op">=</span> <span class="fl">0.10</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term    value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  cohen_f 0.333</span>
 <span class="r-in"><span><span class="fu">cohen_f</span><span class="op">(</span>sd_means <span class="op">=</span> <span class="fl">4</span>, sd_within <span class="op">=</span> <span class="fl">8</span><span class="op">)</span></span></span>

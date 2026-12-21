@@ -5,7 +5,10 @@ paired observations \\(x_i, y_i)\\, treating the within-pair sign of
 \\d_i = y_i - x_i\\ as the randomization mechanism (Fisher, 1971;
 Edgington & Onghena, 2007). Under the null hypothesis of exchangeability
 (\\H_0\\: the labeling of \\x\\ and \\y\\ within each pair is
-arbitrary), each of the \\2^n\\ sign patterns is equally likely.
+arbitrary), each of the \\2^n\\ sign patterns is equally likely. The
+differences are \\y - x\\, so the reported mean difference (or paired
+*t*) has the opposite sign of `t.test(x, y, paired = TRUE)`, which works
+with \\x - y\\.
 
 ## Usage
 
@@ -16,7 +19,7 @@ randomization_test_paired(
   statistic = c("mean", "t"),
   alternative = c("two_sided", "less", "greater"),
   exact = NULL,
-  n_resamples = 10000L,
+  R = 10000L,
   seed = NULL
 )
 ```
@@ -52,10 +55,12 @@ randomization_test_paired(
   at \\n \le 25\\; above that the \\2^n\\ space is too large). If
   `FALSE`, forces Monte Carlo.
 
-- n_resamples:
+- R:
 
-  A single whole number of at least 1: the number of Monte Carlo
-  resamples when exact enumeration is not used. Default `10000L`.
+  Number of permutation replicates. Each replicate draws a random sign
+  for each paired difference. Supply a positive whole number. The
+  default is `10000L`. Omit `R` for exhaustive enumeration. To request a
+  fixed number of random draws on a small sample, set `exact = FALSE`.
 
 - seed:
 
@@ -67,23 +72,27 @@ randomization_test_paired(
 
 ## Value
 
-A `data.frame` (class `dmar_tbl`) with columns `term` and `value` and
-five rows: `statistic` (the mean difference \\\bar d\\, or the paired
-*t* under `statistic = "t"`, always finite), `p_value`, `n_pairs` (the
-pairs with both scores present), `n_evaluated` (\\2^n\\ under exact
-enumeration, `n_resamples` otherwise), and `exact` (1 when every sign
-pattern was enumerated, 0 when patterns were sampled). No table is
-returned when `statistic = "t"` is refused; the condition, of class
-`dmar_studentized_statistic_undefined`, carries `reason`
-(`"constant_differences"`), `alternative`, `n` (the number of pairs),
-and `p_value_mean`, the exact *p*-value `statistic = "mean"` gives for
-the same call.
+A `data.frame` (class
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with columns `term` and `value` and five rows: `statistic` (the mean
+difference \\\bar d\\, or the paired *t* under `statistic = "t"`, always
+finite), `p_value`, `n_pairs` (the pairs with both scores present),
+`n_evaluated` (\\2^n\\ under exact enumeration, `R` otherwise), and
+`exact` (1 when every sign pattern was enumerated, 0 when patterns were
+sampled). No table is returned when `statistic = "t"` is refused; the
+condition, of class `dmar_studentized_statistic_undefined`, carries
+`reason` (`"constant_differences"`), `alternative`, `n` (the number of
+pairs), and `p_value_mean`, the exact *p*-value `statistic = "mean"`
+gives for the same call.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
 For small \\n\\ (default \\n \le 20\\) the test enumerates all \\2^n\\
 sign patterns exactly; for larger \\n\\ a Monte Carlo approximation is
-used (default `n_resamples = 10000L`).
+used (default `R = 10000L`).
 
 **Why randomization.** The randomization test makes no distributional
 assumption on \\d_i\\; it only assumes that under the null, the sign of
@@ -146,10 +155,10 @@ mean difference gives. When every difference is zero, every sign pattern
 is the same data set; the statistic is reported as 0 and the *p*-value
 is 1.
 
-**Monte Carlo branch.** For larger \\n\\, `n_resamples` random sign
-patterns are drawn uniformly from \\\\-1, +1\\^n\\; the Monte Carlo
-*p*-value uses the standard (\\1 + \mathrm{count}\\) / (\\1 + B\\)
-plug-in to avoid *p* = 0.
+**Monte Carlo branch.** For larger \\n\\, `R` random sign patterns are
+drawn uniformly from \\\\-1, +1\\^n\\; the Monte Carlo *p*-value uses
+the standard (\\1 + \mathrm{count}\\) / (\\1 + B\\) plug-in to avoid *p*
+= 0.
 
 ## References
 
@@ -181,6 +190,7 @@ Other hypothesis tests:
 [`compare_cov_structures()`](https://yelleknek.github.io/DMAR/reference/compare_cov_structures.md),
 [`contrast_test()`](https://yelleknek.github.io/DMAR/reference/contrast_test.md),
 [`correlations_test()`](https://yelleknek.github.io/DMAR/reference/correlations_test.md),
+[`dunn_test()`](https://yelleknek.github.io/DMAR/reference/dunn_test.md),
 [`equivalence_proportion_paired()`](https://yelleknek.github.io/DMAR/reference/equivalence_proportion_paired.md),
 [`equivalence_r()`](https://yelleknek.github.io/DMAR/reference/equivalence_r.md),
 [`equivalence_rmsea()`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md),
@@ -205,8 +215,8 @@ Ken Kelley <kkelley@nd.edu>
 
 ``` r
 # 1. Small-n exact: Bayley scores on twin pairs.
-control <- c(95, 102,  98, 107, 105)
-treat   <- c(102, 108, 100, 112, 109)
+control <- c(95, 102, 98, 107, 105)
+treat <- c(102, 108, 100, 112, 109)
 randomization_test_paired(control, treat)
 #>  term        value 
 #>  statistic   4.800 
@@ -218,8 +228,8 @@ randomization_test_paired(control, treat)
 # 2. Larger n: Monte Carlo branch.
 set.seed(113)
 x <- rnorm(50, 100, 15)
-y <- x + rnorm(50,   5, 12)
-randomization_test_paired(x, y, n_resamples = 10000L)
+y <- x + rnorm(50, 5, 12)
+randomization_test_paired(x, y, R = 10000L)
 #>  term        value 
 #>  statistic   3.713 
 #>  p_value     0.0566

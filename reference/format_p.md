@@ -25,14 +25,9 @@ format_p(p, digits_p = 4L)
 
 - p:
 
-  Numeric vector of *p*-values. `NA` values pass through as
-  `NA_character_`. The function only formats: it shows each value as
-  given and does not check that it is a probability. A value below 0
-  (and `-Inf`) is below the floor and shows as the floor label, a value
-  above 1 is shown at `digits_p` decimal places (1.1 as “1.1000”), `Inf`
-  is shown as Inf (with the leading spaces
-  [`formatC`](https://rdrr.io/r/base/formatc.html) gives it), and `NaN`
-  is returned as `NA_character_`.
+  Numeric vector of probabilities between 0 and 1, inclusive. Missing
+  values return `NA_character_`. A value of `NaN` indicates a failed
+  computation and raises `dmar_argument_invalid`.
 
 - digits_p:
 
@@ -60,6 +55,12 @@ whatever object holds it. Only the returned display string is rounded.
 [`print_summary`](https://yelleknek.github.io/DMAR/reference/print_summary.md),
 [`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md).
 
+Other reporting utilities:
+[`dmar_metadata()`](https://yelleknek.github.io/DMAR/reference/dmar_metadata.md),
+[`now()`](https://yelleknek.github.io/DMAR/reference/now.md),
+[`print_anova()`](https://yelleknek.github.io/DMAR/reference/print_anova.md),
+[`print_summary()`](https://yelleknek.github.io/DMAR/reference/print_summary.md)
+
 ## Author
 
 Ken Kelley
@@ -75,9 +76,18 @@ format_p(c(0.5, 0.0234, 0.0001234, 1e-10, NA))
 format_p(0.0001234, digits_p = 6)
 #> [1] "0.000123"
 
-# Use inline in prose for a publication-style summary:
+# Report an ordinary p-value or a bound in prose.
+p_label <- function(p) {
+  label <- format_p(p)
+  if (startsWith(label, "<")) paste("p", label) else paste("p =", label)
+}
 fit <- lm(weight ~ Time + Diet, data = ChickWeight)
-p_time <- summary(fit)$coefficients["Time", "Pr(>|t|)"]
-paste0("The Time coefficient was significant (p = ", format_p(p_time), ").")
-#> [1] "The Time coefficient was significant (p = < 0.0001)."
+p_values <- coef(summary(fit))[, "Pr(>|t|)"]
+paste0(
+  "The Time coefficient was significant (", p_label(p_values[["Time"]]),
+  ")."
+)
+#> [1] "The Time coefficient was significant (p < 0.0001)."
+p_label(p_values[["(Intercept)"]])
+#> [1] "p = 0.0012"
 ```

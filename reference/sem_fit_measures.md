@@ -22,7 +22,7 @@ sem_fit_measures(
   baseline_chisq = NULL,
   baseline_df = NULL,
   p = NULL,
-  n_groups = 1,
+  n_groups = 1L,
   conf_level = 0.9,
   close_fit = 0.05,
   not_close_fit = 0.05,
@@ -79,11 +79,12 @@ sem_fit_measures(
 
 - conf_level:
 
-  Confidence level of the RMSEA interval and of the gamma hat and
-  adjusted gamma hat intervals, which come from the same noncentrality
-  limits. Defaults to 0.90, the conventional level of the RMSEA
-  interval, whose two limits decide the tests of close and not close fit
-  at .05 (see Details); `conf_level = 0.95` gives 95 percent intervals.
+  Nominal confidence level of the RMSEA interval and of the gamma hat
+  and adjusted gamma hat intervals, which come from the same
+  noncentrality limits. Defaults to 0.90, the conventional level of the
+  RMSEA interval, whose two limits decide the tests of close and not
+  close fit at .05 (see Details); `conf_level = 0.95` gives 95 percent
+  intervals. A numeric level must be greater than 0 and less than 1.
 
 - close_fit:
 
@@ -113,9 +114,10 @@ sem_fit_measures(
 
 ## Value
 
-A `dmar_tbl` (class `dmar_sem_fit`) with columns `term` and `value` and,
-always in this order, the rows `chi_square`, `df`, `p_chi_square` (the
-test of exact fit); `rmsea`, `rmsea_ci_lower`, `rmsea_ci_upper`;
+A [`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+(class `dmar_sem_fit`) with columns `term` and `value` and, always in
+this order, the rows `chi_square`, `df`, `p_chi_square` (the test of
+exact fit); `rmsea`, `rmsea_ci_lower`, `rmsea_ci_upper`;
 `close_fit_bound`, `p_close_fit`, `not_close_fit_bound`,
 `p_not_close_fit`; `cfi`, `tli`, `nfi`, `ifi`, `rni`; `srmr`;
 `gamma_hat`, `gamma_hat_ci_lower`, `gamma_hat_ci_upper`,
@@ -127,6 +129,9 @@ the `chi_square` row, the correction behind the robust measures, the
 sample size convention and multiplier, why rows of a ULS fit of
 continuous data are `NA` (`uls`; `NA` otherwise), the boundary
 conventions that applied, and the lines of the printed footer.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -185,8 +190,8 @@ wider interval whose limits decide the two tests at .025 rather than at
 A statistic in the millions, as from a large model fitted to a very
 large sample, puts the noncentrality where R's noncentral chi square
 distribution function, which lavaan uses, loses its accuracy (above
-about \\10^5\\) and then fails (above about \\2 \times 10^6\\, where it
-once returned an interval collapsed to a point below its estimate). The
+about \\10^5\\) and then fails (above about \\2 \times 10^6\\). An
+inaccurate inversion can collapse the interval below its estimate. The
 limits and the tests of close and not close fit are then computed here,
 from the `chi_square` and `df` rows, with the Poisson mixture described
 in
@@ -223,7 +228,7 @@ are \\T_b\\ and \\df_b\\. The comparative fit index is \\CFI = 1 -
 are zero (Bentler, 1990). Without the truncation at zero it is the
 relative noncentrality index, \\RNI = 1 - (T - df)/(T_b - df_b)\\
 (Bentler, 1990; McDonald & Marsh, 1990), which can fall outside \\\[0,
-1\]\\. The Tucker-Lewis index (Tucker & Lewis, 1973), also called the
+1\]\\. The Tucker–Lewis index (Tucker & Lewis, 1973), also called the
 nonnormed fit index (Bentler & Bonett, 1980), is \\TLI = (T_b/df_b -
 T/df)/(T_b/df_b - 1)\\; it rewards parsimony and can also exceed 1. The
 normed fit index is \\NFI = (T_b - T)/T_b\\ (Bentler & Bonett, 1980),
@@ -308,7 +313,7 @@ sample (0.959 against 0.957 for the three-factor model of the examples),
 and lavaan's `gfi_lisrel` and `agfi_lisrel` are the sample GFI and
 adjusted GFI of LISREL, not estimates of their population values. lavaan
 also reports robust versions, and so does this table: for a robust ML
-fit of complete continuous data with a Satorra-Bentler, Yuan-Bentler,
+fit of complete continuous data with a Satorra–Bentler, Yuan–Bentler,
 scaled and shifted, or mean and variance adjusted statistic (MLM, MLR,
 MLMV, MLMVS), the robust version estimates the noncentrality as
 \\s(T_s - df_s)\\, for the corrected statistic \\T_s\\, its scaling
@@ -372,7 +377,7 @@ computes the fit measures from each.
   interval. This is the substitution EQS and Mplus report, and the one
   lavaan reported when Brosseau-Liard et al. (2012, p. 911) wrote, and
   the one a published table of scaled measures was computed with. It is
-  not lavaan's default for a Satorra-Bentler or Yuan-Bentler statistic
+  not lavaan's default for a Satorra–Bentler or Yuan–Bentler statistic
   (MLM, MLR) or a mean and variance adjusted one (MLMVS): lavaan 0.7-3
   refers the unscaled \\T\\ to the noncentral chi square on \\c \cdot
   df\\ degrees of freedom, the trace of \\U\Gamma\\ for scaling constant
@@ -410,7 +415,11 @@ computes the fit measures from each.
   \\c\\ is 0/0 and whose robust CFI and RNI are 1 at a statistic of
   zero, nothing is computed from \\c\\, and the footer names the
   corrections alone, as for MLM). For ordered categorical data (WLSMV),
-  the correction of Savalei (2021); and for a FIML fit
+  the correction of Savalei (2021), which rests on the polychoric
+  correlations alone, so that a fit that restricts the thresholds has
+  none (from version 0.7-4 on, lavaan leaves it `NA` for a fit that
+  estimates the items' residual variances or scale factors, and it is
+  then computed here from the same formulas); and for a FIML fit
   (`missing = "ml"`), the FIML corrected indices of Zhang and Savalei
   (2023). The last are not corrections for nonnormality: they evaluate
   the complete data ML fit function at the FIML estimates, with the
@@ -909,6 +918,8 @@ for the unbiased SRMR with its interval and tests,
 for the test of not close fit with its verdict,
 [`ci_rmsea`](https://yelleknek.github.io/DMAR/reference/ci_rmsea.md) for
 an interval from a reported RMSEA,
+[`sem_fit_growth_ci`](https://yelleknek.github.io/DMAR/reference/sem_fit_growth_ci.md)
+for an empirical-moment interval for growth models,
 [`sem_information_criteria`](https://yelleknek.github.io/DMAR/reference/sem_information_criteria.md)
 and
 [`compare_sem`](https://yelleknek.github.io/DMAR/reference/compare_sem.md)
@@ -926,23 +937,30 @@ Other multivariate and latent variable methods:
 [`common_method_marker()`](https://yelleknek.github.io/DMAR/reference/common_method_marker.md),
 [`common_method_single_factor()`](https://yelleknek.github.io/DMAR/reference/common_method_single_factor.md),
 [`compare_sem()`](https://yelleknek.github.io/DMAR/reference/compare_sem.md),
+[`cov_sem()`](https://yelleknek.github.io/DMAR/reference/cov_sem.md),
 [`dmacs()`](https://yelleknek.github.io/DMAR/reference/dmacs.md),
 [`ecvi()`](https://yelleknek.github.io/DMAR/reference/ecvi.md),
 [`equivalence_rmsea()`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md),
 [`fa_bifactor()`](https://yelleknek.github.io/DMAR/reference/fa_bifactor.md),
+[`fa_compare_loadings()`](https://yelleknek.github.io/DMAR/reference/fa_compare_loadings.md),
 [`fa_confirmatory()`](https://yelleknek.github.io/DMAR/reference/fa_confirmatory.md),
+[`fa_exploratory()`](https://yelleknek.github.io/DMAR/reference/fa_exploratory.md),
 [`fa_second_order()`](https://yelleknek.github.io/DMAR/reference/fa_second_order.md),
 [`factor_congruence()`](https://yelleknek.github.io/DMAR/reference/factor_congruence.md),
+[`factor_count()`](https://yelleknek.github.io/DMAR/reference/factor_count.md),
 [`factor_scores()`](https://yelleknek.github.io/DMAR/reference/factor_scores.md),
 [`htmt()`](https://yelleknek.github.io/DMAR/reference/htmt.md),
 [`irt_grm()`](https://yelleknek.github.io/DMAR/reference/irt_grm.md),
 [`irt_information()`](https://yelleknek.github.io/DMAR/reference/irt_information.md),
 [`measurement_alignment()`](https://yelleknek.github.io/DMAR/reference/measurement_alignment.md),
 [`measurement_invariance()`](https://yelleknek.github.io/DMAR/reference/measurement_invariance.md),
+[`parallel_analysis()`](https://yelleknek.github.io/DMAR/reference/parallel_analysis.md),
 [`procrustes_phi()`](https://yelleknek.github.io/DMAR/reference/procrustes_phi.md),
 [`sem_exact_fit_bootstrap()`](https://yelleknek.github.io/DMAR/reference/sem_exact_fit_bootstrap.md),
+[`sem_fiml_information()`](https://yelleknek.github.io/DMAR/reference/sem_fiml_information.md),
 [`sem_information_criteria()`](https://yelleknek.github.io/DMAR/reference/sem_information_criteria.md),
 [`sem_residual_fit()`](https://yelleknek.github.io/DMAR/reference/sem_residual_fit.md),
+[`sem_sam()`](https://yelleknek.github.io/DMAR/reference/sem_sam.md),
 [`simple_structure()`](https://yelleknek.github.io/DMAR/reference/simple_structure.md)
 
 ## Author
@@ -955,9 +973,11 @@ Ken Kelley <kkelley@nd.edu>
 # The statistics lavaan reports for the three-factor model of nine of
 # the holzinger_swineford tests (N = 301), with its baseline.
 # lavaan forms the statistic with N under its default likelihood.
-sem_fit_measures(chisq = 85.3055, df = 24, N = 301,
-                 baseline_chisq = 918.8516, baseline_df = 36, p = 9,
-                 sample_size_convention = "N")
+sem_fit_measures(
+  chisq = 85.3055, df = 24, N = 301,
+  baseline_chisq = 918.8516, baseline_df = 36, p = 9,
+  sample_size_convention = "N"
+)
 #>  term                        value   
 #>  chi_square                  85.305  
 #>  df                          24      
@@ -997,7 +1017,8 @@ fit <- lavaan::cfa(
    textual =~ t6_paragraph_comprehension + t7_sentence + t9_word_meaning
    speed   =~ t10_addition + t12_counting_groups_of_dots +
               t13_straight_and_curved_capitals",
-  data = holzinger_swineford, std.lv = TRUE)
+  data = holzinger_swineford, std.lv = TRUE
+)
 sem_fit_measures(fit)
 #>  term                        value   
 #>  chi_square                  85.306  
@@ -1071,7 +1092,8 @@ fit_mlr <- lavaan::cfa(
    textual =~ t6_paragraph_comprehension + t7_sentence + t9_word_meaning
    speed   =~ t10_addition + t12_counting_groups_of_dots +
               t13_straight_and_curved_capitals",
-  data = holzinger_swineford, std.lv = TRUE, estimator = "MLR")
+  data = holzinger_swineford, std.lv = TRUE, estimator = "MLR"
+)
 sem_fit_measures(fit_mlr)
 #>  term                        value   
 #>  chi_square                  87.132  
@@ -1107,8 +1129,10 @@ sem_fit_measures(fit_mlr)
 
 # The model fitted in each of the two schools: the multiple group RMSEA
 # needs the number of groups (Steiger, 1998).
-sem_fit_measures(chisq = 115.8513, df = 48, N = 301, n_groups = 2,
-                 sample_size_convention = "N")
+sem_fit_measures(
+  chisq = 115.8513, df = 48, N = 301, n_groups = 2,
+  sample_size_convention = "N"
+)
 #>  term                        value   
 #>  chi_square                  115.851 
 #>  df                          48      

@@ -45,9 +45,9 @@ ci_sm(
 
 - conf_level:
 
-  Confidence interval coverage (i.e., 1 - Type I error rate); default is
-  .95. A level above .999999998, whose tail areas are below 1e-9, is
-  refused
+  Nominal confidence level (default `0.95`). A level above .999999998,
+  whose tail areas are below 1e-9, is refused. A numeric level must be
+  greater than 0 and less than 1.
 
 - alpha_lower:
 
@@ -55,9 +55,9 @@ ci_sm(
 
 - alpha_upper:
 
-  Type I error for the upper confidence limit. The table records the
-  coverage, `1 - alpha_lower - alpha_upper`, as its level and, when the
-  two tail areas differ, the areas themselves, which the line beneath
+  Type I error for the upper confidence limit. The table records
+  `1 - alpha_lower - alpha_upper` as the nominal level. When the two
+  tail areas differ, it also records both areas, which the line beneath
   the printed table,
   [`results_sentence`](https://yelleknek.github.io/DMAR/reference/dmar_output_helpers.md),
   and the `alpha_lower` and `alpha_upper` columns of `tidy()` state;
@@ -76,7 +76,19 @@ are `"ci_lower"` (the lower confidence limit on the standardized mean),
 `"std_mean"` (the standardized mean), and `"ci_upper"` (the upper
 confidence limit).
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
+
+For independent draws from one normal population, the sample mean
+divided by its standard error has a noncentral *t* distribution. Its
+noncentrality parameter is the population standardized mean times
+\\\sqrt{N}\\. Inverting this distribution and dividing the limits by
+\\\sqrt{N}\\ gives exact coverage under normality. Skewness or other
+departures from normality can change coverage.
 
 The user must specify the standardized mean in one and only one of the
 three ways: a) mean and standard deviation (`mean` and `sd`), b)
@@ -142,35 +154,35 @@ Ken Kelley <kkelley@nd.edu>
 ## Examples
 
 ``` r
-ci_sm(sm = 2.037905, N = 13, conf_level = .95)
+ci_sm(sm = 2.037905, N = 13, conf_level = 0.95)
 #>  term     value
 #>  ci_lower 1.053
 #>  std_mean 2.038
 #>  ci_upper 2.996
 #> 
 #> Confidence level: 95%
-ci_sm(mean = 30, sd = 14.721, N = 13, conf_level = .95)
+ci_sm(mean = 30, sd = 14.721, N = 13, conf_level = 0.95)
 #>  term     value
 #>  ci_lower 1.053
 #>  std_mean 2.038
 #>  ci_upper 2.996
 #> 
 #> Confidence level: 95%
-ci_sm(ncp = 7.347771, N = 13, conf_level = .95)
+ci_sm(ncp = 7.347771, N = 13, conf_level = 0.95)
 #>  term     value
 #>  ci_lower 1.053
 #>  std_mean 2.038
 #>  ci_upper 2.996
 #> 
 #> Confidence level: 95%
-ci_sm(sm = 2.037905, N = 13, alpha_lower = .05, alpha_upper = 0)
+ci_sm(sm = 2.037905, N = 13, alpha_lower = 0.05, alpha_upper = 0)
 #>  term     value
 #>  ci_lower 1.197
 #>  std_mean 2.038
 #>  ci_upper Inf  
 #> 
 #> Confidence level: 95% (one-sided: the lower limit is the 95% lower confidence bound, with tail area 0.05 below it and none above the upper limit)
-ci_sm(mean = 50, sd = 10, N = 25, conf_level = .95)
+ci_sm(mean = 50, sd = 10, N = 25, conf_level = 0.95)
 #>  term     value
 #>  ci_lower 3.537
 #>  std_mean 5.000

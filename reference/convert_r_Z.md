@@ -30,6 +30,11 @@ A 1-row `data.frame` with columns `term` and `value`. The `term` is
 correlation coefficient. The inverse direction is
 [`convert_Z_r`](https://yelleknek.github.io/DMAR/reference/convert_Z_r.md).
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
 
 This function is typically used in the context of forming a confidence
@@ -70,8 +75,7 @@ Ken Kelley <kkelley@nd.edu>
 
 ``` r
 # From Hays (1994, pp. 649--650)
-convert_r_Z(.35)
+convert_r_Z(0.35)
 #>  term     value
 #>  Z_from_r 0.365
-
 ```

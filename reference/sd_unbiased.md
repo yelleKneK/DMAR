@@ -36,6 +36,11 @@ sd_unbiased(s = NULL, N = NULL, X = NULL)
 A 1-row `data.frame` with columns `term` and `value`. The `term` value
 is `"sd"` and `value` is the unbiased estimate of \\\sigma\\.
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
 
 The sample variance computed with \\N - 1\\ in the denominator is
@@ -90,11 +95,11 @@ set.seed(113)
 X <- rnorm(10, 100, 15)
 
 # The plug-in estimate sqrt(s^2) is biased downward for sigma.
-var(X)^.5
+var(X)^0.5
 #> [1] 14.31461
 
 # Holtzman (1950) bias-corrected estimate, supplying s and N.
-sd_unbiased(s = var(X)^.5, N = length(X))
+sd_unbiased(s = var(X)^0.5, N = length(X))
 #>  term value 
 #>  sd   14.717
 

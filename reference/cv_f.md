@@ -55,7 +55,9 @@ cv_f(
 
 - verbose:
 
-  Provides extra information about areas under the curve.
+  Logical. The default, `TRUE`, returns and prints the tail
+  probabilities alongside the values. Use `FALSE` to omit those
+  probabilities from the returned table.
 
 ## Value
 
@@ -63,6 +65,11 @@ Returns the critical value(s), based on the input specifications, in a
 output style (a `data.frame` with a row for the lower and the upper
 critical value, following the format used by
 [`cv_t`](https://yelleknek.github.io/DMAR/reference/cv_t.md)).
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -124,21 +131,26 @@ Ken Kelley <kkelley@nd.edu>
 ``` r
 # The critical value for a model comparison with 3 numerator and 20
 # denominator degrees of freedom, at the .05 level.
-cv_f(alpha_level = .05, df_numerator = 3, df_denominator = 20)
+cv_f(alpha_level = 0.05, df_numerator = 3, df_denominator = 20)
 #>  term     value area_less area_greater
 #>  lower_cv 0     0.000     1.000       
 #>  upper_cv 3.098 0.950     0.050       
 
 # An omnibus test of four groups with 24 participants: a - 1 = 3 and
 # N - a = 20 degrees of freedom; simple output.
-cv_f(alpha_level = .05, df_numerator = 3, df_denominator = 20, verbose = FALSE)
+cv_f(
+  alpha_level = 0.05, df_numerator = 3, df_denominator = 20,
+  verbose = FALSE
+)
 #>  term     value
 #>  lower_cv 0    
 #>  upper_cv 3.098
 
 # Both tails, as an interval for a ratio of variances would need.
-cv_f(alpha_level = .05, df_numerator = 3, df_denominator = 20,
-     alternative = "not_equal")
+cv_f(
+  alpha_level = 0.05, df_numerator = 3, df_denominator = 20,
+  alternative = "not_equal"
+)
 #>  term     value area_less area_greater
 #>  lower_cv 0.071 0.025     0.975       
 #>  upper_cv 3.859 0.975     0.025       

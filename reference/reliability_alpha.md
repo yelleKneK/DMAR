@@ -16,12 +16,13 @@ reliability_alpha(
   aux = NULL,
   ci_method = NULL,
   conf_level = 0.95,
-  B = 10000,
+  B = 10000L,
   seed = NULL,
   ncpus = 1L,
   improper = c("keep", "drop"),
   wald_df = Inf,
-  progress = NULL
+  progress = NULL,
+  cluster = NULL
 )
 ```
 
@@ -56,12 +57,17 @@ reliability_alpha(
 
 - S:
 
-  A symmetric covariance matrix among the items. If `S` is supplied, `N`
-  must also be supplied; raw-data-only confidence interval methods
-  (`"adf"`, `"bootstrap_*"`, `"percentile"`, `"bca"`) are then
-  unavailable, as are `missing = "fiml"` and `missing = "two_stage"`
-  named explicitly, and `aux`, since a covariance matrix has no
-  incomplete cases (the default of `missing` analyzes it as it stands).
+  An item-by-item sample covariance matrix on one common set of
+  respondents, in the item order of the analysis. For complete data,
+  `stats::cov(data)` uses divisor `N - 1`. A pairwise-complete matrix
+  can use a different sample for every pair and need not be positive
+  semidefinite. A single `N` does not account for those differences. If
+  `S` is supplied, `N` must also be supplied; raw-data-only confidence
+  interval methods (`"adf"`, `"bootstrap_*"`, `"percentile"`, `"bca"`)
+  are then unavailable, as are `missing = "fiml"` and
+  `missing = "two_stage"` named explicitly, and `aux`, since a
+  covariance matrix has no incomplete cases (the default of `missing`
+  analyzes it as it stands).
 
 - N:
 
@@ -142,12 +148,19 @@ reliability_alpha(
   `missing` with incomplete items) and two-stage estimation the analytic
   default is `"ml"`, whose standard error comes from the information
   matrix of the saturated model; with complete data the default of
-  `missing` keeps `"bonett"`.
+  `missing` keeps `"bonett"`. For complete data and
+  `estimator = "model_implied"`, matching `ci_method = "ml"` on both
+  routes gives the same estimate and model-based standard error as
+  supplying `S = stats::cov(data)` and `N = nrow(data)`. Under the
+  raw-data default, the robust (sandwich) standard error uses case-level
+  information that a sample covariance matrix does not retain. Thus the
+  default standard errors can differ even when the coefficient estimates
+  agree.
 
 - conf_level:
 
-  Confidence level for the interval (1 - Type I error rate). Defaults to
-  `0.95`.
+  Nominal confidence level for the interval. Defaults to `0.95`. A
+  numeric level must be greater than 0 and less than 1.
 
 - B:
 
@@ -170,7 +183,8 @@ reliability_alpha(
   `dmar_bootstrap_insufficient`. See
   [`dmar_bootstrap`](https://yelleknek.github.io/DMAR/reference/dmar_bootstrap.md),
   which also describes `options(dmar.bootstrap_exploratory = TRUE)` for
-  a first look with a smaller `B`.
+  a first look with a smaller `B`. Supplying a count for a method that
+  draws no bootstrap samples gives a `dmar_argument_invalid` error.
 
 - seed:
 
@@ -184,14 +198,13 @@ reliability_alpha(
 
   The number of processes over which the bootstrap replications are
   spread. The default `1` runs them in this R session; a larger number
-  uses forked workers (boot's `parallel = "multicore"`) or, on Windows,
-  which cannot fork, a socket cluster (`"snow"`), whose workers load the
-  installed DMAR. boot draws every resample before any replication runs,
-  so a given `seed` returns the same interval, counts, and replicates
-  whatever `ncpus` is. A session that forks workers and also starts
-  background processes through callr or processx needs the environment
-  variable `PROCESSX_NOTIFY_OLD_SIGCHLD` set before processx is loaded
-  (see
+  uses forked workers or, on Windows, which cannot fork, a socket
+  cluster (`"snow"`), whose workers load the installed DMAR. boot draws
+  every resample before any replication runs, so a given `seed` returns
+  the same interval, counts, and replicates whatever `ncpus` is. A
+  session that forks workers and also starts background processes
+  through callr or processx needs the environment variable
+  `PROCESSX_NOTIFY_OLD_SIGCHLD` set before processx is loaded (see
   [`sem_exact_fit_bootstrap`](https://yelleknek.github.io/DMAR/reference/sem_exact_fit_bootstrap.md)).
   Ignored unless a bootstrap method is selected.
 
@@ -260,6 +273,21 @@ reliability_alpha(
   leaves the caller's stream as it found it. With `NULL` nothing is
   called. Ignored unless a bootstrap method is selected.
 
+- cluster:
+
+  Optional vector of cluster identifiers, one per input row (for a
+  supplied fit, in the row order of `lavaan::lavInspect(fit, "data")`).
+  Choose a bootstrap interval to resample independent clusters with
+  replacement, retaining all analyzed rows in each selected cluster. BCa
+  estimates influence at the cluster level, including any explicit
+  leave-one-cluster-out refits. The point estimand uses the pooled item
+  scores with each observation contributing once. The bootstrap
+  attribute records the number and sizes of clusters. This design
+  assumes exchangeable independent clusters and does not model
+  stratification or survey weights. See Field and Welsh (2007),
+  [doi:10.1111/j.1467-9868.2007.00593.x](https://doi.org/10.1111/j.1467-9868.2007.00593.x)
+  .
+
 ## Value
 
 A `data.frame` with columns `term` and `value` and rows `"estimate"`
@@ -293,9 +321,11 @@ were set aside: `error` when the refit raised an error, `non_finite`
 when it was set aside without one, as a fit that did not converge is,
 and as an improper one is under `improper = "drop"` even though its
 estimate is finite), `error_messages` (the distinct error messages with
-their counts, empty when none), `undetermined` (the replications set
-aside because the resample left a polychoric correlation undetermined,
-which only
+their counts, empty when none), `error_replicates` (present when a fit
+raises an error, with the replication number, original message and
+too-few-cases indicator), `undetermined` (the replications set aside
+because the resample left a polychoric correlation undetermined, which
+only
 [`reliability_omega_categorical`](https://yelleknek.github.io/DMAR/reference/reliability_omega_categorical.md)
 counts; zero here), `improper` and `improper_kept` (the replications
 whose tau-equivalent single-factor solution, under
@@ -355,6 +385,11 @@ acceleration place it (see
 The printed table shows these counts in one line, and a warning states
 them whenever a replication was set aside or the caution applies.
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
 
 Coefficient \\\alpha\\ was first derived by Guttman (1945) as his
@@ -391,11 +426,11 @@ confidence limit is clamped into \[0, 1\]; the interval around an
 estimate far enough below zero is then \[0, 0\], which says that the
 data support no positive reliability for the items as keyed.
 
-**Two estimators of the same coefficient.** The argument `estimator`
-selects how \\\alpha\\ is estimated from the data. Both target the same
-population quantity, and they agree in the population whenever the
-\\\tau\\-equivalent model holds; they differ in a finite sample because
-they take different routes to it.
+**Analytic and model implied estimators.** The two estimators agree in
+the population when the \\\tau\\-equivalent model holds. With unequal
+population loadings, the coefficient implied by the fitted
+equal-loadings model can differ from alpha of the population covariance
+matrix. Its robust interval targets the model implied coefficient.
 
 - `"analytic"`:
 
@@ -413,12 +448,11 @@ they take different routes to it.
   \lambda)^{2}}{(J \lambda)^{2} + \sum\_{j} \psi\_{j}^{2}},\$\$ with
   maximum likelihood estimates substituted. Estimating through the model
   brings inference the formula cannot provide: a delta method standard
-  error, a robust (Satorra-Bentler) variant under nonnormality, the
-  profile likelihood interval, and a fit assessment of the
-  \\\tau\\-equivalence claim itself. When the equal-loadings claim is
-  doubtful, the congeneric
+  error, a robust sandwich standard error, a profile likelihood
+  interval, and a fit assessment of \\\tau\\-equivalence. When loadings
+  may differ,
   [`reliability_omega`](https://yelleknek.github.io/DMAR/reference/reliability_omega.md)
-  is the appropriate coefficient rather than either \\\alpha\\.
+  estimates the reliability of the composite under the congeneric model.
 
 Users of MBESS will recognize these as `ci.reliability(type = "alpha")`
 and `ci.reliability(type = "alpha-cfa")` respectively.
@@ -479,7 +513,7 @@ returns), so the estimand stays the classical coefficient and only the
 covariance matrix it is computed from improves. Under `missing = "fiml"`
 the available intervals are `"ml"` and `"ml_logistic"` (both estimators;
 the standard error comes from the FIML information matrix), `"mlr"` and
-`"mlr_logistic"` (model implied estimator; the Yuan-Bentler robust
+`"mlr_logistic"` (model implied estimator; the Yuan–Bentler robust
 standard error), and the bootstrap methods, which resample rows
 (including the partially observed ones) and refit by FIML on each
 replication. The complete-data closed forms (`"feldt"`, `"fisher"`,
@@ -507,16 +541,16 @@ out of its sample size, which would make its standard errors too large;
 the model implied fits go through
 [`fa_confirmatory`](https://yelleknek.github.io/DMAR/reference/fa_confirmatory.md),
 which computes them again with every case the first stage read, and a
-message counts such cases (when a fit cannot be computed again, a
-warning says that the standard error is too large and that a bootstrap
-interval counts every case). The model implied coefficient comes from
-the tau-equivalent model fit in the second stage, with the normal theory
-two-stage standard error (Savalei & Bentler, 2009, Eq. 6) for `"ml"` and
-the one robust to nonnormality (Yuan & Bentler, 2000; Savalei & Falk,
-2014) for `"mlr"`. The intervals FIML refuses are refused here too,
-`"likelihood"` also because no likelihood of the observed data is
-maximized. Multiple imputation is a different feature with a different
-interface and is out of scope here.
+printed result note counts such cases (when a fit cannot be computed
+again, a warning says that the standard error is too large and that a
+bootstrap interval counts every case). The model implied coefficient
+comes from the tau-equivalent model fit in the second stage, with the
+normal theory two-stage standard error (Savalei & Bentler, 2009, Eq. 6)
+for `"ml"` and the one robust to nonnormality (Yuan & Bentler, 2000;
+Savalei & Falk, 2014) for `"mlr"`. The intervals FIML refuses are
+refused here too, `"likelihood"` also because no likelihood of the
+observed data is maximized. Multiple imputation is a different feature
+with a different interface and is out of scope here.
 
 Both methods need the covariance of every pair of items and auxiliary
 variables, and the data carry no information about the covariance of a
@@ -562,11 +596,12 @@ names the estimator to use instead:
 
 - `"mlr"`, `"mlr_logistic"`:
 
-  *Model implied estimator only.* Wald interval using the robust
-  (Satorra & Bentler, 1994) standard error from the fitted model. The
-  default for that estimator; recommended among the closed forms when
-  item distributions deviate from normality (Kelley & Pornprasertmanit,
-  2016). Requires raw data.
+  *Model implied estimator only.* Wald interval using the Huber–White
+  sandwich standard error with observed information under maximum
+  likelihood. Two-stage estimation uses its own robust sandwich. The
+  default is `"mlr"` for raw data, as recommended among the closed forms
+  when item distributions deviate from normality (Kelley &
+  Pornprasertmanit, 2016). Both intervals require raw data.
 
 - `"likelihood"`:
 
@@ -693,7 +728,7 @@ for any *N* of at least 2 under multivariate normality and parallel
 items (for 0/1 items, as in
 [`reliability_kr20`](https://yelleknek.github.io/DMAR/reference/reliability_kr20.md),
 it is an approximation; Feldt, 1965), and it is the interval the
-refusals below name. The Hakstian-Whalen interval is defined there too,
+refusals below name. The Hakstian–Whalen interval is defined there too,
 but at *N* = 2 its upper limit lies above one for every data set whose
 alpha is below one at any confidence level above about .90, and is
 clamped to one (at an alpha of one, which two rows can give, the
@@ -726,9 +761,8 @@ The keyword `wald_df = "missing_information"`, which
 [`reliability_omega`](https://yelleknek.github.io/DMAR/reference/reliability_omega.md)
 and
 [`fa_confirmatory`](https://yelleknek.github.io/DMAR/reference/fa_confirmatory.md)
-accept, is an error here. The calibration study behind it (in the
-package's source repository, `methodology/missing_data`;
-[`fa_confirmatory`](https://yelleknek.github.io/DMAR/reference/fa_confirmatory.md)
+accept, is an error here. The calibration study behind it
+([`fa_confirmatory`](https://yelleknek.github.io/DMAR/reference/fa_confirmatory.md)
 describes its design) evaluated alpha's FIML interval
 (`missing = "fiml"`, `ci_method = "ml"`) with normal data, one factor
 models of six items (*N* from 30 to 200) or 12 (*N* = 50 and 100), and
@@ -760,7 +794,33 @@ reporting. `reliability_alpha` in DMAR differs in emphasis: it returns a
 single point estimate alongside a confidence interval drawn from the
 methods compared in Kelley and Pornprasertmanit (2016).
 
+## Coverage When Bootstrap Resamples Fail
+
+Percentile limits use the empirical distribution of the retained
+estimates. A bootstrap standard error uses their spread, and a BCa
+interval adjusts the percentile positions. Each calculation uses only
+the methods offered for the statistic. When all resamples yield an
+estimate, all contribute. When a failed fit or undefined estimate is
+dropped, the calculation describes the resampling distribution
+conditional on obtaining a usable estimate. If failures occur
+preferentially for small or large estimates, increasing the number
+requested can reduce Monte Carlo error while leaving that selection in
+place. The nominal confidence level alone gives no coverage guarantee
+for the unconditional target in this case.
+
+For a method that drops failed resamples, more than half of the
+requested replications lost for an estimate withholds its interval. At
+exactly half, this rule permits an interval. Other requirements of the
+selected method can still withhold or change it, as described on its
+help page. Inspect the returned counts and warnings along with the
+limits.
+
 ## References
+
+Field, C. A., & Welsh, A. H. (2007). Bootstrapping clustered data.
+*Journal of the Royal Statistical Society, Series B, 69*(3), 369–390.
+[doi:10.1111/j.1467-9868.2007.00593.x](https://doi.org/10.1111/j.1467-9868.2007.00593.x)
+.
 
 Bonett, D. G. (2002). Sample size requirements for testing and
 estimating coefficient alpha. *Journal of Educational and Behavioral
@@ -826,11 +886,6 @@ population reliability coefficients: Evaluation of methods,
 recommendations, and software for composite measures. *Psychological
 Methods, 21*, 69–92.
 [doi:10.1037/a0040086](https://doi.org/10.1037/a0040086)
-
-Satorra, A., & Bentler, P. M. (1994). Corrections to test statistics and
-standard errors in covariance structure analysis. In A. von Eye & C. C.
-Clogg (Eds.), *Latent variables analysis: Applications for developmental
-research* (pp. 399–419). Thousand Oaks, CA: Sage.
 
 Savalei, V., & Bentler, P. M. (2009). A two-stage approach to missing
 data: Theory and application to auxiliary variables. *Structural
@@ -922,35 +977,35 @@ set.seed(113)
 J <- 6
 loadings <- rep(0.6, J)
 eta <- rnorm(200)
-errors <- matrix(rnorm(200 * J, sd = sqrt(1 - 0.6^2)), 200, J)
+errors <- matrix(rnorm(200*J, sd = sqrt(1 - 0.6^2)), 200, J)
 items <- outer(eta, loadings) + errors
 colnames(items) <- paste0("y", seq_len(J))
 
 # Default (Bonett's transformation) CI from raw data.
 reliability_alpha(data = items)
-#>  term           value
-#>  estimate       0.777
-#>  se             0.025
-#>  se_transformed 0.110
-#>  ci_lower       0.723
-#>  ci_upper       0.820
-#>  conf_level     0.950
-#>  N              200  
-#>  N_complete     200  
-#>  n_items        6    
+#>  term           value ci_method
+#>  estimate       0.777 bonett   
+#>  se             0.025 bonett   
+#>  se_transformed 0.110 bonett   
+#>  ci_lower       0.723 bonett   
+#>  ci_upper       0.820 bonett   
+#>  conf_level     0.950 bonett   
+#>  N              200   bonett   
+#>  N_complete     200   bonett   
+#>  n_items        6     bonett   
 
 # Same point estimate from a covariance matrix; CI requires N.
 S <- cov(items)
 reliability_alpha(S = S, N = 200, ci_method = "feldt")
-#>  term       value
-#>  estimate   0.777
-#>  se         <NA> 
-#>  ci_lower   0.725
-#>  ci_upper   0.821
-#>  conf_level 0.950
-#>  N          200  
-#>  N_complete 200  
-#>  n_items    6    
+#>  term       value ci_method
+#>  estimate   0.777 feldt    
+#>  se         <NA>  feldt    
+#>  ci_lower   0.725 feldt    
+#>  ci_upper   0.821 feldt    
+#>  conf_level 0.950 feldt    
+#>  N          200   feldt    
+#>  N_complete 200   feldt    
+#>  n_items    6     feldt    
 
 # The bootstrap intervals resample the rows and recompute the
 # coefficient on each replication. The percentile interval reads its
@@ -958,17 +1013,19 @@ reliability_alpha(S = S, N = 200, ci_method = "feldt")
 # B = 500 keeps the example quick (a 95 percent percentile interval
 # is reported from 400 or more); a reported interval deserves the
 # default B = 10000, and seed makes the interval reproducible.
-reliability_alpha(data = items, ci_method = "percentile", B = 500,
-                  seed = 113)
-#>  term       value
-#>  estimate   0.777
-#>  se         0.023
-#>  ci_lower   0.730
-#>  ci_upper   0.815
-#>  conf_level 0.950
-#>  N          200  
-#>  N_complete 200  
-#>  n_items    6    
+reliability_alpha(
+  data = items, ci_method = "percentile", B = 500,
+  seed = 113
+)
+#>  term       value ci_method 
+#>  estimate   0.777 percentile
+#>  se         0.023 percentile
+#>  ci_lower   0.730 percentile
+#>  ci_upper   0.815 percentile
+#>  conf_level 0.950 percentile
+#>  N          200   percentile
+#>  N_complete 200   percentile
+#>  n_items    6     percentile
 #> 
 #> Bootstrap: 500 replications attempted, 500 returned a value
 
@@ -980,15 +1037,15 @@ reliability_alpha(data = items, ci_method = "percentile", B = 500,
 # does (see Details). For the same reason B = 2000 is the fewest
 # replications a 95 percent BCa interval is run with.
 reliability_alpha(data = items, ci_method = "bca", B = 2000, seed = 113)
-#>  term       value
-#>  estimate   0.777
-#>  se         0.024
-#>  ci_lower   0.725
-#>  ci_upper   0.819
-#>  conf_level 0.950
-#>  N          200  
-#>  N_complete 200  
-#>  n_items    6    
+#>  term       value ci_method
+#>  estimate   0.777 bca      
+#>  se         0.024 bca      
+#>  ci_lower   0.725 bca      
+#>  ci_upper   0.819 bca      
+#>  conf_level 0.950 bca      
+#>  N          200   bca      
+#>  N_complete 200   bca      
+#>  n_items    6     bca      
 #> 
 #> Bootstrap: 2000 replications attempted, 2000 returned a value
 
@@ -997,21 +1054,23 @@ reliability_alpha(data = items, ci_method = "bca", B = 2000, seed = 113)
 # replications attempted so far and B, and can stop it by returning
 # FALSE. The callback changes no result: this is the percentile
 # interval above.
-reliability_alpha(data = items, ci_method = "percentile", B = 500,
-                  seed = 113, progress = function(done, total) {
-                    if (done %% 250 == 0) message(done, " of ", total)
-                  })
+reliability_alpha(
+  data = items, ci_method = "percentile", B = 500,
+  seed = 113, progress = function(done, total) {
+    if (done %% 250 == 0) message(done, " of ", total)
+  }
+)
 #> 250 of 500
 #> 500 of 500
-#>  term       value
-#>  estimate   0.777
-#>  se         0.023
-#>  ci_lower   0.730
-#>  ci_upper   0.815
-#>  conf_level 0.950
-#>  N          200  
-#>  N_complete 200  
-#>  n_items    6    
+#>  term       value ci_method 
+#>  estimate   0.777 percentile
+#>  se         0.023 percentile
+#>  ci_lower   0.730 percentile
+#>  ci_upper   0.815 percentile
+#>  conf_level 0.950 percentile
+#>  N          200   percentile
+#>  N_complete 200   percentile
+#>  n_items    6     percentile
 #> 
 #> Bootstrap: 500 replications attempted, 500 returned a value
 
@@ -1022,15 +1081,15 @@ reliability_alpha(data = items, ci_method = "percentile", B = 500,
 # rows listwise deletion would have kept.
 z <- eta + rnorm(200, sd = 0.5)
 d <- data.frame(items, z = z)
-d$y2[runif(200) < plogis(-1 + 1.5 * as.numeric(scale(z)))] <- NA
+d$y2[runif(200) < plogis(-1 + 1.5*as.numeric(scale(z)))] <- NA
 reliability_alpha(data = d, aux = "z")
-#>  term       value
-#>  estimate   0.776
-#>  se         0.025
-#>  ci_lower   0.727
-#>  ci_upper   0.826
-#>  conf_level 0.950
-#>  N          200  
-#>  N_complete 140  
-#>  n_items    6    
+#>  term       value ci_method
+#>  estimate   0.776 ml       
+#>  se         0.025 ml       
+#>  ci_lower   0.727 ml       
+#>  ci_upper   0.826 ml       
+#>  conf_level 0.950 ml       
+#>  N          200   ml       
+#>  N_complete 140   ml       
+#>  n_items    6     ml       
 ```

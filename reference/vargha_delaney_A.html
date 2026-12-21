@@ -19,7 +19,7 @@ normality or of equal variances and suits ordinal and skewed outcomes."><meta pr
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -72,8 +72,9 @@ normality or of equal variances and suits ordinal and skewed outcomes.</p>
 <span>  ci_method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"logit"</span>, <span class="st">"wald"</span><span class="op">)</span>,</span>
 <span>  test <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"t"</span>, <span class="st">"permutation"</span>, <span class="st">"z"</span><span class="op">)</span>,</span>
 <span>  exact <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  n_resamples <span class="op">=</span> <span class="fl">10000L</span>,</span>
-<span>  seed <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  R <span class="op">=</span> <span class="fl">10000L</span>,</span>
+<span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  roc <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -102,8 +103,9 @@ formula <code>x</code>.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence coverage for a symmetric interval (default
-<code>0.95</code>).</p></dd>
+<dd><p>Nominal confidence level for a symmetric interval (default
+<code>0.95</code>).
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-ci-method">ci_method<a class="anchor" aria-label="anchor" href="#arg-ci-method"></a></dt>
@@ -133,10 +135,13 @@ enumeration is forced (refused above 1,000,000 reassignments). If
 <code>test = "permutation"</code>.</p></dd>
 
 
-<dt id="arg-n-resamples">n_resamples<a class="anchor" aria-label="anchor" href="#arg-n-resamples"></a></dt>
-<dd><p>A single whole number of at least 1: the number of
-randomly drawn reassignments when enumeration is not used. Default
-<code>10000L</code>. Used only when <code>test = "permutation"</code>.</p></dd>
+<dt id="arg-r">R<a class="anchor" aria-label="anchor" href="#arg-r"></a></dt>
+<dd><p>Number of permutation replicates when
+<code>test = "permutation"</code>. Each replicate randomly reassigns the
+observed scores to groups of the original sizes. Supply a positive
+whole number. The default is <code>10000L</code>.
+Omit <code>R</code> for an exact test or an analytical reference.
+Set <code>exact = FALSE</code> to sample even for a small design.</p></dd>
 
 
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
@@ -147,11 +152,20 @@ reproducibility. When a seed is supplied the RNG state in place before
 the call is restored on exit. Used only when
 <code>test = "permutation"</code>.</p></dd>
 
+
+<dt id="arg-roc">roc<a class="anchor" aria-label="anchor" href="#arg-roc"></a></dt>
+<dd><p>Logical. Set to <code>TRUE</code> when group 1 supplies events,
+group 2 supplies nonevents, and higher scores predict the event. The
+<code>roc_counts</code> attribute then reports the event and nonevent counts,
+concordant, discordant and tied pairs. Fewer than ten events triggers a
+qualification about high-AUC, sparse-event designs.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A one-row <code>data.frame</code> (classes
-  <code>dmar_vargha_delaney_A</code> and <code>dmar_tbl</code>) with these columns,
+  <code>dmar_vargha_delaney_A</code> and <code><a href="dmar_tbl.html">dmar_tbl</a></code>) with these
+  columns,
   in this order:</p><dl><dt><code>A</code></dt>
 <dd><p>The estimate \(\hat A\).</p></dd>
 
@@ -213,6 +227,8 @@ the call is restored on exit. Used only when
   <code><a href="dmar_tidiers.html">dmar_tidiers</a></code>) give the row in their column convention,
   with <code>df</code> and <code>test</code> after <code>p_value</code> and a logical
   column <code>interval_degenerate</code>.</p>
+<p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -228,7 +244,7 @@ Stochastic equality (Vargha &amp; Delaney, 2000, p. 102) is weaker than
 equality of the two distributions: populations that differ in spread or
 shape can have \(A = 0.5\). The test reported here is of
 \(A = 0.5\). It is not a test that the distributions are identical,
-the null hypothesis of the Wilcoxon-Mann-Whitney test (pp. 108–109).
+the null hypothesis of the Wilcoxon–Mann–Whitney test (pp. 108–109).
 Qualitative magnitude labels for <em>A</em> are not reported, in keeping
 with the DMAR convention of reporting effect sizes as numbers with
 confidence intervals.</p>
@@ -276,7 +292,7 @@ numeric scores.</p>
 first sample in the pooled ranking, mid-ranks for ties,
 $$\hat A = \frac{\bar R_X - (n_1 + 1)/2}{n_2}$$
 (Vargha &amp; Delaney, 2000, Equation 14, p. 107). Equivalently,
-\(\hat A = U / (n_1 n_2)\), with \(U\) the Mann-Whitney statistic
+\(\hat A = U / (n_1 n_2)\), with \(U\) the Mann–Whitney statistic
 that counts the pairs with \(X_i &gt; Y_j\) and half of the tied pairs.
 The function computes the mean rank form, whose rounding can differ
 from the exact ratio \(U/(n_1 n_2)\) in about the thirteenth decimal
@@ -293,7 +309,8 @@ where \(S^2_{10}\) and \(S^2_{01}\) are the sample variances
 \(V_{01}\) placements. This is the placement (structural components)
 estimator of DeLong, DeLong, and Clarke-Pearson (1988, p. 840) for the
 area under a single receiver operating characteristic curve;
-Schüürhuis, Konietschke, and Brunner (2025) state that the variance
+Schüürhuis, Konietschke, and Brunner (2025) state that the
+variance
 estimator of Brunner and Munzel (2000) is identical to it. It is
 consistent for two independent samples from any pair of distributions,
 with no parametric or equal-variance assumption. It is not unbiased in
@@ -350,16 +367,18 @@ for group sizes of at least 10.
 \(n_1 + n_2\) pooled scores to groups of sizes \(n_1\) and
 \(n_2\): every one of the <code>choose(n_1 + n_2, n_1)</code> reassignments
 when there are at most 50,000 (or when <code>exact = TRUE</code>), and
-<code>n_resamples</code> randomly drawn ones otherwise, by the rules of
+<code>R</code> randomly drawn ones otherwise, by the rules of
 <code><a href="randomization_test.html">randomization_test</a></code>. The <em>p</em>-value is the share of
 reassignments with \(|W_b| \ge |W|\) under enumeration, and
 \((1 + r)/(1 + m)\) with \(r\) such reassignments among \(m\)
 random ones. A reassignment whose estimated variance is 0 has
 \(W_b = 0\) when its \(\hat A\) is 1/2 and \(W_b\) infinite, with
-the sign of \(\hat A - 1/2\), otherwise. Neubert and Brunner (2007, p. 5195) define only the
+the sign of \(\hat A - 1/2\), otherwise. Neubert and Brunner (2007, p.
+5195) define only the
 one-sided <em>p</em>-value of their studentized permutation test, the
 share of reassignments whose statistic is at least the observed one,
-with the variance recomputed for each. Schüürhuis et al. describe
+with the variance recomputed for each. Schüürhuis et al.
+describe
 its two-sided <em>p</em>-value as twice the smaller tail share; the form
 used here, the share at least as extreme in absolute value, is the one
 <code><a href="randomization_test.html">randomization_test()</a></code> uses, and the two can differ. The
@@ -460,7 +479,7 @@ valid in both cases.</p>
 <p><strong>Relation to other measures.</strong> <em>A</em> is the area under the
 receiver operating characteristic curve (AUC) when the scores are used
 to tell the two groups apart, and \(\hat A = U/(n_1 n_2)\) for the
-Mann-Whitney <em>U</em>. Cliff's \(\delta\) is \(2A - 1\). The
+Mann–Whitney <em>U</em>. Cliff's \(\delta\) is \(2A - 1\). The
 common language effect size of McGraw and Wong (1992), as
 <code><a href="cles.html">cles</a></code> computes it, is \(\Phi(\delta/\sqrt{2})\) with
 \(\delta\) the standardized mean difference, which is
@@ -499,7 +518,8 @@ percent logit interval is [0.351, 0.511], and the <em>t</em> test of
 <p>Pohar Perme, M., &amp; Manevski, D. (2019). Confidence intervals for the
   Mann-Whitney test. <em>Statistical Methods in Medical Research,
   28</em>(12), 3755–3768. <a href="https://doi.org/10.1177/0962280218814556" class="external-link">doi:10.1177/0962280218814556</a></p>
-<p>Schüürhuis, S., Konietschke, F., &amp; Brunner, E. (2025). A new approach
+<p>Schüürhuis, S., Konietschke, F., &amp; Brunner, E. (2025). A
+new approach
   to the nonparametric Behrens-Fisher problem with compatible
   confidence intervals. <em>arXiv</em>, 2504.01796.
   <a href="https://arxiv.org/abs/2504.01796" class="external-link">https://arxiv.org/abs/2504.01796</a></p>
@@ -510,10 +530,29 @@ percent logit interval is [0.351, 0.511], and the <em>t</em> test of
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="cliff_delta.html">cliff_delta</a></code>,
+    <div class="dont-index"><p><code><a href="auc_pooled.html">auc_pooled</a></code> for whole-cluster resampling,
+  <code><a href="cliff_delta.html">cliff_delta</a></code>,
   <code><a href="probability_of_superiority_paired.html">probability_of_superiority_paired</a></code>,
   <code><a href="randomization_test.html">randomization_test</a></code>, <code><a href="cles.html">cles</a></code>,
-  <code><a href="smd.html">smd</a></code>, <code><a href="ci_smd.html">ci_smd</a></code>, <code><a href="cohen_kappa.html">cohen_kappa</a></code></p></div>
+  <code><a href="smd.html">smd</a></code>, <code><a href="ci_smd.html">ci_smd</a></code>, <code><a href="cohen_kappa.html">cohen_kappa</a></code></p>
+<p>Other effect size estimates:
+<code><a href="cles.html">cles()</a></code>,
+<code><a href="cliff_delta.html">cliff_delta()</a></code>,
+<code><a href="cohen_f.html">cohen_f()</a></code>,
+<code><a href="cohen_h.html">cohen_h()</a></code>,
+<code><a href="correction_for_attenuation.html">correction_for_attenuation()</a></code>,
+<code><a href="eta_squared.html">eta_squared()</a></code>,
+<code><a href="eta_squared_generalized.html">eta_squared_generalized()</a></code>,
+<code><a href="expected_partial_r.html">expected_partial_r()</a></code>,
+<code><a href="expected_r.html">expected_r()</a></code>,
+<code><a href="expected_smd.html">expected_smd()</a></code>,
+<code><a href="nnt_from_smd.html">nnt_from_smd()</a></code>,
+<code><a href="omega_squared.html">omega_squared()</a></code>,
+<code><a href="probability_of_superiority_paired.html">probability_of_superiority_paired()</a></code>,
+<code><a href="proportion_of_superiority.html">proportion_of_superiority()</a></code>,
+<code><a href="responder_analysis.html">responder_analysis()</a></code>,
+<code><a href="smd_trimmed.html">smd_trimmed()</a></code>,
+<code><a href="unbiased_R2.html">unbiased_R2()</a></code></p></div>
     </div>
     <div class="section level2">
     <h2 id="author">Author<a class="anchor" aria-label="anchor" href="#author"></a></h2>
@@ -533,6 +572,18 @@ percent logit interval is [0.351, 0.511], and the <em>t</em> test of
 <span class="r-out co"><span class="r-pr">#&gt;</span>  t   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 95%</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Ten events and sixteen nonevents scored in three ordered categories.</span></span></span>
+<span class="r-in"><span><span class="co"># An event with a higher score wins, and an equal score contributes 1/2.</span></span></span>
+<span class="r-in"><span><span class="va">event</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">0</span><span class="op">:</span><span class="fl">2</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">7</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">nonevent</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">0</span><span class="op">:</span><span class="fl">2</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">8</span>, <span class="fl">5</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">roc</span> <span class="op">&lt;-</span> <span class="fu">vargha_delaney_A</span><span class="op">(</span><span class="va">event</span>, <span class="va">nonevent</span>, roc <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">roc</span>, <span class="st">"roc_counts"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          n_event       n_nonevent concordant_pairs discordant_pairs </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>               10               16              107               14 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       tied_pairs </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>               39 </span>
+<span class="r-in"><span><span class="co"># For the distinct equal-variance normal model, compare cles(smd = 0.6).</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Formula interface on the pygmalion field experiment. The first factor</span></span></span>
 <span class="r-in"><span><span class="co"># level (Control) forms group 1, so A below 0.5 says a randomly drawn</span></span></span>
@@ -556,10 +607,12 @@ percent logit interval is [0.351, 0.511], and the <em>t</em> test of
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># The studentized permutation test and the normal reference. With</span></span></span>
 <span class="r-in"><span><span class="co"># 40 per group the reassignments are sampled, so a seed is given.</span></span></span>
-<span class="r-in"><span><span class="co"># n_resamples = 2000 keeps the example quick; a reported p-value</span></span></span>
+<span class="r-in"><span><span class="co"># R = 2000 keeps the example quick; a reported p-value</span></span></span>
 <span class="r-in"><span><span class="co"># deserves the default of 10,000.</span></span></span>
-<span class="r-in"><span><span class="fu">vargha_delaney_A</span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, test <span class="op">=</span> <span class="st">"permutation"</span>, n_resamples <span class="op">=</span> <span class="fl">2000</span>,</span></span>
-<span class="r-in"><span>                 seed <span class="op">=</span> <span class="fl">113</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">vargha_delaney_A</span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>,</span></span>
+<span class="r-in"><span>  test <span class="op">=</span> <span class="st">"permutation"</span>, R <span class="op">=</span> <span class="fl">2000</span>,</span></span>
+<span class="r-in"><span>  seed <span class="op">=</span> <span class="fl">113</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  A     se    ci_lower ci_upper test_statistic p_value n_1 n_2 ci_method df  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  0.666 0.061 0.538    0.774    2.712          0.0120  40  40  logit     &lt;NA&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  test       </span>
@@ -583,8 +636,10 @@ percent logit interval is [0.351, 0.511], and the <em>t</em> test of
 <span class="r-in"><span><span class="va">rating_1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"low"</span>, <span class="st">"mid"</span>, <span class="st">"high"</span>, <span class="st">"high"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">rating_2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"low"</span>, <span class="st">"low"</span>, <span class="st">"mid"</span>, <span class="st">"high"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">lev</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"low"</span>, <span class="st">"mid"</span>, <span class="st">"high"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">vargha_delaney_A</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">rating_1</span>, levels <span class="op">=</span> <span class="va">lev</span>, ordered <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>                 <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">rating_2</span>, levels <span class="op">=</span> <span class="va">lev</span>, ordered <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">vargha_delaney_A</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">rating_1</span>, levels <span class="op">=</span> <span class="va">lev</span>, ordered <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">rating_2</span>, levels <span class="op">=</span> <span class="va">lev</span>, ordered <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  A     se    ci_lower ci_upper test_statistic p_value n_1 n_2 ci_method df test</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  0.656 0.209 0.237    0.921    0.748          0.4827  4   4   logit     6  t   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>

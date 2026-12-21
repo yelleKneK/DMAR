@@ -59,17 +59,18 @@ ss_aipe_icc(
 
 - conf_level:
 
-  Desired confidence level (default `0.95`).
+  Nominal confidence level (default `0.95`). A numeric level must be
+  greater than 0 and less than 1.
 
 - type:
 
-  Which Shrout-Fleiss (1979) ICC form is being planned. One of the
+  Which Shrout–Fleiss (1979) ICC form is being planned. One of the
   single-rater forms `"ICC(1,1)"`, `"ICC(2,1)"`, `"ICC(3,1)"` (which
   share the planning variance) or the average-of-\\k\\ forms
   `"ICC(1,k)"`, `"ICC(2,k)"`, `"ICC(3,k)"`; default `"ICC(1,1)"`. Both
   `true_icc` and `width` are interpreted on the scale of the requested
   form: for an average-of-\\k\\ form the planning value is mapped to the
-  single-rater scale through the inverse Spearman-Brown relation and
+  single-rater scale through the inverse Spearman–Brown relation and
   each candidate confidence limit is mapped back, so the returned sample
   size targets the width of the interval on the average-of-\\k\\ ICC
   itself (see Details).
@@ -85,9 +86,14 @@ ss_aipe_icc(
 A `data.frame` with rows for the recommended sample size (*number of
 subjects*), the expected back-transformed CI width, and the inputs
 echoed back: the rows are `necessary_N`, `expected_width`, `true_icc`,
-`n_raters`, `width`, and `conf_level`. The Shrout-Fleiss form the plan
+`n_raters`, `width`, and `conf_level`. The Shrout–Fleiss form the plan
 targets is stored as the `"icc_type"` attribute so the `value` column
 stays numeric.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -105,10 +111,10 @@ the smallest \\N\\ whose back-transformed CI width is below the target.
 applies directly to the single-rater forms (`ICC(1,1)`, `ICC(2,1)`,
 `ICC(3,1)`). For the average-of-\\k\\ forms the planning value
 \\\rho_k\\ is first mapped to the single-rater scale through the inverse
-Spearman-Brown relation \\\rho = \rho_k / \[k - (k - 1)\rho_k\]\\, the
+Spearman–Brown relation \\\rho = \rho_k / \[k - (k - 1)\rho_k\]\\, the
 interval is formed on the \\L\\ scale as above, and each candidate limit
 is mapped back to the average-of-\\k\\ scale (composing the inverse
-\\L\\ transform with the Spearman-Brown formula reduces to \\\rho_k =
+\\L\\ transform with the Spearman–Brown formula reduces to \\\rho_k =
 1 - e^{-2L}\\). The width criterion therefore applies to the confidence
 interval on the average-of-\\k\\ ICC itself, following the convention
 used by
@@ -175,6 +181,7 @@ Other AIPE sample size planning:
 [`ss_aipe_composite_sem()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_composite_sem.md),
 [`ss_aipe_crossed()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_crossed.md),
 [`ss_aipe_crossed_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_crossed_sensitivity.md),
+[`ss_aipe_cv_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_cv_sensitivity.md),
 [`ss_aipe_equivalence_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_r.md),
 [`ss_aipe_equivalence_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_r_sensitivity.md),
 [`ss_aipe_equivalence_smd()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_smd.md),
@@ -193,6 +200,7 @@ Other AIPE sample size planning:
 [`ss_aipe_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_r.md),
 [`ss_aipe_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_r_sensitivity.md),
 [`ss_aipe_reliability_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_reliability_sensitivity.md),
+[`ss_aipe_rmsea_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_rmsea_sensitivity.md),
 [`ss_aipe_semipartial_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_semipartial_r.md),
 [`ss_aipe_semipartial_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_semipartial_r_sensitivity.md),
 [`ss_aipe_two_phase()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_two_phase.md),

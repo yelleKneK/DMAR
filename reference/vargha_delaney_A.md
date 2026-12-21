@@ -19,8 +19,9 @@ vargha_delaney_A(
   ci_method = c("logit", "wald"),
   test = c("t", "permutation", "z"),
   exact = NULL,
-  n_resamples = 10000L,
-  seed = NULL
+  R = 10000L,
+  seed = NULL,
+  roc = FALSE
 )
 ```
 
@@ -47,7 +48,8 @@ vargha_delaney_A(
 
 - conf_level:
 
-  Confidence coverage for a symmetric interval (default `0.95`).
+  Nominal confidence level for a symmetric interval (default `0.95`). A
+  numeric level must be greater than 0 and less than 1.
 
 - ci_method:
 
@@ -73,11 +75,13 @@ vargha_delaney_A(
   (refused above 1,000,000 reassignments). If `FALSE`, random
   reassignments are forced. Used only when `test = "permutation"`.
 
-- n_resamples:
+- R:
 
-  A single whole number of at least 1: the number of randomly drawn
-  reassignments when enumeration is not used. Default `10000L`. Used
-  only when `test = "permutation"`.
+  Number of permutation replicates when `test = "permutation"`. Each
+  replicate randomly reassigns the observed scores to groups of the
+  original sizes. Supply a positive whole number. The default is
+  `10000L`. Omit `R` for an exact test or an analytical reference. Set
+  `exact = FALSE` to sample even for a small design.
 
 - seed:
 
@@ -87,9 +91,18 @@ vargha_delaney_A(
   When a seed is supplied the RNG state in place before the call is
   restored on exit. Used only when `test = "permutation"`.
 
+- roc:
+
+  Logical. Set to `TRUE` when group 1 supplies events, group 2 supplies
+  nonevents, and higher scores predict the event. The `roc_counts`
+  attribute then reports the event and nonevent counts, concordant,
+  discordant and tied pairs. Fewer than ten events triggers a
+  qualification about high-AUC, sparse-event designs.
+
 ## Value
 
-A one-row `data.frame` (classes `dmar_vargha_delaney_A` and `dmar_tbl`)
+A one-row `data.frame` (classes `dmar_vargha_delaney_A` and
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
 with these columns, in this order:
 
 - `A`:
@@ -155,6 +168,9 @@ reassignments compared). The `tidy()` and `glance()` verbs (see
 give the row in their column convention, with `df` and `test` after
 `p_value` and a logical column `interval_degenerate`.
 
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
+
 ## Details
 
 **Estimand and interval.** For independent observations \\X\\ from the
@@ -168,7 +184,7 @@ higher. Stochastic equality (Vargha & Delaney, 2000, p. 102) is weaker
 than equality of the two distributions: populations that differ in
 spread or shape can have \\A = 0.5\\. The test reported here is of \\A =
 0.5\\. It is not a test that the distributions are identical, the null
-hypothesis of the Wilcoxon-Mann-Whitney test (pp. 108–109). Qualitative
+hypothesis of the Wilcoxon–Mann–Whitney test (pp. 108–109). Qualitative
 magnitude labels for *A* are not reported, in keeping with the DMAR
 convention of reporting effect sizes as numbers with confidence
 intervals.
@@ -219,7 +235,7 @@ numeric scores.
 **Sample estimate.** With \\\bar R_X\\ the mean rank of the first sample
 in the pooled ranking, mid-ranks for ties, \$\$\hat A = \frac{\bar R_X -
 (n_1 + 1)/2}{n_2}\$\$ (Vargha & Delaney, 2000, Equation 14, p. 107).
-Equivalently, \\\hat A = U / (n_1 n_2)\\, with \\U\\ the Mann-Whitney
+Equivalently, \\\hat A = U / (n_1 n_2)\\, with \\U\\ the Mann–Whitney
 statistic that counts the pairs with \\X_i \> Y_j\\ and half of the tied
 pairs. The function computes the mean rank form, whose rounding can
 differ from the exact ratio \\U/(n_1 n_2)\\ in about the thirteenth
@@ -289,7 +305,7 @@ Equation 4.8 (p. 21) and whose degrees of freedom are their Equation 5.9
 for reassignments of the \\n_1 + n_2\\ pooled scores to groups of sizes
 \\n_1\\ and \\n_2\\: every one of the `choose(n_1 + n_2, n_1)`
 reassignments when there are at most 50,000 (or when `exact = TRUE`),
-and `n_resamples` randomly drawn ones otherwise, by the rules of
+and `R` randomly drawn ones otherwise, by the rules of
 [`randomization_test`](https://yelleknek.github.io/DMAR/reference/randomization_test.md).
 The *p*-value is the share of reassignments with \\\|W_b\| \ge \|W\|\\
 under enumeration, and \\(1 + r)/(1 + m)\\ with \\r\\ such reassignments
@@ -417,7 +433,7 @@ randomization test remains valid in both cases.
 
 **Relation to other measures.** *A* is the area under the receiver
 operating characteristic curve (AUC) when the scores are used to tell
-the two groups apart, and \\\hat A = U/(n_1 n_2)\\ for the Mann-Whitney
+the two groups apart, and \\\hat A = U/(n_1 n_2)\\ for the Mann–Whitney
 *U*. Cliff's \\\delta\\ is \\2A - 1\\. The common language effect size
 of McGraw and Wong (1992), as
 [`cles`](https://yelleknek.github.io/DMAR/reference/cles.md) computes
@@ -476,6 +492,8 @@ of Educational and Behavioral Statistics, 25*(2), 101–132.
 
 ## See also
 
+[`auc_pooled`](https://yelleknek.github.io/DMAR/reference/auc_pooled.md)
+for whole-cluster resampling,
 [`cliff_delta`](https://yelleknek.github.io/DMAR/reference/cliff_delta.md),
 [`probability_of_superiority_paired`](https://yelleknek.github.io/DMAR/reference/probability_of_superiority_paired.md),
 [`randomization_test`](https://yelleknek.github.io/DMAR/reference/randomization_test.md),
@@ -483,6 +501,25 @@ of Educational and Behavioral Statistics, 25*(2), 101–132.
 [`smd`](https://yelleknek.github.io/DMAR/reference/smd.md),
 [`ci_smd`](https://yelleknek.github.io/DMAR/reference/ci_smd.md),
 [`cohen_kappa`](https://yelleknek.github.io/DMAR/reference/cohen_kappa.md)
+
+Other effect size estimates:
+[`cles()`](https://yelleknek.github.io/DMAR/reference/cles.md),
+[`cliff_delta()`](https://yelleknek.github.io/DMAR/reference/cliff_delta.md),
+[`cohen_f()`](https://yelleknek.github.io/DMAR/reference/cohen_f.md),
+[`cohen_h()`](https://yelleknek.github.io/DMAR/reference/cohen_h.md),
+[`correction_for_attenuation()`](https://yelleknek.github.io/DMAR/reference/correction_for_attenuation.md),
+[`eta_squared()`](https://yelleknek.github.io/DMAR/reference/eta_squared.md),
+[`eta_squared_generalized()`](https://yelleknek.github.io/DMAR/reference/eta_squared_generalized.md),
+[`expected_partial_r()`](https://yelleknek.github.io/DMAR/reference/expected_partial_r.md),
+[`expected_r()`](https://yelleknek.github.io/DMAR/reference/expected_r.md),
+[`expected_smd()`](https://yelleknek.github.io/DMAR/reference/expected_smd.md),
+[`nnt_from_smd()`](https://yelleknek.github.io/DMAR/reference/nnt_from_smd.md),
+[`omega_squared()`](https://yelleknek.github.io/DMAR/reference/omega_squared.md),
+[`probability_of_superiority_paired()`](https://yelleknek.github.io/DMAR/reference/probability_of_superiority_paired.md),
+[`proportion_of_superiority()`](https://yelleknek.github.io/DMAR/reference/proportion_of_superiority.md),
+[`responder_analysis()`](https://yelleknek.github.io/DMAR/reference/responder_analysis.md),
+[`smd_trimmed()`](https://yelleknek.github.io/DMAR/reference/smd_trimmed.md),
+[`unbiased_R2()`](https://yelleknek.github.io/DMAR/reference/unbiased_R2.md)
 
 ## Author
 
@@ -502,6 +539,18 @@ vargha_delaney_A(x, y)
 #>  t   
 #> 
 #> Confidence level: 95%
+
+# Ten events and sixteen nonevents scored in three ordered categories.
+# An event with a higher score wins, and an equal score contributes 1/2.
+event <- rep(0:2, c(1, 2, 7))
+nonevent <- rep(0:2, c(8, 5, 3))
+roc <- vargha_delaney_A(event, nonevent, roc = TRUE)
+attr(roc, "roc_counts")
+#>          n_event       n_nonevent concordant_pairs discordant_pairs 
+#>               10               16              107               14 
+#>       tied_pairs 
+#>               39 
+# For the distinct equal-variance normal model, compare cles(smd = 0.6).
 
 # Formula interface on the pygmalion field experiment. The first factor
 # level (Control) forms group 1, so A below 0.5 says a randomly drawn
@@ -525,10 +574,12 @@ vargha_delaney_A(x, y, ci_method = "wald")
 
 # The studentized permutation test and the normal reference. With
 # 40 per group the reassignments are sampled, so a seed is given.
-# n_resamples = 2000 keeps the example quick; a reported p-value
+# R = 2000 keeps the example quick; a reported p-value
 # deserves the default of 10,000.
-vargha_delaney_A(x, y, test = "permutation", n_resamples = 2000,
-                 seed = 113)
+vargha_delaney_A(x, y,
+  test = "permutation", R = 2000,
+  seed = 113
+)
 #>  A     se    ci_lower ci_upper test_statistic p_value n_1 n_2 ci_method df  
 #>  0.666 0.061 0.538    0.774    2.712          0.0120  40  40  logit     <NA>
 #>  test       
@@ -552,8 +603,10 @@ vargha_delaney_A(x, y, test = "z")
 rating_1 <- factor(c("low", "mid", "high", "high"))
 rating_2 <- factor(c("low", "low", "mid", "high"))
 lev <- c("low", "mid", "high")
-vargha_delaney_A(factor(rating_1, levels = lev, ordered = TRUE),
-                 factor(rating_2, levels = lev, ordered = TRUE))
+vargha_delaney_A(
+  factor(rating_1, levels = lev, ordered = TRUE),
+  factor(rating_2, levels = lev, ordered = TRUE)
+)
 #>  A     se    ci_lower ci_upper test_statistic p_value n_1 n_2 ci_method df test
 #>  0.656 0.209 0.237    0.921    0.748          0.4827  4   4   logit     6  t   
 #> 

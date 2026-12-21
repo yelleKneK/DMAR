@@ -90,6 +90,11 @@ power reaches `desired_power` under the supplied fit-function or RMSEA
 alternative, and an `actual_power` row giving the realized power at that
 *N*.
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## References
 
 MacCallum, R. C., Browne, M. W., & Sugawara, H. M. (1996). Power
@@ -155,15 +160,20 @@ Ken Kelley <kkelley@nd.edu>
 # One-model test: necessary N to reject H0: RMSEA = 0 in favor of
 # a model whose population RMSEA is 0.05 at 80% power, alpha = .05,
 # with df = 20.
-ss_power_sem(null_rmsea = 0, true_rmsea = 0.05, df = 20,
-             alpha_level = 0.05, desired_power = 0.80)
+ss_power_sem(
+  null_rmsea = 0, true_rmsea = 0.05, df = 20,
+  alpha_level = 0.05, desired_power = 0.80
+)
 #>  term         value
 #>  necessary_N  421  
 #>  actual_power 0.801
 
 # Equivalent input via the population fit function, which is the
 # degrees of freedom times the squared population RMSEA.
-ss_power_sem(true_F_ML = 20 * 0.05^2, df = 20, alpha_level = 0.05, desired_power = 0.80)
+ss_power_sem(
+  true_F_ML = 20*(0.05^2), df = 20, alpha_level = 0.05,
+  desired_power = 0.80
+)
 #>  term         value
 #>  necessary_N  421  
 #>  actual_power 0.801
@@ -171,9 +181,11 @@ ss_power_sem(true_F_ML = 20 * 0.05^2, df = 20, alpha_level = 0.05, desired_power
 # Two-model nested test: necessary N to detect the difference
 # between a full model (RMSEA = 0.04, df = 18) and a restricted
 # model (RMSEA = 0.06, df = 22) at 80% power.
-ss_power_sem(true_rmsea_full = 0.04, df_full = 18,
-             true_rmsea_restricted = 0.06, df_restricted = 22,
-             alpha_level = 0.05, desired_power = 0.80)
+ss_power_sem(
+  true_rmsea_full = 0.04, df_full = 18,
+  true_rmsea_restricted = 0.06, df_restricted = 22,
+  alpha_level = 0.05, desired_power = 0.80
+)
 #>  term         value
 #>  necessary_N  238  
 #>  actual_power 0.800

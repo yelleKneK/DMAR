@@ -208,16 +208,19 @@ Ken Kelley <kkelley@nd.edu>
 panel <- simulate_longitudinal_gompertz(
   n_per_group = 1, target_times = seq(0, 6, by = 0.1),
   fixed_parameters = list(
-    c(alpha = 0.75, beta = 2, gamma =  1.75, zeta = 0.25),
-    c(alpha = 0.75, beta = 2, gamma =  1.00, zeta = 0.25),
-    c(alpha = 0.75, beta = 2, gamma =  0.45, zeta = 0.25),
+    c(alpha = 0.75, beta = 2, gamma = 1.75, zeta = 0.25),
+    c(alpha = 0.75, beta = 2, gamma = 1.00, zeta = 0.25),
+    c(alpha = 0.75, beta = 2, gamma = 0.45, zeta = 0.25),
     c(alpha = 0.75, beta = 3, gamma = -0.35, zeta = 0.25),
     c(alpha = 0.75, beta = 3, gamma = -0.60, zeta = 0.25),
-    c(alpha = 0.75, beta = 3, gamma = -2.00, zeta = 0.25)),
+    c(alpha = 0.75, beta = 3, gamma = -2.00, zeta = 0.25)
+  ),
   error_variance = 0
 )
-plot_trajectories(panel, id = "id", time = "time",
-                  outcome = "true_score", group = "population")
+plot_trajectories(panel,
+  id = "id", time = "time",
+  outcome = "true_score", group = "population"
+)
 
 
 # Individual differences in a single parameter: only the inflection
@@ -230,8 +233,10 @@ d_beta <- simulate_longitudinal_gompertz(
   fixed_parameters = c(alpha = 75, beta = 3, gamma = 0.55, zeta = 10),
   random_variances = c(beta = 0.8), error_variance = 0
 )
-plot_trajectories(d_beta, id = "id", time = "time",
-                  outcome = "true_score")
+plot_trajectories(d_beta,
+  id = "id", time = "time",
+  outcome = "true_score"
+)
 
 
 # Individual differences in every parameter at once, plus level-one

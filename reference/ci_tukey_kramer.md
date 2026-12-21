@@ -1,6 +1,6 @@
-# Tukey-Kramer Simultaneous Confidence Intervals for Pairwise Contrasts
+# Tukey–Kramer Simultaneous Confidence Intervals for Pairwise Contrasts
 
-Computes the Tukey-Kramer simultaneous confidence intervals for all \\a
+Computes the Tukey–Kramer simultaneous confidence intervals for all \\a
 (a - 1) / 2\\ pairwise contrasts among \\a\\ group means in a one-way
 design with possibly unequal group sample sizes (Tukey, 1953; Kramer,
 1956; Hayter, 1984), and returns the result in tidy long form. Each
@@ -29,7 +29,8 @@ ci_tukey_kramer(x, group = NULL, conf_level = 0.95)
 
 - conf_level:
 
-  Family-wise confidence level. Default `0.95`.
+  Nominal familywise confidence level for the set of comparisons,
+  strictly between 0 and 1 (default `0.95`).
 
 ## Value
 
@@ -37,10 +38,19 @@ A `data.frame` with one row per pairwise contrast. Columns: `contrast`
 (e.g., `"B - A"`), `mean_difference`, `se`, `q_statistic` (the
 studentized-range \\q\\), `ci_lower`, `ci_upper`, `p_adjusted`.
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
 
+Studentized-range quantiles obtained by numerical integration require
+both tail areas to exceed `1e-13`, the mass truncated by the quadrature.
+The ordinary two-group range has a closed form and needs no such cutoff.
+
 **Formula.** For groups \\i, j\\ with means \\\bar y_i, \bar y_j\\ and
-sample sizes \\n_i, n_j\\, the Tukey-Kramer simultaneous CI is \$\$\bar
+sample sizes \\n_i, n_j\\, the Tukey–Kramer simultaneous CI is \$\$\bar
 y_i - \bar y_j \\\pm\\ q\_{\alpha, a, \nu}
 \sqrt{\frac{\mathit{MS}\_E}{2} \left(\frac{1}{n_i} +
 \frac{1}{n_j}\right)},\$\$ where \\q\_{\alpha, a, \nu}\\ is the upper
@@ -60,7 +70,7 @@ distribution of the error variance, and the quantile is its root.
 [`cv_tukey_hsd`](https://yelleknek.github.io/DMAR/reference/cv_tukey_hsd.md)
 describes the computation, the regions, and how they were measured.
 
-**Why Tukey-Kramer.** Hayter (1984) proved that the Tukey-Kramer
+**Why Tukey–Kramer.** Hayter (1984) proved that the Tukey–Kramer
 procedure is conservative for unbalanced designs (the coverage
 probability is at least `conf_level`). For balanced designs it reduces
 to Tukey's HSD and the coverage is exactly `conf_level`.
@@ -101,6 +111,7 @@ Other hypothesis tests:
 [`compare_cov_structures()`](https://yelleknek.github.io/DMAR/reference/compare_cov_structures.md),
 [`contrast_test()`](https://yelleknek.github.io/DMAR/reference/contrast_test.md),
 [`correlations_test()`](https://yelleknek.github.io/DMAR/reference/correlations_test.md),
+[`dunn_test()`](https://yelleknek.github.io/DMAR/reference/dunn_test.md),
 [`equivalence_proportion_paired()`](https://yelleknek.github.io/DMAR/reference/equivalence_proportion_paired.md),
 [`equivalence_r()`](https://yelleknek.github.io/DMAR/reference/equivalence_r.md),
 [`equivalence_rmsea()`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md),

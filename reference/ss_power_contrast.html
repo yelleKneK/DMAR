@@ -15,7 +15,7 @@ a population contrast value) along with the within-group variance."><meta proper
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -67,7 +67,7 @@ a population contrast value) along with the within-group variance.</p>
 <span>  alpha_level <span class="op">=</span> <span class="fl">0.05</span>,</span>
 <span>  directional <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  specified_n_per_group <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  print_iter <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  progress <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -85,8 +85,10 @@ is then directly interpretable as a (weighted) mean difference.</p></dd>
 
 
 <dt id="arg-true-means">true_means<a class="anchor" aria-label="anchor" href="#arg-true-means"></a></dt>
-<dd><p>Vector of population group means, of length <code>length(c_weights)</code>.
-Either <code>true_means</code> or <code>true_contrast</code> must be supplied (but not both).</p></dd>
+<dd><p>Vector of population group means, of length
+<code>length(c_weights)</code>.
+Either <code>true_means</code> or <code>true_contrast</code> must be supplied (but not
+both).</p></dd>
 
 
 <dt id="arg-true-var-error">true_var_error<a class="anchor" aria-label="anchor" href="#arg-true-var-error"></a></dt>
@@ -102,7 +104,8 @@ themselves are not of interest, only the contrast value.</p></dd>
 
 <dt id="arg-desired-power">desired_power<a class="anchor" aria-label="anchor" href="#arg-desired-power"></a></dt>
 <dd><p>Target statistical power for the test of the contrast
-(default <code>0.85</code>). Used only when <code>specified_n_per_group</code> is <code>NULL</code>.</p></dd>
+(default <code>0.85</code>). Used only when <code>specified_n_per_group</code> is
+<code>NULL</code>.</p></dd>
 
 
 <dt id="arg-alpha-level">alpha_level<a class="anchor" aria-label="anchor" href="#arg-alpha-level"></a></dt>
@@ -116,29 +119,32 @@ contrast.</p></dd>
 
 
 <dt id="arg-specified-n-per-group">specified_n_per_group<a class="anchor" aria-label="anchor" href="#arg-specified-n-per-group"></a></dt>
-<dd><p>Optional per-group sample size at which to evaluate
+<dd><p>Optional per-group sample size at which to
+evaluate
 power. May be a scalar (the common per-group size, equal across groups)
 or a numeric vector of length <code>length(c_weights)</code> giving each
 group's size. When <code>NULL</code> (default), the function instead solves for
 the smallest per-group <em>n</em> achieving <code>desired_power</code>.</p></dd>
 
 
-<dt id="arg-print-iter">print_iter<a class="anchor" aria-label="anchor" href="#arg-print-iter"></a></dt>
+<dt id="arg-progress">progress<a class="anchor" aria-label="anchor" href="#arg-progress"></a></dt>
 <dd><p>If <code>TRUE</code>, print the trial \(n\) and the
 corresponding power as the iterative search proceeds.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A <code>data.frame</code> with two columns, <code>term</code> and
-  <code>value</code>:</p><dl><dt>When solving for <em>n</em> (<code>specified_n_per_group = NULL</code>)</dt>
+    <p>A <code>data.frame</code> with scientific columns <code>term</code> and
+  <code>value</code>:</p><dl><dt>When solving for <em>n</em> (<code>specified_n_per_group =
+    NULL</code>)</dt>
 <dd><p>Rows are
       <code>necessary_n_per_group</code>, <code>total_N</code>, <code>actual_power</code>,
       <code>noncentral_t_parm</code>, and <code>true_f</code> (Cohen's \(f\)
       for a one-degree-of-freedom contrast).</p></dd>
 
     <dt>When evaluating power (<code>specified_n_per_group</code> supplied)</dt>
-<dd><p>Rows are
+<dd><p>Rows
+    are
       <code>specified_n_per_group</code> (or <code>NA</code> for unequal <em>n</em>),
       <code>total_N</code>, <code>actual_power</code>, <code>noncentral_t_parm</code>, and
       <code>true_f</code>.</p></dd>
@@ -148,6 +154,8 @@ corresponding power as the iterative search proceeds.</p></dd>
   <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></code> and <code><a href="https://generics.r-lib.org/reference/glance.html" class="external-link">glance</a></code> summarize
   it in broom convention; the reported size is the per-group <em>n</em> (or
   <code>NA</code> when unequal group sizes are supplied).</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -162,7 +170,8 @@ central <em>t</em> distribution with \(N - a\) degrees of freedom under
 same df and noncentrality parameter
 \(\lambda = \psi / \mathrm{SE}_{\hat\psi}\) under the alternative.</p>
 <p>For a two-sided test at level \(\alpha\),
-$$\text{Power} = \Pr(t &gt; t_{1-\alpha/2,\,df}) + \Pr(t &lt; -t_{1-\alpha/2,\,df}),$$
+$$\text{Power} = \Pr(t &gt; t_{1-\alpha/2,\,df}) + \Pr(t &lt;
+-t_{1-\alpha/2,\,df}),$$
 computed exactly from the noncentral \(t\) distribution; for a one-sided
 test, only the appropriate tail contributes.</p>
 <p>Cohen's \(f\) for a one-df contrast is reported as
@@ -236,10 +245,10 @@ test, only the appropriate tail contributes.</p>
 <span class="r-in"><span><span class="co">#</span></span></span>
 <span class="r-in"><span><span class="co"># 1. Power achieved at n = 20 per group (total N = 80). Should be ~ .80.</span></span></span>
 <span class="r-in"><span><span class="fu">ss_power_contrast</span><span class="op">(</span></span></span>
-<span class="r-in"><span>  c_weights           <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span><span class="op">/</span><span class="fl">3</span>, <span class="fl">1</span><span class="op">/</span><span class="fl">3</span>, <span class="fl">1</span><span class="op">/</span><span class="fl">3</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  true_means          <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">90</span>, <span class="fl">92</span>, <span class="fl">88</span>, <span class="fl">81</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  true_var_error      <span class="op">=</span> <span class="fl">144</span>,</span></span>
-<span class="r-in"><span>  specified_n_per_group         <span class="op">=</span> <span class="fl">20</span></span></span>
+<span class="r-in"><span>  c_weights <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span><span class="op">/</span><span class="fl">3</span>, <span class="fl">1</span><span class="op">/</span><span class="fl">3</span>, <span class="fl">1</span><span class="op">/</span><span class="fl">3</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  true_means <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">90</span>, <span class="fl">92</span>, <span class="fl">88</span>, <span class="fl">81</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  true_var_error <span class="op">=</span> <span class="fl">144</span>,</span></span>
+<span class="r-in"><span>  specified_n_per_group <span class="op">=</span> <span class="fl">20</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                  value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  specified_n_per_group 20   </span>
@@ -264,10 +273,10 @@ test, only the appropriate tail contributes.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># 3. Same effect size specification using a directly given true_contrast.</span></span></span>
 <span class="r-in"><span><span class="fu">ss_power_contrast</span><span class="op">(</span></span></span>
-<span class="r-in"><span>  c_weights           <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span><span class="op">/</span><span class="fl">3</span>, <span class="fl">1</span><span class="op">/</span><span class="fl">3</span>, <span class="fl">1</span><span class="op">/</span><span class="fl">3</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  true_contrast       <span class="op">=</span> <span class="fl">9</span>,</span></span>
-<span class="r-in"><span>  true_var_error      <span class="op">=</span> <span class="fl">144</span>,</span></span>
-<span class="r-in"><span>  specified_n_per_group         <span class="op">=</span> <span class="fl">20</span></span></span>
+<span class="r-in"><span>  c_weights <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span><span class="op">/</span><span class="fl">3</span>, <span class="fl">1</span><span class="op">/</span><span class="fl">3</span>, <span class="fl">1</span><span class="op">/</span><span class="fl">3</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  true_contrast <span class="op">=</span> <span class="fl">9</span>,</span></span>
+<span class="r-in"><span>  true_var_error <span class="op">=</span> <span class="fl">144</span>,</span></span>
+<span class="r-in"><span>  specified_n_per_group <span class="op">=</span> <span class="fl">20</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                  value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  specified_n_per_group 20   </span>
@@ -278,10 +287,10 @@ test, only the appropriate tail contributes.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># 4. Unequal per-group sample sizes.</span></span></span>
 <span class="r-in"><span><span class="fu">ss_power_contrast</span><span class="op">(</span></span></span>
-<span class="r-in"><span>  c_weights           <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">0.5</span>, <span class="op">-</span><span class="fl">0.5</span>, <span class="op">-</span><span class="fl">0.5</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  true_means          <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">90</span>, <span class="fl">92</span>, <span class="fl">88</span>, <span class="fl">81</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  true_var_error      <span class="op">=</span> <span class="fl">144</span>,</span></span>
-<span class="r-in"><span>  specified_n_per_group         <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">15</span>, <span class="fl">25</span>, <span class="fl">25</span>, <span class="fl">15</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  c_weights <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">0.5</span>, <span class="op">-</span><span class="fl">0.5</span>, <span class="op">-</span><span class="fl">0.5</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  true_means <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">90</span>, <span class="fl">92</span>, <span class="fl">88</span>, <span class="fl">81</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  true_var_error <span class="op">=</span> <span class="fl">144</span>,</span></span>
+<span class="r-in"><span>  specified_n_per_group <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">15</span>, <span class="fl">25</span>, <span class="fl">25</span>, <span class="fl">15</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                  value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  specified_n_per_group &lt;NA&gt; </span>

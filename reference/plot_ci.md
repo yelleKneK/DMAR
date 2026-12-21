@@ -28,7 +28,10 @@ plot_ci(
   A `data.frame` from a DMAR `ci_*` function. When supplied, the
   function auto-detects the format and extracts the point estimate(s),
   lower limit(s), and upper limit(s). Explicit `estimate`, `lower`, and
-  `upper` arguments override values parsed from `ci`.
+  `upper` arguments override values parsed from `ci`. A confidence set
+  with an excluded gap cannot be shown as one interval. Use
+  [`results_sentence()`](https://yelleknek.github.io/DMAR/reference/dmar_output_helpers.md)
+  to report such a fitted set.
 
 - estimate:
 
@@ -53,11 +56,12 @@ plot_ci(
 
 - conf_level:
 
-  Confidence level of the limits, used only for the title (default
-  `0.95`). When `ci` records the level of its interval, as every DMAR
-  table does, that level is used, and a `conf_level` that differs from
-  it is refused, since the plot draws the limits it is given and cannot
-  change their level.
+  Nominal confidence level of the limits, used only for the title
+  (default `0.95`). When `ci` records the level of its interval, as
+  every DMAR table does, that level is used, and a `conf_level` that
+  differs from it is refused, since the plot draws the limits it is
+  given and cannot change their level. A numeric level must be greater
+  than 0 and less than 1.
 
 - show_n:
 
@@ -82,12 +86,14 @@ plot_ci(
 
   Character string naming the color palette. The point estimates and
   interval bars are drawn in the palette's primary color. Defaults to
-  `"okabe_ito"`, base R's colorblind-safe Okabe-Ito palette; `"tableau"`
+  `"okabe_ito"`, base R's colorblind-safe Okabe–Ito palette; `"tableau"`
   is also available.
 
 ## Value
 
-A `ggplot2` object.
+A `ggplot2` object. If no point estimate was supplied or found in the
+input, the points mark the interval midpoints. The caption and the
+`analysis_notes` attribute state how the points were located.
 
 ## Details
 
@@ -175,8 +181,10 @@ Ken Kelley <kkelley@nd.edu>
 
 ``` r
 # From explicit values.
-plot_ci(estimate = 0.45, lower = 0.15, upper = 0.75,
-        names = "Cohen's d", n = 60, reference_line = 0)
+plot_ci(
+  estimate = 0.45, lower = 0.15, upper = 0.75,
+  names = "Cohen's d", n = 60, reference_line = 0
+)
 
 
 # From ci_smd() output.
@@ -190,7 +198,9 @@ pyg <- pygmalion
 pyg$grade <- factor(pyg$grade)
 fit <- aov(iq_8 ~ treatment + grade, data = pyg)
 omega_result <- ci_omega_squared(fit, estimand = "partial")
-plot_ci(omega_result, reference_line = 0,
-        xlab = expression(omega^2))
+plot_ci(omega_result,
+  reference_line = 0,
+  xlab = expression(omega^2)
+)
 
 ```

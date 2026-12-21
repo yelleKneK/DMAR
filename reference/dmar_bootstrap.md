@@ -1,12 +1,11 @@
 # How DMAR Counts and Requires Bootstrap Replications
 
-One rule governs every DMAR function that reads an interval, a bound, a
-reference quantile, a standard error, or a Monte Carlo *p*-value from
-`B` bootstrap or Monte Carlo replications: how many replications the
-request must ask for, what happens to a replication that returns no
-value, what the result records, and when no interval is reported. This
-page states the rule and its reasons; each function's page says how the
-rule applies to it.
+DMAR uses `B` for bootstrap replications, `D` for Monte Carlo
+coefficient draws, `G` for simulated data sets, and `R` for permutation
+replicates. This page explains how many replications a reported
+bootstrap quantity requires, how DMAR handles a replication that returns
+no value, and what the result records. It also describes the analogous
+requirements for simulated reference quantiles.
 
 ## How many replications an interval needs
 
@@ -77,6 +76,27 @@ read them with
 places a limit at the \\(B + 1)\alpha\\ position among the ordered
 replications. The two differ by a fraction of the distance between
 adjacent replications.
+
+## Coverage When Bootstrap Resamples Fail
+
+Percentile limits use the empirical distribution of the retained
+estimates. A bootstrap standard error uses their spread, and a BCa
+interval adjusts the percentile positions. Each calculation uses only
+the methods offered for the statistic. When all resamples yield an
+estimate, all contribute. When a failed fit or undefined estimate is
+dropped, the calculation describes the resampling distribution
+conditional on obtaining a usable estimate. If failures occur
+preferentially for small or large estimates, increasing the number
+requested can reduce Monte Carlo error while leaving that selection in
+place. The nominal confidence level alone gives no coverage guarantee
+for the unconditional target in this case.
+
+For a method that drops failed resamples, more than half of the
+requested replications lost for an estimate withholds its interval. At
+exactly half, this rule permits an interval. Other requirements of the
+selected method can still withhold or change it, as described on its
+help page. Inspect the returned counts and warnings along with the
+limits.
 
 ## Replications that return no value
 
@@ -201,8 +221,8 @@ Set the option for the calls that need it and restore it afterward:
 
 ## Monte Carlo intervals and reference quantiles
 
-The same rule holds for limits read from the quantiles of Monte Carlo
-draws (`ci_method = "monte_carlo"` of
+The same rule holds for limits read from the quantiles of `D` Monte
+Carlo draws (`ci_method = "monte_carlo"` of
 [`mediate`](https://yelleknek.github.io/DMAR/reference/mediate.md) and
 of
 [`mediation_mbco`](https://yelleknek.github.io/DMAR/reference/mediation_mbco.md),
@@ -213,22 +233,24 @@ and for the reference quantile of
 and
 [`factor_count`](https://yelleknek.github.io/DMAR/reference/factor_count.md),
 with "draw" or "reference data set" in place of "replication". The
-Bollen-Stine *p*-value of
+Bollen–Stine *p*-value of
 [`sem_exact_fit_bootstrap`](https://yelleknek.github.io/DMAR/reference/sem_exact_fit_bootstrap.md)
 is a proportion and not a quantile: it needs a request of 100 samples,
 is withheld when more than half were set aside, and is reported with the
 Wilson interval of its own Monte Carlo error.
 
-## What is not a bootstrap
+## Other Monte Carlo calculations
 
-The rule does not govern `n_resamples` of
+In
 [`randomization_test`](https://yelleknek.github.io/DMAR/reference/randomization_test.md),
 [`randomization_test_paired`](https://yelleknek.github.io/DMAR/reference/randomization_test_paired.md),
-and
 [`procrustes_phi`](https://yelleknek.github.io/DMAR/reference/procrustes_phi.md),
-or the number of simulated studies `G` of the sample size planning and
-sensitivity functions. Those counts are checked as counts and their
-functions report their own Monte Carlo error.
+and the permutation test in
+[`vargha_delaney_A`](https://yelleknek.github.io/DMAR/reference/vargha_delaney_A.md),
+`R` counts random rearrangements used to estimate a permutation
+*p*-value. Exact enumeration evaluates every admissible arrangement. In
+planning and sensitivity calculations, `G` counts simulated data sets.
+Each function documents how it uses its count.
 
 ## Reproducibility
 

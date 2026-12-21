@@ -13,7 +13,7 @@ repeated measures F-tests)."><meta property="og:image" content="https://yellekne
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,15 +70,18 @@ repeated measures <em>F</em>-tests).</p>
 
 
 <dt id="arg-id">id<a class="anchor" aria-label="anchor" href="#arg-id"></a></dt>
-<dd><p>Column name in <code>x</code> identifying the subject when <code>x</code> is in long format (<code>NULL</code> otherwise).</p></dd>
+<dd><p>Column name in <code>x</code> identifying the subject when <code>x</code> is in
+long format (<code>NULL</code> otherwise).</p></dd>
 
 
 <dt id="arg-time">time<a class="anchor" aria-label="anchor" href="#arg-time"></a></dt>
-<dd><p>Column name in <code>x</code> identifying the within-subjects factor level when <code>x</code> is in long format (<code>NULL</code> otherwise).</p></dd>
+<dd><p>Column name in <code>x</code> identifying the within-subjects factor
+level when <code>x</code> is in long format (<code>NULL</code> otherwise).</p></dd>
 
 
 <dt id="arg-outcome">outcome<a class="anchor" aria-label="anchor" href="#arg-outcome"></a></dt>
-<dd><p>Column name in <code>x</code> identifying the dependent variable when <code>x</code> is in long format (<code>NULL</code> otherwise).</p></dd>
+<dd><p>Column name in <code>x</code> identifying the dependent variable
+when <code>x</code> is in long format (<code>NULL</code> otherwise).</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -87,6 +90,8 @@ repeated measures <em>F</em>-tests).</p>
   statistic), <code>statistic</code> (the chi square approximation),
   <code>df</code>, <code>p_value</code>, <code>n_subjects</code>, <code>n_levels</code>, and
   <code>method</code>.</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -95,9 +100,11 @@ repeated measures <em>F</em>-tests).</p>
   covariance matrix \(\Sigma_C\) of any orthonormal set of \(k - 1\)
   contrasts among the levels is proportional to the identity. Mauchly's
   (1940) test statistic is
-  $$W = \frac{\det(\hat\Sigma_C)}{\bigl(\mathrm{tr}(\hat\Sigma_C) / (k - 1)\bigr)^{k - 1}},$$
+  $$W = \frac{\det(\hat\Sigma_C)}{\bigl(\mathrm{tr}(\hat\Sigma_C) / (k -
+  1)\bigr)^{k - 1}},$$
   and the chi square approximation
-  $$X^2 = -\,m \,\log W \quad \mathrm{with}\ m = (n - 1) - \frac{2(k - 1)^2 + (k - 1) + 2}{6\,(k - 1)}$$
+  $$X^2 = -\,m \,\log W \quad \mathrm{with}\ m = (n - 1) - \frac{2(k -
+  1)^2 + (k - 1) + 2}{6\,(k - 1)}$$
   has approximately \((k - 1)k/2 - 1\) degrees of freedom under
   \(H_0\). The reported <em>p</em>-value uses Box's (1949) second-order
   correction, a weighted combination of the chi square tails on
@@ -105,11 +112,18 @@ repeated measures <em>F</em>-tests).</p>
   improves the first-order approximation in small samples; this matches
   <code><a href="https://rdrr.io/r/stats/mauchly.test.html" class="external-link">mauchly.test</a></code>.</p>
 <p>When sphericity is rejected, the univariate <em>F</em> test is liberal;
-  correct using the Greenhouse-Geisser, Huynh-Feldt, or lower-bound
+  correct using the Greenhouse–Geisser, Huynh–Feldt, or lower-bound
   epsilon adjustments via <code><a href="epsilon_corrections.html">epsilon_corrections</a></code> or directly
   via <code><a href="anova_within.html">anova_within</a></code>.</p>
 <p>The test is only defined for \(k \ge 3\); with \(k = 2\), sphericity
   is trivially true and the function returns <code>W = 1, p = 1</code>.</p>
+<p>When the scores have no error variation (every residual of the additive
+  subjects-by-conditions
+  model within 64 machine epsilons of the largest absolute score, the rule
+  of <code><a href="icc.html">icc</a></code>), the covariance matrix of the
+  contrasts is 0 and \(W\) is 0/0: <code>W</code>, <code>statistic</code>, and
+  <code>p_value</code> are <code>NA</code>, with a warning of class
+  <code>dmar_error_variance_zero</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -127,6 +141,7 @@ repeated measures <em>F</em>-tests).</p>
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="epsilon_corrections.html">epsilon_corrections</a></code>, <code><a href="anova_within.html">anova_within</a></code></p>
 <p>Other within-subjects analysis:
+<code><a href="analysis_of_change.html">analysis_of_change()</a></code>,
 <code><a href="anova_within.html">anova_within()</a></code>,
 <code><a href="anova_within_two_way.html">anova_within_two_way()</a></code>,
 <code><a href="epsilon_corrections.html">epsilon_corrections()</a></code>,
@@ -144,6 +159,7 @@ repeated measures <em>F</em>-tests).</p>
 <code><a href="compare_cov_structures.html">compare_cov_structures()</a></code>,
 <code><a href="contrast_test.html">contrast_test()</a></code>,
 <code><a href="correlations_test.html">correlations_test()</a></code>,
+<code><a href="dunn_test.html">dunn_test()</a></code>,
 <code><a href="equivalence_proportion_paired.html">equivalence_proportion_paired()</a></code>,
 <code><a href="equivalence_r.html">equivalence_r()</a></code>,
 <code><a href="equivalence_rmsea.html">equivalence_rmsea()</a></code>,
@@ -169,14 +185,16 @@ repeated measures <em>F</em>-tests).</p>
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Wide-format example: simulated within-subjects data with 4 levels.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">113</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">Y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">20</span> <span class="op">*</span> <span class="fl">4</span><span class="op">)</span>, nrow <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">Y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">20</span><span class="op">*</span><span class="fl">4</span><span class="op">)</span>, nrow <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">mauchly_test</span><span class="op">(</span><span class="va">Y</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  W     statistic df p_value n_subjects n_levels method                      </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  0.597 9.130     5  0.1045  20         4        Mauchly's test of sphericity</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Long-format example using built-in nlme::Orthodont (4 ages per subject).</span></span></span>
-<span class="r-in"><span><span class="fu">mauchly_test</span><span class="op">(</span><span class="fu">nlme</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/nlme/man/Orthodont.html" class="external-link">Orthodont</a></span>, id <span class="op">=</span> <span class="st">"Subject"</span>, time <span class="op">=</span> <span class="st">"age"</span>,</span></span>
-<span class="r-in"><span>             outcome <span class="op">=</span> <span class="st">"distance"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">mauchly_test</span><span class="op">(</span><span class="fu">nlme</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/nlme/man/Orthodont.html" class="external-link">Orthodont</a></span>,</span></span>
+<span class="r-in"><span>  id <span class="op">=</span> <span class="st">"Subject"</span>, time <span class="op">=</span> <span class="st">"age"</span>,</span></span>
+<span class="r-in"><span>  outcome <span class="op">=</span> <span class="st">"distance"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  W     statistic df p_value n_subjects n_levels method                      </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  0.758 6.847     5  0.2326  27         4        Mauchly's test of sphericity</span>
 <span class="r-in"><span></span></span>

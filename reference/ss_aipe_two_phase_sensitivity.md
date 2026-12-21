@@ -26,8 +26,8 @@ ss_aipe_two_phase_sensitivity(
   conf_level = 0.95,
   assurance = NULL,
   true_kurtosis = 0,
-  G = 1000,
-  print_iter = FALSE,
+  G = 1000L,
+  progress = FALSE,
   filename = NULL,
   seed = NULL
 )
@@ -71,7 +71,8 @@ ss_aipe_two_phase_sensitivity(
 
 - conf_level:
 
-  Confidence level (default `0.95`).
+  Nominal confidence level (default `0.95`). A numeric level must be
+  greater than 0 and less than 1.
 
 - assurance, true_kurtosis:
 
@@ -81,9 +82,9 @@ ss_aipe_two_phase_sensitivity(
 
 - G:
 
-  The number of Monte Carlo replications (default 1000).
+  The number of data sets generated for the run. The default is 1000.
 
-- print_iter:
+- progress:
 
   Logical; print the replication number as the loop runs.
 
@@ -105,22 +106,26 @@ ss_aipe_two_phase_sensitivity(
 
 ## Value
 
-A `data.frame` (class `dmar_tbl`) with `term` and `value` columns:
-`mean_mean_Y`, `median_mean_Y`, and `sd_mean_Y` for the estimates of the
-target mean; the realized widths (`mean_ci_width`, `median_ci_width`,
-`sd_ci_width`); the proportion of intervals no wider than `width`
-(`pct_ci_less_width`); the proportions that missed the population mean
-from above (`pct_ci_miss_low`, the mean below the lower limit) and from
-below (`pct_ci_miss_high`) and their sum (`total_type_I_error`), all on
-the 0 to 1 scale; then `n_labeled`, `total_N` (the pool size \\M\\, the
-design's total number of units, which the rest of the two-phase family
-calls `n_pool`; the sensitivity family's shared schema names the size of
-a whole design `total_N`), `true_mean_Y` (the population target mean),
-`true_sd_Y`, `true_cor`, `supposed_sd_Y` and `supposed_cor` (`NA` when
-`specified_n_labeled` was given), `width`, `conf_level`, and, only when
-one was supplied, `assurance` and `true_kurtosis`. The number of
-replications used is in the `simulation` attribute (its element
-`returned`), described below.
+A `data.frame` (class
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with `term` and `value` columns: `mean_mean_Y`, `median_mean_Y`, and
+`sd_mean_Y` for the estimates of the target mean; the realized widths
+(`mean_ci_width`, `median_ci_width`, `sd_ci_width`); the proportion of
+intervals no wider than `width` (`pct_ci_less_width`); the proportions
+that missed the population mean from above (`pct_ci_miss_low`, the mean
+below the lower limit) and from below (`pct_ci_miss_high`) and their sum
+(`total_type_I_error`), all on the 0 to 1 scale; then `n_labeled`,
+`total_N` (the pool size \\M\\, the design's total number of units,
+which the rest of the two-phase family calls `n_pool`; the sensitivity
+family's shared schema names the size of a whole design `total_N`),
+`true_mean_Y` (the population target mean), `true_sd_Y`, `true_cor`,
+`supposed_sd_Y` and `supposed_cor` (`NA` when `specified_n_labeled` was
+given), `width`, `conf_level`, and, only when one was supplied,
+`assurance` and `true_kurtosis`. The number of replications used is in
+the `simulation` attribute (its element `returned`), described below.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -200,7 +205,7 @@ read with `attr(x, "simulation")`:
 
 - `width_target_mc_ci`:
 
-  the exact binomial (Clopper-Pearson) limits for that proportion, at
+  the exact binomial (Clopper–Pearson) limits for that proportion, at
   the confidence level of the table. They describe the error of the
   simulation, which shrinks as `G` grows, and nothing else.
 
@@ -236,6 +241,7 @@ Other AIPE sample size planning:
 [`ss_aipe_composite_sem()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_composite_sem.md),
 [`ss_aipe_crossed()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_crossed.md),
 [`ss_aipe_crossed_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_crossed_sensitivity.md),
+[`ss_aipe_cv_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_cv_sensitivity.md),
 [`ss_aipe_equivalence_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_r.md),
 [`ss_aipe_equivalence_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_r_sensitivity.md),
 [`ss_aipe_equivalence_smd()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_smd.md),
@@ -255,6 +261,7 @@ Other AIPE sample size planning:
 [`ss_aipe_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_r.md),
 [`ss_aipe_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_r_sensitivity.md),
 [`ss_aipe_reliability_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_reliability_sensitivity.md),
+[`ss_aipe_rmsea_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_rmsea_sensitivity.md),
 [`ss_aipe_semipartial_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_semipartial_r.md),
 [`ss_aipe_semipartial_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_semipartial_r_sensitivity.md),
 [`ss_aipe_two_phase()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_two_phase.md),
@@ -270,10 +277,12 @@ Ken Kelley <kkelley@nd.edu>
 # A plan made with a correlation of 0.55, carried out where the
 # correlation is only 0.45. G = 200 keeps the example quick; a reported
 # evaluation deserves the default G = 1000 or more.
-ss_aipe_two_phase_sensitivity(true_sd_Y = 0.43, true_cor = 0.45,
-                              supposed_sd_Y = 0.43, supposed_cor = 0.55,
-                              n_pool = 20000, width = 0.10,
-                              conf_level = 0.90, G = 200, seed = 113)
+ss_aipe_two_phase_sensitivity(
+  true_sd_Y = 0.43, true_cor = 0.45,
+  supposed_sd_Y = 0.43, supposed_cor = 0.55,
+  n_pool = 20000, width = 0.10,
+  conf_level = 0.90, G = 200, seed = 113
+)
 #>  term               value
 #>  mean_mean_Y        0.000
 #>  median_mean_Y      0.001
@@ -303,12 +312,14 @@ ss_aipe_two_phase_sensitivity(true_sd_Y = 0.43, true_cor = 0.45,
 # population of binary (target, proxy) pairs resampled from a pilot of
 # 300 units: how often is the 90% interval narrower than 0.085?
 set.seed(113)
-proxy  <- rbinom(300, 1, 0.6)
+proxy <- rbinom(300, 1, 0.6)
 target <- ifelse(runif(300) < 0.8, proxy, rbinom(300, 1, 0.6))
-ss_aipe_two_phase_sensitivity(specified_n_labeled = 150, n_pool = 5000,
-                              width = 0.085, conf_level = 0.90,
-                              population = data.frame(y = target, x = proxy),
-                              G = 200, seed = 113)
+ss_aipe_two_phase_sensitivity(
+  specified_n_labeled = 150, n_pool = 5000,
+  width = 0.085, conf_level = 0.90,
+  population = data.frame(y = target, x = proxy),
+  G = 200, seed = 113
+)
 #>  term               value
 #>  mean_mean_Y        0.565
 #>  median_mean_Y      0.565

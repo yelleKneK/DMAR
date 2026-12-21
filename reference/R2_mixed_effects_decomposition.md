@@ -31,15 +31,20 @@ R2_mixed_effects_decomposition(model)
 
 ## Value
 
-A `data.frame` (`dmar_tbl`) with columns `term` and `value`. When the
-individual-level predictors are cluster-mean-centered, the full set of
-12 measures is returned, named `total_f1`, `total_f2`, `total_v`,
-`total_m`, `total_f`, `total_fv`, `total_fvm`, `within_f1`, `within_v`,
-`within_fv`, `between_f2`, and `between_m`; otherwise the five
-total-variance measures `total_f`, `total_v`, `total_m`, `total_fv`, and
-`total_fvm` are returned (the within/between split requires
-cluster-mean-centering). The returned object carries the
-source-by-target variance decomposition in `attr(x, "decomposition")`.
+A `data.frame`
+([`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with columns `term` and `value`. When the individual-level predictors
+are cluster-mean-centered, the full set of 12 measures is returned,
+named `total_f1`, `total_f2`, `total_v`, `total_m`, `total_f`,
+`total_fv`, `total_fvm`, `within_f1`, `within_v`, `within_fv`,
+`between_f2`, and `between_m`; otherwise the five total-variance
+measures `total_f`, `total_v`, `total_m`, `total_fv`, and `total_fvm`
+are returned (the within/between split requires cluster-mean-centering).
+The returned object carries the source-by-target variance decomposition
+in `attr(x, "decomposition")`.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -104,7 +109,8 @@ Ken Kelley <kkelley@nd.edu>
 
 ``` r
 fit <- lme4::lmer(Reaction ~ Days + (Days | Subject),
-                  data = lme4::sleepstudy)
+  data = lme4::sleepstudy
+)
 R2_mixed_effects_decomposition(fit)
 #>  term      value
 #>  total_f   0.279

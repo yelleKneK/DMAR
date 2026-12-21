@@ -205,16 +205,19 @@ Ken Kelley <kkelley@nd.edu>
 panel <- simulate_longitudinal_logistic(
   n_per_group = 1, target_times = seq(0, 12, by = 0.1),
   fixed_parameters = list(
-    c(alpha = 80, beta = 6, gamma =  2.0, zeta = 10),
-    c(alpha = 80, beta = 6, gamma =  0.9, zeta = 10),
-    c(alpha = 80, beta = 6, gamma =  0.5, zeta = 10),
+    c(alpha = 80, beta = 6, gamma = 2.0, zeta = 10),
+    c(alpha = 80, beta = 6, gamma = 0.9, zeta = 10),
+    c(alpha = 80, beta = 6, gamma = 0.5, zeta = 10),
     c(alpha = 80, beta = 6, gamma = -0.5, zeta = 10),
     c(alpha = 80, beta = 6, gamma = -0.9, zeta = 10),
-    c(alpha = 80, beta = 6, gamma = -2.0, zeta = 10)),
+    c(alpha = 80, beta = 6, gamma = -2.0, zeta = 10)
+  ),
   error_variance = 0
 )
-plot_trajectories(panel, id = "id", time = "time",
-                  outcome = "true_score", group = "population")
+plot_trajectories(panel,
+  id = "id", time = "time",
+  outcome = "true_score", group = "population"
+)
 
 
 # Individual differences in a single parameter: only the inflection
@@ -227,8 +230,10 @@ d_beta <- simulate_longitudinal_logistic(
   fixed_parameters = c(alpha = 80, beta = 6, gamma = 0.9, zeta = 10),
   random_variances = c(beta = 1.2), error_variance = 0
 )
-plot_trajectories(d_beta, id = "id", time = "time",
-                  outcome = "true_score")
+plot_trajectories(d_beta,
+  id = "id", time = "time",
+  outcome = "true_score"
+)
 
 
 # Unit-specific measurement times: each child is tested at their own

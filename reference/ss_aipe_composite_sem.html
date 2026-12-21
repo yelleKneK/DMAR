@@ -31,7 +31,7 @@ indirect effect, and any subset of them can make up the set."><meta property="og
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -92,7 +92,7 @@ indirect effect, and any subset of them can make up the set.</p>
 <span>  conf_level <span class="op">=</span> <span class="fl">0.95</span>,</span>
 <span>  assurance <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  specified_N <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  G <span class="op">=</span> <span class="fl">1000</span>,</span>
+<span>  G <span class="op">=</span> <span class="fl">1000L</span>,</span>
 <span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -157,7 +157,8 @@ attach to the wrong parameter.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence level of each interval (default 0.95).</p></dd>
+<dd><p>Nominal confidence level of each interval (default 0.95).
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-assurance">assurance<a class="anchor" aria-label="anchor" href="#arg-assurance"></a></dt>
@@ -174,9 +175,11 @@ size planned.</p></dd>
 
 
 <dt id="arg-g">G<a class="anchor" aria-label="anchor" href="#arg-g"></a></dt>
-<dd><p>Number of converged Monte Carlo replications per evaluated sample
-size (default 1000). The simulation error of each estimated proportion
-is about \(\sqrt{p(1 - p)/G}\); raise <code>G</code> for a sharper answer.</p></dd>
+<dd><p>The number of data sets generated and fitted successfully at each
+sample size the search tries (default 1000). A data set whose fit fails is
+replaced, up to <code>20*G</code> attempts in all at that sample size. The
+simulation error of each estimated proportion is about \(\sqrt{p(1 -
+p)/G}\); raise <code>G</code> for a sharper answer.</p></dd>
 
 
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
@@ -203,7 +206,7 @@ as it was typed</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A <code>data.frame</code> (a <code>dmar_tbl</code>) with <code>term</code> and
+    <p>A <code>data.frame</code> (a <code><a href="dmar_tbl.html">dmar_tbl</a></code>) with <code>term</code> and
   <code>value</code> columns: the <code>necessary_N</code> (or supplied
   <code>specified_N</code>), the <code>composite_assurance</code> (the proportion of
   replications in which every interval was simultaneously within its
@@ -215,6 +218,8 @@ as it was typed</p></dd>
   <code>conf_level</code>, the requested <code>replications</code>, the
   <code>converged_replications</code> the summary is based on, and, when
   supplied, the <code>assurance</code>.</p>
+<p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -251,7 +256,8 @@ width reaches the assurance. The joint event is contained in each marginal
 event, so its probability is at most the smallest per-parameter
 proportion, and the <code>pct_ci_less_width_&lt;label&gt;</code> rows show which
 parameter binds the design.</p>
-<p>When <code>specified_N</code> is <code>NULL</code> the search starts at the largest of the
+<p>When <code>specified_N</code> is <code>NULL</code> the search starts at the largest of
+the
 per-parameter closed-form sample sizes (the no-assurance approximation
 <code><a href="ss_aipe_sem_path.html">ss_aipe_sem_path</a></code> uses, computed from the asymptotic
 variances before any simulation), brackets the crossing geometrically, and
@@ -259,7 +265,8 @@ bisects to adjacent integers, each candidate evaluated with its own
 <code>G</code> replications. A planning call therefore fits the analysis model
 several thousand times at the default <code>G</code>, and even at the smallest
 admissible <code>G</code> the search runs for several seconds, so the example
-below evaluates a stated <code>specified_N</code>, which is the cheap half of the method.
+below evaluates a stated <code>specified_N</code>, which is the cheap half of the
+method.
 A planning call is the same call with <code>specified_N</code> left out: supplying
 <code>assurance</code> plans against the joint event, and leaving
 <code>assurance</code> out as well plans against the expected widths; either way
@@ -307,7 +314,8 @@ values, rerun the planner with the alternative <code>true_cov_matrix</code> or
   for statistical power and accuracy in parameter estimation.
   <em>Annual Review of Psychology, 59</em>, 537–563.
   <a href="https://doi.org/10.1146/annurev.psych.59.103006.093735" class="external-link">doi:10.1146/annurev.psych.59.103006.093735</a></p>
-<p>Muthén, L. K., &amp; Muthén, B. O. (2002). How to use a
+<p>Muthén, L. K., &amp; Muthén, B. O. (2002). How to use
+a
   Monte Carlo study to decide on sample size and determine power.
   <em>Structural Equation Modeling, 9</em>(4), 599–620.
   <a href="https://doi.org/10.1207/S15328007SEM0904_8" class="external-link">doi:10.1207/S15328007SEM0904_8</a></p>
@@ -329,6 +337,7 @@ values, rerun the planner with the alternative <code>true_cov_matrix</code> or
 <code><a href="ss_aipe_cliff_delta_sensitivity.html">ss_aipe_cliff_delta_sensitivity()</a></code>,
 <code><a href="ss_aipe_crossed.html">ss_aipe_crossed()</a></code>,
 <code><a href="ss_aipe_crossed_sensitivity.html">ss_aipe_crossed_sensitivity()</a></code>,
+<code><a href="ss_aipe_cv_sensitivity.html">ss_aipe_cv_sensitivity()</a></code>,
 <code><a href="ss_aipe_equivalence_r.html">ss_aipe_equivalence_r()</a></code>,
 <code><a href="ss_aipe_equivalence_r_sensitivity.html">ss_aipe_equivalence_r_sensitivity()</a></code>,
 <code><a href="ss_aipe_equivalence_smd.html">ss_aipe_equivalence_smd()</a></code>,
@@ -348,6 +357,7 @@ values, rerun the planner with the alternative <code>true_cov_matrix</code> or
 <code><a href="ss_aipe_r.html">ss_aipe_r()</a></code>,
 <code><a href="ss_aipe_r_sensitivity.html">ss_aipe_r_sensitivity()</a></code>,
 <code><a href="ss_aipe_reliability_sensitivity.html">ss_aipe_reliability_sensitivity()</a></code>,
+<code><a href="ss_aipe_rmsea_sensitivity.html">ss_aipe_rmsea_sensitivity()</a></code>,
 <code><a href="ss_aipe_semipartial_r.html">ss_aipe_semipartial_r()</a></code>,
 <code><a href="ss_aipe_semipartial_r_sensitivity.html">ss_aipe_semipartial_r_sensitivity()</a></code>,
 <code><a href="ss_aipe_two_phase.html">ss_aipe_two_phase()</a></code>,
@@ -396,10 +406,12 @@ values, rerun the planner with the alternative <code>true_cov_matrix</code> or
 <span class="r-in"><span><span class="co"># reported as composite_assurance, is what a design of this kind has to be</span></span></span>
 <span class="r-in"><span><span class="co"># planned against. G = 10 keeps the example quick; a reported plan</span></span></span>
 <span class="r-in"><span><span class="co"># deserves the default G = 1000 or more.</span></span></span>
-<span class="r-in"><span><span class="fu">ss_aipe_composite_sem</span><span class="op">(</span>model <span class="op">=</span> <span class="va">analysis_model</span>, true_model <span class="op">=</span> <span class="va">true_model</span>,</span></span>
-<span class="r-in"><span>                      parameters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"ab"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>                      width <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>a <span class="op">=</span> <span class="fl">0.35</span>, b <span class="op">=</span> <span class="fl">0.40</span>, ab <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>                      specified_N <span class="op">=</span> <span class="fl">200</span>, G <span class="op">=</span> <span class="fl">10</span>, seed <span class="op">=</span> <span class="fl">113</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ss_aipe_composite_sem</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  model <span class="op">=</span> <span class="va">analysis_model</span>, true_model <span class="op">=</span> <span class="va">true_model</span>,</span></span>
+<span class="r-in"><span>  parameters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"ab"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  width <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>a <span class="op">=</span> <span class="fl">0.35</span>, b <span class="op">=</span> <span class="fl">0.40</span>, ab <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  specified_N <span class="op">=</span> <span class="fl">200</span>, G <span class="op">=</span> <span class="fl">10</span>, seed <span class="op">=</span> <span class="fl">113</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                   value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  specified_N            200  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  composite_assurance    0.100</span>

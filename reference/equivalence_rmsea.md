@@ -22,7 +22,7 @@ equivalence_rmsea(
   df,
   N,
   rmsea_bound,
-  n_groups = 1,
+  n_groups = 1L,
   alpha_level = 0.05,
   sample_size_convention = c("N-1", "N")
 )
@@ -71,16 +71,20 @@ equivalence_rmsea(
 
 ## Value
 
-A `dmar_tbl` (class `dmar_sem_fit`) with columns `term` and `value` and
-the rows `rmsea` (the point estimate \\\sqrt{G \max(T - df, 0)/(a \cdot
-df)}\\), `ci_lower` and `ci_upper` (the \\100(1 - 2\alpha)\\ percent
-interval for the population RMSEA), `rmsea_bound`, `null_noncentrality`,
-`p_value`, `equivalent` (1 when the test rejects \\H_0\\ at
-`alpha_level`, 0 otherwise), `chi_square`, `df`, `N`, and `n_groups`.
-The `conf_level` attribute is \\1 - 2\alpha\\. The `verdict` attribute
-states the inference in a sentence, and the `sem_fit` attribute records
-the sample size convention and multiplier, the boundary convention that
-applied, and the lines of the printed footer.
+A [`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+(class `dmar_sem_fit`) with columns `term` and `value` and the rows
+`rmsea` (the point estimate \\\sqrt{G \max(T - df, 0)/(a \cdot df)}\\),
+`ci_lower` and `ci_upper` (the \\100(1 - 2\alpha)\\ percent interval for
+the population RMSEA), `rmsea_bound`, `null_noncentrality`, `p_value`,
+`equivalent` (1 when the test rejects \\H_0\\ at `alpha_level`, 0
+otherwise), `chi_square`, `df`, `N`, and `n_groups`. The `conf_level`
+attribute is \\1 - 2\alpha\\. The `verdict` attribute states the
+inference in a sentence, and the `sem_fit` attribute records the sample
+size convention and multiplier, the boundary convention that applied,
+and the lines of the printed footer.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -196,6 +200,7 @@ Other hypothesis tests:
 [`compare_cov_structures()`](https://yelleknek.github.io/DMAR/reference/compare_cov_structures.md),
 [`contrast_test()`](https://yelleknek.github.io/DMAR/reference/contrast_test.md),
 [`correlations_test()`](https://yelleknek.github.io/DMAR/reference/correlations_test.md),
+[`dunn_test()`](https://yelleknek.github.io/DMAR/reference/dunn_test.md),
 [`equivalence_proportion_paired()`](https://yelleknek.github.io/DMAR/reference/equivalence_proportion_paired.md),
 [`equivalence_r()`](https://yelleknek.github.io/DMAR/reference/equivalence_r.md),
 [`equivalence_smd()`](https://yelleknek.github.io/DMAR/reference/equivalence_smd.md),
@@ -235,23 +240,30 @@ Other multivariate and latent variable methods:
 [`common_method_marker()`](https://yelleknek.github.io/DMAR/reference/common_method_marker.md),
 [`common_method_single_factor()`](https://yelleknek.github.io/DMAR/reference/common_method_single_factor.md),
 [`compare_sem()`](https://yelleknek.github.io/DMAR/reference/compare_sem.md),
+[`cov_sem()`](https://yelleknek.github.io/DMAR/reference/cov_sem.md),
 [`dmacs()`](https://yelleknek.github.io/DMAR/reference/dmacs.md),
 [`ecvi()`](https://yelleknek.github.io/DMAR/reference/ecvi.md),
 [`fa_bifactor()`](https://yelleknek.github.io/DMAR/reference/fa_bifactor.md),
+[`fa_compare_loadings()`](https://yelleknek.github.io/DMAR/reference/fa_compare_loadings.md),
 [`fa_confirmatory()`](https://yelleknek.github.io/DMAR/reference/fa_confirmatory.md),
+[`fa_exploratory()`](https://yelleknek.github.io/DMAR/reference/fa_exploratory.md),
 [`fa_second_order()`](https://yelleknek.github.io/DMAR/reference/fa_second_order.md),
 [`factor_congruence()`](https://yelleknek.github.io/DMAR/reference/factor_congruence.md),
+[`factor_count()`](https://yelleknek.github.io/DMAR/reference/factor_count.md),
 [`factor_scores()`](https://yelleknek.github.io/DMAR/reference/factor_scores.md),
 [`htmt()`](https://yelleknek.github.io/DMAR/reference/htmt.md),
 [`irt_grm()`](https://yelleknek.github.io/DMAR/reference/irt_grm.md),
 [`irt_information()`](https://yelleknek.github.io/DMAR/reference/irt_information.md),
 [`measurement_alignment()`](https://yelleknek.github.io/DMAR/reference/measurement_alignment.md),
 [`measurement_invariance()`](https://yelleknek.github.io/DMAR/reference/measurement_invariance.md),
+[`parallel_analysis()`](https://yelleknek.github.io/DMAR/reference/parallel_analysis.md),
 [`procrustes_phi()`](https://yelleknek.github.io/DMAR/reference/procrustes_phi.md),
 [`sem_exact_fit_bootstrap()`](https://yelleknek.github.io/DMAR/reference/sem_exact_fit_bootstrap.md),
+[`sem_fiml_information()`](https://yelleknek.github.io/DMAR/reference/sem_fiml_information.md),
 [`sem_fit_measures()`](https://yelleknek.github.io/DMAR/reference/sem_fit_measures.md),
 [`sem_information_criteria()`](https://yelleknek.github.io/DMAR/reference/sem_information_criteria.md),
 [`sem_residual_fit()`](https://yelleknek.github.io/DMAR/reference/sem_residual_fit.md),
+[`sem_sam()`](https://yelleknek.github.io/DMAR/reference/sem_sam.md),
 [`simple_structure()`](https://yelleknek.github.io/DMAR/reference/simple_structure.md)
 
 ## Author
@@ -307,8 +319,10 @@ equivalence_rmsea(chisq = 28.098, df = 23, N = 145, rmsea_bound = 0.09)
 # The statistic lavaan reports for the two-school model of the same
 # tests (formed with N, its default), with Steiger's (1998) multiple
 # group convention.
-equivalence_rmsea(chisq = 115.8513, df = 48, N = 301, rmsea_bound = 0.10,
-                  n_groups = 2, sample_size_convention = "N")
+equivalence_rmsea(
+  chisq = 115.8513, df = 48, N = 301, rmsea_bound = 0.10,
+  n_groups = 2, sample_size_convention = "N"
+)
 #>  term               value  
 #>  rmsea              0.097  
 #>  ci_lower           0.075  

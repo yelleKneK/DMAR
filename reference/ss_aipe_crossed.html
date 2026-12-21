@@ -27,7 +27,7 @@ for is the one ci_crossed computes from the data."><meta property="og:image" con
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -88,8 +88,8 @@ for is the one <code><a href="ci_crossed.html">ci_crossed</a></code> computes fr
 <span>  rater_cost <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  judgment_cost <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  quantile <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"t"</span>, <span class="st">"normal"</span><span class="op">)</span>,</span>
-<span>  max_units <span class="op">=</span> <span class="fl">1e+05</span>,</span>
-<span>  max_raters <span class="op">=</span> <span class="fl">500</span></span>
+<span>  max_units <span class="op">=</span> <span class="fl">100000L</span>,</span>
+<span>  max_raters <span class="op">=</span> <span class="fl">500L</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -98,7 +98,8 @@ for is the one <code><a href="ci_crossed.html">ci_crossed</a></code> computes fr
 
 
 <dl><dt id="arg-true-var-unit-true-var-rater-true-var-residual">true_var_unit, true_var_rater, true_var_residual<a class="anchor" aria-label="anchor" href="#arg-true-var-unit-true-var-rater-true-var-residual"></a></dt>
-<dd><p>Planning values of the three
+<dd><p>Planning values of the
+three
 variance components: of the unit effects (\(\sigma^2_u\), how much
 units differ in their mean score over the population of raters), of
 the rater effects (\(\sigma^2_r\), how much raters differ in
@@ -115,8 +116,9 @@ mean.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence level of the interval (default
-<code>0.95</code>).</p></dd>
+<dd><p>Nominal confidence level of the interval (default
+<code>0.95</code>).
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-assurance">assurance<a class="anchor" aria-label="anchor" href="#arg-assurance"></a></dt>
@@ -171,11 +173,14 @@ the search considers. Defaults <code>100000</code> and <code>500</code>.</p></dd
   Satterthwaite degrees of freedom the interval will have at the
   planned design, computed from the planning values),
   <code>rater_floor</code> (see Details), the echoes
-  <code>true_var_unit</code>, <code>true_var_rater</code>, <code>true_var_residual</code>, <code>width</code>,
+  <code>true_var_unit</code>, <code>true_var_rater</code>, <code>true_var_residual</code>,
+  <code>width</code>,
   and <code>conf_level</code>, and <code>assurance</code> when one was supplied.
   The quantile the plan used is the <code>"quantile"</code> attribute.
   <code>tidy()</code> reports the number of units as the sample size, and
   <code>glance()</code> keeps every row.</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -335,6 +340,7 @@ final numbers of units and raters, can take their place.</p>
 <code><a href="ss_aipe_cliff_delta_sensitivity.html">ss_aipe_cliff_delta_sensitivity()</a></code>,
 <code><a href="ss_aipe_composite_sem.html">ss_aipe_composite_sem()</a></code>,
 <code><a href="ss_aipe_crossed_sensitivity.html">ss_aipe_crossed_sensitivity()</a></code>,
+<code><a href="ss_aipe_cv_sensitivity.html">ss_aipe_cv_sensitivity()</a></code>,
 <code><a href="ss_aipe_equivalence_r.html">ss_aipe_equivalence_r()</a></code>,
 <code><a href="ss_aipe_equivalence_r_sensitivity.html">ss_aipe_equivalence_r_sensitivity()</a></code>,
 <code><a href="ss_aipe_equivalence_smd.html">ss_aipe_equivalence_smd()</a></code>,
@@ -354,6 +360,7 @@ final numbers of units and raters, can take their place.</p>
 <code><a href="ss_aipe_r.html">ss_aipe_r()</a></code>,
 <code><a href="ss_aipe_r_sensitivity.html">ss_aipe_r_sensitivity()</a></code>,
 <code><a href="ss_aipe_reliability_sensitivity.html">ss_aipe_reliability_sensitivity()</a></code>,
+<code><a href="ss_aipe_rmsea_sensitivity.html">ss_aipe_rmsea_sensitivity()</a></code>,
 <code><a href="ss_aipe_semipartial_r.html">ss_aipe_semipartial_r()</a></code>,
 <code><a href="ss_aipe_semipartial_r_sensitivity.html">ss_aipe_semipartial_r_sensitivity()</a></code>,
 <code><a href="ss_aipe_two_phase.html">ss_aipe_two_phase()</a></code>,
@@ -372,8 +379,10 @@ final numbers of units and raters, can take their place.</p>
 <span class="r-in"><span><span class="co"># residual variance is 0.40. The goal is a 95% interval no wider than</span></span></span>
 <span class="r-in"><span><span class="co"># 0.40 for the mean score; by default the plan collects the fewest</span></span></span>
 <span class="r-in"><span><span class="co"># scores.</span></span></span>
-<span class="r-in"><span><span class="fu">ss_aipe_crossed</span><span class="op">(</span>true_var_unit <span class="op">=</span> <span class="fl">0.50</span>, true_var_rater <span class="op">=</span> <span class="fl">0.10</span>, true_var_residual <span class="op">=</span> <span class="fl">0.40</span>,</span></span>
-<span class="r-in"><span>                width <span class="op">=</span> <span class="fl">0.40</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ss_aipe_crossed</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  true_var_unit <span class="op">=</span> <span class="fl">0.50</span>, true_var_rater <span class="op">=</span> <span class="fl">0.10</span>, true_var_residual <span class="op">=</span> <span class="fl">0.40</span>,</span></span>
+<span class="r-in"><span>  width <span class="op">=</span> <span class="fl">0.40</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term               value </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  necessary_n_units  94    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  necessary_n_raters 22    </span>
@@ -392,8 +401,10 @@ final numbers of units and raters, can take their place.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Recruiting and training a rater costs as much as 40 scores, so the</span></span></span>
 <span class="r-in"><span><span class="co"># cheapest design uses fewer raters and more essays.</span></span></span>
-<span class="r-in"><span><span class="fu">ss_aipe_crossed</span><span class="op">(</span>true_var_unit <span class="op">=</span> <span class="fl">0.50</span>, true_var_rater <span class="op">=</span> <span class="fl">0.10</span>, true_var_residual <span class="op">=</span> <span class="fl">0.40</span>,</span></span>
-<span class="r-in"><span>                width <span class="op">=</span> <span class="fl">0.40</span>, rater_cost <span class="op">=</span> <span class="fl">40</span>, judgment_cost <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ss_aipe_crossed</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  true_var_unit <span class="op">=</span> <span class="fl">0.50</span>, true_var_rater <span class="op">=</span> <span class="fl">0.10</span>, true_var_residual <span class="op">=</span> <span class="fl">0.40</span>,</span></span>
+<span class="r-in"><span>  width <span class="op">=</span> <span class="fl">0.40</span>, rater_cost <span class="op">=</span> <span class="fl">40</span>, judgment_cost <span class="op">=</span> <span class="fl">1</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term               value </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  necessary_n_units  112   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  necessary_n_raters 19    </span>
@@ -412,8 +423,10 @@ final numbers of units and raters, can take their place.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># A panel of 30 raters is already set: plan the essays only, with 80%</span></span></span>
 <span class="r-in"><span><span class="co"># assurance that the interval is no wider than 0.40.</span></span></span>
-<span class="r-in"><span><span class="fu">ss_aipe_crossed</span><span class="op">(</span>true_var_unit <span class="op">=</span> <span class="fl">0.50</span>, true_var_rater <span class="op">=</span> <span class="fl">0.10</span>, true_var_residual <span class="op">=</span> <span class="fl">0.40</span>,</span></span>
-<span class="r-in"><span>                width <span class="op">=</span> <span class="fl">0.40</span>, n_raters <span class="op">=</span> <span class="fl">30</span>, assurance <span class="op">=</span> <span class="fl">0.80</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ss_aipe_crossed</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  true_var_unit <span class="op">=</span> <span class="fl">0.50</span>, true_var_rater <span class="op">=</span> <span class="fl">0.10</span>, true_var_residual <span class="op">=</span> <span class="fl">0.40</span>,</span></span>
+<span class="r-in"><span>  width <span class="op">=</span> <span class="fl">0.40</span>, n_raters <span class="op">=</span> <span class="fl">30</span>, assurance <span class="op">=</span> <span class="fl">0.80</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term               value  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  necessary_n_units  89     </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  specified_n_raters 30     </span>

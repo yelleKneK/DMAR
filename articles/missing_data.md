@@ -64,8 +64,10 @@ tests are the running example.
 ``` r
 
 library(DMAR)
-spatial <- c("t1_visual_perception", "t2_cubes", "t3_paper_form_board",
-             "t4_lozenges", "t25_paper_form_board_r", "t26_flags")
+spatial <- c(
+  "t1_visual_perception", "t2_cubes", "t3_paper_form_board",
+  "t4_lozenges", "t25_paper_form_board_r", "t26_flags"
+)
 d <- descriptives(holzinger_swineford[spatial])$descriptives
 print(d[, c("variable", "n", "n_missing", "mean", "sd")], digits = 3)
 #>                 variable   n n_missing mean   sd
@@ -191,24 +193,59 @@ fit is asked for with `missing = "listwise"`, and for the means with
 ``` r
 
 spatial_factor <- list(spatial = spatial)
-fit_sp  <- fa_confirmatory(data = holzinger_swineford, factors = spatial_factor,
-                 missing = "fiml", output = "fit")
-tab_sp  <- fa_confirmatory(data = holzinger_swineford, factors = spatial_factor,
-                 missing = "fiml")
-tab_lw  <- fa_confirmatory(data = holzinger_swineford, factors = spatial_factor,
-                 missing = "listwise", meanstructure = TRUE)
+fit_sp <- fa_confirmatory(
+  data = holzinger_swineford, factors = spatial_factor,
+  missing = "fiml", output = "fit"
+)
+tab_sp <- fa_confirmatory(
+  data = holzinger_swineford, factors = spatial_factor,
+  missing = "fiml"
+)
+tab_lw <- fa_confirmatory(
+  data = holzinger_swineford, factors = spatial_factor,
+  missing = "listwise", meanstructure = TRUE
+)
+
+# Extract by checked column and term names, in the requested order.
+check_fields <- function(x, required) {
+  available <- names(x)
+  stopifnot(
+    all(required %in% available),
+    !anyDuplicated(available[available %in% required])
+  )
+}
+
+term_rows <- function(tab, terms) {
+  check_fields(tab, "term")
+  labels <- tab[["term"]]
+  stopifnot(
+    all(terms %in% labels),
+    !anyDuplicated(labels[labels %in% terms])
+  )
+  match(terms, labels)
+}
+
+term_values <- function(tab, terms, column = "value") {
+  check_fields(tab, column)
+  tab[[column]][term_rows(tab, terms)]
+}
 
 # Estimate and 95% confidence interval of named rows, for display.
 est_ci <- function(tab, terms) {
-  i <- match(terms, tab$term)
-  sprintf("%.3f [%.3f, %.3f]", tab$estimate[i], tab$ci_lower[i],
-          tab$ci_upper[i])
+  check_fields(tab, c("estimate", "ci_lower", "ci_upper"))
+  i <- term_rows(tab, terms)
+  sprintf(
+    "%.3f [%.3f, %.3f]", tab[["estimate"]][i], tab[["ci_lower"]][i],
+    tab[["ci_upper"]][i]
+  )
 }
 means <- paste0("nu_spatial_", 1:6)
 # all_pupils is NA for the two tests no Pasteur pupil took.
-data.frame(test = spatial, all_pupils = colMeans(holzinger_swineford[spatial]),
-           fiml = est_ci(tab_sp, means), listwise = est_ci(tab_lw, means),
-           row.names = NULL)
+data.frame(
+  test = spatial, all_pupils = colMeans(holzinger_swineford[spatial]),
+  fiml = est_ci(tab_sp, means), listwise = est_ci(tab_lw, means),
+  row.names = NULL
+)
 #>                     test all_pupils                    fiml                listwise
 #> 1   t1_visual_perception   29.61462 29.615 [28.825, 30.405] 29.579 [28.458, 30.701]
 #> 2               t2_cubes   24.35216 24.352 [23.821, 24.883] 24.800 [24.079, 25.521]
@@ -244,8 +281,10 @@ intervals:
 
 ``` r
 
-fa_confirmatory(data = holzinger_swineford, factors = spatial_factor,
-      missing = "fiml", output = "measurement")
+fa_confirmatory(
+  data = holzinger_swineford, factors = spatial_factor,
+  missing = "fiml", output = "measurement"
+)
 ```
 
 Measurement structure, per factor:
@@ -262,8 +301,10 @@ Confidence level: 95%
 
 ``` r
 
-fa_confirmatory(data = holzinger_swineford, factors = spatial_factor,
-      missing = "listwise", output = "measurement")
+fa_confirmatory(
+  data = holzinger_swineford, factors = spatial_factor,
+  missing = "listwise", output = "measurement"
+)
 ```
 
 Measurement structure, per factor:
@@ -303,26 +344,37 @@ nine tests and, by construction, not MCAR.
 three <- list(
   visual = c("t1_visual_perception", "t2_cubes", "t4_lozenges"),
   verbal = c("t6_paragraph_comprehension", "t7_sentence", "t9_word_meaning"),
-  speed  = c("t10_addition", "t12_counting_groups_of_dots",
-             "t13_straight_and_curved_capitals"))
+  speed = c(
+    "t10_addition", "t12_counting_groups_of_dots",
+    "t13_straight_and_curved_capitals"
+  )
+)
 nine <- unlist(three, use.names = FALSE)
 
 set.seed(113)
 mar <- holzinger_swineford[nine]
 z_sentence <- as.numeric(scale(mar$t7_sentence))
-p_missing <- plogis(-0.7 - 1.5 * z_sentence)
+p_missing <- plogis(-0.7 - 1.5*z_sentence)
 mar$t6_paragraph_comprehension[runif(nrow(mar)) < p_missing] <- NA
 
-complete <- fa_confirmatory(data = holzinger_swineford, factors = three,
-                  missing = "fiml")
-listwise <- fa_confirmatory(data = mar, factors = three, missing = "listwise",
-                            meanstructure = TRUE)
-fiml     <- fa_confirmatory(data = mar, factors = three, missing = "fiml")
+complete <- fa_confirmatory(
+  data = holzinger_swineford, factors = three,
+  missing = "fiml"
+)
+listwise <- fa_confirmatory(
+  data = mar, factors = three, missing = "listwise",
+  meanstructure = TRUE
+)
+fiml <- fa_confirmatory(data = mar, factors = three, missing = "fiml")
 
-rows <- c("nu_verbal_1", "lambda_verbal_1", "phi_visual_verbal",
-          "phi_verbal_speed", "omega_verbal")
-data.frame(term = rows, complete = est_ci(complete, rows),
-           listwise = est_ci(listwise, rows), fiml = est_ci(fiml, rows))
+rows <- c(
+  "nu_verbal_1", "lambda_verbal_1", "phi_visual_verbal",
+  "phi_verbal_speed", "omega_verbal"
+)
+data.frame(
+  term = rows, complete = est_ci(complete, rows),
+  listwise = est_ci(listwise, rows), fiml = est_ci(fiml, rows)
+)
 #>                term             complete              listwise                 fiml
 #> 1       nu_verbal_1 9.183 [8.789, 9.577] 9.974 [9.503, 10.444] 9.216 [8.773, 9.659]
 #> 2   lambda_verbal_1 2.969 [2.636, 3.302]  2.743 [2.339, 3.148] 2.815 [2.401, 3.228]
@@ -374,11 +426,16 @@ in the model.
 set.seed(113)
 aux_data <- holzinger_swineford[c(nine, "t8_word_classification")]
 z_word <- as.numeric(scale(aux_data$t8_word_classification))
-aux_data$t7_sentence[runif(nrow(aux_data)) < plogis(-0.7 - 1.5 * z_word)] <- NA
+aux_data$t7_sentence[runif(nrow(aux_data)) < plogis(-0.7 - 1.5*z_word)] <- NA
 
-no_aux   <- fa_confirmatory(data = aux_data[nine], factors = three, missing = "fiml")
-with_aux <- fa_confirmatory(data = aux_data, factors = three, missing = "fiml",
-                  aux = "t8_word_classification")
+no_aux <- fa_confirmatory(
+  data = aux_data[nine], factors = three,
+  missing = "fiml"
+)
+with_aux <- fa_confirmatory(
+  data = aux_data, factors = three, missing = "fiml",
+  aux = "t8_word_classification"
+)
 #> lavaan NOTE:  
 #>    auxiliary (aux) variable(s) added to the model as saturated correlates 
 #>    (estimated with FIML and hidden from the output): t8_word_classification
@@ -387,8 +444,10 @@ with_aux <- fa_confirmatory(data = aux_data, factors = three, missing = "fiml",
 #>    positive definite; use lavInspect(fit, "theta") to investigate.
 
 rows <- c("nu_verbal_2", "lambda_verbal_2")
-data.frame(term = rows, complete = est_ci(complete, rows),
-           fiml = est_ci(no_aux, rows), fiml_aux = est_ci(with_aux, rows))
+data.frame(
+  term = rows, complete = est_ci(complete, rows),
+  fiml = est_ci(no_aux, rows), fiml_aux = est_ci(with_aux, rows)
+)
 #>              term                complete                    fiml
 #> 1     nu_verbal_2 17.362 [16.780, 17.944] 17.875 [17.273, 18.478]
 #> 2 lambda_verbal_2    4.406 [3.916, 4.897]    3.927 [3.396, 4.459]
@@ -451,24 +510,26 @@ keep the vignette quick, and the default is 1000.
 
 ``` r
 
-fmi <- fraction_missing_information(fit_sp, ci_method = "percentile",
-                                    B = 400, seed = 113)
+fmi <- fraction_missing_information(fit_sp,
+  ci_method = "percentile",
+  B = 400, seed = 113
+)
 fmi[fmi$op %in% c("=~", ":="), ]
 ```
 
-| term | fmi | fmi_ci_lower | fmi_ci_upper | width_inflation | N | N_effective | N_target | estimate | se_observed | se_complete |
-|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|
-| spatial =~ t1_visual_perception | 0.113 | 0.067 | 0.168 | 1.061 | 301 | 267.136 | 339.157 | 4.827 | 0.430 | 0.405 |
-| spatial =~ t2_cubes | 0.063 | 0.030 | 0.112 | 1.033 | 301 | 282.009 | 321.270 | 2.174 | 0.302 | 0.292 |
-| spatial =~ t3_paper_form_board | 0.075 | 0.039 | 0.113 | 1.040 | 301 | 278.550 | 325.259 | 1.475 | 0.179 | 0.172 |
-| spatial =~ t4_lozenges | 0.111 | 0.066 | 0.175 | 1.061 | 301 | 267.508 | 338.685 | 5.859 | 0.563 | 0.530 |
-| spatial =~ t25_paper_form_board_r | 0.512 | 0.414 | 0.609 | 1.431 | 301 | 147.001 | 616.331 | 1.764 | 0.267 | 0.186 |
-| spatial =~ t26_flags | 0.506 | 0.408 | 0.605 | 1.423 | 301 | 148.635 | 609.555 | 5.313 | 0.707 | 0.497 |
-| loading_sum_spatial | 0.184 | 0.129 | 0.258 | 1.107 | 301 | 245.688 | 368.764 | 21.412 | 1.291 | 1.166 |
-| error_sum_spatial | 0.348 | 0.274 | 0.423 | 1.238 | 301 | 196.282 | 461.586 | 144.144 | 7.733 | 6.244 |
-| omega_spatial | 0.244 | 0.183 | 0.317 | 1.150 | 301 | 227.492 | 398.261 | 0.761 | 0.026 | 0.022 |
-| ave_spatial | 0.221 | 0.162 | 0.294 | 1.133 | 301 | 234.386 | 386.546 | 0.352 | 0.029 | 0.026 |
-| H_spatial | 0.216 | 0.129 | 0.388 | 1.130 | 301 | 235.888 | 384.085 | 0.775 | 0.023 | 0.020 |
+| term | fmi | fmi_ci_lower | fmi_ci_upper | width_inflation | N | N_effective | N_target | estimate | se_observed | se_complete | conf_level | ci_method |
+|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|
+| spatial =~ t1_visual_perception | 0.113 | 0.067 | 0.168 | 1.061 | 301 | 267.136 | 339.157 | 4.827 | 0.430 | 0.405 | 0.950 | percentile |
+| spatial =~ t2_cubes | 0.063 | 0.030 | 0.112 | 1.033 | 301 | 282.009 | 321.270 | 2.174 | 0.302 | 0.292 | 0.950 | percentile |
+| spatial =~ t3_paper_form_board | 0.075 | 0.039 | 0.113 | 1.040 | 301 | 278.550 | 325.259 | 1.475 | 0.179 | 0.172 | 0.950 | percentile |
+| spatial =~ t4_lozenges | 0.111 | 0.066 | 0.175 | 1.061 | 301 | 267.508 | 338.685 | 5.859 | 0.563 | 0.530 | 0.950 | percentile |
+| spatial =~ t25_paper_form_board_r | 0.512 | 0.414 | 0.609 | 1.431 | 301 | 147.001 | 616.331 | 1.764 | 0.267 | 0.186 | 0.950 | percentile |
+| spatial =~ t26_flags | 0.506 | 0.408 | 0.605 | 1.423 | 301 | 148.635 | 609.555 | 5.313 | 0.707 | 0.497 | 0.950 | percentile |
+| loading_sum_spatial | 0.184 | 0.129 | 0.258 | 1.107 | 301 | 245.688 | 368.764 | 21.412 | 1.291 | 1.166 | 0.950 | percentile |
+| error_sum_spatial | 0.348 | 0.274 | 0.423 | 1.238 | 301 | 196.282 | 461.586 | 144.144 | 7.733 | 6.244 | 0.950 | percentile |
+| omega_spatial | 0.244 | 0.183 | 0.317 | 1.150 | 301 | 227.492 | 398.261 | 0.761 | 0.026 | 0.022 | 0.950 | percentile |
+| ave_spatial | 0.221 | 0.162 | 0.294 | 1.133 | 301 | 234.386 | 386.546 | 0.352 | 0.029 | 0.026 | 0.950 | percentile |
+| H_spatial | 0.216 | 0.129 | 0.388 | 1.130 | 301 | 235.888 | 384.085 | 0.775 | 0.023 | 0.020 | 0.950 | percentile |
 
 Confidence level: 95%
 
@@ -540,12 +601,18 @@ also cannot be negative, which the other two can be.
 
 fmi_s <- fraction_missing_information(fit_sp, information = "structured")
 fmi_h <- fraction_missing_information(fit_sp, information = "hessian")
-show <- function(x) formatC(ifelse(abs(x) < 5e-4, 0, x), format = "f",
-                            digits = 3)
+show <- function(x) {
+  formatC(ifelse(abs(x) < 5e-4, 0, x),
+    format = "f",
+    digits = 3
+  )
+}
 keep <- fmi$op %in% c("=~", "~1", ":=")
-data.frame(term = fmi$term[keep], unstructured = show(fmi$fmi[keep]),
-           structured = show(fmi_s$fmi[keep]),
-           hessian = show(fmi_h$fmi[keep]))
+data.frame(
+  term = fmi$term[keep], unstructured = show(fmi$fmi[keep]),
+  structured = show(fmi_s$fmi[keep]),
+  hessian = show(fmi_h$fmi[keep])
+)
 #>                                 term unstructured structured hessian
 #> 1    spatial =~ t1_visual_perception        0.113      0.111   0.128
 #> 2                spatial =~ t2_cubes        0.063      0.070   0.073
@@ -603,8 +670,10 @@ schools.
 
 ``` r
 
-verbal <- c("t5_general_information", "t6_paragraph_comprehension",
-            "t7_sentence", "t8_word_classification", "t9_word_meaning")
+verbal <- c(
+  "t5_general_information", "t6_paragraph_comprehension",
+  "t7_sentence", "t8_word_classification", "t9_word_meaning"
+)
 eleven <- c(spatial, verbal)
 em <- cov_fiml(holzinger_swineford[eleven])
 c(N = em$N, N_complete = em$N_complete, patterns = em$patterns)
@@ -623,30 +692,39 @@ and corrects the standard errors, and by FIML.
 
 ``` r
 
-efa_em <- lavaan::efa(sample.cov = em$S, sample.nobs = em$N,
-                      sample.cov.rescale = FALSE, nfactors = 2,
-                      rotation = "oblimin", output = "lavaan")
-efa_ts <- lavaan::efa(data = holzinger_swineford[eleven], nfactors = 2,
-                      rotation = "oblimin", missing = "two.stage",
-                      output = "lavaan")
-efa_fiml <- lavaan::efa(data = holzinger_swineford[eleven], nfactors = 2,
-                        rotation = "oblimin", missing = "ml",
-                        output = "lavaan")
+efa_em <- lavaan::efa(
+  sample.cov = em$S, sample.nobs = em$N,
+  sample.cov.rescale = FALSE, nfactors = 2,
+  rotation = "oblimin", output = "lavaan"
+)
+efa_ts <- lavaan::efa(
+  data = holzinger_swineford[eleven], nfactors = 2,
+  rotation = "oblimin", missing = "two.stage",
+  output = "lavaan"
+)
+efa_fiml <- lavaan::efa(
+  data = holzinger_swineford[eleven], nfactors = 2,
+  rotation = "oblimin", missing = "ml",
+  output = "lavaan"
+)
 
 # The spatial tests' loadings on the factor that lozenges defines.
 pick <- function(s) {
-  load <- s[s$op == "=~", ]
-  f <- load$lhs[which.max(abs(load$est.std) *
-                          (load$rhs == "t4_lozenges"))]
-  load[load$lhs == f & load$rhs %in% spatial, ]
+  check_fields(s, c("op", "lhs", "rhs", "est.std"))
+  load <- s[s[["op"]] == "=~", ]
+  anchor <- abs(load[["est.std"]])*(load[["rhs"]] == "t4_lozenges")
+  f <- load[["lhs"]][which.max(anchor)]
+  load[load[["lhs"]] == f & load[["rhs"]] %in% spatial, ]
 }
-a   <- pick(lavaan::standardizedSolution(efa_em))
+a <- pick(lavaan::standardizedSolution(efa_em))
 two <- pick(lavaan::standardizedSolution(efa_ts))
-b   <- pick(lavaan::standardizedSolution(efa_fiml))
-print(data.frame(test = a$rhs, loading_em = a$est.std, se_em = a$se,
-                 loading_two_stage = two$est.std, se_two_stage = two$se,
-                 loading_fiml = b$est.std, se_fiml = b$se,
-                 row.names = NULL), digits = 3)
+b <- pick(lavaan::standardizedSolution(efa_fiml))
+print(data.frame(
+  test = a$rhs, loading_em = a$est.std, se_em = a$se,
+  loading_two_stage = two$est.std, se_two_stage = two$se,
+  loading_fiml = b$est.std, se_fiml = b$se,
+  row.names = NULL
+), digits = 3)
 #>                     test loading_em  se_em loading_two_stage se_two_stage
 #> 1   t1_visual_perception      0.659 0.0506             0.659       0.0593
 #> 2               t2_cubes      0.459 0.0622             0.459       0.0681
@@ -758,18 +836,26 @@ Hippel’s rule to each coefficient.
 ``` r
 
 set.seed(113)
-pilot <- holzinger_swineford[sample.int(nrow(holzinger_swineford), 50),
-                             c("t1_visual_perception", "t4_lozenges",
-                               "t26_flags")]
+pilot <- holzinger_swineford[
+  sample.int(nrow(holzinger_swineford), 50),
+  c(
+    "t1_visual_perception", "t4_lozenges",
+    "t26_flags"
+  )
+]
 colSums(is.na(pilot))
 #> t1_visual_perception          t4_lozenges            t26_flags 
 #>                    0                    0                   28
 
-fit_z <- mlmr(t1_visual_perception ~ t4_lozenges + t26_flags, data = pilot,
-              ci_method = "wald", effect_sizes = FALSE)
-fit_t <- mlmr(t1_visual_perception ~ t4_lozenges + t26_flags, data = pilot,
-              ci_method = "wald", effect_sizes = FALSE,
-              wald_df = "missing_information")
+fit_z <- mlmr(t1_visual_perception ~ t4_lozenges + t26_flags,
+  data = pilot,
+  ci_method = "wald", effect_sizes = FALSE
+)
+fit_t <- mlmr(t1_visual_perception ~ t4_lozenges + t26_flags,
+  data = pilot,
+  ci_method = "wald", effect_sizes = FALSE,
+  wald_df = "missing_information"
+)
 summary(fit_t)
 #> 
 #> Call:
@@ -911,15 +997,21 @@ assumes, 20 times.
 
 ``` r
 
-imp <- mice::mice(pilot, m = 20, method = "norm", seed = 113,
-                  printFlag = FALSE)
-fits <- lapply(seq_len(20), function(j)
+imp <- mice::mice(pilot,
+  m = 20, method = "norm", seed = 113,
+  printFlag = FALSE
+)
+fits <- lapply(seq_len(20), function(j) {
   lm(t1_visual_perception ~ t4_lozenges + t26_flags,
-     data = mice::complete(imp, j)))
-est <- t(sapply(fits, coef))
-u   <- t(sapply(fits, function(f) diag(vcov(f))))
-br  <- df_barnard_rubin(between = apply(est, 2, var), within = colMeans(u),
-                        m = 20, df_complete = 50 - 3)
+    data = mice::complete(imp, j)
+  )
+})
+est <- t(vapply(fits, coef, FUN.VALUE = numeric(3L)))
+u <- t(vapply(fits, function(f) diag(vcov(f)), FUN.VALUE = numeric(3L)))
+br <- df_barnard_rubin(
+  between = apply(est, 2, var), within = colMeans(u),
+  m = 20, df_complete = 50 - 3
+)
 br
 ```
 
@@ -938,12 +1030,18 @@ below at 3
 
 pooled <- colMeans(est)
 crit <- qt(0.975, br$df)
-data.frame(term = names(pooled),
-           mi = sprintf("%.3f [%.3f, %.3f]", pooled,
-                        pooled - crit * sqrt(br$total_variance),
-                        pooled + crit * sqrt(br$total_variance)),
-           fiml = sprintf("%.3f [%.3f, %.3f]", coef(fit_t), fit_t$ci[, 1],
-                          fit_t$ci[, 2]))
+data.frame(
+  term = names(pooled),
+  mi = sprintf(
+    "%.3f [%.3f, %.3f]", pooled,
+    pooled - crit*sqrt(br$total_variance),
+    pooled + crit*sqrt(br$total_variance)
+  ),
+  fiml = sprintf(
+    "%.3f [%.3f, %.3f]", coef(fit_t), fit_t$ci[, 1],
+    fit_t$ci[, 2]
+  )
+)
 #>          term                     mi                   fiml
 #> 1 (Intercept) 18.948 [2.215, 35.680] 16.800 [2.823, 30.777]
 #> 2 t4_lozenges  0.232 [-0.295, 0.758]  0.144 [-0.269, 0.557]
@@ -988,8 +1086,10 @@ the FIML likelihood ratio statistic.
 
 ``` r
 
-fa_confirmatory(data = holzinger_swineford, factors = spatial_factor,
-      missing = "two_stage", output = "measurement")
+fa_confirmatory(
+  data = holzinger_swineford, factors = spatial_factor,
+  missing = "two_stage", output = "measurement"
+)
 ```
 
 Measurement structure, per factor:
@@ -1032,11 +1132,13 @@ distributed:
 
 ``` r
 
-fit_ts <- fa_confirmatory(data = holzinger_swineford, factors = spatial_factor,
-                missing = "two_stage", output = "fit")
-fm_fiml  <- sem_fit_measures(fit_sp)
+fit_ts <- fa_confirmatory(
+  data = holzinger_swineford, factors = spatial_factor,
+  missing = "two_stage", output = "fit"
+)
+fm_fiml <- sem_fit_measures(fit_sp)
 fm_naive <- sem_fit_measures(fit_sp, version = "standard")
-fm_ts    <- sem_fit_measures(fit_ts)
+fm_ts <- sem_fit_measures(fit_ts)
 fm_ts
 ```
 
@@ -1083,16 +1185,22 @@ likelihood forms T with N)
 
 
 fit_row <- function(fm) {
-  vv <- function(t) fm$value[match(t, fm$term)]
-  c(chi_square = sprintf("%.2f", vv("chi_square")),
+  vv <- function(t) term_values(fm, t)
+  c(
+    chi_square = sprintf("%.2f", vv("chi_square")),
     p = format_p(vv("p_chi_square")),
-    rmsea_90 = sprintf("%.3f [%.3f, %.3f]", vv("rmsea"),
-                       vv("rmsea_ci_lower"), vv("rmsea_ci_upper")),
-    cfi = sprintf("%.3f", vv("cfi")))
+    rmsea_90 = sprintf(
+      "%.3f [%.3f, %.3f]", vv("rmsea"),
+      vv("rmsea_ci_lower"), vv("rmsea_ci_upper")
+    ),
+    cfi = sprintf("%.3f", vv("cfi"))
+  )
 }
-noquote(rbind(fiml_usual = fit_row(fm_naive),
-              fiml_corrected = fit_row(fm_fiml),
-              two_stage = fit_row(fm_ts)))
+noquote(rbind(
+  fiml_usual = fit_row(fm_naive),
+  fiml_corrected = fit_row(fm_fiml),
+  two_stage = fit_row(fm_ts)
+))
 #>                chi_square p      rmsea_90             cfi  
 #> fiml_usual     11.98      0.2143 0.033 [0.000, 0.077] 0.988
 #> fiml_corrected 11.98      0.2143 0.066 [0.000, 0.123] 0.968
@@ -1135,22 +1243,24 @@ from, where a reported analysis deserves the default 10000.
 
 ``` r
 
-om_fiml <- reliability_omega(data = holzinger_swineford[spatial],
-                             missing = "fiml", ci_method = "percentile",
-                             B = 400, seed = 113)
+om_fiml <- reliability_omega(
+  data = holzinger_swineford[spatial],
+  missing = "fiml", ci_method = "percentile",
+  B = 400, seed = 113
+)
 om_fiml
 ```
 
-| term       | value |
-|:-----------|:------|
-| estimate   | 0.753 |
-| se         | 0.031 |
-| ci_lower   | 0.688 |
-| ci_upper   | 0.814 |
-| conf_level | 0.950 |
-| N          | 301   |
-| N_complete | 145   |
-| n_items    | 6     |
+| term       | value | ci_method  |
+|:-----------|:------|:-----------|
+| estimate   | 0.753 | percentile |
+| se         | 0.031 | percentile |
+| ci_lower   | 0.688 | percentile |
+| ci_upper   | 0.814 | percentile |
+| conf_level | 0.950 | percentile |
+| N          | 301   | percentile |
+| N_complete | 145   | percentile |
+| n_items    | 6     | percentile |
 
 Denominator: observed composite variance (robust omega)
 
@@ -1161,24 +1271,28 @@ Bootstrap: 400 replications attempted, 400 returned a value
 
 ``` r
 
-om_lw <- reliability_omega(data = holzinger_swineford[spatial],
-                           missing = "listwise", ci_method = "percentile",
-                           B = 400, seed = 113)
-al_fiml <- reliability_alpha(data = holzinger_swineford[spatial],
-                             missing = "fiml")
+om_lw <- reliability_omega(
+  data = holzinger_swineford[spatial],
+  missing = "listwise", ci_method = "percentile",
+  B = 400, seed = 113
+)
+al_fiml <- reliability_alpha(
+  data = holzinger_swineford[spatial],
+  missing = "fiml"
+)
 al_fiml
 ```
 
-| term       | value |
-|:-----------|:------|
-| estimate   | 0.725 |
-| se         | 0.023 |
-| ci_lower   | 0.679 |
-| ci_upper   | 0.771 |
-| conf_level | 0.950 |
-| N          | 301   |
-| N_complete | 145   |
-| n_items    | 6     |
+| term       | value | ci_method |
+|:-----------|:------|:----------|
+| estimate   | 0.725 | ml        |
+| se         | 0.023 | ml        |
+| ci_lower   | 0.679 | ml        |
+| ci_upper   | 0.771 | ml        |
+| conf_level | 0.950 | ml        |
+| N          | 301   | ml        |
+| N_complete | 145   | ml        |
+| n_items    | 6     | ml        |
 
 Robust omega is 0.753, 95% CI \[0.688, 0.814\], from all 301 pupils,
 against 0.772 \[0.697, 0.830\] from the 145 complete cases. The table
@@ -1219,25 +1333,29 @@ cat4 <- as.data.frame(lapply(holzinger_swineford[spatial], function(x) {
   findInterval(x, cuts, left.open = TRUE) + 1L
 }))
 
-oc_lw <- reliability_omega_categorical(data = cat4,
-                                       ci_method = "percentile",
-                                       B = 400, seed = 113)
-oc_pw <- reliability_omega_categorical(data = cat4, missing = "pairwise",
-                                       ci_method = "percentile",
-                                       B = 400, seed = 113)
+oc_lw <- reliability_omega_categorical(
+  data = cat4,
+  ci_method = "percentile",
+  B = 400, seed = 113
+)
+oc_pw <- reliability_omega_categorical(
+  data = cat4, missing = "pairwise",
+  ci_method = "percentile",
+  B = 400, seed = 113
+)
 oc_pw
 ```
 
-| term       | value |
-|:-----------|:------|
-| estimate   | 0.708 |
-| se         | 0.035 |
-| ci_lower   | 0.633 |
-| ci_upper   | 0.774 |
-| conf_level | 0.950 |
-| N          | 301   |
-| N_complete | 145   |
-| n_items    | 6     |
+| term       | value | ci_method  |
+|:-----------|:------|:-----------|
+| estimate   | 0.708 | percentile |
+| se         | 0.035 | percentile |
+| ci_lower   | 0.633 | percentile |
+| ci_upper   | 0.774 | percentile |
+| conf_level | 0.950 | percentile |
+| N          | 301   | percentile |
+| N_complete | 145   | percentile |
+| n_items    | 6     | percentile |
 
 Denominator: variance of the summed categories from the unrestricted
 polychoric correlations (Kelley & Pornprasertmanit, 2016)
@@ -1259,27 +1377,29 @@ completely at random, as listwise deletion is (Asparouhov & Muthén,
 # is 1000.
 # ncpus = 2 spreads the replications over two processes, and a seed gives
 # the same result whatever ncpus is.
-oc_mi <- reliability_omega_categorical(data = cat4, missing = "mi",
-                                       ci_method = "percentile",
-                                       B = 400, seed = 113, ncpus = 2)
+oc_mi <- reliability_omega_categorical(
+  data = cat4, missing = "mi",
+  ci_method = "percentile",
+  B = 400, seed = 113, ncpus = 2
+)
 oc_mi
 ```
 
-| term       | value |
-|:-----------|:------|
-| estimate   | 0.715 |
-| se         | 0.035 |
-| ci_lower   | 0.640 |
-| ci_upper   | 0.783 |
-| conf_level | 0.950 |
-| N          | 301   |
-| N_complete | 145   |
-| n_items    | 6     |
+| term       | value | ci_method                          |
+|:-----------|:------|:-----------------------------------|
+| estimate   | 0.716 | percentile (bootstrap then impute) |
+| se         | 0.032 | percentile (bootstrap then impute) |
+| ci_lower   | 0.657 | percentile (bootstrap then impute) |
+| ci_upper   | 0.776 | percentile (bootstrap then impute) |
+| conf_level | 0.950 | percentile (bootstrap then impute) |
+| N          | 301   | percentile (bootstrap then impute) |
+| N_complete | 145   | percentile (bootstrap then impute) |
+| n_items    | 6     | percentile (bootstrap then impute) |
 
 Denominator: variance of the summed categories from the unrestricted
 polychoric correlations (Kelley & Pornprasertmanit, 2016)
 
-Largest residual correlation under the single-factor model: -0.156
+Largest residual correlation under the single-factor model: -0.150
 (t25_paper_form_board_r with t26_flags)
 
 Bootstrap: 400 replications attempted, 400 returned a value
@@ -1288,14 +1408,14 @@ Missing data: multiple imputation by predictive mean matching (mice),
 assuming values missing at random given the items; interval by bootstrap
 then impute (Schomaker & Heumann, 2018)
 
-Imputations: 20 of the observed data (von Hippel’s rule asks for 18, the
+Imputations: 25 of the observed data (von Hippel’s rule asks for 25, the
 floor is 20); 20 in each bootstrap replication; fraction of missing
-information 0.25 (95% upper limit 0.28); imputation noise widens the
-interval by about 0.613%
+information 0.30 (95% upper limit 0.34); imputation noise widens the
+interval by about 0.737%
 
 Listwise deletion gives 0.725 \[0.641, 0.799\] from the 145 Grant-White
 pupils, pairwise deletion 0.708 \[0.633, 0.774\], and multiple
-imputation 0.715 \[0.640, 0.783\] from all 301. Pairwise deletion
+imputation 0.716 \[0.657, 0.776\] from all 301. Pairwise deletion
 estimates the thresholds of the two new tests and their correlations
 with the old ones from the Grant-White pupils, and the other
 correlations from both schools, which mixes two populations unless the
@@ -1397,15 +1517,19 @@ lambda <- tab_sp$estimate[match(paste0("lambda_spatial_", 1:6), tab_sp$term)]
 psi <- tab_sp$estimate[match(paste0("psi_spatial_", 1:6), tab_sp$term)]
 fmi_omega <- fmi[fmi$term == "omega_spatial", ]
 
-plan_complete <- ss_aipe_reliability(model = "Congeneric",
-                                     type = "Factor Analytic", width = 0.10,
-                                     n_items = 6, true_factor_loading = lambda,
-                                     true_residual_var = psi)
-plan_missing <- ss_aipe_reliability(model = "Congeneric",
-                                    type = "Factor Analytic", width = 0.10,
-                                    n_items = 6, true_factor_loading = lambda,
-                                    true_residual_var = psi,
-                                    fmi = fmi_omega$fmi_ci_upper)
+plan_complete <- ss_aipe_reliability(
+  model = "Congeneric",
+  type = "Factor Analytic", width = 0.10,
+  n_items = 6, true_factor_loading = lambda,
+  true_residual_var = psi
+)
+plan_missing <- ss_aipe_reliability(
+  model = "Congeneric",
+  type = "Factor Analytic", width = 0.10,
+  n_items = 6, true_factor_loading = lambda,
+  true_residual_var = psi,
+  fmi = fmi_omega$fmi_ci_upper
+)
 plan_missing
 ```
 
@@ -1448,7 +1572,8 @@ set.seed(113)
 check <- ss_aipe_reliability_sensitivity(
   true_reliability = omega_hat, supposed_reliability = omega_hat,
   n_items = 6, width = 0.10, estimator = "omega",
-  fmi = fmi_omega$fmi_ci_upper, missing_prop = 0.35, G = 100)
+  fmi = fmi_omega$fmi_ci_upper, missing_prop = 0.35, G = 100
+)
 check
 ```
 

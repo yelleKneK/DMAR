@@ -54,7 +54,7 @@ plot_irt_information(
 - palette:
 
   Character string naming the color palette. Defaults to `"okabe_ito"`,
-  base R's colorblind-safe Okabe-Ito palette; `"tableau"` is also
+  base R's colorblind-safe Okabe–Ito palette; `"tableau"` is also
   available.
 
 - title:

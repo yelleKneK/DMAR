@@ -116,21 +116,23 @@ Ken Kelley <kkelley@nd.edu>
 # Five orthogonal predictors, each correlating .30 with Y.
 set.seed(113)
 d <- simulate_regression_data(
-  N      = 200,
-  p      = 5,
+  N = 200,
+  p = 5,
   true_cor_YX = rep(0.30, 5)
 )
-summary(lm(y ~ ., data = d))$r.squared   # about 0.45: five predictors, each 0.30^2
+# about 0.45: five predictors, each 0.30^2
+summary(lm(y ~ ., data = d))$r.squared
 #> [1] 0.5074721
 
 # Predictors with shared structure (exchangeable correlation matrix).
-true_cor_XX <- matrix(0.5, nrow = 5, ncol = 5); diag(true_cor_XX) <- 1
+true_cor_XX <- matrix(0.5, nrow = 5, ncol = 5)
+diag(true_cor_XX) <- 1
 simulate_regression_data(
-  N      = 300,
-  p      = 5,
-  true_cor_YX = c(.50, .40, .30, .20, .10),
+  N = 300,
+  p = 5,
+  true_cor_YX = c(0.50, 0.40, 0.30, 0.20, 0.10),
   true_cor_XX = true_cor_XX,
-  seed   = 113
+  seed = 113
 )[1:3, ]
 #>            y         x1         x2         x3         x4         x5
 #> 1 -0.6456770 -0.3331409  0.3744711 -0.2785978  0.2520220 -0.1200495

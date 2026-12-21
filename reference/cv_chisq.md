@@ -48,7 +48,9 @@ cv_chisq(
 
 - verbose:
 
-  Provides extra information about areas under the curve.
+  Logical. The default, `TRUE`, returns and prints the tail
+  probabilities alongside the values. Use `FALSE` to omit those
+  probabilities from the returned table.
 
 ## Value
 
@@ -56,6 +58,11 @@ Returns the critical value(s), based on the input specifications, in a
 output style (a `data.frame` with a row for the lower and the upper
 critical value, following the format used by
 [`cv_t`](https://yelleknek.github.io/DMAR/reference/cv_t.md)).
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -114,19 +121,19 @@ Ken Kelley <kkelley@nd.edu>
 
 ``` r
 # The critical value for a test on 3 degrees of freedom at the .05 level.
-cv_chisq(alpha_level = .05, df = 3)
+cv_chisq(alpha_level = 0.05, df = 3)
 #>  term     value area_less area_greater
 #>  lower_cv 0     0.000     1.000       
 #>  upper_cv 7.815 0.950     0.050       
 
 # Simple output.
-cv_chisq(alpha_level = .05, df = 3, verbose = FALSE)
+cv_chisq(alpha_level = 0.05, df = 3, verbose = FALSE)
 #>  term     value
 #>  lower_cv 0    
 #>  upper_cv 7.815
 
 # Both tails, as an interval for a variance would need.
-cv_chisq(alpha_level = .05, df = 10, alternative = "not_equal")
+cv_chisq(alpha_level = 0.05, df = 10, alternative = "not_equal")
 #>  term     value  area_less area_greater
 #>  lower_cv 3.247  0.025     0.975       
 #>  upper_cv 20.483 0.975     0.025       

@@ -683,7 +683,7 @@ from the SPSS file (all columns except the derived recode `classize`).
 *Primary citation.* Lapsley, D. K., Daytner, K. M., Kelley, K., and
 Maxwell, S. E. (2002). *Teacher aides, class size and academic
 achievement: A preliminary evaluation of Indiana's Prime Time*. ERIC
-document ED466679. <https://eric.ed.gov/?id=ED466679>.
+document ED466679. <https://files.eric.ed.gov/fulltext/ED466679.pdf>.
 
 *Use as a multilevel modeling running example.* Finch, W. H., Bolin, J.
 E., and Kelley, K. (2019). *Multilevel modeling using R* (2nd ed.). CRC
@@ -726,15 +726,15 @@ dim(prime_time_achievement)
 # Variable labels from the SPSS source are preserved on every column:
 attr(prime_time_achievement$nctotal, "label")
 #> [1] "NCE TOTAL"
-attr(prime_time_achievement$ptia,    "label")
+attr(prime_time_achievement$ptia, "label")
 #> [1] "PRESENCE OF A PRIME TIME IA?"
 
 # Cluster counts, reconciled with Lapsley et al., 2002:
-length(unique(prime_time_achievement$corp_id))    # 61
+length(unique(prime_time_achievement$corp_id)) # 61
 #> [1] 61
-length(unique(prime_time_achievement$school_id))  # 163
+length(unique(prime_time_achievement$school_id)) # 163
 #> [1] 163
-length(unique(prime_time_achievement$class_id))   # 586
+length(unique(prime_time_achievement$class_id)) # 586
 #> [1] 586
 
 # Reconciling with the manuscript:
@@ -742,7 +742,7 @@ table(prime_time_achievement$gender, useNA = "ifany")
 #> 
 #>    1    2 <NA> 
 #> 5425 5457   45 
-table(prime_time_achievement$race,   useNA = "ifany")
+table(prime_time_achievement$race, useNA = "ifany")
 #> 
 #>    1    2    3    4    5    6 <NA> 
 #>   16  995   62  348 9207  188  111 
@@ -770,8 +770,10 @@ pt_clean <- subset(prime_time_achievement, ptia %in% c(1L, 2L))
 pt_rural <- subset(prime_time_achievement, geog == 4L)
 
 # Complete cases on the nctotal-on-race-and-class-size analysis:
-analysis_vars <- c("nctotal", "race", "classize", "ses",
-                   "corp_id", "school_id", "class_id")
+analysis_vars <- c(
+  "nctotal", "race", "classize", "ses",
+  "corp_id", "school_id", "class_id"
+)
 pt_complete <- prime_time_achievement[
   complete.cases(prime_time_achievement[, analysis_vars]),
   analysis_vars
@@ -785,7 +787,8 @@ pt_complete <- prime_time_achievement[
 # variances behind the intraclass correlations reported in the Details
 # section.
 m_null <- lme4::lmer(nctotal ~ 1 + (1 | corp_id/school_id),
-                     data = prime_time_achievement)
+  data = prime_time_achievement
+)
 summary(m_null)
 #> Linear mixed model fit by REML ['lmerMod']
 #> Formula: nctotal ~ 1 + (1 | corp_id/school_id)
@@ -815,7 +818,8 @@ summary(m_null)
 m_main <- lme4::lmer(
   nctotal ~ factor(race) + factor(ptia) + classize + ses +
     (1 | corp_id/school_id),
-  data = prime_time_achievement)
+  data = prime_time_achievement
+)
 summary(m_main)
 #> Linear mixed model fit by REML ['lmerMod']
 #> Formula: nctotal ~ factor(race) + factor(ptia) + classize + ses + (1 |  
@@ -874,9 +878,10 @@ summary(m_main)
 # that the aide benefit was concentrated in higher SES schools, which
 # is what the interaction coefficient carries.
 m_inter <- lme4::lmer(
-  nctotal ~ factor(race) + factor(ptia) * ses + classize +
+  nctotal ~ factor(race) + factor(ptia)*ses + classize +
     (1 | corp_id/school_id),
-  data = prime_time_achievement)
+  data = prime_time_achievement
+)
 summary(m_inter)
 #> Linear mixed model fit by REML ['lmerMod']
 #> Formula: nctotal ~ factor(race) + factor(ptia) * ses + classize + (1 |  

@@ -51,8 +51,10 @@ Ken Kelley <kkelley@nd.edu>
 ``` r
 # Coefficient alpha for the three verbal tests of the Holzinger and
 # Swineford battery, from their covariance matrix.
-S <- cov(holzinger_swineford[, c("t6_paragraph_comprehension",
-                                 "t7_sentence", "t9_word_meaning")])
+S <- cov(holzinger_swineford[, c(
+  "t6_paragraph_comprehension",
+  "t7_sentence", "t9_word_meaning"
+)])
 res <- reliability_alpha(S = S, N = 301, ci_method = "feldt")
 generics::tidy(res)
 #>    term  estimate se  ci_lower ci_upper conf_level wald_df h1_diagnostic

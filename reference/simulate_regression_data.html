@@ -13,7 +13,7 @@ studies of regression sample size methods, and teaching demonstrations."><meta p
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -132,7 +132,8 @@ giving column names for the returned <code>data.frame</code>; defaults to
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Internally the joint correlation matrix is assembled as
-$$R = \begin{pmatrix} 1 &amp; \rho_{YX}^\top \\ \rho_{YX} &amp; R_{XX} \end{pmatrix},$$
+$$R = \begin{pmatrix} 1 &amp; \rho_{YX}^\top \\ \rho_{YX} &amp; R_{XX}
+\end{pmatrix},$$
 where \(\rho_{YX}\) is <code>true_cor_YX</code> and \(R_{XX}\) is
 <code>true_cor_XX</code>,
 converted to a covariance matrix via the supplied SDs, and <code>N</code>
@@ -166,21 +167,23 @@ structure.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Five orthogonal predictors, each correlating .30 with Y.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">113</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu">simulate_regression_data</span><span class="op">(</span></span></span>
-<span class="r-in"><span>  N      <span class="op">=</span> <span class="fl">200</span>,</span></span>
-<span class="r-in"><span>  p      <span class="op">=</span> <span class="fl">5</span>,</span></span>
+<span class="r-in"><span>  N <span class="op">=</span> <span class="fl">200</span>,</span></span>
+<span class="r-in"><span>  p <span class="op">=</span> <span class="fl">5</span>,</span></span>
 <span class="r-in"><span>  true_cor_YX <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">0.30</span>, <span class="fl">5</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">.</span>, data <span class="op">=</span> <span class="va">d</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">r.squared</span>   <span class="co"># about 0.45: five predictors, each 0.30^2</span></span></span>
+<span class="r-in"><span><span class="co"># about 0.45: five predictors, each 0.30^2</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">.</span>, data <span class="op">=</span> <span class="va">d</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">r.squared</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.5074721</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Predictors with shared structure (exchangeable correlation matrix).</span></span></span>
-<span class="r-in"><span><span class="va">true_cor_XX</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fl">0.5</span>, nrow <span class="op">=</span> <span class="fl">5</span>, ncol <span class="op">=</span> <span class="fl">5</span><span class="op">)</span>; <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="va">true_cor_XX</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fl">1</span></span></span>
+<span class="r-in"><span><span class="va">true_cor_XX</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fl">0.5</span>, nrow <span class="op">=</span> <span class="fl">5</span>, ncol <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="va">true_cor_XX</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fl">1</span></span></span>
 <span class="r-in"><span><span class="fu">simulate_regression_data</span><span class="op">(</span></span></span>
-<span class="r-in"><span>  N      <span class="op">=</span> <span class="fl">300</span>,</span></span>
-<span class="r-in"><span>  p      <span class="op">=</span> <span class="fl">5</span>,</span></span>
-<span class="r-in"><span>  true_cor_YX <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.50</span>, <span class="fl">.40</span>, <span class="fl">.30</span>, <span class="fl">.20</span>, <span class="fl">.10</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  N <span class="op">=</span> <span class="fl">300</span>,</span></span>
+<span class="r-in"><span>  p <span class="op">=</span> <span class="fl">5</span>,</span></span>
+<span class="r-in"><span>  true_cor_YX <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.50</span>, <span class="fl">0.40</span>, <span class="fl">0.30</span>, <span class="fl">0.20</span>, <span class="fl">0.10</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  true_cor_XX <span class="op">=</span> <span class="va">true_cor_XX</span>,</span></span>
-<span class="r-in"><span>  seed   <span class="op">=</span> <span class="fl">113</span></span></span>
+<span class="r-in"><span>  seed <span class="op">=</span> <span class="fl">113</span></span></span>
 <span class="r-in"><span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="op">]</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            y         x1         x2         x3         x4         x5</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1 -0.6456770 -0.3331409  0.3744711 -0.2785978  0.2520220 -0.1200495</span>

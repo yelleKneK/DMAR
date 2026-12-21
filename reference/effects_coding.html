@@ -19,7 +19,7 @@ stats::contr.sum()."><meta property="og:image" content="https://yelleknek.github
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -140,7 +140,8 @@ in the base-R implementation.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># 2. With "low" as the reference category:</span></span></span>
 <span class="r-in"><span><span class="fu">effects_coding</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"low"</span>, <span class="st">"med"</span>, <span class="st">"high"</span>, <span class="st">"very_high"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>               reference <span class="op">=</span> <span class="st">"low"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  reference <span class="op">=</span> <span class="st">"low"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           med high very_high</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> low        -1   -1        -1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> med         1    0         0</span>
@@ -150,7 +151,7 @@ in the base-R implementation.</p>
 <span class="r-in"><span><span class="co"># 3. Assign to a factor for modeling:</span></span></span>
 <span class="r-in"><span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"c"</span>, <span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"c"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/contrasts.html" class="external-link">contrasts</a></span><span class="op">(</span><span class="va">f</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu">effects_coding</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/levels.html" class="external-link">levels</a></span><span class="op">(</span><span class="va">f</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/model.matrix.html" class="external-link">model.matrix</a></span><span class="op">(</span><span class="op">~</span> <span class="va">f</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/model.matrix.html" class="external-link">model.matrix</a></span><span class="op">(</span><span class="op">~</span><span class="va">f</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   (Intercept) fa fb</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1           1  1  0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2           1  0  1</span>

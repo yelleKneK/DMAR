@@ -5,13 +5,17 @@ of \(d_i = y_i - x_i\) as the randomization mechanism (Fisher,
 1971; Edgington &amp;amp; Onghena, 2007). Under the null hypothesis of
 exchangeability (\(H_0\): the labeling of \(x\) and \(y\)
 within each pair is arbitrary), each of the \(2^n\) sign patterns
-is equally likely."><meta property="og:description" content="Computes an exact (or Monte Carlo) sign-flip randomization test for
+is equally likely. The differences are \(y - x\), so the reported mean
+difference (or paired t) has the opposite sign of
+t.test(x, y, paired = TRUE), which works with \(x - y\)."><meta property="og:description" content="Computes an exact (or Monte Carlo) sign-flip randomization test for
 paired observations \((x_i, y_i)\), treating the within-pair sign
 of \(d_i = y_i - x_i\) as the randomization mechanism (Fisher,
 1971; Edgington &amp;amp; Onghena, 2007). Under the null hypothesis of
 exchangeability (\(H_0\): the labeling of \(x\) and \(y\)
 within each pair is arbitrary), each of the \(2^n\) sign patterns
-is equally likely."><meta property="og:image" content="https://yelleknek.github.io/DMAR/logo.svg"></head><body>
+is equally likely. The differences are \(y - x\), so the reported mean
+difference (or paired t) has the opposite sign of
+t.test(x, y, paired = TRUE), which works with \(x - y\)."><meta property="og:image" content="https://yelleknek.github.io/DMAR/logo.svg"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -19,7 +23,7 @@ is equally likely."><meta property="og:image" content="https://yelleknek.github.
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -59,7 +63,9 @@ of \(d_i = y_i - x_i\) as the randomization mechanism (Fisher,
 1971; Edgington &amp; Onghena, 2007). Under the null hypothesis of
 exchangeability (\(H_0\): the labeling of \(x\) and \(y\)
 within each pair is arbitrary), each of the \(2^n\) sign patterns
-is equally likely.</p>
+is equally likely. The differences are \(y - x\), so the reported mean
+difference (or paired <em>t</em>) has the opposite sign of
+<code>t.test(x, y, paired = TRUE)</code>, which works with \(x - y\).</p>
     </div>
 
     <div class="section level2">
@@ -70,7 +76,7 @@ is equally likely.</p>
 <span>  statistic <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mean"</span>, <span class="st">"t"</span><span class="op">)</span>,</span>
 <span>  alternative <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"two_sided"</span>, <span class="st">"less"</span>, <span class="st">"greater"</span><span class="op">)</span>,</span>
 <span>  exact <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  n_resamples <span class="op">=</span> <span class="fl">10000L</span>,</span>
+<span>  R <span class="op">=</span> <span class="fl">10000L</span>,</span>
 <span>  seed <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -111,10 +117,12 @@ above that the \(2^n\) space is too large). If <code>FALSE</code>,
 forces Monte Carlo.</p></dd>
 
 
-<dt id="arg-n-resamples">n_resamples<a class="anchor" aria-label="anchor" href="#arg-n-resamples"></a></dt>
-<dd><p>A single whole number of at least 1: the number of
-Monte Carlo resamples when exact enumeration is not used. Default
-<code>10000L</code>.</p></dd>
+<dt id="arg-r">R<a class="anchor" aria-label="anchor" href="#arg-r"></a></dt>
+<dd><p>Number of permutation replicates. Each replicate draws a
+random sign for each paired difference. Supply a positive whole
+number. The default is <code>10000L</code>.
+Omit <code>R</code> for exhaustive enumeration. To request a fixed
+number of random draws on a small sample, set <code>exact = FALSE</code>.</p></dd>
 
 
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
@@ -128,25 +136,27 @@ returns.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A <code>data.frame</code> (class <code>dmar_tbl</code>) with columns
+    <p>A <code>data.frame</code> (class <code><a href="dmar_tbl.html">dmar_tbl</a></code>) with columns
   <code>term</code> and <code>value</code> and five rows: <code>statistic</code> (the
   mean difference \(\bar d\), or the paired <em>t</em> under
   <code>statistic = "t"</code>, always finite), <code>p_value</code>,
   <code>n_pairs</code> (the pairs with both scores present),
   <code>n_evaluated</code> (\(2^n\) under exact enumeration,
-  <code>n_resamples</code> otherwise), and <code>exact</code> (1 when every sign
+  <code>R</code> otherwise), and <code>exact</code> (1 when every sign
   pattern was enumerated, 0 when patterns were sampled). No table is
   returned when <code>statistic = "t"</code> is refused; the condition, of
   class <code>dmar_studentized_statistic_undefined</code>, carries
   <code>reason</code> (<code>"constant_differences"</code>), <code>alternative</code>,
   <code>n</code> (the number of pairs), and <code>p_value_mean</code>, the exact
   <em>p</em>-value <code>statistic = "mean"</code> gives for the same call.</p>
+<p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>For small \(n\) (default \(n \le 20\)) the test enumerates all
 \(2^n\) sign patterns exactly; for larger \(n\) a Monte Carlo
-approximation is used (default <code>n_resamples = 10000L</code>).</p>
+approximation is used (default <code>R = 10000L</code>).</p>
 
 <p><strong>Why randomization.</strong> The randomization test makes no
 distributional assumption on \(d_i\); it only assumes that under
@@ -206,7 +216,7 @@ and 2 the paired <em>t</em> is 1.5 and the <em>p</em>-value, 12/32 =
 0.375, is the one the mean difference gives. When every difference is
 zero, every sign pattern is the same data set; the statistic is
 reported as 0 and the <em>p</em>-value is 1.</p>
-<p><strong>Monte Carlo branch.</strong> For larger \(n\), <code>n_resamples</code>
+<p><strong>Monte Carlo branch.</strong> For larger \(n\), <code>R</code>
 random sign patterns are drawn uniformly from \(\{-1, +1\}^n\);
 the Monte Carlo <em>p</em>-value uses the standard
 (\(1 + \mathrm{count}\)) / (\(1 + B\)) plug-in to avoid
@@ -238,6 +248,7 @@ the Monte Carlo <em>p</em>-value uses the standard
 <code><a href="compare_cov_structures.html">compare_cov_structures()</a></code>,
 <code><a href="contrast_test.html">contrast_test()</a></code>,
 <code><a href="correlations_test.html">correlations_test()</a></code>,
+<code><a href="dunn_test.html">dunn_test()</a></code>,
 <code><a href="equivalence_proportion_paired.html">equivalence_proportion_paired()</a></code>,
 <code><a href="equivalence_r.html">equivalence_r()</a></code>,
 <code><a href="equivalence_rmsea.html">equivalence_rmsea()</a></code>,
@@ -262,8 +273,8 @@ the Monte Carlo <em>p</em>-value uses the standard
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># 1. Small-n exact: Bayley scores on twin pairs.</span></span></span>
-<span class="r-in"><span><span class="va">control</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">95</span>, <span class="fl">102</span>,  <span class="fl">98</span>, <span class="fl">107</span>, <span class="fl">105</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">treat</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">102</span>, <span class="fl">108</span>, <span class="fl">100</span>, <span class="fl">112</span>, <span class="fl">109</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">control</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">95</span>, <span class="fl">102</span>, <span class="fl">98</span>, <span class="fl">107</span>, <span class="fl">105</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">treat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">102</span>, <span class="fl">108</span>, <span class="fl">100</span>, <span class="fl">112</span>, <span class="fl">109</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">randomization_test_paired</span><span class="op">(</span><span class="va">control</span>, <span class="va">treat</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term        value </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  statistic   4.800 </span>
@@ -275,8 +286,8 @@ the Monte Carlo <em>p</em>-value uses the standard
 <span class="r-in"><span><span class="co"># 2. Larger n: Monte Carlo branch.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">113</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">50</span>, <span class="fl">100</span>, <span class="fl">15</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">y</span> <span class="op">&lt;-</span> <span class="va">x</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">50</span>,   <span class="fl">5</span>, <span class="fl">12</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">randomization_test_paired</span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, n_resamples <span class="op">=</span> <span class="fl">10000L</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">y</span> <span class="op">&lt;-</span> <span class="va">x</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">50</span>, <span class="fl">5</span>, <span class="fl">12</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">randomization_test_paired</span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, R <span class="op">=</span> <span class="fl">10000L</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term        value </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  statistic   3.713 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  p_value     0.0566</span>

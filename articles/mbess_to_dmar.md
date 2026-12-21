@@ -38,11 +38,11 @@ most-used MBESS calls to their DMAR equivalents.
 |----|----|----|
 | `MBESS::ci.smd(ncp, n.1, n.2, conf.level)` | `DMAR::ci_smd(ncp, n_1, n_2, conf_level)` | Same noncentral *t* inversion; tidy `data.frame` return. |
 | `MBESS::ci.smd.c(...)` | `DMAR::ci_smd_c(...)` | Glass’s $`g`$ with control-group SD. |
-| `MBESS::ci.R2(R2, N, K, conf.level)` | `DMAR::ci_R2(R2, N, p, conf_level)` | `K -> p`; same fixed-vs-random predictors switch. |
+| `MBESS::ci.R2(R2, N, K, conf.level)` | `DMAR::ci_R2(R2, N, p, conf_level)` | `K -> p`; same fixed-vs-random predictors switch. With random predictors DMAR computes the limits from the exact distribution of the sample $`R^2`$, so they can differ slightly from MBESS’s. |
 | `MBESS::ci.reg.coef(...)` | `DMAR::ci_reg_coef(...)` | Same noncentral / central paths. |
 | `MBESS::ci.rc(...)`, `MBESS::ci.src(...)` | `DMAR::ci_rc(...)`, `DMAR::ci_src(...)` | Per-coefficient CIs. |
 | `MBESS::ci.cv(cv, n, ...)` | `DMAR::ci_cv(cv, N, ...)` | `n -> N`. Noncentral *t* CI for the coefficient of variation. The limits agree with MBESS’s until the noncentrality parameter at a limit passes 37.62, where R’s noncentral *t* is approximate and DMAR computes exactly (a difference of 0.1 percent for a coefficient of .10 with `N = 200`). |
-| `MBESS::ci.pvaf(...)` | `DMAR::ci_pvaf(...)` | Proportion of variance accounted for. The limits agree with MBESS’s. When the lower limit is 0, the `actual_coverage` row is the stated level (`Actual.Coverage` in MBESS is 1 - `alpha.upper` there); [`?ci_pvaf`](https://yelleknek.github.io/DMAR/reference/ci_pvaf.md) describes the tail columns of the `ci_lower` row in that case. |
+| `MBESS::ci.pvaf(...)` | `DMAR::ci_pvaf(...)` | Proportion of variance accounted for. The limits agree with MBESS’s. When the lower limit is 0, DMAR’s level remains the nominal level chosen for the analysis. Its `actual_coverage` row records that level to numerical precision when both limits are available. The tail areas at the observed statistic are described in [`?ci_pvaf`](https://yelleknek.github.io/DMAR/reference/ci_pvaf.md). |
 | `MBESS::ci.snr(...)` | `DMAR::ci_snr(...)` | Signal-to-noise CI. |
 | `MBESS::ci.srsnr(...)` | `DMAR::ci_srsnr(...)` | Square root of signal-to-noise CI. |
 | `MBESS::ci.sm(...)` | `DMAR::ci_sm(...)` | Standardized-mean CI; capitalized `Mean`/`SD` are now `mean`/`sd`. |
@@ -55,9 +55,9 @@ most-used MBESS calls to their DMAR equivalents.
 | `MBESS::conf.limits.nc.chisq(...)` | `DMAR::ci_nc_chisq(...)` | Noncentral $`\chi^2`$. |
 | `MBESS::ss.aipe.smd(delta, conf.level, width, ...)` | `DMAR::ss_aipe_smd(true_smd, conf_level, width, ...)` | Same AIPE planner; tidy return. `degree.of.certainty -> assurance`, with which DMAR returns the smallest per-group *n* at which the exact probability that the interval is no wider than `width` reaches it, a case or so from MBESS’s plan in either direction. |
 | `MBESS::ss.aipe.cv(C.of.V, width, mu, sigma, ...)` | `DMAR::ss_aipe_cv(true_cv, width, true_mean, true_sd, ...)` | `C.of.V -> true_cv`, the name of the data generating value in [`ss_aipe_cv_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_cv_sensitivity.md); `mu -> true_mean`, `sigma -> true_sd`. DMAR plans at the expected value of the sample coefficient with the exact interval (see [`?ss_aipe_cv`](https://yelleknek.github.io/DMAR/reference/ss_aipe_cv.md)), so without `assurance` its sample sizes equal MBESS’s or are 1 to 4 smaller, and occasionally 1 larger (for a coefficient of .25, a width of .10, and 99% confidence: 100 in MBESS, 101 in DMAR). With `assurance` the differences are of that size in nearly all conditions (142 in both for that example with an assurance of .99). |
-| `MBESS::ss.aipe.cv.sensitivity(True.C.of.V, Estimated.C.of.V, ...)` | `DMAR::ss_aipe_cv_sensitivity(true_cv, supposed_cv, ...)` | `True.C.of.V -> true_cv`, `Estimated.C.of.V -> supposed_cv`, `mean -> true_mean`, `Specified.N -> specified_N`; `print.iter` (default `TRUE`) is `print_iter` (default `FALSE`). |
-| `MBESS::ss.aipe.R2(Population.R2, conf.level, width, ...)` | `DMAR::ss_aipe_R2(true_R2, conf_level, width, ...)` | AIPE planner for $`R^2`$; `Population.R2 -> true_R2`; `K -> p`; `Random.Predictors -> random_predictors` (MBESS’s alias `Random.Regressors` is not carried over); `degree.of.certainty -> assurance`. With `which_width = "Lower"` or `"Upper"` DMAR returns the smallest sample size such that the distance from the expected sample $`R^2`$ to that limit is no larger than `width` at that sample size and at every larger one, where MBESS returns the first sample size of an upward search at which it is no larger, so a plan for `"Upper"` can be far larger than MBESS’s (for a population value of .70, a width of .05, and 10 predictors at 95% confidence: 23 in MBESS, 202 in DMAR). DMAR accepts `assurance` for the full width only: with `"Lower"` or `"Upper"` it is refused (see [`?ss_aipe_R2`](https://yelleknek.github.io/DMAR/reference/ss_aipe_R2.md)), where MBESS returns a sample size for `"Lower"`. |
-| `MBESS::ss.aipe.reg.coef(...)` | `DMAR::ss_aipe_reg_coef(...)` | AIPE planner for a regression coefficient; `degree.of.certainty -> assurance`. With `assurance`, the central interval of the default `noncentral = FALSE` gets the smallest *N* at which the interval is no wider than `width` with that probability, computed exactly, where MBESS used a chi square approximation that DMAR does not offer for that interval. With `noncentral = TRUE` the default, `assurance_method = "analytic"`, is MBESS’s approximation, and `assurance_method = "simulation"` gives the smallest *N* at which a simulated estimate of the probability reaches `assurance`. The plans are usually a case or more below MBESS’s: the expected squared multiple correlation of the targeted predictor with the others is that of a regression on *p* - 1 predictors, where MBESS took *p*, and the plan is the smallest *N* that meets the width, where MBESS’s search could start above it; the central plans of the default `noncentral = FALSE` with unequal `alpha_lower` and `alpha_upper` take the *t* quantile of each tail, the interval [`ci_reg_coef()`](https://yelleknek.github.io/DMAR/reference/ci_reg_coef.md) reports, where MBESS took both at the average tail. |
+| `MBESS::ss.aipe.cv.sensitivity(True.C.of.V, Estimated.C.of.V, ...)` | `DMAR::ss_aipe_cv_sensitivity(true_cv, supposed_cv, ...)` | `True.C.of.V -> true_cv`, `Estimated.C.of.V -> supposed_cv`, `mean -> true_mean`, `Specified.N -> specified_N`; `print.iter` (default `TRUE`) is `progress` (default `FALSE`). |
+| `MBESS::ss.aipe.R2(Population.R2, conf.level, width, ...)` | `DMAR::ss_aipe_R2(true_R2, conf_level, width, method = "analytic", ...)` | Use `method = "analytic"` for the analytical procedure corresponding to MBESS’s default. DMAR uses simulation by default for a full width below one when the population $`R^2`$ is strictly between zero and one. `Population.R2` maps to `true_R2`, `K` to `p`, `Random.Predictors` to `random_predictors`, and `degree.of.certainty` to `assurance`. MBESS also accepts `Random.Regressors`. For an analytical half-width plan, DMAR finds the smallest sample size at which the distance from the expected sample $`R^2`$ to the requested limit stays within `width` at all larger sample sizes. MBESS stops at the first crossing in its upward search. DMAR accepts `assurance` for the full width only. Plans with random predictors rest on the exact limits of [`ci_R2()`](https://yelleknek.github.io/DMAR/reference/ci_R2.md) and can differ from MBESS’s. |
+| `MBESS::ss.aipe.reg.coef(...)` | `DMAR::ss_aipe_reg_coef(...)` | The raw-coefficient planner defaults to the exact mean width of the central interval under normal random predictors. Set `assurance` to target the probability that width is attained. Use `method = "simulation"` to estimate either quantity. |
 | `MBESS::ss.aipe.rmsea(...)` | `DMAR::ss_aipe_rmsea(...)` | AIPE for RMSEA; plans a 90% interval by default (MBESS: 95%; `conf_level = 0.95` matches it). |
 | `MBESS::ss.power.R2(...)` | `DMAR::ss_power_R2(...)` | Power-based planner; `alpha.level -> alpha_level`. `Null.R2` is not carried over; the test of an increment is [`ss_power_R2_change()`](https://yelleknek.github.io/DMAR/reference/ss_power_R2_change.md). |
 | `MBESS::ss.power.reg.coef(...)` | `DMAR::ss_power_reg_coef(...)` | Power for a regression coefficient. |
@@ -218,8 +218,8 @@ and the realized CI width under the plan looks like this in MBESS:
 
 # MBESS, classic
 library(MBESS)
-out_ci  <- ci.smd(ncp = 4, n.1 = 30, n.2 = 30, conf.level = 0.95)
-out_ss  <- ss.aipe.smd(delta = 0.5, conf.level = 0.95, width = 0.40)
+out_ci <- ci.smd(ncp = 4, n.1 = 30, n.2 = 30, conf.level = 0.95)
+out_ss <- ss.aipe.smd(delta = 0.5, conf.level = 0.95, width = 0.40)
 out_ci$Lower.Conf.Limit.smd
 out_ci$Upper.Conf.Limit.smd
 ```
@@ -230,8 +230,8 @@ route into a unified table:
 
 ``` r
 
-ci  <- ci_smd(ncp = 4, n_1 = 30, n_2 = 30, conf_level = 0.95)
-ss  <- ss_aipe_smd(true_smd = 0.5, conf_level = 0.95, width = 0.40)
+ci <- ci_smd(ncp = 4, n_1 = 30, n_2 = 30, conf_level = 0.95)
+ss <- ss_aipe_smd(true_smd = 0.5, conf_level = 0.95, width = 0.40)
 ci
 ```
 

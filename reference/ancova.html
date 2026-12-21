@@ -21,7 +21,7 @@ homogeneity-of-regression check, returned in one data.frame."><meta property="og
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -67,7 +67,16 @@ homogeneity-of-regression check, returned in one <code>data.frame</code>.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">ancova</span><span class="op">(</span><span class="va">data</span>, <span class="va">outcome</span>, <span class="va">treatment</span>, <span class="va">covariates</span>, conf_level <span class="op">=</span> <span class="fl">0.95</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">ancova</span><span class="op">(</span></span>
+<span>  <span class="va">data</span>,</span>
+<span>  <span class="va">outcome</span>,</span>
+<span>  <span class="va">treatment</span>,</span>
+<span>  covariates <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  conf_level <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  categorical_covariates <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  target_proportions <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  retain_fit <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -95,8 +104,26 @@ column names.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence level for the effect size CIs.
-Default <code>0.95</code>.</p></dd>
+<dd><p>Nominal confidence level for the effect size CIs. Default
+<code>0.95</code>.
+A numeric level must be greater than 0 and less than 1.</p></dd>
+
+
+<dt id="arg-categorical-covariates">categorical_covariates<a class="anchor" aria-label="anchor" href="#arg-categorical-covariates"></a></dt>
+<dd><p>Names of additional categorical covariates.
+Their levels enter the common additive model as factors. Treatment
+means use equal target weights over their joint combinations unless
+<code>target_proportions</code> supplies the joint target distribution.</p></dd>
+
+
+<dt id="arg-target-proportions">target_proportions<a class="anchor" aria-label="anchor" href="#arg-target-proportions"></a></dt>
+<dd><p>A data frame of joint categorical-covariate
+levels and their target probabilities; see <code><a href="adjusted_means.html">adjusted_means</a></code>.</p></dd>
+
+
+<dt id="arg-retain-fit">retain_fit<a class="anchor" aria-label="anchor" href="#arg-retain-fit"></a></dt>
+<dd><p>Store the fitted additive linear model in the result
+for <code><a href="dmar_emmeans.html">dmar_emmeans</a></code>. The default is <code>FALSE</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -109,7 +136,8 @@ Default <code>0.95</code>.</p></dd>
   \(\omega^2\) (<code>eta_squared_partial</code>,
   <code>eta_squared_partial_ci_lower</code>,
   <code>eta_squared_partial_ci_upper</code>, and the same three rows for
-  <code>omega_squared_partial</code>), the adjusted group means and their standard errors
+  <code>omega_squared_partial</code>), the adjusted group means and their standard
+  errors
   (one row per level of <code>treatment</code>), and the
   homogeneity-of-regression <em>F</em>-test. The result carries the
   <code>dmar_tbl</code> class, so it
@@ -119,6 +147,8 @@ Default <code>0.95</code>.</p></dd>
   “&lt; 0.0001”); the stored values keep full precision. Control
   the display with <code>print(x, digits = )</code> or globally with
   <code>options(dmar.digits = )</code> (see <code><a href="dmar_tbl.html">dmar_tbl</a></code>).</p>
+<p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -160,6 +190,15 @@ entertained directly. The check is reported in the
 <code>estimand = "partial"</code>).</p>
     </div>
     <div class="section level2">
+    <h2 id="slope-diagnostic">Slope diagnostic<a class="anchor" aria-label="anchor" href="#slope-diagnostic"></a></h2>
+
+
+<p>The <code>slope_diagnostic</code> attribute is <code>"estimable"</code>,
+  <code>"not_estimable"</code>, or <code>"not_applicable"</code>. An incomplete
+  interaction test has missing diagnostic entries. Treatment inference
+  always refers to the prespecified common-slope model.</p>
+    </div>
+    <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Huitema, B. E. (2011). <em>The analysis of covariance and
   alternatives</em> (2nd ed.). Wiley.</p>
@@ -183,6 +222,7 @@ entertained directly. The check is reported in the
 <code><a href="compare_cov_structures.html">compare_cov_structures()</a></code>,
 <code><a href="contrast_test.html">contrast_test()</a></code>,
 <code><a href="correlations_test.html">correlations_test()</a></code>,
+<code><a href="dunn_test.html">dunn_test()</a></code>,
 <code><a href="equivalence_proportion_paired.html">equivalence_proportion_paired()</a></code>,
 <code><a href="equivalence_r.html">equivalence_r()</a></code>,
 <code><a href="equivalence_rmsea.html">equivalence_rmsea()</a></code>,
@@ -209,8 +249,10 @@ entertained directly. The check is reported in the
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># 1. Compare the two groups in the Pygmalion data on eighth-grade IQ,</span></span></span>
 <span class="r-in"><span><span class="co">#    adjusting for pre-test IQ.</span></span></span>
-<span class="r-in"><span><span class="fu">ancova</span><span class="op">(</span>outcome <span class="op">=</span> <span class="st">"iq_8"</span>, treatment <span class="op">=</span> <span class="st">"treatment"</span>,</span></span>
-<span class="r-in"><span>       covariates <span class="op">=</span> <span class="st">"iq_pre"</span>, data <span class="op">=</span> <span class="va">pygmalion</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ancova</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  outcome <span class="op">=</span> <span class="st">"iq_8"</span>, treatment <span class="op">=</span> <span class="st">"treatment"</span>,</span></span>
+<span class="r-in"><span>  covariates <span class="op">=</span> <span class="st">"iq_pre"</span>, data <span class="op">=</span> <span class="va">pygmalion</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                           value  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  F_value                        5.383  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  df_1                           1      </span>
@@ -235,8 +277,10 @@ entertained directly. The check is reported in the
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># 2. The same comparison adjusting for two covariates (pre-test IQ and</span></span></span>
 <span class="r-in"><span><span class="co">#    grade).</span></span></span>
-<span class="r-in"><span><span class="fu">ancova</span><span class="op">(</span>outcome <span class="op">=</span> <span class="st">"iq_8"</span>, treatment <span class="op">=</span> <span class="st">"treatment"</span>,</span></span>
-<span class="r-in"><span>       covariates <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"iq_pre"</span>, <span class="st">"grade"</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">pygmalion</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ancova</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  outcome <span class="op">=</span> <span class="st">"iq_8"</span>, treatment <span class="op">=</span> <span class="st">"treatment"</span>,</span></span>
+<span class="r-in"><span>  covariates <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"iq_pre"</span>, <span class="st">"grade"</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">pygmalion</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                           value  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  F_value                        5.271  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  df_1                           1      </span>

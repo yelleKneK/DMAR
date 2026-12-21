@@ -1,6 +1,6 @@
 # Asymptotic Variance of the Robust Trimmed SMD
 
-Computes the asymptotic variance of the Algina-Keselman-Penfield (2005)
+Computes the asymptotic variance of the Algina–Keselman–Penfield (2005)
 robust standardized mean difference under the Yuen (1974) trimmed-mean
 framework, suitable for AIPE sample size planning for robust effect
 sizes (Keselman, Algina, Lix, Wilcox, & Deering, 2008).
@@ -30,6 +30,11 @@ var_smd_trimmed(true_smd_trimmed, n_1, n_2, trim = 0.2)
 A 1-row `data.frame` with columns `term` (`"var_smd_trimmed"`) and
 `value` (the variance).
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
 
 **Variance formula.** Under random sampling with trimming proportion
@@ -39,7 +44,7 @@ scales by \\1 / h_j\\ (where \\h_j = n_j - 2 \lfloor \gamma n_j
 than \\1 / n_j\\. The large-sample variance of the standardized version,
 written on the \\d_R\\ scale, is \$\$\mathrm{Var}(\hat d_R) \\\approx\\
 \frac{h_1 + h_2}{h_1 h_2} + \frac{\delta_R^2}{2 (h_1 + h_2)}.\$\$ For
-\\\gamma = 0\\ this reduces to the standard Hedges-Olkin (1985) variance
+\\\gamma = 0\\ this reduces to the standard Hedges–Olkin (1985) variance
 of Cohen's *d*.
 
 **When to use.** For AIPE planning of a robust effect size study, use
@@ -89,9 +94,12 @@ Other variance utilities:
 [`var_alpha()`](https://yelleknek.github.io/DMAR/reference/var_alpha.md),
 [`var_cv()`](https://yelleknek.github.io/DMAR/reference/var_cv.md),
 [`var_ete()`](https://yelleknek.github.io/DMAR/reference/var_ete.md),
+[`var_icc()`](https://yelleknek.github.io/DMAR/reference/var_icc.md),
 [`var_indirect_effect()`](https://yelleknek.github.io/DMAR/reference/var_indirect_effect.md),
 [`var_omega_squared()`](https://yelleknek.github.io/DMAR/reference/var_omega_squared.md),
+[`var_partial_r()`](https://yelleknek.github.io/DMAR/reference/var_partial_r.md),
 [`var_r()`](https://yelleknek.github.io/DMAR/reference/var_r.md),
+[`var_semipartial_r()`](https://yelleknek.github.io/DMAR/reference/var_semipartial_r.md),
 [`var_smd()`](https://yelleknek.github.io/DMAR/reference/var_smd.md)
 
 ## Author

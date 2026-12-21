@@ -54,13 +54,16 @@ correction_for_attenuation(
 
 - conf_level:
 
-  Confidence level for the interval when `N` is supplied. Defaults to
-  0.95.
+  Nominal confidence level for the interval when `N` is supplied.
+  Defaults to 0.95. A numeric level must be greater than 0 and less than
+  1.
 
 ## Value
 
-A `data.frame` (class `dmar_tbl`) in `term` / `value` layout with the
-observed correlation (`correlation_observed`), the corrected correlation
+A `data.frame` (class
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)) in
+`term` / `value` layout with the observed correlation
+(`correlation_observed`), the corrected correlation
 (`correlation_corrected`), the corrected interval (`ci_lower`,
 `ci_upper`; present only when `N` is supplied), and the `reliability_x`,
 `reliability_y`, and `N` inputs. With an interval the table carries the
@@ -68,6 +71,9 @@ attributes `conf_level` and `ci_estimate`, which names
 `correlation_corrected` as the row the interval belongs to, so that
 [`results_sentence`](https://yelleknek.github.io/DMAR/reference/dmar_output_helpers.md)
 reports the corrected correlation with it.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -120,6 +126,8 @@ for the Fisher transformation the interval uses.
 Other effect size estimates:
 [`cles()`](https://yelleknek.github.io/DMAR/reference/cles.md),
 [`cliff_delta()`](https://yelleknek.github.io/DMAR/reference/cliff_delta.md),
+[`cohen_f()`](https://yelleknek.github.io/DMAR/reference/cohen_f.md),
+[`cohen_h()`](https://yelleknek.github.io/DMAR/reference/cohen_h.md),
 [`eta_squared()`](https://yelleknek.github.io/DMAR/reference/eta_squared.md),
 [`eta_squared_generalized()`](https://yelleknek.github.io/DMAR/reference/eta_squared_generalized.md),
 [`expected_partial_r()`](https://yelleknek.github.io/DMAR/reference/expected_partial_r.md),
@@ -130,7 +138,9 @@ Other effect size estimates:
 [`probability_of_superiority_paired()`](https://yelleknek.github.io/DMAR/reference/probability_of_superiority_paired.md),
 [`proportion_of_superiority()`](https://yelleknek.github.io/DMAR/reference/proportion_of_superiority.md),
 [`responder_analysis()`](https://yelleknek.github.io/DMAR/reference/responder_analysis.md),
-[`smd_trimmed()`](https://yelleknek.github.io/DMAR/reference/smd_trimmed.md)
+[`smd_trimmed()`](https://yelleknek.github.io/DMAR/reference/smd_trimmed.md),
+[`unbiased_R2()`](https://yelleknek.github.io/DMAR/reference/unbiased_R2.md),
+[`vargha_delaney_A()`](https://yelleknek.github.io/DMAR/reference/vargha_delaney_A.md)
 
 ## Author
 
@@ -141,7 +151,10 @@ Ken Kelley <kkelley@nd.edu>
 ``` r
 # An observed correlation of .30 between measures with reliabilities .80
 # and .70 corresponds to a construct-level correlation of about .40.
-correction_for_attenuation(r = 0.30, reliability_x = 0.80, reliability_y = 0.70)
+correction_for_attenuation(
+  r = 0.30, reliability_x = 0.80, reliability_y =
+    0.70
+)
 #>  term                  value
 #>  correlation_observed  0.300
 #>  correlation_corrected 0.401
@@ -149,8 +162,10 @@ correction_for_attenuation(r = 0.30, reliability_x = 0.80, reliability_y = 0.70)
 #>  reliability_y         0.700
 
 # With the sample size, the corrected interval comes along.
-correction_for_attenuation(r = 0.30, reliability_x = 0.80, reliability_y = 0.70,
-                    N = 120)
+correction_for_attenuation(
+  r = 0.30, reliability_x = 0.80, reliability_y = 0.70,
+  N = 120
+)
 #>  term                  value
 #>  correlation_observed  0.300
 #>  correlation_corrected 0.401
@@ -175,25 +190,28 @@ correction_for_attenuation(r = 0.30, reliability_x = 0.80, reliability_y = 1)
 # latent variables correlate .50:
 set.seed(113)
 n <- 400
-fx <- rnorm(n); fy <- 0.5 * fx + sqrt(1 - 0.25) * rnorm(n)
-lam <- c(.8, .7, .6)
+fx <- rnorm(n)
+fy <- 0.5*fx + sqrt(1 - 0.25)*rnorm(n)
+lam <- c(0.8, 0.7, 0.6)
 items <- data.frame(
-  x1 = lam[1] * fx + rnorm(n, 0, sqrt(1 - lam[1]^2)),
-  x2 = lam[2] * fx + rnorm(n, 0, sqrt(1 - lam[2]^2)),
-  x3 = lam[3] * fx + rnorm(n, 0, sqrt(1 - lam[3]^2)),
-  y1 = lam[1] * fy + rnorm(n, 0, sqrt(1 - lam[1]^2)),
-  y2 = lam[2] * fy + rnorm(n, 0, sqrt(1 - lam[2]^2)),
-  y3 = lam[3] * fy + rnorm(n, 0, sqrt(1 - lam[3]^2)))
+  x1 = lam[1]*fx + rnorm(n, 0, sqrt(1 - lam[1]^2)),
+  x2 = lam[2]*fx + rnorm(n, 0, sqrt(1 - lam[2]^2)),
+  x3 = lam[3]*fx + rnorm(n, 0, sqrt(1 - lam[3]^2)),
+  y1 = lam[1]*fy + rnorm(n, 0, sqrt(1 - lam[1]^2)),
+  y2 = lam[2]*fy + rnorm(n, 0, sqrt(1 - lam[2]^2)),
+  y3 = lam[3]*fy + rnorm(n, 0, sqrt(1 - lam[3]^2))
+)
 
 # Route 1, summary statistics: omega reliabilities into the formula.
-x_score <- rowMeans(items[, 1:3]); y_score <- rowMeans(items[, 4:6])
+x_score <- rowMeans(items[, 1:3])
+y_score <- rowMeans(items[, 4:6])
 om_x <- reliability_omega(data = items[, 1:3])$value[1]
-#> Robust omega is reported without a confidence interval by default because its interval is bootstrap based. Request it with ci_method = "percentile" (or "bca"); B = 10000 replications is the default when you do.
 om_y <- reliability_omega(data = items[, 4:6])$value[1]
-#> Robust omega is reported without a confidence interval by default because its interval is bootstrap based. Request it with ci_method = "percentile" (or "bca"); B = 10000 replications is the default when you do.
-correction_for_attenuation(r = cor(x_score, y_score),
-                           reliability_x = om_x, reliability_y = om_y,
-                           N = n)
+correction_for_attenuation(
+  r = cor(x_score, y_score),
+  reliability_x = om_x, reliability_y = om_y,
+  N = n
+)
 #>  term                  value
 #>  correlation_observed  0.307
 #>  correlation_corrected 0.413
@@ -207,11 +225,13 @@ correction_for_attenuation(r = cor(x_score, y_score),
 
 # Route 2, the factor model: the latent correlation estimated directly.
 fit <- lavaan::cfa("X =~ x1 + x2 + x3\nY =~ y1 + y2 + y3",
-                   data = items, std.lv = TRUE)
+  data = items, std.lv = TRUE
+)
 lavaan::parameterEstimates(fit)[
   lavaan::parameterEstimates(fit)$op == "~~" &
-  lavaan::parameterEstimates(fit)$lhs == "X" &
-  lavaan::parameterEstimates(fit)$rhs == "Y", ]
+    lavaan::parameterEstimates(fit)$lhs == "X" &
+    lavaan::parameterEstimates(fit)$rhs == "Y",
+]
 #>    lhs op rhs  est    se     z pvalue ci.lower ci.upper
 #> 15   X ~~   Y 0.43 0.056 7.661      0     0.32    0.539
 ```

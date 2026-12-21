@@ -47,11 +47,15 @@ Ken Kelley <kkelley@nd.edu>
 ## Examples
 
 ``` r
-fit <- fa_confirmatory(data = holzinger_swineford,
-             factors = list(spatial = c("t1_visual_perception",
-               "t2_cubes", "t3_paper_form_board", "t4_lozenges",
-               "t25_paper_form_board_r", "t26_flags")),
-             missing = "fiml", output = "fit")
+fit <- fa_confirmatory(
+  data = holzinger_swineford,
+  factors = list(spatial = c(
+    "t1_visual_perception",
+    "t2_cubes", "t3_paper_form_board", "t4_lozenges",
+    "t25_paper_form_board_r", "t26_flags"
+  )),
+  missing = "fiml", output = "fit"
+)
 fmi <- fraction_missing_information(fit)
 generics::tidy(fmi)
 #>                                                term group      estimate
@@ -67,10 +71,10 @@ generics::tidy(fmi)
 #> 10                       t4_lozenges ~~ t4_lozenges  <NA>  2.029862e-01
 #> 11 t25_paper_form_board_r ~~ t25_paper_form_board_r  <NA>  5.165528e-01
 #> 12                           t26_flags ~~ t26_flags  <NA>  5.109202e-01
-#> 13                          t1_visual_perception ~1  <NA>  0.000000e+00
-#> 14                                      t2_cubes ~1  <NA> -4.440892e-16
-#> 15                           t3_paper_form_board ~1  <NA>  4.440892e-16
-#> 16                                   t4_lozenges ~1  <NA> -8.881784e-16
+#> 13                          t1_visual_perception ~1  <NA> -4.440892e-16
+#> 14                                      t2_cubes ~1  <NA>  0.000000e+00
+#> 15                           t3_paper_form_board ~1  <NA>  0.000000e+00
+#> 16                                   t4_lozenges ~1  <NA> -1.332268e-15
 #> 17                        t25_paper_form_board_r ~1  <NA>  4.436849e-01
 #> 18                                     t26_flags ~1  <NA>  4.304065e-01
 #> 19                              loading_sum_spatial  <NA>  1.837593e-01

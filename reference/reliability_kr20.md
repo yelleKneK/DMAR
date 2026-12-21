@@ -1,6 +1,6 @@
-# Kuder-Richardson Formula 20 (KR-20) With a Confidence Interval
+# Kuder–Richardson Formula 20 (KR-20) With a Confidence Interval
 
-Estimates Kuder-Richardson formula 20 (Kuder & Richardson, 1937) for a
+Estimates Kuder–Richardson formula 20 (Kuder & Richardson, 1937) for a
 homogeneous composite scored on dichotomous (0/1) items, and returns a
 confidence interval for the population coefficient.
 
@@ -13,10 +13,11 @@ reliability_kr20(
     "adf", "adf_logistic", "bootstrap_se", "bootstrap_se_logistic", "percentile", "bca",
     "none"),
   conf_level = 0.95,
-  B = 10000,
+  B = 10000L,
   seed = NULL,
   ncpus = 1L,
-  progress = NULL
+  progress = NULL,
+  cluster = NULL
 )
 ```
 
@@ -52,8 +53,8 @@ reliability_kr20(
 
 - conf_level:
 
-  Confidence level for the interval (1 - Type I error rate). Defaults to
-  `0.95`.
+  Nominal confidence level for the interval. Defaults to `0.95`. A
+  numeric level must be greater than 0 and less than 1.
 
 - B:
 
@@ -76,7 +77,8 @@ reliability_kr20(
   `dmar_bootstrap_insufficient`. See
   [`dmar_bootstrap`](https://yelleknek.github.io/DMAR/reference/dmar_bootstrap.md),
   which also describes `options(dmar.bootstrap_exploratory = TRUE)` for
-  a first look with a smaller `B`.
+  a first look with a smaller `B`. Supplying a count for a method that
+  draws no bootstrap samples gives a `dmar_argument_invalid` error.
 
 - seed:
 
@@ -90,14 +92,13 @@ reliability_kr20(
 
   The number of processes over which the bootstrap replications are
   spread. The default `1` runs them in this R session; a larger number
-  uses forked workers (boot's `parallel = "multicore"`) or, on Windows,
-  which cannot fork, a socket cluster (`"snow"`), whose workers load the
-  installed DMAR. boot draws every resample before any replication runs,
-  so a given `seed` returns the same interval, counts, and replicates
-  whatever `ncpus` is. A session that forks workers and also starts
-  background processes through callr or processx needs the environment
-  variable `PROCESSX_NOTIFY_OLD_SIGCHLD` set before processx is loaded
-  (see
+  uses forked workers or, on Windows, which cannot fork, a socket
+  cluster (`"snow"`), whose workers load the installed DMAR. boot draws
+  every resample before any replication runs, so a given `seed` returns
+  the same interval, counts, and replicates whatever `ncpus` is. A
+  session that forks workers and also starts background processes
+  through callr or processx needs the environment variable
+  `PROCESSX_NOTIFY_OLD_SIGCHLD` set before processx is loaded (see
   [`sem_exact_fit_bootstrap`](https://yelleknek.github.io/DMAR/reference/sem_exact_fit_bootstrap.md)).
   Ignored unless a bootstrap method is selected.
 
@@ -138,6 +139,21 @@ reliability_kr20(
   leaves the caller's stream as it found it. With `NULL` nothing is
   called. Ignored unless a bootstrap method is selected.
 
+- cluster:
+
+  Optional vector of cluster identifiers, one per input row (for a
+  supplied fit, in the row order of `lavaan::lavInspect(fit, "data")`).
+  Choose a bootstrap interval to resample independent clusters with
+  replacement, retaining all analyzed rows in each selected cluster. BCa
+  estimates influence at the cluster level, including any explicit
+  leave-one-cluster-out refits. The point estimand uses the pooled item
+  scores with each observation contributing once. The bootstrap
+  attribute records the number and sizes of clusters. This design
+  assumes exchangeable independent clusters and does not model
+  stratification or survey weights. See Field and Welsh (2007),
+  [doi:10.1111/j.1467-9868.2007.00593.x](https://doi.org/10.1111/j.1467-9868.2007.00593.x)
+  .
+
 ## Value
 
 A `data.frame` with columns `term` and `value` and rows `"estimate"`
@@ -161,6 +177,11 @@ KR-20 fits no model, so no replication is improper), and the number of
 replications the interval uses in the attribute `B_used`, with
 `n_dropped`, `B_required`, and `bootstrap_status` (see
 [`dmar_bootstrap`](https://yelleknek.github.io/DMAR/reference/dmar_bootstrap.md)).
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -244,7 +265,33 @@ historical formula in the documentation, and accompanies the point
 estimate with a confidence interval drawn from the methods compared in
 Kelley and Pornprasertmanit (2016).
 
+## Coverage When Bootstrap Resamples Fail
+
+Percentile limits use the empirical distribution of the retained
+estimates. A bootstrap standard error uses their spread, and a BCa
+interval adjusts the percentile positions. Each calculation uses only
+the methods offered for the statistic. When all resamples yield an
+estimate, all contribute. When a failed fit or undefined estimate is
+dropped, the calculation describes the resampling distribution
+conditional on obtaining a usable estimate. If failures occur
+preferentially for small or large estimates, increasing the number
+requested can reduce Monte Carlo error while leaving that selection in
+place. The nominal confidence level alone gives no coverage guarantee
+for the unconditional target in this case.
+
+For a method that drops failed resamples, more than half of the
+requested replications lost for an estimate withholds its interval. At
+exactly half, this rule permits an interval. Other requirements of the
+selected method can still withhold or change it, as described on its
+help page. Inspect the returned counts and warnings along with the
+limits.
+
 ## References
+
+Field, C. A., & Welsh, A. H. (2007). Bootstrapping clustered data.
+*Journal of the Royal Statistical Society, Series B, 69*(3), 369–390.
+[doi:10.1111/j.1467-9868.2007.00593.x](https://doi.org/10.1111/j.1467-9868.2007.00593.x)
+.
 
 Cronbach, L. J. (1951). Coefficient alpha and the internal structure of
 tests. *Psychometrika, 16*(3), 297–334.
@@ -316,46 +363,48 @@ J <- 10
 ability <- rnorm(N)
 loadings <- rep(0.6, J)
 latent <- outer(ability, loadings) +
-          matrix(rnorm(N * J, sd = sqrt(1 - 0.6^2)), N, J)
-items <- (latent > 0) * 1
+  matrix(rnorm(N*J, sd = sqrt(1 - 0.6^2)), N, J)
+items <- (latent > 0)*1
 colnames(items) <- paste0("y", seq_len(J))
 
 reliability_kr20(data = items)
-#>  term       value
-#>  estimate   0.774
-#>  se         <NA> 
-#>  ci_lower   0.734
-#>  ci_upper   0.810
-#>  conf_level 0.950
-#>  N          300  
-#>  N_complete 300  
-#>  n_items    10   
+#>  term       value ci_method
+#>  estimate   0.774 feldt    
+#>  se         <NA>  feldt    
+#>  ci_lower   0.734 feldt    
+#>  ci_upper   0.810 feldt    
+#>  conf_level 0.950 feldt    
+#>  N          300   feldt    
+#>  N_complete 300   feldt    
+#>  n_items    10    feldt    
 reliability_kr20(data = items, ci_method = "bonett")
-#>  term           value
-#>  estimate       0.774
-#>  se             0.020
-#>  se_transformed 0.086
-#>  ci_lower       0.732
-#>  ci_upper       0.809
-#>  conf_level     0.950
-#>  N              300  
-#>  N_complete     300  
-#>  n_items        10   
+#>  term           value ci_method
+#>  estimate       0.774 bonett   
+#>  se             0.020 bonett   
+#>  se_transformed 0.086 bonett   
+#>  ci_lower       0.732 bonett   
+#>  ci_upper       0.809 bonett   
+#>  conf_level     0.950 bonett   
+#>  N              300   bonett   
+#>  N_complete     300   bonett   
+#>  n_items        10    bonett   
 
 # A bootstrap interval recomputes KR-20 on each of B resamples of the
 # rows. B = 500 keeps the example quick; a reported interval deserves
 # the default B = 10000, and seed makes the interval reproducible.
-reliability_kr20(data = items, ci_method = "percentile", B = 500,
-                 seed = 113)
-#>  term       value
-#>  estimate   0.774
-#>  se         0.019
-#>  ci_lower   0.739
-#>  ci_upper   0.810
-#>  conf_level 0.950
-#>  N          300  
-#>  N_complete 300  
-#>  n_items    10   
+reliability_kr20(
+  data = items, ci_method = "percentile", B = 500,
+  seed = 113
+)
+#>  term       value ci_method 
+#>  estimate   0.774 percentile
+#>  se         0.019 percentile
+#>  ci_lower   0.739 percentile
+#>  ci_upper   0.810 percentile
+#>  conf_level 0.950 percentile
+#>  N          300   percentile
+#>  N_complete 300   percentile
+#>  n_items    10    percentile
 #> 
 #> Bootstrap: 500 replications attempted, 500 returned a value
 ```

@@ -25,7 +25,7 @@ two are the same number."><meta property="og:image" content="https://yelleknek.g
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -81,7 +81,8 @@ two are the same number.</p>
 <span>  SS_total <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  F_value <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  df_effect <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  df_error <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  df_error <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  ss_type <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -141,6 +142,15 @@ value for each effect, or one for all). Required with
 <dd><p>The error (residual) degrees of freedom. Required with
 <code>F_value</code>; optional with sums of squares.</p></dd>
 
+
+<dt id="arg-ss-type">ss_type<a class="anchor" aria-label="anchor" href="#arg-ss-type"></a></dt>
+<dd><p>Sums-of-squares type for fitted linear models. The default
+uses Type III in ordinary models with an intercept, with equal weights
+across factor levels and continuous covariates at zero as entered.
+Type I adjusts for preceding terms. Type II respects marginality.
+Type I applies to multi-stratum and intercept-free fits. Type II and
+III require a full-rank design with positive residual degrees of freedom.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -159,6 +169,8 @@ value for each effect, or one for all). Required with
   <code>NA</code> with the reason, which the line beneath the printed table
   states. <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy()</a></code> gives one row per effect and
   estimand (see <code><a href="dmar_tidiers.html">dmar_tidiers</a></code>).</p>
+<p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -172,8 +184,12 @@ interval is computed by <code><a href="ci_eta_squared.html">ci_eta_squared</a></
 \(\mathit{SS}_{\text{effect}}\), error sum of squares
 \(\mathit{SS}_{\text{error}}\), and corrected total sum of squares
 \(\mathit{SS}_{\text{total}}\),
-$$\hat{\eta}^2_{\text{total}} = \frac{\mathit{SS}_{\text{effect}}}{\mathit{SS}_{\text{total}}}, \qquad
-  \hat{\eta}^2_{\text{partial}} = \frac{\mathit{SS}_{\text{effect}}}{\mathit{SS}_{\text{effect}} + \mathit{SS}_{\text{error}}} = \frac{df_{\text{effect}} F}{df_{\text{effect}} F + df_{\text{error}}}$$
+$$\hat{\eta}^2_{\text{total}} =
+\frac{\mathit{SS}_{\text{effect}}}{\mathit{SS}_{\text{total}}}, \qquad
+  \hat{\eta}^2_{\text{partial}} =
+  \frac{\mathit{SS}_{\text{effect}}}{\mathit{SS}_{\text{effect}} +
+  \mathit{SS}_{\text{error}}} = \frac{df_{\text{effect}}
+  F}{df_{\text{effect}} F + df_{\text{error}}}$$
 (Olejnik &amp; Algina, 2000, Table 10, p. 268; Maxwell, Delaney, &amp; Kelley,
 2027, Eqs. 7.40 to 7.42). The total value is a proportion of all the
 variation in the data, and so depends on the other factors of the
@@ -186,7 +202,8 @@ factors: when another factor is extrinsic to the question (a study of
 the effect could as well hold it constant, as a study of drugs could
 hold biofeedback constant) the partial value answers it, and when the
 factor is intrinsic (it varies wherever the effect is studied, as gender
-does) the total value does. In a one-way design \(\mathit{SS}_{\text{total}} =
+does) the total value does. In a one-way design
+\(\mathit{SS}_{\text{total}} =
 \mathit{SS}_{\text{effect}} + \mathit{SS}_{\text{error}}\), and the two
 estimands are the same number.</p>
 <p><strong>What the inputs determine.</strong> A fitted model determines both
@@ -219,39 +236,17 @@ includes the grand mean: Kim (2016, Table 3) lists both, a
 and the second is <code>SS_total</code>. A fitted model without an intercept
 does not partition the corrected total, and its total \(\eta^2\) is
 <code>NA</code>.</p>
-<p><strong>Sums of squares of a fitted model.</strong> The sums of squares and
-<em>F</em> statistics of a fitted model are those of <code><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova()</a></code> (one
-stratum) or <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> (an <code>aovlist</code>), which are Type I
-(sequential): each effect is adjusted for the effects before it in the
-formula. Sequential sums of squares add up to the corrected total, so
-the total \(\eta^2\) of every effect and the error's share sum to 1.
-In a balanced design Types I, II, and III agree; in an unbalanced one
-they differ, and the order of the terms changes the Type I values. For
-Type II or III sums of squares, compute them with, for example,
-<code>car::Anova(object, type = 3)</code>, and give the effect's sum of
-squares with the error and corrected total sums of squares to the
-sums-of-squares interface (Type III sums of squares need not add up to
-the total in an unbalanced design, so the total values of the effects
-then need not sum with the error's share to 1).
-Type III tests depend on how the factors are coded. The Type III
-main-effect tests compare unweighted marginal means only when the
-factors are coded with contrasts that sum to zero over their levels,
-such as <code><a href="https://rdrr.io/r/stats/contrast.html" class="external-link">contr.sum</a></code> (<code>contr.helmert</code> and
-<code>contr.poly</code> also qualify). Under R's default treatment contrasts,
-the Type III test of a factor that enters an interaction compares its
-levels only at the reference levels of the factors it interacts with,
-which is seldom the hypothesis intended. Set the coding before the
-model is fitted, either in the call
-(<code>lm(y ~ A * B, data = d, contrasts = list(A = contr.sum,
-B = contr.sum))</code>) or for the session
-(<code>options(contrasts = c("contr.sum", "contr.poly"))</code>). The help
-page of <code><a href="https://rdrr.io/pkg/car/man/Anova.html" class="external-link">car::Anova()</a></code> gives the same warning, and notes that when
-a model has numeric covariates and interactions, the Type III test of a
-factor compares the groups where the covariates are 0; Type II tests do
-not depend on the coding. <code><a href="factorial_anova.html">factorial_anova</a></code> applies
-sum-to-zero contrasts itself and reports partial \(\eta^2\) and
-partial \(\omega^2\) with their confidence intervals for
-between-subjects factorial designs.</p>
+<p><strong>Sums of squares of a fitted model.</strong> The ordinary single-stratum
+model defaults to Type III. DMAR applies sum-to-zero contrasts internally.
+Thus a main effect in a factorial interaction compares marginal means
+averaged equally across levels of the other factor. With an interacting
+quantitative covariate, the comparison is evaluated at its zero. Center
+that covariate before fitting to use another reference value.
+Specify <code>ss_type = 1</code> for sequential tests in formula order, or
+<code>ss_type = 2</code> to adjust each term for those outside its higher-order
+relatives. In a balanced factorial design with orthogonal effects the
+three tests agree. Adjusted sums of squares can overlap. The corrected
+total comes from the original model with its intercept.</p>
 <p><strong>Interactions and covariates.</strong> An interaction is an effect like
 any other, with its own sum of squares and degrees of freedom, and so
 is a covariate of an <code>lm</code> fit: each is a row, its partial value
@@ -288,7 +283,8 @@ statistics to the summary interfaces.</p>
   <em>Educational and Psychological Measurement, 40</em>(3), 659–670.
   <a href="https://doi.org/10.1177/001316448004000309" class="external-link">doi:10.1177/001316448004000309</a></p>
 <p>Kelley, K. (2007). Confidence intervals for standardized effect
-  sizes: Theory, application, and implementation. <em>Journal of Statistical
+  sizes: Theory, application, and implementation. <em>Journal of
+  Statistical
   Software, 20</em>(8), 1–24. <a href="https://doi.org/10.18637/jss.v020.i08" class="external-link">doi:10.18637/jss.v020.i08</a></p>
 <p>Kelley, K., &amp; Preacher, K. J. (2012). On effect size.
   <em>Psychological Methods, 17</em>, 137–152. <a href="https://doi.org/10.1037/a0028086" class="external-link">doi:10.1037/a0028086</a></p>
@@ -326,6 +322,8 @@ statistics to the summary interfaces.</p>
 <p>Other effect size estimates:
 <code><a href="cles.html">cles()</a></code>,
 <code><a href="cliff_delta.html">cliff_delta()</a></code>,
+<code><a href="cohen_f.html">cohen_f()</a></code>,
+<code><a href="cohen_h.html">cohen_h()</a></code>,
 <code><a href="correction_for_attenuation.html">correction_for_attenuation()</a></code>,
 <code><a href="eta_squared_generalized.html">eta_squared_generalized()</a></code>,
 <code><a href="expected_partial_r.html">expected_partial_r()</a></code>,
@@ -336,7 +334,9 @@ statistics to the summary interfaces.</p>
 <code><a href="probability_of_superiority_paired.html">probability_of_superiority_paired()</a></code>,
 <code><a href="proportion_of_superiority.html">proportion_of_superiority()</a></code>,
 <code><a href="responder_analysis.html">responder_analysis()</a></code>,
-<code><a href="smd_trimmed.html">smd_trimmed()</a></code></p></div>
+<code><a href="smd_trimmed.html">smd_trimmed()</a></code>,
+<code><a href="unbiased_R2.html">unbiased_R2()</a></code>,
+<code><a href="vargha_delaney_A.html">vargha_delaney_A()</a></code></p></div>
     </div>
     <div class="section level2">
     <h2 id="author">Author<a class="anchor" aria-label="anchor" href="#author"></a></h2>
@@ -348,10 +348,14 @@ statistics to the summary interfaces.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># 1. The sums of squares of a published two-way table: Kim (2016,</span></span></span>
 <span class="r-in"><span><span class="co">#    Table 3), light by material, 2 by 4 with 10 per cell (N = 80).</span></span></span>
 <span class="r-in"><span><span class="co">#    SS_total is the corrected total, 5863.715.</span></span></span>
-<span class="r-in"><span><span class="fu">eta_squared</span><span class="op">(</span>SS_effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>LIGHT <span class="op">=</span> <span class="fl">34.716</span>, MATERIAL <span class="op">=</span> <span class="fl">1996.998</span>,</span></span>
-<span class="r-in"><span>                          <span class="st">"LIGHT:MATERIAL"</span> <span class="op">=</span> <span class="fl">1570.389</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>            SS_error <span class="op">=</span> <span class="fl">2261.612</span>, SS_total <span class="op">=</span> <span class="fl">5863.715</span>,</span></span>
-<span class="r-in"><span>            df_effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">3</span>, <span class="fl">3</span><span class="op">)</span>, df_error <span class="op">=</span> <span class="fl">72</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">eta_squared</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  SS_effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    LIGHT <span class="op">=</span> <span class="fl">34.716</span>, MATERIAL <span class="op">=</span> <span class="fl">1996.998</span>,</span></span>
+<span class="r-in"><span>    <span class="st">"LIGHT:MATERIAL"</span> <span class="op">=</span> <span class="fl">1570.389</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span>,</span></span>
+<span class="r-in"><span>  SS_error <span class="op">=</span> <span class="fl">2261.612</span>, SS_total <span class="op">=</span> <span class="fl">5863.715</span>,</span></span>
+<span class="r-in"><span>  df_effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">3</span>, <span class="fl">3</span><span class="op">)</span>, df_error <span class="op">=</span> <span class="fl">72</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  effect         eta_squared_total eta_squared_partial F_value df_effect</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  LIGHT          0.006             0.015               1.105   1        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  MATERIAL       0.341             0.469               21.192  3        </span>
@@ -366,8 +370,10 @@ statistics to the summary interfaces.</p>
 <span class="r-in"><span><span class="co">#    (1975), Fleishman (1980), and Steiger (2004): a one-way ANOVA with</span></span></span>
 <span class="r-in"><span><span class="co">#    five groups of 11 and an observed F of 11.221 on 4 and 50 df. In a</span></span></span>
 <span class="r-in"><span><span class="co">#    one-way design the partial value is the total.</span></span></span>
-<span class="r-in"><span><span class="fu">eta_squared</span><span class="op">(</span>F_value <span class="op">=</span> <span class="fl">11.221</span>, df_effect <span class="op">=</span> <span class="fl">4</span>, df_error <span class="op">=</span> <span class="fl">50</span>,</span></span>
-<span class="r-in"><span>            estimand <span class="op">=</span> <span class="st">"partial"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">eta_squared</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  F_value <span class="op">=</span> <span class="fl">11.221</span>, df_effect <span class="op">=</span> <span class="fl">4</span>, df_error <span class="op">=</span> <span class="fl">50</span>,</span></span>
+<span class="r-in"><span>  estimand <span class="op">=</span> <span class="st">"partial"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  effect  eta_squared_partial F_value df_effect df_error</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  overall 0.473               11.221  4         50      </span>
 <span class="r-in"><span></span></span>
@@ -377,20 +383,24 @@ statistics to the summary interfaces.</p>
 <span class="r-in"><span><span class="fu">eta_squared</span><span class="op">(</span><span class="va">fit_one</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  effect    eta_squared_total eta_squared_partial F_value df_effect df_error</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  condition 0.184             0.184               3.035   2         27      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Sum of squares: Type III</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># 4. Factorial ANOVA (pygmalion: expectancy treatment by grade, 2 by 6</span></span></span>
 <span class="r-in"><span><span class="co">#    with unequal cell sizes, N = 310). The treatment is manipulated;</span></span></span>
 <span class="r-in"><span><span class="co">#    grade is a measured classification of the pupils.</span></span></span>
-<span class="r-in"><span><span class="va">fit_factorial</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/aov.html" class="external-link">aov</a></span><span class="op">(</span><span class="va">iq_8</span> <span class="op">~</span> <span class="va">treatment</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">grade</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">pygmalion</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fit_factorial</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/aov.html" class="external-link">aov</a></span><span class="op">(</span><span class="va">iq_8</span> <span class="op">~</span> <span class="va">treatment</span><span class="op">*</span><span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">grade</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">pygmalion</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">eta_squared</span><span class="op">(</span><span class="va">fit_factorial</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  effect                  eta_squared_total eta_squared_partial F_value</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  treatment               0.020             0.021               6.539  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  factor(grade)           0.043             0.045               2.795  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  treatment               0.018             0.019               5.872  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  factor(grade)           0.026             0.027               1.662  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  treatment:factor(grade) 0.018             0.020               1.191  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  df_effect df_error</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  1         298     </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  5         298     </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  5         298     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Sum of squares: Type III</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># 5. Within-subjects ANOVA: 20 simulated subjects, each measured at Pre,</span></span></span>
 <span class="r-in"><span><span class="co">#    Mid, and Post. The total value includes the differences among</span></span></span>
@@ -399,10 +409,11 @@ statistics to the summary interfaces.</p>
 <span class="r-in"><span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">20</span></span></span>
 <span class="r-in"><span><span class="va">rm_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>  subject <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">3</span><span class="op">)</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  time    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Pre"</span>, <span class="st">"Mid"</span>, <span class="st">"Post"</span><span class="op">)</span>, <span class="va">n</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>                   levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Pre"</span>, <span class="st">"Mid"</span>, <span class="st">"Post"</span><span class="op">)</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  y       <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, sd <span class="op">=</span> <span class="fl">1.5</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">3</span><span class="op">)</span><span class="op">]</span> <span class="op">+</span></span></span>
-<span class="r-in"><span>            <span class="fl">0.7</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="va">n</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span> <span class="op">*</span> <span class="fl">3</span>, sd <span class="op">=</span> <span class="fl">1.2</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Pre"</span>, <span class="st">"Mid"</span>, <span class="st">"Post"</span><span class="op">)</span>, <span class="va">n</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>    levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Pre"</span>, <span class="st">"Mid"</span>, <span class="st">"Post"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span>,</span></span>
+<span class="r-in"><span>  y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, sd <span class="op">=</span> <span class="fl">1.5</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">3</span><span class="op">)</span><span class="op">]</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>    <span class="fl">0.7</span><span class="op">*</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="va">n</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">*</span><span class="fl">3</span>, sd <span class="op">=</span> <span class="fl">1.2</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">fit_rm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/aov.html" class="external-link">aov</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">time</span> <span class="op">+</span> <span class="fu">Error</span><span class="op">(</span><span class="va">subject</span><span class="op">/</span><span class="va">time</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">rm_data</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">eta_squared</span><span class="op">(</span><span class="va">fit_rm</span><span class="op">)</span></span></span>
@@ -410,6 +421,8 @@ statistics to the summary interfaces.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  time   0.097             0.231               subject:time 5.701   2        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  df_error</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  38      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Sum of squares: Type I</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

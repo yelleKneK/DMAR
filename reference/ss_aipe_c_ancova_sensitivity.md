@@ -14,7 +14,7 @@ ss_aipe_c_ancova_sensitivity(
   supposed_var_error_anova = NULL,
   true_cor,
   supposed_cor = NULL,
-  G = 10000,
+  G = 10000L,
   true_mean_Y,
   true_sd_Y,
   true_mean_X,
@@ -62,7 +62,7 @@ ss_aipe_c_ancova_sensitivity(
 
 - G:
 
-  number of generations (i.e., replications) of the simulation
+  The number of data sets generated for the run.
 
 - true_mean_Y:
 
@@ -90,8 +90,8 @@ ss_aipe_c_ancova_sensitivity(
 
 - conf_level:
 
-  the desired confidence interval coverage, (i.e., 1 - Type I error
-  rate)
+  Nominal confidence level (default `0.95`). A numeric level must be
+  greater than 0 and less than 1.
 
 - assurance:
 
@@ -140,12 +140,20 @@ The per-replication vectors (`contrast`, `se_contrast`,
 written to the comma separated file named by `filename` when one is
 supplied.
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
 
 The arguments `true_mean_Y`, `true_mean_X`, `true_sd_Y`, and `true_sd_X`
 are used to generate random data in the simulations for the sensitivity
 analysis. The value of `true_sd_Y` should be the same as the square root
-of `true_var_error_anova`.
+of `true_var_error_anova`. The error variance of the ANCOVA model in the
+generated data is `true_sd_Y^2*(1 - true_cor^2)`. A value given as
+`true_var_error_ancova` should equal it and does not change the data
+that are generated.
 
 So far this function is based on one-covariate randomized ANCOVA design
 only. The argument `true_mean_X` should be a single number, because it
@@ -190,7 +198,7 @@ read with `attr(x, "simulation")`:
 
 - `width_target_mc_ci`:
 
-  the exact binomial (Clopper-Pearson) limits for that proportion, at
+  the exact binomial (Clopper–Pearson) limits for that proportion, at
   the confidence level of the table. They describe the error of the
   simulation, which shrinks as `G` grows, and nothing else.
 
@@ -230,19 +238,21 @@ Ken Kelley <kkelley@nd.edu>
 # Monte Carlo sensitivity sweep; G is small here so the example runs quickly.
 # Raise G (e.g., G = 1000 or more) for a stable sensitivity analysis.
 set.seed(113)
-ss_aipe_c_ancova_sensitivity(true_var_error_ancova = 30,
-                             supposed_var_error_ancova = 30,
-                             true_cor = .2, true_mean_Y = c(10, 12, 15, 13),
-                             true_mean_X = 2, true_sd_X = 1.3, true_sd_Y = 2,
-                             c_weights = c(1, 0, -1, 0), width = 3, G = 25)
+ss_aipe_c_ancova_sensitivity(
+  true_var_error_ancova = 30,
+  supposed_var_error_ancova = 30,
+  true_cor = 0.2, true_mean_Y = c(10, 12, 15, 13),
+  true_mean_X = 2, true_sd_X = 1.3, true_sd_Y = sqrt(30/(1 - 0.2^2)),
+  c_weights = c(1, 0, -1, 0), width = 3, G = 25
+)
 #>  term                      value 
-#>  mean_contrast             -4.985
-#>  median_contrast           -4.987
-#>  sd_contrast               0.287 
-#>  mean_ci_width             1.069 
-#>  median_ci_width           1.061 
-#>  sd_ci_width               0.038 
-#>  pct_ci_less_width         1.000 
+#>  mean_contrast             -4.950
+#>  median_contrast           -4.922
+#>  sd_contrast               0.801 
+#>  mean_ci_width             2.985 
+#>  median_ci_width           2.972 
+#>  sd_ci_width               0.102 
+#>  pct_ci_less_width         0.600 
 #>  pct_ci_miss_low           0.040 
 #>  pct_ci_miss_high          0.040 
 #>  total_type_I_error        0.080 
@@ -259,13 +269,15 @@ ss_aipe_c_ancova_sensitivity(true_var_error_ancova = 30,
 #> 
 #> Confidence level: 95%
 
-ss_aipe_c_ancova_sensitivity(true_var_error_anova = 36,
-                             supposed_var_error_anova = 36,
-                             true_cor = .2, supposed_cor = .2,
-                             true_mean_Y = c(10, 12, 15, 13), true_mean_X = 2,
-                             true_sd_X = 1.3, true_sd_Y = 6,
-                             c_weights = c(1, 0, -1, 0), width = 3,
-                             assurance = NULL, G = 25)
+ss_aipe_c_ancova_sensitivity(
+  true_var_error_anova = 36,
+  supposed_var_error_anova = 36,
+  true_cor = 0.2, supposed_cor = 0.2,
+  true_mean_Y = c(10, 12, 15, 13), true_mean_X = 2,
+  true_sd_X = 1.3, true_sd_Y = 6,
+  c_weights = c(1, 0, -1, 0), width = 3,
+  assurance = NULL, G = 25
+)
 #>  term                      value 
 #>  mean_contrast             -4.933
 #>  median_contrast           -4.936

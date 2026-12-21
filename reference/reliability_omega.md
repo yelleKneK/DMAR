@@ -24,12 +24,13 @@ reliability_omega(
   missing = c("fiml", "listwise", "two_stage"),
   aux = NULL,
   conf_level = 0.95,
-  B = 10000,
+  B = 10000L,
   seed = NULL,
   ncpus = 1L,
   improper = c("keep", "drop"),
   wald_df = Inf,
-  progress = NULL
+  progress = NULL,
+  cluster = NULL
 )
 ```
 
@@ -158,7 +159,8 @@ reliability_omega(
 
 - conf_level:
 
-  Confidence level for the interval. Defaults to `0.95`.
+  Nominal confidence level for the interval. Defaults to `0.95`. A
+  numeric level must be greater than 0 and less than 1.
 
 - B:
 
@@ -181,7 +183,8 @@ reliability_omega(
   `dmar_bootstrap_insufficient`. See
   [`dmar_bootstrap`](https://yelleknek.github.io/DMAR/reference/dmar_bootstrap.md),
   which also describes `options(dmar.bootstrap_exploratory = TRUE)` for
-  a first look with a smaller `B`.
+  a first look with a smaller `B`. Supplying a count for a method that
+  draws no bootstrap samples gives a `dmar_argument_invalid` error.
 
 - seed:
 
@@ -195,14 +198,13 @@ reliability_omega(
 
   The number of processes over which the bootstrap replications are
   spread. The default `1` runs them in this R session; a larger number
-  uses forked workers (boot's `parallel = "multicore"`) or, on Windows,
-  which cannot fork, a socket cluster (`"snow"`), whose workers load the
-  installed DMAR. boot draws every resample before any replication runs,
-  so a given `seed` returns the same interval, counts, and replicates
-  whatever `ncpus` is. A session that forks workers and also starts
-  background processes through callr or processx needs the environment
-  variable `PROCESSX_NOTIFY_OLD_SIGCHLD` set before processx is loaded
-  (see
+  uses forked workers or, on Windows, which cannot fork, a socket
+  cluster (`"snow"`), whose workers load the installed DMAR. boot draws
+  every resample before any replication runs, so a given `seed` returns
+  the same interval, counts, and replicates whatever `ncpus` is. A
+  session that forks workers and also starts background processes
+  through callr or processx needs the environment variable
+  `PROCESSX_NOTIFY_OLD_SIGCHLD` set before processx is loaded (see
   [`sem_exact_fit_bootstrap`](https://yelleknek.github.io/DMAR/reference/sem_exact_fit_bootstrap.md)).
   Ignored unless a bootstrap method is selected.
 
@@ -269,6 +271,21 @@ reliability_omega(
   leaves the caller's stream as it found it. With `NULL` nothing is
   called. Ignored unless a bootstrap method is selected.
 
+- cluster:
+
+  Optional vector of cluster identifiers, one per input row (for a
+  supplied fit, in the row order of `lavaan::lavInspect(fit, "data")`).
+  Choose a bootstrap interval to resample independent clusters with
+  replacement, retaining all analyzed rows in each selected cluster. BCa
+  estimates influence at the cluster level, including any explicit
+  leave-one-cluster-out refits. The point estimand uses the pooled item
+  scores with each observation contributing once. The bootstrap
+  attribute records the number and sizes of clusters. This design
+  assumes exchangeable independent clusters and does not model
+  stratification or survey weights. See Field and Welsh (2007),
+  [doi:10.1111/j.1467-9868.2007.00593.x](https://doi.org/10.1111/j.1467-9868.2007.00593.x)
+  .
+
 ## Value
 
 A `data.frame` with columns `term` and `value` and rows `"estimate"`
@@ -317,7 +334,9 @@ why replications were set aside: `error` when the refit raised an error,
 `non_finite` when it was set aside without one, as a fit that did not
 converge is, and as an improper one is under `improper = "drop"` even
 though its estimate is finite), `error_messages` (the distinct error
-messages with their counts, empty when none), `undetermined` (the
+messages with their counts, empty when none), `error_replicates`
+(present when a fit raises an error, with the replication number,
+original message and too-few-cases indicator), `undetermined` (the
 replications set aside because the resample left a polychoric
 correlation undetermined, which only
 [`reliability_omega_categorical`](https://yelleknek.github.io/DMAR/reference/reliability_omega_categorical.md)
@@ -377,6 +396,11 @@ acceleration place it (see
 [`dmar_bootstrap`](https://yelleknek.github.io/DMAR/reference/dmar_bootstrap.md)).
 The printed table shows these counts in one line, and a warning states
 them whenever a replication was set aside or the caution applies.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -656,9 +680,9 @@ not a limitation in practice, since the bootstrap is the interval Kelley
 and Pornprasertmanit (2016) recommend for the observed denominator
 coefficient in any case. Because no analysis in DMAR runs a bootstrap
 unless the user requests one, the default for robust omega is the point
-estimate with no interval, accompanied by a message naming the call that
-produces the recommended interval; request `ci_method = "percentile"` or
-`"bca"` to obtain it.
+estimate with no interval, accompanied by a stored note naming the call
+that produces the recommended interval; request
+`ci_method = "percentile"` or `"bca"` to obtain it.
 
 **Limits on the scale of omega or on the logit scale.** The Wald
 intervals come in two forms, both built from the same standard error.
@@ -675,22 +699,20 @@ its limits, the confidence interval transformation principle that Kelley
 near one, as the sampling distribution of a high reliability is; the
 `se` row is the standard error of \\\hat\omega\\ itself under either
 form. The default is `"mlr_logistic"` on the evidence of a Monte Carlo
-study (in the package's source repository,
-`methodology/reliability_limits`) of factors of three to six items with
-*N* from 50 to 500. The study formed both kinds of limits from the same
-standard error, the normal theory maximum likelihood one for normal data
-and the Huber-White one of MLR for nonnormal data, so what it compared
-is the scale on which the limits are formed. With normal data, under
-listwise deletion and FIML alike, the logit limits covered from .939 to
-.956 in every cell (a mean absolute departure from .95 of .003), where
-the limits on the scale of omega covered from .910 to .952 (.009 to
-.010), their misses falling mostly on one side, with the population
-value below the lower limit. With nonnormal data fitted by MLR both
-forms covered below .95, the logit form by less (a mean absolute
-departure of .013 against .022). No cell used the robust.sem standard
-error that `"mlr_logistic"` takes with complete data; it estimates the
-same asymptotic variance as the Huber-White one, which the default takes
-under FIML.
+study of factors of three to six items with *N* from 50 to 500. The
+study formed both kinds of limits from the same standard error, the
+normal theory maximum likelihood one for normal data and the Huber–White
+one of MLR for nonnormal data, so what it compared is the scale on which
+the limits are formed. With normal data, under listwise deletion and
+FIML alike, the logit limits covered from .939 to .956 in every cell (a
+mean absolute departure from .95 of .003), where the limits on the scale
+of omega covered from .910 to .952 (.009 to .010), their misses falling
+mostly on one side, with the population value below the lower limit.
+With nonnormal data fitted by MLR both forms covered below .95, the
+logit form by less (a mean absolute departure of .013 against .022). No
+cell used the robust.sem standard error that `"mlr_logistic"` takes with
+complete data; it estimates the same asymptotic variance as the
+Huber–White one, which the default takes under FIML.
 [`fa_confirmatory`](https://yelleknek.github.io/DMAR/reference/fa_confirmatory.md)
 forms the limits of its omega row the same way, and
 [`reliability_H`](https://yelleknek.github.io/DMAR/reference/reliability_H.md)
@@ -738,16 +760,15 @@ number of cases the fit used and \\\gamma\\ is estimated from the fit as
 estimates it; with complete data (listwise deletion, or a covariance
 matrix) \\\gamma = 0\\ and \\\nu = N - 1\\. The rule comes from a
 calibration study of these intervals under full information maximum
-likelihood (in the package's source repository,
-`methodology/missing_data`;
-[`fa_confirmatory`](https://yelleknek.github.io/DMAR/reference/fa_confirmatory.md)
+likelihood
+([`fa_confirmatory`](https://yelleknek.github.io/DMAR/reference/fa_confirmatory.md)
 describes its design), which simulated the model implied omega of one
 factor models with six items (*N* from 30 to 200) or 12 (*N* = 50 and
 100), normal data fit by ML and nonnormal data by MLR. Over the cells
 with \\N \le 100\\ and missing values the coverage of the *t* interval
 was .0180 from .95 on average, against .0242 for the normal one, and no
 higher than .9550 in any cell, with normal theory standard errors
-(`"ml"`) and Huber-White ones (`"mlr"`) alike; with nonnormal data both
+(`"ml"`) and Huber–White ones (`"mlr"`) alike; with nonnormal data both
 intervals still covered below .95, the *t* one less so. On the logit
 scale the rule did not pass: with normal data the `_logistic` interval
 on the normal reference was already within .0044 of .95 on average, and
@@ -766,7 +787,7 @@ the study supports that case by analogy rather than directly. Under
 listwise deletion the standard errors here come from the expected
 information (`"ml"`, from a covariance matrix too) and the robust.sem
 sandwich (`"mlr"`, which needs raw data), where the study's cells
-without missing values used the observed information and the Huber-White
+without missing values used the observed information and the Huber–White
 sandwich; for omega at *N* = 30 and 50 they are shorter by less than 1
 and by 1 to 2 percent, so the complete data intervals are, if anything,
 slightly shorter than those the study evaluated. The printed table names
@@ -791,7 +812,7 @@ error. Data in which no value is missing, and a covariance matrix, are
 analyzed as they stand: FIML would give the same estimate, and the
 standard errors and intervals come from the expected information (and
 for `"mlr"` the robust.sem sandwich) where FIML takes the observed
-information (and the Huber-White sandwich). A row with every item
+information (and the Huber–White sandwich). A row with every item
 missing does not count as incomplete data: without auxiliary variables,
 listwise deletion and FIML both drop it, so data that are complete but
 for such rows (a blank line at the end of a spreadsheet, say) are
@@ -863,7 +884,7 @@ stage but leaves it out of its sample size, which would make its
 standard errors too large; the fits go through
 [`fa_confirmatory`](https://yelleknek.github.io/DMAR/reference/fa_confirmatory.md),
 which computes them again with every case the first stage read, and a
-message counts such cases (when a fit cannot be computed again, a
+printed note counts such cases (when a fit cannot be computed again, a
 warning says that the standard error is too large and that a bootstrap
 interval counts every case). The estimates are consistent under MAR and
 only marginally less efficient than FIML's (Savalei & Bentler, 2009),
@@ -972,7 +993,7 @@ setting gives an interval worth reporting, and the counts are what the
 result can state.
 
 **Comparison with other packages.** The psych package provides `omega`,
-which fits a Schmid-Leiman hierarchical factor model and reports several
+which fits a Schmid–Leiman hierarchical factor model and reports several
 variants of \\\omega\\ (\\\omega_t\\, \\\omega_h\\) alongside extensive
 psychometric diagnostics. `reliability_omega` in DMAR differs in
 emphasis: it implements McDonald's \\\omega\\ from a single-factor
@@ -981,7 +1002,33 @@ interval drawn from the methods compared in Kelley and Pornprasertmanit
 (2016). The same denominator distinction appears in semTools'
 `compRelSEM()` as its `obs.var` argument.
 
+## Coverage When Bootstrap Resamples Fail
+
+Percentile limits use the empirical distribution of the retained
+estimates. A bootstrap standard error uses their spread, and a BCa
+interval adjusts the percentile positions. Each calculation uses only
+the methods offered for the statistic. When all resamples yield an
+estimate, all contribute. When a failed fit or undefined estimate is
+dropped, the calculation describes the resampling distribution
+conditional on obtaining a usable estimate. If failures occur
+preferentially for small or large estimates, increasing the number
+requested can reduce Monte Carlo error while leaving that selection in
+place. The nominal confidence level alone gives no coverage guarantee
+for the unconditional target in this case.
+
+For a method that drops failed resamples, more than half of the
+requested replications lost for an estimate withholds its interval. At
+exactly half, this rule permits an interval. Other requirements of the
+selected method can still withhold or change it, as described on its
+help page. Inspect the returned counts and warnings along with the
+limits.
+
 ## References
+
+Field, C. A., & Welsh, A. H. (2007). Bootstrapping clustered data.
+*Journal of the Royal Statistical Society, Series B, 69*(3), 369–390.
+[doi:10.1111/j.1467-9868.2007.00593.x](https://doi.org/10.1111/j.1467-9868.2007.00593.x)
+.
 
 Bonett, D. G. (2002). Sample size requirements for testing and
 estimating coefficient alpha. *Journal of Educational and Behavioral
@@ -1155,24 +1202,25 @@ set.seed(113)
 J <- 6
 loadings <- seq(0.5, 0.8, length.out = J)
 eta <- rnorm(200)
-errors <- matrix(rnorm(200 * J), 200, J) %*% diag(sqrt(1 - loadings^2))
+errors <- matrix(rnorm(200*J), 200, J) %*% diag(sqrt(1 - loadings^2))
 items <- sweep(matrix(rep(eta, J), 200, J), 2, loadings, `*`) + errors
 colnames(items) <- paste0("y", seq_len(J))
 
 # Default: robust omega, point estimate only (no bootstrap is run
-# unless requested; a message names the call that produces the
+# unless requested. The printed note names the call that produces the
 # recommended interval).
 reliability_omega(data = items)
+#>  term       value ci_method
+#>  estimate   0.821 none     
+#>  se         <NA>  none     
+#>  ci_lower   <NA>  none     
+#>  ci_upper   <NA>  none     
+#>  conf_level 0.950 none     
+#>  N          200   none     
+#>  N_complete 200   none     
+#>  n_items    6     none     
+#> 
 #> Robust omega is reported without a confidence interval by default because its interval is bootstrap based. Request it with ci_method = "percentile" (or "bca"); B = 10000 replications is the default when you do.
-#>  term       value
-#>  estimate   0.821
-#>  se         <NA> 
-#>  ci_lower   <NA> 
-#>  ci_upper   <NA> 
-#>  conf_level 0.950
-#>  N          200  
-#>  N_complete 200  
-#>  n_items    6    
 #> 
 #> Denominator: observed composite variance (robust omega)
 #> Largest residual correlation under the single-factor model: -0.043 (y2 with y5)
@@ -1188,18 +1236,20 @@ reliability_omega(data = items)
 # this coefficient, with ci_method = "bca" as the alternative, and
 # seed makes the interval reproducible.
 old <- options(dmar.bootstrap_exploratory = TRUE)
-reliability_omega(data = items, ci_method = "percentile", B = 10,
-                  seed = 113)
+reliability_omega(
+  data = items, ci_method = "percentile", B = 10,
+  seed = 113
+)
 #> Warning: reliability_omega(): B = 10 is below the 400 replications a 95% interval is reported from (10 beyond each limit). The limits are shown because options(dmar.bootstrap_exploratory = TRUE) is set. With 10 replications each limit rests on about 0.3 of them and will move from seed to seed; use the result to explore or to demonstrate, and report an interval only from B of at least 400. B, B_used, and B_required are recorded in the result.
-#>  term       value
-#>  estimate   0.821
-#>  se         0.016
-#>  ci_lower   0.794
-#>  ci_upper   0.840
-#>  conf_level 0.950
-#>  N          200  
-#>  N_complete 200  
-#>  n_items    6    
+#>  term       value ci_method 
+#>  estimate   0.821 percentile
+#>  se         0.016 percentile
+#>  ci_lower   0.794 percentile
+#>  ci_upper   0.840 percentile
+#>  conf_level 0.950 percentile
+#>  N          200   percentile
+#>  N_complete 200   percentile
+#>  n_items    6     percentile
 #> 
 #> Denominator: observed composite variance (robust omega)
 #> Largest residual correlation under the single-factor model: -0.043 (y2 with y5)
@@ -1211,15 +1261,15 @@ options(old)
 # whose limits are formed on the logit scale; ci_method = "mlr" gives
 # limits formed on the scale of omega.
 reliability_omega(data = items, denominator = "model_implied")
-#>  term       value
-#>  estimate   0.820
-#>  se         0.019
-#>  ci_lower   0.779
-#>  ci_upper   0.854
-#>  conf_level 0.950
-#>  N          200  
-#>  N_complete 200  
-#>  n_items    6    
+#>  term       value ci_method   
+#>  estimate   0.820 mlr_logistic
+#>  se         0.019 mlr_logistic
+#>  ci_lower   0.779 mlr_logistic
+#>  ci_upper   0.854 mlr_logistic
+#>  conf_level 0.950 mlr_logistic
+#>  N          200   mlr_logistic
+#>  N_complete 200   mlr_logistic
+#>  n_items    6     mlr_logistic
 #> 
 #> Denominator: composite variance implied by the fitted model
 #> Largest residual correlation under the single-factor model: -0.043 (y2 with y5)
@@ -1228,17 +1278,19 @@ reliability_omega(data = items, denominator = "model_implied")
 # the summary statistics a paper reports, a covariance matrix and its
 # sample size, with the maximum likelihood interval that summary
 # input supports.
-reliability_omega(S = cov(items), N = 200,
-                  denominator = "model_implied", ci_method = "ml")
-#>  term       value
-#>  estimate   0.820
-#>  se         0.020
-#>  ci_lower   0.781
-#>  ci_upper   0.858
-#>  conf_level 0.950
-#>  N          200  
-#>  N_complete 200  
-#>  n_items    6    
+reliability_omega(
+  S = cov(items), N = 200,
+  denominator = "model_implied", ci_method = "ml"
+)
+#>  term       value ci_method
+#>  estimate   0.820 ml       
+#>  se         0.020 ml       
+#>  ci_lower   0.781 ml       
+#>  ci_upper   0.858 ml       
+#>  conf_level 0.950 ml       
+#>  N          200   ml       
+#>  N_complete 200   ml       
+#>  n_items    6     ml       
 #> 
 #> Denominator: composite variance implied by the fitted model
 #> Largest residual correlation under the single-factor model: -0.043 (y2 with y5)
@@ -1246,18 +1298,20 @@ reliability_omega(S = cov(items), N = 200,
 # How much would a t reference lengthen that interval? On 30 degrees of
 # freedom, an arbitrary small value chosen to show the effect, the
 # limits move out a little; the line under the table says so.
-reliability_omega(S = cov(items), N = 200,
-                  denominator = "model_implied", ci_method = "ml",
-                  wald_df = 30)
-#>  term       value
-#>  estimate   0.820
-#>  se         0.020
-#>  ci_lower   0.780
-#>  ci_upper   0.860
-#>  conf_level 0.950
-#>  N          200  
-#>  N_complete 200  
-#>  n_items    6    
+reliability_omega(
+  S = cov(items), N = 200,
+  denominator = "model_implied", ci_method = "ml",
+  wald_df = 30
+)
+#>  term       value ci_method
+#>  estimate   0.820 ml       
+#>  se         0.020 ml       
+#>  ci_lower   0.780 ml       
+#>  ci_upper   0.860 ml       
+#>  conf_level 0.950 ml       
+#>  N          200   ml       
+#>  N_complete 200   ml       
+#>  n_items    6     ml       
 #> 
 #> Wald interval: t reference on 30 degrees of freedom (wald_df), in place of the normal
 #> 
@@ -1277,18 +1331,20 @@ reliability_omega(S = cov(items), N = 200,
 # limits on the scale of omega, so the interval here is the "mlr" one.
 z <- eta + rnorm(200, sd = 0.5)
 d <- data.frame(items, z = z)
-d$y2[runif(200) < plogis(-1 + 1.5 * as.numeric(scale(z)))] <- NA
-reliability_omega(data = d, aux = "z", denominator = "model_implied",
-                  wald_df = "missing_information")
-#>  term       value
-#>  estimate   0.819
-#>  se         0.020
-#>  ci_lower   0.780
-#>  ci_upper   0.859
-#>  conf_level 0.950
-#>  N          200  
-#>  N_complete 140  
-#>  n_items    6    
+d$y2[runif(200) < plogis(-1 + 1.5*as.numeric(scale(z)))] <- NA
+reliability_omega(
+  data = d, aux = "z", denominator = "model_implied",
+  wald_df = "missing_information"
+)
+#>  term       value ci_method
+#>  estimate   0.819 mlr      
+#>  se         0.020 mlr      
+#>  ci_lower   0.780 mlr      
+#>  ci_upper   0.859 mlr      
+#>  conf_level 0.950 mlr      
+#>  N          200   mlr      
+#>  N_complete 140   mlr      
+#>  n_items    6     mlr      
 #> 
 #> Wald interval: t reference on 187.3 degrees of freedom, from von Hippel's (2016) max(3, N(1 - FMI) - 1) with N = 200 and FMI = 0.05845 (wald_df = "missing_information"), in place of the normal
 #> 
@@ -1300,17 +1356,19 @@ reliability_omega(data = d, aux = "z", denominator = "model_implied",
 # Two-stage estimation instead: z enters only the first stage, where the
 # means and covariances are estimated, and the interval uses the robust
 # two-stage standard error, its limits again formed on the logit scale.
-reliability_omega(data = d, aux = "z", missing = "two_stage",
-                  denominator = "model_implied")
-#>  term       value
-#>  estimate   0.819
-#>  se         0.020
-#>  ci_lower   0.776
-#>  ci_upper   0.855
-#>  conf_level 0.950
-#>  N          200  
-#>  N_complete 140  
-#>  n_items    6    
+reliability_omega(
+  data = d, aux = "z", missing = "two_stage",
+  denominator = "model_implied"
+)
+#>  term       value ci_method   
+#>  estimate   0.819 mlr_logistic
+#>  se         0.020 mlr_logistic
+#>  ci_lower   0.776 mlr_logistic
+#>  ci_upper   0.855 mlr_logistic
+#>  conf_level 0.950 mlr_logistic
+#>  N          200   mlr_logistic
+#>  N_complete 140   mlr_logistic
+#>  n_items    6     mlr_logistic
 #> 
 #> Denominator: composite variance implied by the fitted model
 #> Largest residual correlation under the single-factor model: -0.070 (y2 with y5)

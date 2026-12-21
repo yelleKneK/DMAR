@@ -51,7 +51,8 @@ ci_R2(
 
 - conf_level:
 
-  Confidence interval coverage; 1-Type I error rate
+  Nominal confidence level (default `0.95`). A numeric level must be
+  greater than 0 and less than 1.
 
 - random_predictors:
 
@@ -76,9 +77,9 @@ ci_R2(
 
 - alpha_upper:
 
-  Type I error for the upper confidence limit. The table records the
-  coverage, `1 - alpha_lower - alpha_upper`, as its level and, when the
-  two tail areas differ, the areas themselves, which the line beneath
+  Type I error for the upper confidence limit. The table records
+  `1 - alpha_lower - alpha_upper` as the nominal level. When the two
+  tail areas differ, it also records both areas, which the line beneath
   the printed table,
   [`results_sentence`](https://yelleknek.github.io/DMAR/reference/dmar_output_helpers.md),
   and the `alpha_lower` and `alpha_upper` columns of `tidy()` state;
@@ -91,12 +92,17 @@ ci_R2(
   `random_predictors = FALSE` and the confidence limits are found by
   inverting the noncentral *F* distribution (see
   [`ci_nc_F`](https://yelleknek.github.io/DMAR/reference/ci_nc_F.md));
-  ignored when `random_predictors = TRUE`, where the Lee (1971)
-  bisection uses its own fixed tolerance
+  ignored when `random_predictors = TRUE`, where each limit is found to
+  about 12 significant digits (see Details). The search can extend to
+  the limit at 1.
 
 ## Value
 
-A 3-row `data.frame` with columns `term`, `value`, `prob_less`, and
+With fixed predictors, `endpoint_diagnostics` distinguishes inverted
+endpoints, a lower limit clamped to zero, a one-sided open limit, and an
+unavailable upper limit (see
+[`ci_pvaf`](https://yelleknek.github.io/DMAR/reference/ci_pvaf.md)). A
+3-row `data.frame` with columns `term`, `value`, `prob_less`, and
 `prob_greater`. The rows are ordered `"ci_lower"` (lower confidence
 limit on the population \\\rho^2\\), `"R2"` (the sample squared multiple
 correlation coefficient supplied by the user, the point estimate), and
@@ -126,10 +132,10 @@ columns hold the requested tail areas in the same arrangement,
 complement of `alpha_upper` and `alpha_upper` on the `"ci_upper"` row,
 whatever the limits are, except when the upper limit is undefined.
 
-For random-predictor mode (`random_predictors = TRUE`) the limits are
-computed via the Lee (1971) bisection over the multiple-correlation
-sampling distribution; for fixed-predictor mode they are computed by
-inversion of the noncentral *F* distribution.
+With random predictors (`random_predictors = TRUE`) each limit is found
+by Newton's method on the exact distribution of the sample \\R^2\\, to
+about 12 significant digits; with fixed predictors the limits are found
+by inversion of the noncentral *F* distribution.
 
 **An undefined upper limit.** The upper limit is the population value at
 which the probability of a sample \\R^2\\ at or below the observed one
@@ -144,7 +150,22 @@ percent interval it happens in 2.5 percent of samples when \\\rho^2 =
 0\\ and less often for a larger \\\rho^2\\; for example, \\R^2 = .003\\
 with \\N = 50\\ and \\p = 3\\ is below the .025 quantile, .0046.
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
+
+In a nearly perfect regression the two limits can differ from one by
+less than one part per million; with random predictors the distribution
+is then evaluated from its characteristic function (see below). For a
+fixed design, very large noncentralities may exceed the Poisson
+summation limit of
+[`ci_nc_F`](https://yelleknek.github.io/DMAR/reference/ci_nc_F.md). The
+calculation then stops with a numerical condition. For example, this
+occurs at a sample R-squared of .99999999 with five predictors and 50
+cases.
 
 **Fixed vs.\\ random predictors.** The two regression models give
 *different* sampling distributions for the sample \\R^2\\, and so
@@ -158,13 +179,20 @@ confidence level (see
 [`ci_nc_F`](https://yelleknek.github.io/DMAR/reference/ci_nc_F.md)).
 Under random predictors the design matrix is itself a draw from a joint
 multivariate normal distribution and the unconditional sampling
-distribution of the sample \\R^2\\ is due to Fisher (1928); `ci_R2`
-inverts the three-moment noncentral *F* approximation of Lee (1971,
-Section 5.1) to that distribution by bisection (the same construction
-Algina and Olejnik 2000 implemented in SAS). Gatsonis and Sampson (1989)
-document the comparison and show that treating random predictors as
-fixed tends to over-state precision (and so under-state the CI width);
-the discrepancy is modest at moderate to large \\N\\ but non-trivial at
+distribution of the sample \\R^2\\ is due to Fisher (1928). `ci_R2`
+inverts that exact distribution, which it evaluates as a negative
+binomial mixture of beta distributions (Gurland, 1968, p. 280, Equations
+38 and 39) or, for a population value near 1 or a very large \\N\\, by
+numerical inversion of its characteristic function (Gurland, 1968,
+Theorem 1; Gil-Pelaez, 1951). This improves upon the three-moment
+noncentral *F* approximation of Lee (1971, Section 5.1), which Algina
+and Olejnik (2000) inverted by bisection: with 1 to 8 predictors and 90
+to 99 percent confidence, the approximate limits differ from the exact
+ones by up to about .06 with 10 cases and by less than .001 with 50 or
+more. Gatsonis and Sampson (1989) document the comparison of random and
+fixed predictors and show that treating random predictors as fixed tends
+to over-state precision (and so under-state the CI width); the
+discrepancy is modest at moderate to large \\N\\ but non-trivial at
 small \\N\\ with moderate-to-large effects. In the behavioral,
 educational, and social sciences predictor variables are almost always
 random, so the default is `random_predictors = TRUE`; pass
@@ -189,6 +217,15 @@ Series A, 121*(788), 654–673.
 Gatsonis, C., & Sampson, A. R. (1989). Multiple correlation: Exact power
 and sample size calculations. *Psychological Bulletin, 106*(3), 516–524.
 
+Gil-Pelaez, J. (1951). Note on the inversion theorem. *Biometrika,
+38*(3–4), 481–482.
+[doi:10.1093/biomet/38.3-4.481](https://doi.org/10.1093/biomet/38.3-4.481)
+
+Gurland, J. (1968). A relatively simple form of the distribution of the
+multiple correlation coefficient. *Journal of the Royal Statistical
+Society, Series B, 30*(2), 276–283.
+[doi:10.1111/j.2517-6161.1968.tb00726.x](https://doi.org/10.1111/j.2517-6161.1968.tb00726.x)
+
 Kelley, K. (2007). Confidence intervals for standardized effect sizes:
 Theory, application, and implementation. *Journal of Statistical
 Software, 20*(8), 1–24.
@@ -199,9 +236,10 @@ correlation coefficient: Accuracy in parameter estimation via narrow
 confidence intervals. *Multivariate Behavioral Research, 43*, 524–555.
 [doi:10.1080/00273170802490632](https://doi.org/10.1080/00273170802490632)
 
-Lee, Y. S. (1971). Some results on the sampling distribution of the
+Lee, Y.-S. (1971). Some results on the sampling distribution of the
 multiple correlation coefficient. *Journal of the Royal Statistical
 Society, Series B, 33*(1), 117–130.
+[doi:10.1111/j.2517-6161.1971.tb00863.x](https://doi.org/10.1111/j.2517-6161.1971.tb00863.x)
 
 Maxwell, S. E., Delaney, H. D., & Kelley, K. (2027). *Designing
 experiments and analyzing data: A model comparison perspective* (4th
@@ -220,7 +258,9 @@ Instruments, & Computers, 24*(4), 581–582.
 ## See also
 
 [`ss_aipe_R2`](https://yelleknek.github.io/DMAR/reference/ss_aipe_R2.md),
-[`ci_nc_F`](https://yelleknek.github.io/DMAR/reference/ci_nc_F.md)
+[`ci_nc_F`](https://yelleknek.github.io/DMAR/reference/ci_nc_F.md), and
+[`ci_sem_R2`](https://yelleknek.github.io/DMAR/reference/ci_sem_R2.md)
+for a latent outcome in a fitted SEM.
 
 Other confidence intervals for effect sizes:
 [`ci_c()`](https://yelleknek.github.io/DMAR/reference/ci_c.md),
@@ -257,7 +297,7 @@ Ken Kelley <kkelley@nd.edu>
 
 ``` r
 # For random predictor variables.
-ci_R2(R2 = .25, N = 100, p = 5, conf_level = .95, random_predictors = TRUE)
+ci_R2(R2 = 0.25, N = 100, p = 5, conf_level = 0.95, random_predictors = TRUE)
 #>  term     value prob_less prob_greater
 #>  ci_lower 0.080 0.025     0.975       
 #>  R2       0.250 <NA>      <NA>        
@@ -265,7 +305,10 @@ ci_R2(R2 = .25, N = 100, p = 5, conf_level = .95, random_predictors = TRUE)
 #> 
 #> Confidence level: 95%
 
-ci_R2(F_value = 6.266667, N = 100, p = 5, conf_level = .95, random_predictors = TRUE)
+ci_R2(
+  F_value = 6.266667, N = 100, p = 5, conf_level = 0.95,
+  random_predictors = TRUE
+)
 #>  term     value prob_less prob_greater
 #>  ci_lower 0.080 0.025     0.975       
 #>  R2       0.250 <NA>      <NA>        
@@ -274,7 +317,10 @@ ci_R2(F_value = 6.266667, N = 100, p = 5, conf_level = .95, random_predictors = 
 #> Confidence level: 95%
 
 # For fixed predictor variables.
-ci_R2(R2 = .25, N = 100, p = 5, conf_level = .95, random_predictors = FALSE)
+ci_R2(
+  R2 = 0.25, N = 100, p = 5, conf_level = 0.95, random_predictors =
+    FALSE
+)
 #>  term     value prob_less prob_greater
 #>  ci_lower 0.081 0.025     0.975       
 #>  R2       0.250 <NA>      <NA>        
@@ -282,7 +328,10 @@ ci_R2(R2 = .25, N = 100, p = 5, conf_level = .95, random_predictors = FALSE)
 #> 
 #> Confidence level: 95%
 
-ci_R2(F_value = 6.266667, N = 100, p = 5, conf_level = .95, random_predictors = FALSE)
+ci_R2(
+  F_value = 6.266667, N = 100, p = 5, conf_level = 0.95,
+  random_predictors = FALSE
+)
 #>  term     value prob_less prob_greater
 #>  ci_lower 0.081 0.025     0.975       
 #>  R2       0.250 <NA>      <NA>        
@@ -291,8 +340,10 @@ ci_R2(F_value = 6.266667, N = 100, p = 5, conf_level = .95, random_predictors = 
 #> Confidence level: 95%
 
 # One sided confidence intervals when predictors are random.
-ci_R2(R2 = .25, N = 100, p = 5, alpha_lower = .05, alpha_upper = 0,
-      conf_level = NULL, random_predictors = TRUE)
+ci_R2(
+  R2 = 0.25, N = 100, p = 5, alpha_lower = 0.05, alpha_upper = 0,
+  conf_level = NULL, random_predictors = TRUE
+)
 #>  term     value prob_less prob_greater
 #>  ci_lower 0.099 0.050     0.950       
 #>  R2       0.250 <NA>      <NA>        
@@ -300,8 +351,10 @@ ci_R2(R2 = .25, N = 100, p = 5, alpha_lower = .05, alpha_upper = 0,
 #> 
 #> Confidence level: 95% (one-sided: the lower limit is the 95% lower confidence bound, with tail area 0.05 below it and none above the upper limit)
 
-ci_R2(R2 = .25, N = 100, p = 5, alpha_lower = 0, alpha_upper = .05,
-      conf_level = NULL, random_predictors = TRUE)
+ci_R2(
+  R2 = 0.25, N = 100, p = 5, alpha_lower = 0, alpha_upper = 0.05,
+  conf_level = NULL, random_predictors = TRUE
+)
 #>  term     value prob_less prob_greater
 #>  ci_lower 0.000 0.000     1.000       
 #>  R2       0.250 <NA>      <NA>        
@@ -310,8 +363,10 @@ ci_R2(R2 = .25, N = 100, p = 5, alpha_lower = 0, alpha_upper = .05,
 #> Confidence level: 95% (one-sided: the upper limit is the 95% upper confidence bound, with tail area 0.05 above it and none below the lower limit)
 
 # One sided confidence intervals when predictors are fixed.
-ci_R2(R2 = .25, N = 100, p = 5, alpha_lower = .05, alpha_upper = 0,
-      conf_level = NULL, random_predictors = FALSE)
+ci_R2(
+  R2 = 0.25, N = 100, p = 5, alpha_lower = 0.05, alpha_upper = 0,
+  conf_level = NULL, random_predictors = FALSE
+)
 #>  term     value prob_less prob_greater
 #>  ci_lower 0.100 0.050     0.950       
 #>  R2       0.250 <NA>      <NA>        
@@ -319,8 +374,10 @@ ci_R2(R2 = .25, N = 100, p = 5, alpha_lower = .05, alpha_upper = 0,
 #> 
 #> Confidence level: 95% (one-sided: the lower limit is the 95% lower confidence bound, with tail area 0.05 below it and none above the upper limit)
 
-ci_R2(R2 = .25, N = 100, p = 5, alpha_lower = 0, alpha_upper = .05,
-      conf_level = NULL, random_predictors = FALSE)
+ci_R2(
+  R2 = 0.25, N = 100, p = 5, alpha_lower = 0, alpha_upper = 0.05,
+  conf_level = NULL, random_predictors = FALSE
+)
 #>  term     value prob_less prob_greater
 #>  ci_lower 0.000 0.000     1.000       
 #>  R2       0.250 <NA>      <NA>        

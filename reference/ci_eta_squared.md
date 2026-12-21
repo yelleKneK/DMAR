@@ -23,7 +23,8 @@ ci_eta_squared(
   N = NULL,
   conf_level = 0.95,
   alpha_lower = NULL,
-  alpha_upper = NULL
+  alpha_upper = NULL,
+  ss_type = NULL
 )
 ```
 
@@ -79,20 +80,30 @@ ci_eta_squared(
 
 - conf_level:
 
-  Desired confidence coverage; default `0.95`. Used only when
-  `alpha_lower` and `alpha_upper` are both `NULL`.
+  Nominal confidence level; default `0.95`. Used only when `alpha_lower`
+  and `alpha_upper` are both `NULL`. A numeric level must be greater
+  than 0 and less than 1.
 
 - alpha_lower, alpha_upper:
 
   Optional Type I error on the lower and upper side. If both are `NULL`,
   a symmetric interval at `conf_level` is used. If both are supplied,
   `conf_level` is recomputed as `1 - alpha_lower - alpha_upper`. The
-  table records the coverage, `1 - alpha_lower - alpha_upper`, as its
-  level and, when the two tail areas differ, the areas themselves, which
-  the line beneath the printed table,
+  table records the nominal level, `1 - alpha_lower - alpha_upper`, and,
+  when the two tail areas differ, the areas themselves, which the line
+  beneath the printed table,
   [`results_sentence`](https://yelleknek.github.io/DMAR/reference/dmar_output_helpers.md),
   and the `alpha_lower` and `alpha_upper` columns of `tidy()` state;
   with a tail area of 0 the interval is a one-sided confidence bound.
+
+- ss_type:
+
+  Sums-of-squares type for fitted linear models. The default uses Type
+  III in ordinary models with an intercept, with equal weights across
+  factor levels and continuous covariates at zero as entered. Type I
+  adjusts for preceding terms. Type II respects marginality. Type I
+  applies to multi-stratum and intercept-free fits. Type II and III
+  require a full-rank design with positive residual degrees of freedom.
 
 ## Value
 
@@ -126,6 +137,9 @@ per effect and estimand, with the limits in `ci_lower` and `ci_upper`
 (see
 [`dmar_tidiers`](https://yelleknek.github.io/DMAR/reference/dmar_tidiers.md)).
 
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
+
 ## Details
 
 The function takes a fitted model
@@ -146,7 +160,10 @@ corrected total sum of squares. They are the estimates of
 [`eta_squared`](https://yelleknek.github.io/DMAR/reference/eta_squared.md),
 whose Details describe the two estimands and the sums of squares of a
 fitted model. An *F* statistic does not determine the total value, which
-the *F* interface reports as `NA`.
+the *F* interface reports as `NA`. The partial limits are those of
+[`ci_omega_squared`](https://yelleknek.github.io/DMAR/reference/ci_omega_squared.md)
+for the same effect: both functions invert the same noncentral *F* for
+the same population quantity, and only their point estimates differ.
 
 **Confidence interval.** The interval rests on the two principles
 Steiger (2004, pp. 167–168) sets out. A confidence interval for the
@@ -295,21 +312,17 @@ supply the size of the effect's stratum as `N`.
   reports the total number of observations across all strata, and the
   `stratum` column identifies which error term each row used.
 
-**Sums of squares in factorial designs.** When a fitted model is
-supplied, *F*-values are read from
-[`anova()`](https://rdrr.io/r/stats/anova.html) (single-stratum) or
-[`summary()`](https://rdrr.io/r/base/summary.html) (multi-stratum), both
-of which use Type I (sequential) sums of squares in base R. For balanced
-designs Types I, II, and III agree; for unbalanced designs they differ.
-If Type II or III *F*-values are required, compute them with e.g.\\
-`car::Anova(object, type = 3)` and pass the relevant *F*, degrees of
-freedom, and *N* into the *F* interface. See the Details of
-[`eta_squared`](https://yelleknek.github.io/DMAR/reference/eta_squared.md)
-on the coding of factors that Type III tests depend on.
-[`factorial_anova`](https://yelleknek.github.io/DMAR/reference/factorial_anova.md)
-applies sum-to-zero contrasts itself and reports partial \\\eta^2\\ and
-partial \\\omega^2\\ with their confidence intervals for
-between-subjects factorial designs.
+**Sums of squares of a fitted model.** The ordinary single-stratum model
+defaults to Type III. DMAR applies sum-to-zero contrasts internally.
+Thus a main effect in a factorial interaction compares marginal means
+averaged equally across levels of the other factor. With an interacting
+quantitative covariate, the comparison is evaluated at its zero. Center
+that covariate before fitting to use another reference value. Specify
+`ss_type = 1` for sequential tests in formula order, or `ss_type = 2` to
+adjust each term for those outside its higher-order relatives. In a
+balanced factorial design with orthogonal effects the three tests agree.
+Adjusted sums of squares can overlap. The corrected total comes from the
+original model with its intercept.
 
 ## References
 
@@ -413,8 +426,10 @@ Ken Kelley <kkelley@nd.edu>
 #    ANOVA with five groups of 11 and an observed F of 11.221 on 4 and
 #    50 df, at 90%. F determines the partial value, which in a one-way
 #    design is the total.
-ci_eta_squared(F_value = 11.221, df_effect = 4, df_error = 50, N = 55,
-               estimand = "partial", conf_level = 0.90)
+ci_eta_squared(
+  F_value = 11.221, df_effect = 4, df_error = 50, N = 55,
+  estimand = "partial", conf_level = 0.90
+)
 #>  effect  eta_squared_partial eta_squared_partial_ci_lower
 #>  overall 0.473               0.261                       
 #>  eta_squared_partial_ci_upper F_value df_effect df_error N 
@@ -434,6 +449,8 @@ ci_eta_squared(fit_one)
 #>  eta_squared_partial_ci_upper F_value df_effect df_error N  
 #>  0.176                        8.159   5         304      310
 #> 
+#> Sum of squares: Type III
+#> 
 #> Confidence level: 95%
 
 # 3. Two-factor ANOVA for the manipulated expectancy treatment and the
@@ -443,14 +460,16 @@ ci_eta_squared(fit_one)
 fit_additive <- aov(iq_8 ~ treatment + factor(grade), data = pygmalion)
 ci_eta_squared(fit_additive)
 #>  effect        eta_squared_total eta_squared_total_ci_lower
-#>  treatment     0.020             <NA>                      
+#>  treatment     0.017             <NA>                      
 #>  factor(grade) 0.043             <NA>                      
 #>  eta_squared_total_ci_upper eta_squared_partial eta_squared_partial_ci_lower
-#>  <NA>                       0.021               0.001                       
+#>  <NA>                       0.018               0.000                       
 #>  <NA>                       0.044               0.001                       
 #>  eta_squared_partial_ci_upper F_value df_effect df_error N  
-#>  0.062                        6.519   1         303      310
+#>  0.057                        5.658   1         303      310
 #>  0.082                        2.787   5         303      310
+#> 
+#> Sum of squares: Type III
 #> 
 #> Confidence level: 95%
 #> 
@@ -462,10 +481,11 @@ set.seed(113)
 n <- 20
 rm_data <- data.frame(
   subject = factor(rep(seq_len(n), each = 3)),
-  time    = factor(rep(c("Pre", "Mid", "Post"), n),
-                   levels = c("Pre", "Mid", "Post")),
-  y       = rnorm(n, sd = 1.5)[rep(seq_len(n), each = 3)] +
-            0.7 * rep(1:3, n) + rnorm(n * 3, sd = 1.2)
+  time = factor(rep(c("Pre", "Mid", "Post"), n),
+    levels = c("Pre", "Mid", "Post")
+  ),
+  y = rnorm(n, sd = 1.5)[rep(seq_len(n), each = 3)] +
+    0.7*rep(1:3, n) + rnorm(n*3, sd = 1.2)
 )
 fit_rm <- aov(y ~ time + Error(subject/time), data = rm_data)
 ci_eta_squared(fit_rm, estimand = "partial")
@@ -473,6 +493,8 @@ ci_eta_squared(fit_rm, estimand = "partial")
 #>  time   0.231               0.023                       
 #>  eta_squared_partial_ci_upper stratum      F_value df_effect df_error N 
 #>  0.417                        subject:time 5.701   2         38       60
+#> 
+#> Sum of squares: Type I
 #> 
 #> Confidence level: 95%
 
@@ -482,16 +504,20 @@ ci_eta_squared(fit_rm, estimand = "partial")
 #    total sample size of 56 gives the interval for the population
 #    partial eta squared, and 6 + 42 + 1 = 49 gives the limits that
 #    Smithson (2001) reports for the same F.
-ci_eta_squared(F_value = 2.50, df_effect = 6, df_error = 42, N = 56,
-               estimand = "partial", conf_level = 0.90)
+ci_eta_squared(
+  F_value = 2.50, df_effect = 6, df_error = 42, N = 56,
+  estimand = "partial", conf_level = 0.90
+)
 #>  effect  eta_squared_partial eta_squared_partial_ci_lower
 #>  overall 0.263               0.008                       
 #>  eta_squared_partial_ci_upper F_value df_effect df_error N 
 #>  0.316                        2.500   6         42       56
 #> 
 #> Confidence level: 90%
-ci_eta_squared(F_value = 2.50, df_effect = 6, df_error = 42, N = 49,
-               estimand = "partial", conf_level = 0.90)
+ci_eta_squared(
+  F_value = 2.50, df_effect = 6, df_error = 42, N = 49,
+  estimand = "partial", conf_level = 0.90
+)
 #>  effect  eta_squared_partial eta_squared_partial_ci_lower
 #>  overall 0.263               0.009                       
 #>  eta_squared_partial_ci_upper F_value df_effect df_error N 
@@ -502,8 +528,10 @@ ci_eta_squared(F_value = 2.50, df_effect = 6, df_error = 42, N = 49,
 # 6. A within-subjects F from a report: the three IQ occasions of the
 #    pygmalion data, F(2, 618) = 83.11 for 310 children. N is the
 #    620 degrees of freedom of the occasion stratum, not 930 rows.
-ci_eta_squared(F_value = 83.11, df_effect = 2, df_error = 618, N = 620,
-               estimand = "partial")
+ci_eta_squared(
+  F_value = 83.11, df_effect = 2, df_error = 618, N = 620,
+  estimand = "partial"
+)
 #>  effect  eta_squared_partial eta_squared_partial_ci_lower
 #>  overall 0.212               0.157                       
 #>  eta_squared_partial_ci_upper F_value df_effect df_error N  

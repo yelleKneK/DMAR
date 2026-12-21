@@ -3,10 +3,10 @@
 Plans the sample size *per group* so that the confidence interval for an
 unstandardized contrast of means in a fixed effects analysis of variance
 is sufficiently narrow, following the accuracy in parameter estimation
-(AIPE) approach: the design goal is a contrast estimated with the
-precision the research question requires, not merely one detected as
-nonzero. AIPE sample size planning for ANOVA and ANCOVA contrasts is
-developed in Lai and Kelley (2012).
+(AIPE) approach. The researcher specifies a confidence level and a width
+narrow enough to resolve substantively different contrast values. AIPE
+sample size planning for ANOVA and ANCOVA contrasts is developed in Lai
+and Kelley (2012).
 
 ## Usage
 
@@ -46,10 +46,10 @@ ss_aipe_c(
 
 - conf_level:
 
-  The desired confidence interval coverage, (i.e., 1 - Type I error
-  rate). A level above .999999998, whose tail areas are below 1e-9, is
-  refused (see "Small tail areas" in
-  [`ci_nc_t`](https://yelleknek.github.io/DMAR/reference/ci_nc_t.md)).
+  Nominal confidence level (default `0.95`). A level above .999999998,
+  whose tail areas are below 1e-9, is refused (see "Small tail areas" in
+  [`ci_nc_t`](https://yelleknek.github.io/DMAR/reference/ci_nc_t.md)). A
+  numeric level must be greater than 0 and less than 1.
 
 - assurance:
 
@@ -88,6 +88,11 @@ kurtosis of the errors, and reports it as a `true_kurtosis` column of
 [`generics::glance()`](https://generics.r-lib.org/reference/glance.html).
 With the default `true_kurtosis = 0`, or without `assurance`, no
 attribute is added.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -146,8 +151,7 @@ replications, where the plan made under normality (55 per group) met it
 in .915; with *t* errors on 10 degrees of freedom (excess kurtosis 1),
 the plan with the kurtosis supplied (56 per group) met it in .811, where
 the normal theory plan (55 per group) met it in .776, short of the .80
-requested. The study's script and results are kept with the package's
-development records and are not distributed with the package.
+requested.
 
 ## Note
 
@@ -199,8 +203,10 @@ Ken Kelley <kkelley@nd.edu>
 # To plan the sample size so that, with 90 percent certainty, the
 # obtained 95 percent full confidence interval width is no wider than 3:
 
-ss_aipe_c(true_var_error = 40, c_weights = c(1, -0.5, -0.5),
-          width = 3, assurance = .90)
+ss_aipe_c(
+  true_var_error = 40, c_weights = c(1, -0.5, -0.5),
+  width = 3, assurance = 0.90
+)
 #>  term                  value
 #>  necessary_n_per_group 114  
 #> 
@@ -216,8 +222,10 @@ sigma(pilot)^2
 #> [1] 39.61852
 kurtosis(residuals(pilot))
 #> [1] -0.9045304
-ss_aipe_c(true_var_error = sigma(pilot)^2, c_weights = c(1, -0.5, -0.5),
-          width = 3, assurance = .90, true_kurtosis = kurtosis(residuals(pilot)))
+ss_aipe_c(
+  true_var_error = sigma(pilot)^2, c_weights = c(1, -0.5, -0.5),
+  width = 3, assurance = 0.90, true_kurtosis = kurtosis(residuals(pilot))
+)
 #>  term                  value
 #>  necessary_n_per_group 110  
 #> 

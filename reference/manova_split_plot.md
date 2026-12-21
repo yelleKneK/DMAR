@@ -2,7 +2,7 @@
 
 Computes the multivariate analysis of variance for a mixed-design (one
 between-subjects factor and one within-subjects factor), returning
-Wilks's \\\Lambda\\, Pillai's trace, Hotelling-Lawley trace, and Roy's
+Wilks's \\\Lambda\\, Pillai's trace, Hotelling–Lawley trace, and Roy's
 largest root, each with the associated *F*-approximation, degrees of
 freedom, and *p*-value. The three effects, between-subjects (*A*),
 within-subjects (*B*), and the interaction (\\A \times B\\), are tested
@@ -54,27 +54,15 @@ manova_split_plot(data, within, between, ss_type = 3L)
 ## Value
 
 A `data.frame` (class `dmar_tbl`) with rows for each of the three
-effects crossed with each of the four multivariate statistics, plus one
-trailing row recording the sum-of-squares type. Columns: `effect`,
-`statistic_name`, `statistic_value`, `F_approx`, `df_1`, `df_2`,
-`p_value`. The final row has `effect == "sum_of_squares_type"` and
-carries the chosen type (`2` or `3`) in its numeric `statistic_value`;
-its remaining numeric columns are `NA`, so the `statistic_value` column
-stays numeric. The table prints through the
-[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
-display layer: whole numbers such as the degrees of freedom without a
-decimal part, the statistics to 3 decimal places, and *p*-values to 4
-decimal places (one below 0.0001 prints as “\< 0.0001”); the stored
-values keep full precision. `tidy()` gives one row per row of the table,
-its `term` joining `effect` and `statistic_name` and its `estimate` the
-`statistic_value`, so the final row is the term
-`"sum_of_squares_type:NA"` (its `statistic_name` is `NA`) with the type
-as its estimate; `glance()` gives one row, the number of rows
-(`n_terms`) with `conf_level` and `B_used` `NA`, since no interval or
-bootstrap is formed (see
-[`dmar_tidiers`](https://yelleknek.github.io/DMAR/reference/dmar_tidiers.md)).
-[`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) returns
-the table as a plain `data.frame`.
+effects crossed with each of the four multivariate statistics. Columns
+give the effect, test statistic, approximate F, degrees of freedom, and
+p-value. The `ss_type` attribute records the chosen sums of squares and
+appears below the printed results. `tidy()` gives one row per test and
+`glance()` summarizes the table. See
+[`dmar_tidiers`](https://yelleknek.github.io/DMAR/reference/dmar_tidiers.md).
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -129,7 +117,7 @@ and error-cross-products matrices:
 
 - Pillai's trace \\V = \mathrm{tr}(H (E + H)^{-1})\\
 
-- Hotelling-Lawley trace \\T_0^2 = \mathrm{tr}(H E^{-1})\\
+- Hotelling–Lawley trace \\T_0^2 = \mathrm{tr}(H E^{-1})\\
 
 - Roy's largest root \\\theta = \lambda_1(H E^{-1})\\
 
@@ -180,6 +168,7 @@ Other hypothesis tests:
 [`compare_cov_structures()`](https://yelleknek.github.io/DMAR/reference/compare_cov_structures.md),
 [`contrast_test()`](https://yelleknek.github.io/DMAR/reference/contrast_test.md),
 [`correlations_test()`](https://yelleknek.github.io/DMAR/reference/correlations_test.md),
+[`dunn_test()`](https://yelleknek.github.io/DMAR/reference/dunn_test.md),
 [`equivalence_proportion_paired()`](https://yelleknek.github.io/DMAR/reference/equivalence_proportion_paired.md),
 [`equivalence_r()`](https://yelleknek.github.io/DMAR/reference/equivalence_r.md),
 [`equivalence_rmsea()`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md),
@@ -219,9 +208,9 @@ Ken Kelley <kkelley@nd.edu>
 set.seed(113)
 n_per <- 10
 d <- data.frame(
-  subject = factor(1:(2 * n_per)),
+  subject = factor(1:(2*n_per)),
   group   = factor(rep(c("A", "B"), each = n_per)),
-  t1      = c(rnorm(n_per, 0,   1), rnorm(n_per, 0,   1)),
+  t1      = c(rnorm(n_per, 0, 1), rnorm(n_per, 0, 1)),
   t2      = c(rnorm(n_per, 0.4, 1), rnorm(n_per, 0.8, 1)),
   t3      = c(rnorm(n_per, 0.8, 1), rnorm(n_per, 1.6, 1))
 )
@@ -233,97 +222,62 @@ d <- data.frame(
 # what recommends them over the univariate repeated measures F and its
 # epsilon corrections.
 manova_split_plot(d, within = c("t1", "t2", "t3"), between = "group")
-#>  effect              statistic_name   statistic_value F_approx df_1 df_2
-#>  A                   Pillai           0.085           1.681    1    18  
-#>  A                   Wilks            0.915           1.681    1    18  
-#>  A                   Hotelling-Lawley 0.093           1.681    1    18  
-#>  A                   Roy              0.093           1.681    1    18  
-#>  B                   Pillai           0.552           10.469   2    17  
-#>  B                   Wilks            0.448           10.469   2    17  
-#>  B                   Hotelling-Lawley 1.232           10.469   2    17  
-#>  B                   Roy              1.232           10.469   2    17  
-#>  interaction         Pillai           0.082           0.761    2    17  
-#>  interaction         Wilks            0.918           0.761    2    17  
-#>  interaction         Hotelling-Lawley 0.090           0.761    2    17  
-#>  interaction         Roy              0.090           0.761    2    17  
-#>  sum_of_squares_type <NA>             3               <NA>     <NA> <NA>
-#>  p_value
-#>  0.2112 
-#>  0.2112 
-#>  0.2112 
-#>  0.2112 
-#>  0.0011 
-#>  0.0011 
-#>  0.0011 
-#>  0.0011 
-#>  0.4825 
-#>  0.4825 
-#>  0.4825 
-#>  0.4825 
-#>  <NA>   
+#>  effect      statistic_name   statistic_value F_approx df_1 df_2 p_value
+#>  A           Pillai           0.085           1.681    1    18   0.2112 
+#>  A           Wilks            0.915           1.681    1    18   0.2112 
+#>  A           Hotelling-Lawley 0.093           1.681    1    18   0.2112 
+#>  A           Roy              0.093           1.681    1    18   0.2112 
+#>  B           Pillai           0.552           10.469   2    17   0.0011 
+#>  B           Wilks            0.448           10.469   2    17   0.0011 
+#>  B           Hotelling-Lawley 1.232           10.469   2    17   0.0011 
+#>  B           Roy              1.232           10.469   2    17   0.0011 
+#>  interaction Pillai           0.082           0.761    2    17   0.4825 
+#>  interaction Wilks            0.918           0.761    2    17   0.4825 
+#>  interaction Hotelling-Lawley 0.090           0.761    2    17   0.4825 
+#>  interaction Roy              0.090           0.761    2    17   0.4825 
+#> 
+#> Sum of squares: Type III
 
 # With six subjects left in group A, the types differ in the B rows
 # alone: Type III (the default) averages the two groups' changes over
 # time equally, and Type II weights each group by its size.
 d_unequal <- d[-(1:4), ]
-manova_split_plot(d_unequal, within = c("t1", "t2", "t3"),
-                  between = "group")
-#>  effect              statistic_name   statistic_value F_approx df_1 df_2
-#>  A                   Pillai           0.278           5.380    1    14  
-#>  A                   Wilks            0.722           5.380    1    14  
-#>  A                   Hotelling-Lawley 0.384           5.380    1    14  
-#>  A                   Roy              0.384           5.380    1    14  
-#>  B                   Pillai           0.555           8.119    2    13  
-#>  B                   Wilks            0.445           8.119    2    13  
-#>  B                   Hotelling-Lawley 1.249           8.119    2    13  
-#>  B                   Roy              1.249           8.119    2    13  
-#>  interaction         Pillai           0.080           0.567    2    13  
-#>  interaction         Wilks            0.920           0.567    2    13  
-#>  interaction         Hotelling-Lawley 0.087           0.567    2    13  
-#>  interaction         Roy              0.087           0.567    2    13  
-#>  sum_of_squares_type <NA>             3               <NA>     <NA> <NA>
-#>  p_value
-#>  0.0360 
-#>  0.0360 
-#>  0.0360 
-#>  0.0360 
-#>  0.0052 
-#>  0.0052 
-#>  0.0052 
-#>  0.0052 
-#>  0.5806 
-#>  0.5806 
-#>  0.5806 
-#>  0.5806 
-#>  <NA>   
-manova_split_plot(d_unequal, within = c("t1", "t2", "t3"),
-                  between = "group", ss_type = 2)
-#>  effect              statistic_name   statistic_value F_approx df_1 df_2
-#>  A                   Pillai           0.278           5.380    1    14  
-#>  A                   Wilks            0.722           5.380    1    14  
-#>  A                   Hotelling-Lawley 0.384           5.380    1    14  
-#>  A                   Roy              0.384           5.380    1    14  
-#>  B                   Pillai           0.573           8.717    2    13  
-#>  B                   Wilks            0.427           8.717    2    13  
-#>  B                   Hotelling-Lawley 1.341           8.717    2    13  
-#>  B                   Roy              1.341           8.717    2    13  
-#>  interaction         Pillai           0.080           0.567    2    13  
-#>  interaction         Wilks            0.920           0.567    2    13  
-#>  interaction         Hotelling-Lawley 0.087           0.567    2    13  
-#>  interaction         Roy              0.087           0.567    2    13  
-#>  sum_of_squares_type <NA>             2               <NA>     <NA> <NA>
-#>  p_value
-#>  0.0360 
-#>  0.0360 
-#>  0.0360 
-#>  0.0360 
-#>  0.0040 
-#>  0.0040 
-#>  0.0040 
-#>  0.0040 
-#>  0.5806 
-#>  0.5806 
-#>  0.5806 
-#>  0.5806 
-#>  <NA>   
+manova_split_plot(d_unequal,
+  within = c("t1", "t2", "t3"),
+  between = "group"
+)
+#>  effect      statistic_name   statistic_value F_approx df_1 df_2 p_value
+#>  A           Pillai           0.278           5.380    1    14   0.0360 
+#>  A           Wilks            0.722           5.380    1    14   0.0360 
+#>  A           Hotelling-Lawley 0.384           5.380    1    14   0.0360 
+#>  A           Roy              0.384           5.380    1    14   0.0360 
+#>  B           Pillai           0.555           8.119    2    13   0.0052 
+#>  B           Wilks            0.445           8.119    2    13   0.0052 
+#>  B           Hotelling-Lawley 1.249           8.119    2    13   0.0052 
+#>  B           Roy              1.249           8.119    2    13   0.0052 
+#>  interaction Pillai           0.080           0.567    2    13   0.5806 
+#>  interaction Wilks            0.920           0.567    2    13   0.5806 
+#>  interaction Hotelling-Lawley 0.087           0.567    2    13   0.5806 
+#>  interaction Roy              0.087           0.567    2    13   0.5806 
+#> 
+#> Sum of squares: Type III
+manova_split_plot(d_unequal,
+  within = c("t1", "t2", "t3"),
+  between = "group", ss_type = 2
+)
+#>  effect      statistic_name   statistic_value F_approx df_1 df_2 p_value
+#>  A           Pillai           0.278           5.380    1    14   0.0360 
+#>  A           Wilks            0.722           5.380    1    14   0.0360 
+#>  A           Hotelling-Lawley 0.384           5.380    1    14   0.0360 
+#>  A           Roy              0.384           5.380    1    14   0.0360 
+#>  B           Pillai           0.573           8.717    2    13   0.0040 
+#>  B           Wilks            0.427           8.717    2    13   0.0040 
+#>  B           Hotelling-Lawley 1.341           8.717    2    13   0.0040 
+#>  B           Roy              1.341           8.717    2    13   0.0040 
+#>  interaction Pillai           0.080           0.567    2    13   0.5806 
+#>  interaction Wilks            0.920           0.567    2    13   0.5806 
+#>  interaction Hotelling-Lawley 0.087           0.567    2    13   0.5806 
+#>  interaction Roy              0.087           0.567    2    13   0.5806 
+#> 
+#> Sum of squares: Type II
 ```

@@ -18,7 +18,7 @@ score the second-order factor accounts for: omega and omega hierarchical
 coefficient *H*, and the maximal reliability, each with a delta method
 standard error and a confidence interval, and the percentage of
 uncontaminated correlations (PUC), which depends on the structure alone
-and so has neither; and the fit of the model. The Schmid-Leiman solution
+and so has neither; and the fit of the model. The Schmid–Leiman solution
 the estimates imply (Schmid & Leiman, 1957), the loadings of every item
 on the second-order factor and on what its first-order factor measures
 beyond it, is returned as an attribute.
@@ -162,14 +162,15 @@ glance(x, ...)
 
 - conf_level:
 
-  Confidence level of the intervals for the parameters and the indices.
-  Defaults to 0.95. It does not reach the RMSEA interval, whose level is
-  `rmsea_conf_level`.
+  Nominal confidence level of the intervals for the parameters and the
+  indices. Defaults to 0.95. It does not reach the RMSEA interval, whose
+  level is `rmsea_conf_level`. A numeric level must be greater than 0
+  and less than 1.
 
 - rmsea_conf_level:
 
-  Confidence level of the RMSEA interval of the fit rows, which the
-  `rmsea_ci_level` row records. Defaults to 0.90, the conventional
+  Nominal confidence level of the RMSEA interval of the fit rows, which
+  the `rmsea_ci_level` row records. Defaults to 0.90, the conventional
   level, whose limits decide the tests of close and not close fit at .05
   (see
   [`sem_fit_measures`](https://yelleknek.github.io/DMAR/reference/sem_fit_measures.md));
@@ -241,18 +242,19 @@ glance(x, ...)
 ## Value
 
 For `output = "verbose"` (default) and `"measurement"`, a `data.frame`
-(classes `dmar_fa_second_order`, `dmar_tbl`) with columns `syntax`,
-`term`, `estimate`, `se`, `test_statistic`, `p_value`, `ci_lower`, and
-`ci_upper`. Its attributes record the model: `factors` and
-`second_order`; `equal`, a list naming the factors whose loadings, error
-variances, intercepts, and second-order loadings are equated;
-`has_means`; `structural_df`, the degrees of freedom of the second-order
-structure (0 when it is just identified); `omega_metric`
+(classes `dmar_fa_second_order`,
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with columns `syntax`, `term`, `estimate`, `se`, `test_statistic`,
+`p_value`, `ci_lower`, and `ci_upper`. Its attributes record the model:
+`factors` and `second_order`; `equal`, a list naming the factors whose
+loadings, error variances, intercepts, and second-order loadings are
+equated; `has_means`; `structural_df`, the degrees of freedom of the
+second-order structure (0 when it is just identified); `omega_metric`
 (`"raw_item_sum"`); `improper`, the negative error variances named by
 item (empty for a proper solution); `improper_second_order`, the
 standardized second-order loadings at one and the second-order
 correlations beyond one, named by their terms (empty for a proper
-solution); `schmid_leiman`, the Schmid-Leiman solution described above;
+solution); `schmid_leiman`, the Schmid–Leiman solution described above;
 and `wald_df`. The verbose table also carries
 [`fa_confirmatory()`](https://yelleknek.github.io/DMAR/reference/fa_confirmatory.md)'s
 `test`, `estimator`, `missing`, `fit_indices`, and `fit_rows`. The
@@ -263,6 +265,9 @@ attribute; for `"fit"`, the lavaan fit. `tidy()` gives the parameter and
 index rows and `glance()` one row of the fit rows and what produced
 them, as for
 [`fa_confirmatory`](https://yelleknek.github.io/DMAR/reference/fa_confirmatory.md).
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -372,7 +377,7 @@ straight and curved capitals) give a chi square of 85.31 on 24 degrees
 of freedom under both models. Four or more first-order factors leave the
 second-order structure something to test.
 
-**The Schmid-Leiman solution.** Substituting the second line of the
+**The Schmid–Leiman solution.** Substituting the second line of the
 model into the first gives \$\$x_i = \nu_i + \lambda_i \gamma_f g +
 \lambda_i u_f + e_i,\$\$ a model in which every item loads on the
 second-order factor and on its first-order factor's disturbance, all of
@@ -395,7 +400,7 @@ are free (Yung, Thissen, & McLeod, 1999; Chen, West, & Sousa, 2006).
 
 **The indices.** The indices are those of
 [`fa_bifactor`](https://yelleknek.github.io/DMAR/reference/fa_bifactor.md),
-computed from the Schmid-Leiman loadings of the items of each
+computed from the Schmid–Leiman loadings of the items of each
 second-order factor: in the unstandardized metric, the general loading
 \\\lambda_i \gamma_f\\ and the group loading \\\lambda_i\\, beside the
 error variance \\\psi_i\\, with model implied item variance \\v_i =
@@ -436,7 +441,7 @@ are
 - `ECV_<g>`, `ECV_<f>`:
 
   The explained common variance, formed from the standardized
-  Schmid-Leiman loadings as
+  Schmid–Leiman loadings as
   [`fa_bifactor`](https://yelleknek.github.io/DMAR/reference/fa_bifactor.md)
   forms it: for \\g\\, its share of the common variance of its items;
   for \\f\\, the share of the common variance of the items of \\f\\ that
@@ -448,7 +453,7 @@ are
 
   Coefficient *H* in the form of Rodriguez, Reise, and Haviland (2016),
   the closed form of Hancock and Mueller (2001) over the factor's
-  Schmid-Leiman loadings with every other source of an item's variance
+  Schmid–Leiman loadings with every other source of an item's variance
   counted as its error.
 
 - `maximal_reliability_<g>`, `maximal_reliability_<f>`:
@@ -546,7 +551,7 @@ was taking toward one.
 [`fa_bifactor`](https://yelleknek.github.io/DMAR/reference/fa_bifactor.md),
 a negative error variance makes the maximal reliabilities undefined, and
 with them the *H* of a factor on which an item's standardized
-Schmid-Leiman loading reaches one and an omega whose items' error
+Schmid–Leiman loading reaches one and an omega whose items' error
 variances sum below zero; those rows are `NA`, with a warning that names
 the items (beside the warning of class `dmar_heywood_warning` that
 [`fa_confirmatory`](https://yelleknek.github.io/DMAR/reference/fa_confirmatory.md)
@@ -576,7 +581,7 @@ standard errors computed with the loading held at one (with
 point is computed without the optimizer and a bootstrap of it would not
 refit the samples); the fit rows are those of the model at its maximum,
 on its own degrees of freedom; and the factor's items have group
-loadings of zero in the Schmid-Leiman attribute. With `output = "fit"`,
+loadings of zero in the Schmid–Leiman attribute. With `output = "fit"`,
 `"summary"`, or `"standardized"` the object holds the loading at that
 point, and a warning says so; with `se = "bootstrap"` that object
 carries no standard errors, tests, or intervals (lavaan's
@@ -669,23 +674,30 @@ Other multivariate and latent variable methods:
 [`common_method_marker()`](https://yelleknek.github.io/DMAR/reference/common_method_marker.md),
 [`common_method_single_factor()`](https://yelleknek.github.io/DMAR/reference/common_method_single_factor.md),
 [`compare_sem()`](https://yelleknek.github.io/DMAR/reference/compare_sem.md),
+[`cov_sem()`](https://yelleknek.github.io/DMAR/reference/cov_sem.md),
 [`dmacs()`](https://yelleknek.github.io/DMAR/reference/dmacs.md),
 [`ecvi()`](https://yelleknek.github.io/DMAR/reference/ecvi.md),
 [`equivalence_rmsea()`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md),
 [`fa_bifactor()`](https://yelleknek.github.io/DMAR/reference/fa_bifactor.md),
+[`fa_compare_loadings()`](https://yelleknek.github.io/DMAR/reference/fa_compare_loadings.md),
 [`fa_confirmatory()`](https://yelleknek.github.io/DMAR/reference/fa_confirmatory.md),
+[`fa_exploratory()`](https://yelleknek.github.io/DMAR/reference/fa_exploratory.md),
 [`factor_congruence()`](https://yelleknek.github.io/DMAR/reference/factor_congruence.md),
+[`factor_count()`](https://yelleknek.github.io/DMAR/reference/factor_count.md),
 [`factor_scores()`](https://yelleknek.github.io/DMAR/reference/factor_scores.md),
 [`htmt()`](https://yelleknek.github.io/DMAR/reference/htmt.md),
 [`irt_grm()`](https://yelleknek.github.io/DMAR/reference/irt_grm.md),
 [`irt_information()`](https://yelleknek.github.io/DMAR/reference/irt_information.md),
 [`measurement_alignment()`](https://yelleknek.github.io/DMAR/reference/measurement_alignment.md),
 [`measurement_invariance()`](https://yelleknek.github.io/DMAR/reference/measurement_invariance.md),
+[`parallel_analysis()`](https://yelleknek.github.io/DMAR/reference/parallel_analysis.md),
 [`procrustes_phi()`](https://yelleknek.github.io/DMAR/reference/procrustes_phi.md),
 [`sem_exact_fit_bootstrap()`](https://yelleknek.github.io/DMAR/reference/sem_exact_fit_bootstrap.md),
+[`sem_fiml_information()`](https://yelleknek.github.io/DMAR/reference/sem_fiml_information.md),
 [`sem_fit_measures()`](https://yelleknek.github.io/DMAR/reference/sem_fit_measures.md),
 [`sem_information_criteria()`](https://yelleknek.github.io/DMAR/reference/sem_information_criteria.md),
 [`sem_residual_fit()`](https://yelleknek.github.io/DMAR/reference/sem_residual_fit.md),
+[`sem_sam()`](https://yelleknek.github.io/DMAR/reference/sem_sam.md),
 [`simple_structure()`](https://yelleknek.github.io/DMAR/reference/simple_structure.md)
 
 ## Author
@@ -698,84 +710,34 @@ Ken Kelley <kkelley@nd.edu>
 data(holzinger_swineford)
 hs_factors <- list(
   spatial = c("t1_visual_perception", "t2_cubes", "t4_lozenges"),
-  verbal  = c("t6_paragraph_comprehension", "t7_sentence",
-              "t9_word_meaning"),
-  speed   = c("t10_addition", "t12_counting_groups_of_dots",
-              "t13_straight_and_curved_capitals"),
-  memory  = c("t14_word_recognition", "t15_number_recognition",
-              "t17_object_number"))
+  verbal = c(
+    "t6_paragraph_comprehension", "t7_sentence",
+    "t9_word_meaning"
+  ),
+  speed = c(
+    "t10_addition", "t12_counting_groups_of_dots",
+    "t13_straight_and_curved_capitals"
+  ),
+  memory = c(
+    "t14_word_recognition", "t15_number_recognition",
+    "t17_object_number"
+  )
+)
 hs_second <- list(general = c("spatial", "verbal", "speed", "memory"))
 
-# One second-order factor over four first-order factors: the indices,
-# each with a delta method interval.
 so <- fa_second_order(holzinger_swineford, hs_factors, hs_second,
-                      output = "measurement")
-so
-#> Second-order model: general over spatial (3 items), verbal (3 items), speed (3 items), memory (3 items)
-#> Every second-order factor's variance and every first-order factor's disturbance variance is fixed at 1
-#> 
-#>  syntax term                        estimate se    test_statistic p_value 
-#>         omega_general               0.768    0.024 31.802         < 0.0001
-#>         omega_H_general             0.445    0.066 6.789          < 0.0001
-#>         ECV_general                 0.358    0.041 8.751          < 0.0001
-#>         H_general                   0.722    0.033 22.004         < 0.0001
-#>         maximal_reliability_general 0.618    0.048 13.006         < 0.0001
-#>         PUC_general                 0.818    <NA>  <NA>           <NA>    
-#>         omega_spatial               0.639    0.037 17.121         < 0.0001
-#>         omega_HS_spatial            0.212    0.094 2.248          0.0246  
-#>         ECV_spatial                 0.667    0.145 4.596          < 0.0001
-#>         H_spatial                   0.302    0.112 2.694          0.0071  
-#>         maximal_reliability_spatial 0.281    0.115 2.451          0.0142  
-#>         omega_verbal                0.872    0.014 61.655         < 0.0001
-#>         omega_HS_verbal             0.621    0.067 9.277          < 0.0001
-#>         ECV_verbal                  0.287    0.077 3.711          0.0002  
-#>         H_verbal                    0.760    0.041 18.567         < 0.0001
-#>         maximal_reliability_verbal  0.736    0.052 14.252         < 0.0001
-#>         omega_speed                 0.676    0.033 20.308         < 0.0001
-#>         omega_HS_speed              0.446    0.071 6.258          < 0.0001
-#>         ECV_speed                   0.341    0.106 3.227          0.0012  
-#>         H_speed                     0.546    0.067 8.207          < 0.0001
-#>         maximal_reliability_speed   0.534    0.072 7.424          < 0.0001
-#>         omega_memory                0.623    0.044 14.238         < 0.0001
-#>         omega_HS_memory             0.499    0.063 7.906          < 0.0001
-#>         ECV_memory                  0.198    0.080 2.483          0.0130  
-#>         H_memory                    0.549    0.052 10.623         < 0.0001
-#>         maximal_reliability_memory  0.545    0.054 10.133         < 0.0001
-#>  ci_lower ci_upper
-#>  0.717    0.811   
-#>  0.323    0.574   
-#>  0.282    0.441   
-#>  0.653    0.781   
-#>  0.522    0.706   
-#>  <NA>     <NA>    
-#>  0.563    0.708   
-#>  0.082    0.449   
-#>  0.358    0.879   
-#>  0.132    0.551   
-#>  0.114    0.543   
-#>  0.841    0.897   
-#>  0.484    0.741   
-#>  0.161    0.458   
-#>  0.671    0.831   
-#>  0.623    0.824   
-#>  0.608    0.738   
-#>  0.314    0.586   
-#>  0.171    0.565   
-#>  0.416    0.671   
-#>  0.394    0.669   
-#>  0.534    0.704   
-#>  0.378    0.621   
-#>  0.085    0.398   
-#>  0.447    0.647   
-#>  0.440    0.647   
-#> 
-#> Confidence level: 95%
-#> 
-#> omega, omega_H, and omega_HS describe unit-weighted sums of the items as scored; ECV, H, and maximal_reliability are formed from the Schmid-Leiman loadings (attribute schmid_leiman) and do not depend on the metric of the items; PUC depends on the structure alone, so it has no interval
-#> 
-#> For a first-order factor, omega is the reliability of the total score of its items, omega_HS the share of that score's variance due to the factor's disturbance (what the second-order factor does not account for), ECV the second-order factor's share of the items' common variance, and H and maximal_reliability describe the disturbance
+  output = "verbose"
+)
+# Measurement indices and their delta method intervals.
+indices <- c("omega_general", "omega_H_general", "ECV_general")
+as.data.frame(so)[match(indices, so$term),
+                  c("term", "estimate", "ci_lower", "ci_upper")]
+#>               term  estimate  ci_lower  ci_upper
+#> 46   omega_general 0.7675237 0.7169292 0.8114535
+#> 47 omega_H_general 0.4449119 0.3227170 0.5741521
+#> 48     ECV_general 0.3576243 0.2820436 0.4410175
 
-# The Schmid-Leiman loadings the estimates imply.
+# The Schmid--Leiman loadings the estimates imply.
 attr(so, "schmid_leiman")
 #>                                item  factor second_order general_loading
 #> 1              t1_visual_perception spatial      general       0.6132207
@@ -803,21 +765,4 @@ attr(so, "schmid_leiman")
 #> 10     0.5872058  0.5699296
 #> 11     0.5232716  0.6584823
 #> 12     0.4899234  0.7006253
-
-# The second-order model is the bifactor model of the same groups with
-# the general loadings proportional to the group loadings; the
-# likelihood ratio test of that constraint, on 12 - 4 = 8 degrees of
-# freedom.
-second_order_fit <- fa_second_order(holzinger_swineford, hs_factors,
-                                    hs_second, output = "fit")
-bifactor_fit <- fa_bifactor(holzinger_swineford, hs_factors,
-                            output = "fit")
-print_anova(lavaan::lavTestLRT(second_order_fit, bifactor_fit))
-#> 
-#> Chi-Squared Difference Test
-#> 
-#> 
-#>                  Df      AIC      BIC     Chisq Chisq diff Df diff Pr(>Chisq)
-#> bifactor_fit     42 25301.57 25479.52  95.64521         NA      NA       <NA>
-#> second_order_fit 50 25330.44 25478.72 140.50574   44.86052       8   < 0.0001
 ```

@@ -4,9 +4,9 @@ Determine the necessary sample size for the omnibus test of the squared
 multiple correlation coefficient (\\R^2\\), or the realized statistical
 power given a specified sample size, under either fixed or random
 predictors. The fixed-predictors path uses Cohen's (1988) noncentral *F*
-formulation; the random-predictors path uses the three-moment noncentral
-*F* approximation of Lee (1971, Section 5.1) to the sampling
-distribution of the sample \\R^2\\ under joint multivariate normality.
+formulation; the random-predictors path uses the exact sampling
+distribution of the sample \\R^2\\ under joint multivariate normality
+(Gatsonis & Sampson, 1989).
 
 ## Usage
 
@@ -20,7 +20,7 @@ ss_power_R2(
   true_f2 = NULL,
   null_R2 = 0,
   random_predictors = TRUE,
-  print_iter = FALSE
+  progress = FALSE
 )
 ```
 
@@ -72,10 +72,9 @@ ss_power_R2(
   Whether the predictor variables are treated as random (`TRUE`, the
   default) or fixed (`FALSE`). See Details.
 
-- print_iter:
+- progress:
 
-  If the progress of the iterative procedure is printed to the screen as
-  the iterations are occurring
+  Logical. Report progress with a message during the search.
 
 ## Value
 
@@ -85,6 +84,11 @@ meaningful for `random_predictors = FALSE`; `NA` otherwise), and
 `true_f2` (Cohen's \\f^2 = \rho^2 / (1 - \rho^2)\\ at `true_R2`). For a
 power-at-specified-`N` computation the first row is `specified_N`
 instead of `necessary_N`.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -106,24 +110,21 @@ Equation 1); for the omnibus test \\u = p\\ and \\v = N - p - 1\\, so
 \\u + v + 1 = N\\ and the two forms are the same. Under random
 predictors the design matrix is itself a draw from a joint multivariate
 normal distribution, and the unconditional distribution of the sample
-\\R^2\\ is due to Fisher (1928); `ss_power_R2()` uses the three-moment
-noncentral *F* approximation of Lee (1971, Section 5.1) to that
-distribution, the same approximation
-[`ci_R2()`](https://yelleknek.github.io/DMAR/reference/ci_R2.md) uses
+\\R^2\\ is due to Fisher (1928); `ss_power_R2()` computes the power from
+that exact distribution, a negative binomial mixture of beta
+distributions (Gurland, 1968, p. 280, Equations 38 and 39), which
+[`ci_R2()`](https://yelleknek.github.io/DMAR/reference/ci_R2.md) inverts
 for random-predictor confidence intervals. Gatsonis and Sampson (1989)
 give the exact calculation for random predictors and compare it with
 Cohen's tables (the 1977 edition of the book cited below), whose sample
 sizes were slightly smaller than the exact ones for most designs with up
-to 10 predictors. The sample size this function returns under random
-predictors is the smallest at which the power by Lee's approximation
-attains `desired_power`. Against the exact distribution, the power by
-Lee's approximation differed by at most .0043 over the combinations
-examined (squared correlations up to .95, `alpha_level` from .001 to
-.10, and one or more error degrees of freedom) and by at most .0004 with
-25 or more error degrees of freedom; the necessary sample size differed
-from the one the exact distribution gives, by one case, in 20 of 1,500
-searches, and in those the power by the exact distribution at the size
-returned was within .0011 of `desired_power`. In the behavioral,
+to 10 predictors. With 1, 2, 3, or 5 predictors, population multiple
+correlations of .3, .5, and .7, and powers from .25 to .99, the sample
+sizes this function returns are those of Gatsonis and Sampson (1989,
+Table 1) at 131 of the 132 entries; at the other (3 predictors, a
+correlation of .7, power .90) the power at the size returned, one case
+smaller, is .900006, above the target by less than the truncation error
+of their computation, \\10^{-5}\\ (p. 519). In the behavioral,
 educational, and social sciences predictor variables are almost always
 random, so the default is `random_predictors = TRUE`; pass
 `random_predictors = FALSE` for designs in which the predictor variables
@@ -206,6 +207,11 @@ Series A, 121*(788), 654–673.
 Gatsonis, C., & Sampson, A. R. (1989). Multiple correlation: Exact power
 and sample size calculations. *Psychological Bulletin, 106*(3), 516–524.
 
+Gurland, J. (1968). A relatively simple form of the distribution of the
+multiple correlation coefficient. *Journal of the Royal Statistical
+Society, Series B, 30*(2), 276–283.
+[doi:10.1111/j.2517-6161.1968.tb00726.x](https://doi.org/10.1111/j.2517-6161.1968.tb00726.x)
+
 Kelley, K., & Maxwell, S. E. (2003). Sample size for multiple
 regression: Obtaining regression coefficients that are accurate, not
 simply significant. *Psychological Methods, 8*(3), 305–321.
@@ -221,10 +227,6 @@ Kelley, K., & Maxwell, S. E. (2008). Sample size planning with
 applications to multiple regression: Power and accuracy for omnibus and
 targeted effects. In P. Alasuutari, L. Bickman, & J. Brannen (Eds.),
 *The Sage handbook of social research methods* (pp. 166–192). Sage.
-
-Lee, Y. S. (1971). Some results on the sampling distribution of the
-multiple correlation coefficient. *Journal of the Royal Statistical
-Society, Series B, 33*(1), 117–130.
 
 Maxwell, S. E. (2000). Sample size and multiple regression analysis.
 *Psychological Methods, 5*(4), 434–458.
@@ -302,7 +304,7 @@ Ken Kelley <kkelley@nd.edu>
 ``` r
 # Random predictors (default; appropriate for most behavioral / social
 # science applications).
-ss_power_R2(true_R2 = .5, alpha_level = .05, desired_power = .85, p = 5)
+ss_power_R2(true_R2 = 0.5, alpha_level = 0.05, desired_power = 0.85, p = 5)
 #>  term              value
 #>  necessary_N       23   
 #>  actual_power      0.852
@@ -310,8 +312,10 @@ ss_power_R2(true_R2 = .5, alpha_level = .05, desired_power = .85, p = 5)
 #>  true_f2           1    
 
 # Fixed predictors (Cohen 1988): predictor variables fixed by design.
-ss_power_R2(true_R2 = .5, alpha_level = .05, desired_power = .85,
-            p = 5, random_predictors = FALSE)
+ss_power_R2(
+  true_R2 = 0.5, alpha_level = 0.05, desired_power = 0.85,
+  p = 5, random_predictors = FALSE
+)
 #>  term              value 
 #>  necessary_N       21    
 #>  actual_power      0.858 
@@ -319,7 +323,7 @@ ss_power_R2(true_R2 = .5, alpha_level = .05, desired_power = .85,
 #>  true_f2           1     
 
 # Effect size input (Cohen's f^2).
-ss_power_R2(true_f2 = 1, alpha_level = .05, desired_power = .85, p = 5)
+ss_power_R2(true_f2 = 1, alpha_level = 0.05, desired_power = 0.85, p = 5)
 #>  term              value
 #>  necessary_N       23   
 #>  actual_power      0.852
@@ -327,8 +331,10 @@ ss_power_R2(true_f2 = 1, alpha_level = .05, desired_power = .85, p = 5)
 #>  true_f2           1    
 
 # Realized power at a specified N.
-ss_power_R2(true_R2 = .5, specified_N = 15, alpha_level = .05,
-            desired_power = .85, p = 5)
+ss_power_R2(
+  true_R2 = 0.5, specified_N = 15, alpha_level = 0.05,
+  desired_power = 0.85, p = 5
+)
 #>  term              value
 #>  specified_N       15   
 #>  actual_power      0.543
@@ -339,8 +345,10 @@ ss_power_R2(true_R2 = .5, specified_N = 15, alpha_level = .05,
 # value of .25 with p = 4: the omnibus test of four fixed predictors with
 # Cohen's f squared for that increment. The test of the increment itself
 # is planned with ss_power_R2_change().
-ss_power_R2(true_f2 = (.30 - .25) / (1 - .30), p = 4, specified_N = 85,
-            alpha_level = .01, random_predictors = FALSE)
+ss_power_R2(
+  true_f2 = (0.30 - 0.25)/(1 - 0.30), p = 4, specified_N = 85,
+  alpha_level = 0.01, random_predictors = FALSE
+)
 #>  term              value
 #>  specified_N       85   
 #>  actual_power      0.223

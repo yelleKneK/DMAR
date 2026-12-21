@@ -13,7 +13,7 @@ estimand and there are no extra model-level statistics to add."><meta property="
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -86,6 +86,21 @@ estimand and there are no extra model-level statistics to add.</p>
     <p>Ken Kelley <a href="mailto:kkelley@nd.edu">kkelley@nd.edu</a></p>
     </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="summary_t_test.html">summary_t_test</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  mean_1 <span class="op">=</span> <span class="fl">100</span>, sd_1 <span class="op">=</span> <span class="fl">15</span>, n_1 <span class="op">=</span> <span class="fl">30</span>,</span></span>
+<span class="r-in"><span>  mean_2 <span class="op">=</span> <span class="fl">108</span>, sd_2 <span class="op">=</span> <span class="fl">18</span>, n_2 <span class="op">=</span> <span class="fl">25</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">generics</span><span class="fu">::</span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>              term estimate ci_lower  ci_upper statistic df   p_value conf_level</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 mean_difference       -8 -16.9222 0.9221992 -1.798432 53 0.0778045       0.95</span>
+<span class="r-in"><span><span class="fu">generics</span><span class="fu">::</span><span class="fu"><a href="https://generics.r-lib.org/reference/glance.html" class="external-link">glance</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>              term estimate ci_lower  ci_upper statistic df   p_value conf_level</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 mean_difference       -8 -16.9222 0.9221992 -1.798432 53 0.0778045       0.95</span>
+<span class="r-in"><span></span></span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

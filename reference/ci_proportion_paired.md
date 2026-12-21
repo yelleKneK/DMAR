@@ -52,9 +52,10 @@ ci_proportion_paired(
 
 - conf_level:
 
-  Confidence level. Defaults to 0.95. A `conf_level` of 0.90 gives the
-  interval whose limits are the one-sided 95% bounds read in
-  noninferiority and equivalence decisions.
+  Nominal confidence level. Defaults to 0.95. A `conf_level` of 0.90
+  gives the interval whose limits are the one-sided 95% bounds read in
+  noninferiority and equivalence decisions. A numeric level must be
+  greater than 0 and less than 1.
 
 - method:
 
@@ -62,12 +63,23 @@ ci_proportion_paired(
 
 ## Value
 
-A `data.frame` (class `dmar_tbl`) with rows `ci_lower`, `difference`
-(\\\hat\psi\\), `ci_upper`, `n_10`, `n_01`, and `N`, so the point
-estimate sits between its confidence limits. The confidence level is the
-`conf_level` attribute and the interval's method the `method` attribute.
+A `data.frame` (class
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with rows `ci_lower`, `difference` (\\\hat\psi\\), `ci_upper`, `n_10`,
+`n_01`, and `N`, so the point estimate sits between its confidence
+limits. The confidence level is the `conf_level` attribute and the
+interval's method the `method` attribute.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
+
+Both intervals use large-sample approximations and assume independent
+units, each observed under both conditions. Coverage depends on the two
+probabilities of discordant outcomes and the number of pairs. The
+example below gives coverage for specified population probabilities,
+which are unknown in an application.
 
 **Only the discordant pairs carry the difference.** Classify the \\N\\
 units by their pair of outcomes: \\n\_{11}\\ succeed under both
@@ -164,17 +176,23 @@ Ken Kelley <kkelley@nd.edu>
 # or negative by scan (x) and by pathology (y). Only the 32 and 27
 # patients on whom the two disagree inform the difference in the
 # positive rates.
-liver <- matrix(c(231, 27, 32, 54), nrow = 2,
-                dimnames = list(scan = c("positive", "negative"),
-                                pathology = c("positive", "negative")))
+liver <- matrix(c(231, 27, 32, 54),
+  nrow = 2,
+  dimnames = list(
+    scan = c("positive", "negative"),
+    pathology = c("positive", "negative")
+  )
+)
 liver
 #>           pathology
 #> scan       positive negative
 #>   positive      231       32
 #>   negative       27       54
-ci_proportion_paired(n_10 = liver["positive", "negative"],
-                     n_01 = liver["negative", "positive"],
-                     N = sum(liver))
+ci_proportion_paired(
+  n_10 = liver["positive", "negative"],
+  n_01 = liver["negative", "positive"],
+  N = sum(liver)
+)
 #>  term       value 
 #>  ci_lower   -0.030
 #>  difference 0.015 
@@ -188,19 +206,23 @@ ci_proportion_paired(n_10 = liver["positive", "negative"],
 # From raw outcomes: two judges assign the same 200 cases to one of
 # three diagnoses. diagnosis_agreement holds one row per cell of their
 # agreement table, so repeating each row by its frequency gives one row
-# per case. How much more often does Judge A (x) than Judge B (y)
-# diagnose a personality disorder?
-cases <- diagnosis_agreement[rep(seq_len(nrow(diagnosis_agreement)),
-                                 diagnosis_agreement$frequency), ]
-ci_proportion_paired(x = cases$judge_a == "Personality disorder",
-                     y = cases$judge_b == "Personality disorder")
-#>  term       value
-#>  ci_lower   0.036
-#>  difference 0.100
-#>  ci_upper   0.166
-#>  n_10       32   
-#>  n_01       12   
-#>  N          200  
+# per case. Compare the proportions of personality disorder diagnoses
+# assigned by Judge A (x) and Judge B (y).
+cases <- diagnosis_agreement[rep(
+  seq_len(nrow(diagnosis_agreement)),
+  diagnosis_agreement$frequency
+), ]
+ci_proportion_paired(
+  x = cases$judge_a == "Personality disorder",
+  y = cases$judge_b == "Personality disorder"
+)
+#>  term       value 
+#>  ci_lower   -0.166
+#>  difference -0.100
+#>  ci_upper   -0.036
+#>  n_10       12    
+#>  n_01       32    
+#>  N          200   
 #> 
 #> Confidence level: 95%
 

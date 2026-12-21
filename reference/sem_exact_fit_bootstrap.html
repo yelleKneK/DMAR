@@ -31,7 +31,7 @@ it by FIML as it was to the data. Requires lavaan (in Suggests)."><meta property
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -84,7 +84,7 @@ it by FIML as it was to the data. Requires <span class="pkg">lavaan</span> (in S
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">sem_exact_fit_bootstrap</span><span class="op">(</span></span>
 <span>  <span class="va">fit</span>,</span>
-<span>  B <span class="op">=</span> <span class="fl">1000</span>,</span>
+<span>  B <span class="op">=</span> <span class="fl">1000L</span>,</span>
 <span>  transformation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"common"</span>, <span class="st">"pattern"</span><span class="op">)</span>,</span>
 <span>  improper <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"keep"</span>, <span class="st">"drop"</span><span class="op">)</span>,</span>
 <span>  conf_level <span class="op">=</span> <span class="fl">0.95</span>,</span>
@@ -146,8 +146,9 @@ were.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence level of the interval for the Monte Carlo
-error of the bootstrap <em>p</em>-value. Defaults to 0.95.</p></dd>
+<dd><p>Nominal confidence level of the interval for the Monte
+Carlo error of the bootstrap <em>p</em>-value. Defaults to 0.95.
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
@@ -177,7 +178,7 @@ results are not affected.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A <code>dmar_tbl</code> (class <code>dmar_sem_fit</code>) with columns
+    <p>A <code><a href="dmar_tbl.html">dmar_tbl</a></code> (class <code>dmar_sem_fit</code>) with columns
   <code>term</code> and <code>value</code> and, always in this order, the rows
   <code>chi_square</code>, <code>df</code>, <code>p_chi_square</code> (the asymptotic
   <em>p</em>-value of the standard statistic), <code>p_bootstrap</code>,
@@ -198,10 +199,19 @@ results are not affected.</p></dd>
   <code>sem_fit</code> attribute records the statistic and its degrees of
   freedom, the transformation requested and the ones applied, the
   counts, and the lines of the printed footer.</p>
+<p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-
+    <p>A null resample contributes to the reference distribution only if the
+fitted model returns a usable test statistic. When resamples fail, the
+reported bootstrap <em>p</em> value estimates the null tail probability
+conditional on a usable refit. Its Wilson interval describes Monte Carlo
+uncertainty in that probability. Increasing <code>B</code> can reduce this
+uncertainty but does not undo selection of successful fits. If fewer
+than half of the requested resamples yield a usable statistic, the
+bootstrap <em>p</em> value and its Monte Carlo limits are withheld.</p>
 <div class="section">
 <h3 id="the-model-based-bootstrap">The Model Based Bootstrap<a class="anchor" aria-label="anchor" href="#the-model-based-bootstrap"></a></h3>
 <p>The chi square statistic \(T\) of a maximum likelihood fit follows its
@@ -335,7 +345,7 @@ that comes from using <code>B_used</code> samples rather than infinitely many
 (<code><a href="ci_proportion.html">ci_proportion</a></code>); it is not an interval for anything about
 the model. The row <code>bootstrap_mean</code> is the mean of the used
 statistics, the bootstrap estimate of the expected statistic under the
-model, which the Bollen-Stine adjustments of fit indices use in place
+model, which the Bollen–Stine adjustments of fit indices use in place
 of the degrees of freedom.</p>
 </div>
 
@@ -411,23 +421,30 @@ resamples its standard statistic.</p>
 <code><a href="common_method_marker.html">common_method_marker()</a></code>,
 <code><a href="common_method_single_factor.html">common_method_single_factor()</a></code>,
 <code><a href="compare_sem.html">compare_sem()</a></code>,
+<code><a href="cov_sem.html">cov_sem()</a></code>,
 <code><a href="dmacs.html">dmacs()</a></code>,
 <code><a href="ecvi.html">ecvi()</a></code>,
 <code><a href="equivalence_rmsea.html">equivalence_rmsea()</a></code>,
 <code><a href="fa_bifactor.html">fa_bifactor()</a></code>,
+<code><a href="fa_compare_loadings.html">fa_compare_loadings()</a></code>,
 <code><a href="fa_confirmatory.html">fa_confirmatory()</a></code>,
+<code><a href="fa_exploratory.html">fa_exploratory()</a></code>,
 <code><a href="fa_second_order.html">fa_second_order()</a></code>,
 <code><a href="factor_congruence.html">factor_congruence()</a></code>,
+<code><a href="factor_count.html">factor_count()</a></code>,
 <code><a href="factor_scores.html">factor_scores()</a></code>,
 <code><a href="htmt.html">htmt()</a></code>,
 <code><a href="irt_grm.html">irt_grm()</a></code>,
 <code><a href="irt_information.html">irt_information()</a></code>,
 <code><a href="measurement_alignment.html">measurement_alignment()</a></code>,
 <code><a href="measurement_invariance.html">measurement_invariance()</a></code>,
+<code><a href="parallel_analysis.html">parallel_analysis()</a></code>,
 <code><a href="procrustes_phi.html">procrustes_phi()</a></code>,
+<code><a href="sem_fiml_information.html">sem_fiml_information()</a></code>,
 <code><a href="sem_fit_measures.html">sem_fit_measures()</a></code>,
 <code><a href="sem_information_criteria.html">sem_information_criteria()</a></code>,
 <code><a href="sem_residual_fit.html">sem_residual_fit()</a></code>,
+<code><a href="sem_sam.html">sem_sam()</a></code>,
 <code><a href="simple_structure.html">simple_structure()</a></code></p></div>
     </div>
     <div class="section level2">
@@ -447,16 +464,19 @@ resamples its standard statistic.</p>
 <span class="r-in"><span><span class="co"># is below the 100 a reported p-value needs; the option lets it run</span></span></span>
 <span class="r-in"><span><span class="co"># and the warning says so. Use the default of 1000 or more in an</span></span></span>
 <span class="r-in"><span><span class="co"># analysis.</span></span></span>
-<span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="va">holzinger_swineford</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"t1_visual_perception"</span>, <span class="st">"t2_cubes"</span>, <span class="st">"t4_lozenges"</span>,</span></span>
-<span class="r-in"><span>                           <span class="st">"t6_paragraph_comprehension"</span>, <span class="st">"t7_sentence"</span>,</span></span>
-<span class="r-in"><span>                           <span class="st">"t9_word_meaning"</span>, <span class="st">"t5_general_information"</span><span class="op">)</span><span class="op">]</span></span></span>
+<span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="va">holzinger_swineford</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="st">"t1_visual_perception"</span>, <span class="st">"t2_cubes"</span>, <span class="st">"t4_lozenges"</span>,</span></span>
+<span class="r-in"><span>  <span class="st">"t6_paragraph_comprehension"</span>, <span class="st">"t7_sentence"</span>,</span></span>
+<span class="r-in"><span>  <span class="st">"t9_word_meaning"</span>, <span class="st">"t5_general_information"</span></span></span>
+<span class="r-in"><span><span class="op">)</span><span class="op">]</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">113</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">drop</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">t5_general_information</span> <span class="op">-</span> <span class="fl">30</span><span class="op">)</span> <span class="op">/</span> <span class="fl">10</span><span class="op">)</span> <span class="op">-</span> <span class="fl">0.35</span></span></span>
+<span class="r-in"><span><span class="va">drop</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">t5_general_information</span> <span class="op">-</span> <span class="fl">30</span><span class="op">)</span><span class="op">/</span><span class="fl">10</span><span class="op">)</span> <span class="op">-</span> <span class="fl">0.35</span></span></span>
 <span class="r-in"><span><span class="va">d</span><span class="op">[</span><span class="va">drop</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"t2_cubes"</span>, <span class="st">"t7_sentence"</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span></span>
 <span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">lavaan</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lavaan/man/cfa.html" class="external-link">cfa</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="st">"visual  =~ t1_visual_perception + t2_cubes + t4_lozenges</span></span></span>
 <span class="r-in"><span><span class="st">   textual =~ t6_paragraph_comprehension + t7_sentence + t9_word_meaning"</span>,</span></span>
-<span class="r-in"><span>  data <span class="op">=</span> <span class="va">d</span>, missing <span class="op">=</span> <span class="st">"ml"</span>, std.lv <span class="op">=</span> <span class="cn">TRUE</span>, aux <span class="op">=</span> <span class="st">"t5_general_information"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  data <span class="op">=</span> <span class="va">d</span>, missing <span class="op">=</span> <span class="st">"ml"</span>, std.lv <span class="op">=</span> <span class="cn">TRUE</span>, aux <span class="op">=</span> <span class="st">"t5_general_information"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> lavaan NOTE:  </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>    auxiliary (aux) variable(s) added to the model as saturated correlates </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>    (estimated with FIML and hidden from the output): t5_general_information</span>

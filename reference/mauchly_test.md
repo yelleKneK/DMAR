@@ -40,6 +40,11 @@ A one-row `data.frame` with columns `W` (Mauchly's statistic),
 `statistic` (the chi square approximation), `df`, `p_value`,
 `n_subjects`, `n_levels`, and `method`.
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
 
 Sphericity is the assumption that the variances of all pairwise
@@ -58,7 +63,7 @@ which improves the first-order approximation in small samples; this
 matches [`mauchly.test`](https://rdrr.io/r/stats/mauchly.test.html).
 
 When sphericity is rejected, the univariate *F* test is liberal; correct
-using the Greenhouse-Geisser, Huynh-Feldt, or lower-bound epsilon
+using the Greenhouse–Geisser, Huynh–Feldt, or lower-bound epsilon
 adjustments via
 [`epsilon_corrections`](https://yelleknek.github.io/DMAR/reference/epsilon_corrections.md)
 or directly via
@@ -66,6 +71,14 @@ or directly via
 
 The test is only defined for \\k \ge 3\\; with \\k = 2\\, sphericity is
 trivially true and the function returns `W = 1, p = 1`.
+
+When the scores have no error variation (every residual of the additive
+subjects-by-conditions model within 64 machine epsilons of the largest
+absolute score, the rule of
+[`icc`](https://yelleknek.github.io/DMAR/reference/icc.md)), the
+covariance matrix of the contrasts is 0 and \\W\\ is 0/0: `W`,
+`statistic`, and `p_value` are `NA`, with a warning of class
+`dmar_error_variance_zero`.
 
 ## References
 
@@ -87,6 +100,7 @@ designs.)
 [`anova_within`](https://yelleknek.github.io/DMAR/reference/anova_within.md)
 
 Other within-subjects analysis:
+[`analysis_of_change()`](https://yelleknek.github.io/DMAR/reference/analysis_of_change.md),
 [`anova_within()`](https://yelleknek.github.io/DMAR/reference/anova_within.md),
 [`anova_within_two_way()`](https://yelleknek.github.io/DMAR/reference/anova_within_two_way.md),
 [`epsilon_corrections()`](https://yelleknek.github.io/DMAR/reference/epsilon_corrections.md),
@@ -105,6 +119,7 @@ Other hypothesis tests:
 [`compare_cov_structures()`](https://yelleknek.github.io/DMAR/reference/compare_cov_structures.md),
 [`contrast_test()`](https://yelleknek.github.io/DMAR/reference/contrast_test.md),
 [`correlations_test()`](https://yelleknek.github.io/DMAR/reference/correlations_test.md),
+[`dunn_test()`](https://yelleknek.github.io/DMAR/reference/dunn_test.md),
 [`equivalence_proportion_paired()`](https://yelleknek.github.io/DMAR/reference/equivalence_proportion_paired.md),
 [`equivalence_r()`](https://yelleknek.github.io/DMAR/reference/equivalence_r.md),
 [`equivalence_rmsea()`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md),
@@ -130,14 +145,16 @@ Ken Kelley <kkelley@nd.edu>
 ``` r
 # Wide-format example: simulated within-subjects data with 4 levels.
 set.seed(113)
-Y <- matrix(rnorm(20 * 4), nrow = 20)
+Y <- matrix(rnorm(20*4), nrow = 20)
 mauchly_test(Y)
 #>  W     statistic df p_value n_subjects n_levels method                      
 #>  0.597 9.130     5  0.1045  20         4        Mauchly's test of sphericity
 
 # Long-format example using built-in nlme::Orthodont (4 ages per subject).
-mauchly_test(nlme::Orthodont, id = "Subject", time = "age",
-             outcome = "distance")
+mauchly_test(nlme::Orthodont,
+  id = "Subject", time = "age",
+  outcome = "distance"
+)
 #>  W     statistic df p_value n_subjects n_levels method                      
 #>  0.758 6.847     5  0.2326  27         4        Mauchly's test of sphericity
 ```

@@ -99,7 +99,7 @@ measurement_invariance(
   declared item is dichotomous the thresholds rung is folded into
   metric, and the strict rung is dropped as well unless a continuous
   indicator is left to carry a residual variance; when only some
-  declared items are dichotomous, both rungs are kept and a message
+  declared items are dichotomous, both rungs are kept and the result
   names those items, whose thresholds and residual variances the rungs
   leave untested.
 
@@ -141,7 +141,7 @@ measurement_invariance(
   and Savalei, 2023, not the complete data ones), and incomplete data by
   FIML. FIML needs continuous items, `estimator = "ML"` or `"MLR"`,
   standard errors other than `se = "robust.sem"`, and a test other than
-  the Satorra-Bentler kind passed through `...`; when the default meets
+  the Satorra–Bentler kind passed through `...`; when the default meets
   incomplete items and one of these, the call stops and names the option
   to choose (`missing = "listwise"`, `"pairwise"` for ordered items,
   `estimator = "MLR"`, or, with `estimator = "MLR"`, leaving out `test`)
@@ -167,8 +167,8 @@ measurement_invariance(
   Identification of ordered indicators, passed to lavaan: `"delta"` (the
   default, lavaan's) or `"theta"`. Residual variances are free
   parameters only under `"theta"`, so a strict rung requested with
-  ordered items switches to `"theta"` with a message. Ignored when no
-  item is ordered.
+  ordered items switches to `"theta"` and records the switch. Ignored
+  when no item is ordered.
 
 - ...:
 
@@ -183,31 +183,32 @@ measurement_invariance(
 
 ## Value
 
-A tidy wide `data.frame` (class `dmar_tbl`) with one row per fitted
-level and columns `level` (label), `chi_square`, `df`, `p_chi_square`
-(exact-fit test), `cfi`, `rmsea`, and, from the second row on, the
-step-comparison columns `delta_chi_square`, `delta_df`, `p_value` (the
-likelihood ratio test against the previous rung), `delta_cfi`, and
-`delta_rmsea`. `delta_chi_square` and `p_value` are `NA` wherever
-`delta_df` is zero, since a difference test on zero degrees of freedom
-tests nothing. Attributes carry the non-numeric information: `"fits"`,
-the named list of fitted lavaan objects, one per level; `"estimator"`,
-the estimator actually used; `"ordered"`, `TRUE` when any indicator was
-declared ordered; `"test"`, naming the chi square difference test used
-(`NA` when a single rung was fit and nothing was compared, and for a ULS
-ladder of continuous items without a corrected statistic, which has no
-difference test); `"fit_indices"`, the version of the `cfi` and `rmsea`
-columns at every rung, `"standard"`, `"robust"`, or `"scaled"`
-(`"robust"` is the corrected indices of Zhang and Savalei, 2023, under
-FIML and two-stage estimation, and `"scaled"` the fallback of a ladder
-of ordered items, or fit by FIML or in two stages, with a scaled
-statistic whose robust indices lavaan did not compute at every rung);
-`"fit_columns"`, the lines printed under the table that name that
-version for a ladder fit by FIML, one that fell back from the robust
-indices, or one whose robust indices DMAR computed, and that say why
-columns of a ULS ladder of continuous items are `NA`, or why the `rmsea`
-of a rung with zero degrees of freedom that does not fit exactly is
-(`NULL` otherwise; a two-stage ladder names the version in its own
+A tidy wide `data.frame` (class
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with one row per fitted level and columns `level` (label), `chi_square`,
+`df`, `p_chi_square` (exact-fit test), `cfi`, `rmsea`, and, from the
+second row on, the step-comparison columns `delta_chi_square`,
+`delta_df`, `p_value` (the likelihood ratio test against the previous
+rung), `delta_cfi`, and `delta_rmsea`. `delta_chi_square` and `p_value`
+are `NA` wherever `delta_df` is zero, since a difference test on zero
+degrees of freedom tests nothing. Attributes carry the non-numeric
+information: `"fits"`, the named list of fitted lavaan objects, one per
+level; `"estimator"`, the estimator actually used; `"ordered"`, `TRUE`
+when any indicator was declared ordered; `"test"`, naming the chi square
+difference test used (`NA` when a single rung was fit and nothing was
+compared, and for a ULS ladder of continuous items without a corrected
+statistic, which has no difference test); `"fit_indices"`, the version
+of the `cfi` and `rmsea` columns at every rung, `"standard"`,
+`"robust"`, or `"scaled"` (`"robust"` is the corrected indices of Zhang
+and Savalei, 2023, under FIML and two-stage estimation, and `"scaled"`
+the fallback of a ladder of ordered items, or fit by FIML or in two
+stages, with a scaled statistic whose robust indices are not available
+at every rung); `"fit_columns"`, the lines printed under the table that
+name that version for a ladder fit by FIML, one that fell back from the
+robust indices, or one whose robust indices DMAR computed, and that say
+why columns of a ULS ladder of continuous items are `NA`, or why the
+`rmsea` of a rung with zero degrees of freedom that does not fit exactly
+is (`NULL` otherwise; a two-stage ladder names the version in its own
 lines); `"model_test"`, naming the statistic in the `chi_square` column
 at every rung (`"standard"`, `"scaled"`, or under the two-stage options
 the two-stage residual based or scaled statistic); for a two-stage
@@ -218,6 +219,9 @@ many were observed on an auxiliary variable alone, whether the rungs
 were computed again with all of them (`corrected`), and whether the
 estimates of a rung that constrains across groups were too
 (`reestimated`); and `"model"`, the lavaan syntax that was fitted.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -257,7 +261,7 @@ a restriction, since lavaan frees the underlying-response intercepts by
 exactly as many parameters as the constraint removes, and the residual
 variances stay fixed at one in every group whichever parameterization is
 in force. So the function counts the observed categories of each
-declared ordered indicator before building the ladder, and a message
+declared ordered indicator before building the ladder, and a result note
 explains what the count implies. When all of them are dichotomous the
 thresholds rung is folded into metric, which constrains thresholds and
 loadings together; the strict rung goes too when every indicator in the
@@ -266,14 +270,14 @@ continuous indicator alongside dichotomous ones keeps the strict rung,
 since its residual variance is a free parameter. When only some declared
 items are dichotomous the full ordered ladder is kept, since the
 polytomous items still carry testable thresholds and residual variances,
-and the message names the dichotomous items so their contribution to
-those two rungs is not overread. Every rung that is dropped is one that
-would have cost zero degrees of freedom.
+and the note names the dichotomous items so their contribution to those
+two rungs is not overread. Every rung that is dropped is one that would
+have cost zero degrees of freedom.
 
 When the estimator carries a robust test, the difference between two chi
 square statistics is not itself chi square distributed.
 [`lavTestLRT`](https://rdrr.io/pkg/lavaan/man/lavTestLRT.html) then
-returns the scaled difference test (the Satorra-Bentler or Satorra
+returns the scaled difference test (the Satorra–Bentler or Satorra
 correction, chosen by lavaan to match the test in force), and that is
 what `delta_chi_square` and `p_value` report; the `"test"` attribute
 names the test used. In that case the model-level `chi_square`,
@@ -285,27 +289,27 @@ difference testing, not an inconsistency.
 One version of the test and one of the indices hold every rung, so that
 `delta_cfi` and `delta_rmsea` compare like with like, and the
 `"model_test"` and `"fit_indices"` attributes name the versions the
-columns hold. Where lavaan does not compute the robust indices at every
-rung, every rung falls back to one other version, and a line under the
-table says which. For a maximum likelihood fit of continuous items,
-whose robust indices estimate the population values of the ML indices
-with their small sample bias corrected for nonnormality, it is the
-standard indices, which estimate the same population values with the
-bias corrected as if the data were normal; the scaled indices, which put
-the scaled statistic into the standard formulas, estimate population
-values that change with the kurtosis of the data (Savalei, 2018). Beside
-the older mean and variance adjusted statistic
+columns hold. Where the robust indices are not available at every rung,
+every rung falls back to one other version, and a line under the table
+says which. For a maximum likelihood fit of continuous items, whose
+robust indices estimate the population values of the ML indices with
+their small sample bias corrected for nonnormality, it is the standard
+indices, which estimate the same population values with the bias
+corrected as if the data were normal; the scaled indices, which put the
+scaled statistic into the standard formulas, estimate population values
+that change with the kurtosis of the data (Savalei, 2018). Beside the
+older mean and variance adjusted statistic
 (`test = "mean.var.adjusted"`, passed through `...`) lavaan computes no
 robust indices, and they are computed here, as
 [`sem_fit_measures`](https://yelleknek.github.io/DMAR/reference/sem_fit_measures.md)
 computes them: they do not depend on which corrected statistic
 accompanies them (Savalei, 2018), so they equal those of the
-Satorra-Bentler statistic of the same fit, and a line under the table
+Satorra–Bentler statistic of the same fit, and a line under the table
 says that DMAR computed them. For ordered items, whose standard
-statistic is not the basis of an index, it is the scaled indices: lavaan
-leaves the robust indices `NA` at the rungs that constrain the
-thresholds under the default delta parameterization, as in the ordered
-example below. A ladder of continuous items fit by ULS
+statistic is not the basis of an index, it is the scaled indices: the
+robust indices rest on the polychoric correlations alone (Savalei,
+2021), so a rung that constrains the thresholds has none, as in the
+ordered example below. A ladder of continuous items fit by ULS
 (`estimator = "ULS"`, `"ULSM"`, or `"ULSMV"`) withholds the ML-derived
 robust RMSEA and incremental indices (Savalei, 2018). Invariance to a
 common change of units alone does not establish validity outside their
@@ -405,7 +409,7 @@ and one version holds every rung: when lavaan cannot compute them at
 some rung with degrees of freedom, every rung reports its scaled indices
 (for a fit with a scaled statistic) or its standard ones, and the line
 under the table says which. lavaan cannot combine FIML with the
-Satorra-Bentler or the mean and variance adjusted statistic
+Satorra–Bentler or the mean and variance adjusted statistic
 (`test = "satorra.bentler"` or `"mean.var.adjusted"` passed through
 `...`), nor with `se = "robust.sem"`: it fits the complete cases
 instead, with a warning. Under the default of `missing` such a ladder is
@@ -474,8 +478,8 @@ to 156 and 145 read; the common intercept of lozenges at the scalar rung
 is 18.00 (SE .697) rather than lavaan's 18.21 (SE .782), and the scalar
 rung's difference test is 14.97 on 4 df, against 10.86 from lavaan's own
 ladder, 16.46 under FIML with the same auxiliary, and 17.44 after
-listwise deletion. A message says how many such cases there are, and a
-line under the table names the sample size. lavaan's
+listwise deletion. The result records how many such cases there are, and
+a line under the table names the sample size. lavaan's
 [`summary()`](https://rdrr.io/r/base/summary.html) of a fit in the
 `"fits"` attribute counts them as used, and
 [`lavTestLRT`](https://rdrr.io/pkg/lavaan/man/lavTestLRT.html) warns
@@ -513,10 +517,11 @@ parameter on a bound, each with a message that says what to do instead.
 A rung whose constraints cost no degrees of freedom tests nothing, so
 `delta_chi_square` and `p_value` are `NA` when `delta_df` is zero rather
 than reporting a difference in chi square that is numerical noise and
-can come out negative. The situation is reported in a message. It arises
-with dichotomous items (the ladder above avoids the two rungs where it
-is structural) and, for instance, with `group_partial` specifications
-that free every parameter a rung would constrain.
+can come out negative. The situation is stored in the fit_columns
+attribute and printed below the table. It arises with dichotomous items
+(the ladder above avoids the two rungs where it is structural) and, for
+instance, with `group_partial` specifications that free every parameter
+a rung would constrain.
 
 Failure at a rung does not end the conversation: partial invariance
 (freeing the offending parameter) is the usual next step, for which
@@ -611,6 +616,11 @@ mean-and-variance corrected test statistic with nonnormal data in SEM.
 *Multivariate Behavioral Research, 53*(3), 419–429.
 [doi:10.1080/00273171.2018.1455142](https://doi.org/10.1080/00273171.2018.1455142)
 
+Savalei, V. (2021). Improving fit indices in structural equation
+modeling with categorical data. *Multivariate Behavioral Research,
+56*(3), 390–407.
+[doi:10.1080/00273171.2020.1717922](https://doi.org/10.1080/00273171.2020.1717922)
+
 Savalei, V., & Bentler, P. M. (2009). A two-stage approach to missing
 data: Theory and application to auxiliary variables. *Structural
 Equation Modeling, 16*, 477–497.
@@ -658,23 +668,30 @@ Other multivariate and latent variable methods:
 [`common_method_marker()`](https://yelleknek.github.io/DMAR/reference/common_method_marker.md),
 [`common_method_single_factor()`](https://yelleknek.github.io/DMAR/reference/common_method_single_factor.md),
 [`compare_sem()`](https://yelleknek.github.io/DMAR/reference/compare_sem.md),
+[`cov_sem()`](https://yelleknek.github.io/DMAR/reference/cov_sem.md),
 [`dmacs()`](https://yelleknek.github.io/DMAR/reference/dmacs.md),
 [`ecvi()`](https://yelleknek.github.io/DMAR/reference/ecvi.md),
 [`equivalence_rmsea()`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md),
 [`fa_bifactor()`](https://yelleknek.github.io/DMAR/reference/fa_bifactor.md),
+[`fa_compare_loadings()`](https://yelleknek.github.io/DMAR/reference/fa_compare_loadings.md),
 [`fa_confirmatory()`](https://yelleknek.github.io/DMAR/reference/fa_confirmatory.md),
+[`fa_exploratory()`](https://yelleknek.github.io/DMAR/reference/fa_exploratory.md),
 [`fa_second_order()`](https://yelleknek.github.io/DMAR/reference/fa_second_order.md),
 [`factor_congruence()`](https://yelleknek.github.io/DMAR/reference/factor_congruence.md),
+[`factor_count()`](https://yelleknek.github.io/DMAR/reference/factor_count.md),
 [`factor_scores()`](https://yelleknek.github.io/DMAR/reference/factor_scores.md),
 [`htmt()`](https://yelleknek.github.io/DMAR/reference/htmt.md),
 [`irt_grm()`](https://yelleknek.github.io/DMAR/reference/irt_grm.md),
 [`irt_information()`](https://yelleknek.github.io/DMAR/reference/irt_information.md),
 [`measurement_alignment()`](https://yelleknek.github.io/DMAR/reference/measurement_alignment.md),
+[`parallel_analysis()`](https://yelleknek.github.io/DMAR/reference/parallel_analysis.md),
 [`procrustes_phi()`](https://yelleknek.github.io/DMAR/reference/procrustes_phi.md),
 [`sem_exact_fit_bootstrap()`](https://yelleknek.github.io/DMAR/reference/sem_exact_fit_bootstrap.md),
+[`sem_fiml_information()`](https://yelleknek.github.io/DMAR/reference/sem_fiml_information.md),
 [`sem_fit_measures()`](https://yelleknek.github.io/DMAR/reference/sem_fit_measures.md),
 [`sem_information_criteria()`](https://yelleknek.github.io/DMAR/reference/sem_information_criteria.md),
 [`sem_residual_fit()`](https://yelleknek.github.io/DMAR/reference/sem_residual_fit.md),
+[`sem_sam()`](https://yelleknek.github.io/DMAR/reference/sem_sam.md),
 [`simple_structure()`](https://yelleknek.github.io/DMAR/reference/simple_structure.md)
 
 ## Author
@@ -691,10 +708,15 @@ Ken Kelley <kkelley@nd.edu>
 # example does.
 data(holzinger_swineford)
 hs_factors <- list(
-  verbal    = c("t6_paragraph_comprehension", "t7_sentence",
-                "t9_word_meaning"),
-  deduction = c("t20_deduction", "t22_problem_reasoning",
-                "t23_series_completion"))
+  verbal = c(
+    "t6_paragraph_comprehension", "t7_sentence",
+    "t9_word_meaning"
+  ),
+  deduction = c(
+    "t20_deduction", "t22_problem_reasoning",
+    "t23_series_completion"
+  )
+)
 
 # The whole ladder, configural through metric, scalar, and strict.
 # Configural invariance asks whether the same pattern of loadings
@@ -705,7 +727,8 @@ hs_factors <- list(
 # requires; strict equates the residual variances. Each row from the
 # second on tests its rung against the one below it.
 mi <- measurement_invariance(holzinger_swineford, hs_factors,
-                             group = "school")
+  group = "school"
+)
 mi
 #>  level      chi_square df p_chi_square cfi   rmsea delta_chi_square delta_df
 #>  configural 22.505     16 0.1276       0.992 0.052 <NA>             <NA>    
@@ -736,6 +759,11 @@ generics::tidy(mi)
 #> 2        4 0.00781944 -0.012726402  0.021718262
 #> 3        4 0.09640134 -0.005006486  0.001122817
 #> 4        6 0.11945997 -0.005335160 -0.001387562
+#>                          result_id
+#> 1 70f0a4ead3680364174885a2c3aecb38
+#> 2 70f0a4ead3680364174885a2c3aecb38
+#> 3 70f0a4ead3680364174885a2c3aecb38
+#> 4 70f0a4ead3680364174885a2c3aecb38
 generics::glance(mi)
 #>   n_levels estimator ordered                                test fit_indices
 #> 1        4        ML   FALSE standard chi square difference test    standard
@@ -747,9 +775,10 @@ generics::glance(mi)
 # this and the next two examples quick; a reported analysis climbs
 # the whole ladder.
 measurement_invariance(holzinger_swineford, hs_factors,
-                       group = "school",
-                       group_partial = "verbal =~ t7_sentence",
-                       levels = c("configural", "metric"))
+  group = "school",
+  group_partial = "verbal =~ t7_sentence",
+  levels = c("configural", "metric")
+)
 #>  level      chi_square df p_chi_square cfi   rmsea delta_chi_square delta_df
 #>  configural 22.505     16 0.1276       0.992 0.052 <NA>             <NA>    
 #>  metric     30.789     19 0.0426       0.985 0.064 8.284            3       
@@ -769,15 +798,20 @@ hs_ordered <- holzinger_swineford
 for (item in unlist(hs_factors, use.names = FALSE)) {
   hs_ordered[[item]] <- as.integer(cut(
     holzinger_swineford[[item]],
-    breaks = quantile(holzinger_swineford[[item]],
-                      c(0, .25, .5, .75, 1)),
-    include.lowest = TRUE))
+    breaks = quantile(
+      holzinger_swineford[[item]],
+      c(0, 0.25, 0.5, 0.75, 1)
+    ),
+    include.lowest = TRUE
+  ))
 }
 mi_ordered <- measurement_invariance(hs_ordered, hs_factors,
-                                     group = "school", ordered = TRUE,
-                                     levels = c("configural",
-                                                "thresholds"))
-#> Ordered items declared: switching to estimator = "WLSMV".
+  group = "school", ordered = TRUE,
+  levels = c(
+    "configural",
+    "thresholds"
+  )
+)
 mi_ordered
 #>  level      chi_square df p_chi_square cfi   rmsea delta_chi_square delta_df
 #>  configural 18.012     16 0.3232       0.999 0.029 <NA>             <NA>    
@@ -786,7 +820,8 @@ mi_ordered
 #>  <NA>    <NA>      <NA>       
 #>  0.1114  -0.002    0.011      
 #> 
-#> cfi, rmsea: lavaan did not compute its robust versions at every rung, so these columns hold its scaled versions, which put the scaled statistic into the standard formulas; delta_cfi and delta_rmsea compare them
+#> cfi, rmsea: the robust versions are not available at every rung, so these columns hold lavaan's scaled versions, which put the scaled statistic into the standard formulas; delta_cfi and delta_rmsea compare them
+#> Ordered items declared: switching to estimator = "WLSMV".
 attr(mi_ordered, "test")
 #> [1] "scaled chi square difference test (method = \"satorra.2000\")"
 
@@ -808,7 +843,8 @@ measurement_invariance(
   model = "verbal =~ t6_paragraph_comprehension + t7_sentence +
            t9_word_meaning",
   group = "school", missing = "fiml",
-  levels = c("configural", "metric"))
+  levels = c("configural", "metric")
+)
 #>  level      chi_square df p_chi_square cfi   rmsea delta_chi_square delta_df
 #>  configural 0.000      0  <NA>         1.000 0.000 <NA>             <NA>    
 #>  metric     7.671      2  0.0216       0.987 0.140 7.671            2       

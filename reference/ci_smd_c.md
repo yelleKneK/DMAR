@@ -46,8 +46,9 @@ ci_smd_c(
 
 - conf_level:
 
-  The confidence level (1-Type I error rate). A level above .999999998,
-  whose tail areas are below 1e-9, is refused
+  Nominal confidence level (default `0.95`). A level above .999999998,
+  whose tail areas are below 1e-9, is refused. A numeric level must be
+  greater than 0 and less than 1.
 
 - alpha_lower:
 
@@ -55,9 +56,9 @@ ci_smd_c(
 
 - alpha_upper:
 
-  The Type I error rate for the upper tail. The table records the
-  coverage, `1 - alpha_lower - alpha_upper`, as its level and, when the
-  two tail areas differ, the areas themselves, which the line beneath
+  The Type I error rate for the upper tail. The table records
+  `1 - alpha_lower - alpha_upper` as the nominal level. When the two
+  tail areas differ, it also records both areas, which the line beneath
   the printed table,
   [`results_sentence`](https://yelleknek.github.io/DMAR/reference/dmar_output_helpers.md),
   and the `alpha_lower` and `alpha_upper` columns of `tidy()` state;
@@ -80,6 +81,21 @@ A 3-row `data.frame` with columns `term` and `value`. The `term` values
 are `"ci_lower"` (the lower bound of the confidence interval), `"smd_c"`
 (the standardized mean difference standardized by the control group
 standard deviation), and `"ci_upper"` (the upper bound).
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
+## Details
+
+Exact coverage requires independent normal groups with equal population
+variances. Under these assumptions the difference in group means is
+normal and independent of the control sample standard deviation.
+Standardizing by the control group alone gives a noncentral *t*
+statistic with `n_C - 1` degrees of freedom. When treatment changes the
+population variance, Glass's effect still has a control-based scale, but
+this interval can depart from its nominal coverage.
 
 ## Warning
 
@@ -172,7 +188,7 @@ Ken Kelley <kkelley@nd.edu>
 ## Examples
 
 ``` r
-ci_smd_c(smd_c = .5, n_C = 100, n_E = 100, conf_level = .95)
+ci_smd_c(smd_c = 0.5, n_C = 100, n_E = 100, conf_level = 0.95)
 #>  term     value
 #>  ci_lower 0.213
 #>  smd_c    0.500

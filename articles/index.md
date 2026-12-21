@@ -37,8 +37,6 @@
   Dive](https://yelleknek.github.io/DMAR/articles/function_interactions.md):
 - [Sums of Squares in Nonorthogonal
   Designs](https://yelleknek.github.io/DMAR/articles/sums_of_squares.md):
-- [Classical Tests as Path Models in
-  lavaan](https://yelleknek.github.io/DMAR/articles/anova_as_path_model.md):
 
 ### Case studies
 

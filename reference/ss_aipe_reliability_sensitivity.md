@@ -46,8 +46,8 @@ ss_aipe_reliability_sensitivity(
   ci_method = NULL,
   conf_level = 0.95,
   assurance = NULL,
-  G = 1000,
-  print_iter = FALSE,
+  G = 1000L,
+  progress = FALSE,
   filename = NULL,
   fmi = 0,
   missing_prop = 0,
@@ -102,7 +102,8 @@ ss_aipe_reliability_sensitivity(
 
 - conf_level:
 
-  Confidence level (default `0.95`).
+  Nominal confidence level (default `0.95`). A numeric level must be
+  greater than 0 and less than 1.
 
 - assurance:
 
@@ -117,9 +118,9 @@ ss_aipe_reliability_sensitivity(
 
 - G:
 
-  Number of Monte Carlo replications.
+  The number of data sets generated for the run.
 
-- print_iter:
+- progress:
 
   Logical.
 
@@ -168,7 +169,8 @@ ss_aipe_reliability_sensitivity(
   about the required number. A simulated study in which more than half
   of the replications return no value reports no interval. Every
   simulated study runs `B` replications, so the run time is proportional
-  to `G` times `B`. Not used by the other interval methods.
+  to `G` times `B`. Supplying a count for a method that draws no
+  bootstrap samples gives a `dmar_argument_invalid` error.
 
 - seed:
 
@@ -206,6 +208,11 @@ they record the request each simulated study ran (`B_used` equals `B`
 and `n_dropped` is 0, because replications dropped inside a simulated
 study are not totaled), and `bootstrap_status` is `"exploratory"` when
 `B` is below `B_required`.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -253,7 +260,7 @@ whose `"ml"` interval takes its standard error from the FIML information
 matrix of the single-factor model. These are the Wald intervals the
 planner's `fmi` adjustment plans for, with the standard error the
 missing data inflate. The complete data closed forms (Bonett, Feldt,
-Fisher, Hakstian-Whalen) and the asymptotic distribution-free intervals
+Fisher, Hakstian–Whalen) and the asymptotic distribution-free intervals
 do not apply to partially observed rows, so, with `missing_prop` above
 0, `ci_method` must be `"ml"` or `"ml_logistic"` for alpha and one of
 `"ml"`, `"mlr"`, `"ml_logistic"`, or `"mlr_logistic"` for omega. A row
@@ -381,6 +388,27 @@ warning states how many were set aside and the first reason. When no
 replication returns an interval, the function stops with that reason
 rather than return a table of missing values.
 
+## Coverage When Bootstrap Resamples Fail
+
+Percentile limits use the empirical distribution of the retained
+estimates. A bootstrap standard error uses their spread, and a BCa
+interval adjusts the percentile positions. Each calculation uses only
+the methods offered for the statistic. When all resamples yield an
+estimate, all contribute. When a failed fit or undefined estimate is
+dropped, the calculation describes the resampling distribution
+conditional on obtaining a usable estimate. If failures occur
+preferentially for small or large estimates, increasing the number
+requested can reduce Monte Carlo error while leaving that selection in
+place. The nominal confidence level alone gives no coverage guarantee
+for the unconditional target in this case.
+
+For a method that drops failed resamples, more than half of the
+requested replications lost for an estimate withholds its interval. At
+exactly half, this rule permits an interval. Other requirements of the
+selected method can still withhold or change it, as described on its
+help page. Inspect the returned counts and warnings along with the
+limits.
+
 ## The record of the simulation
 
 Every sensitivity function of the package summarizes its replications
@@ -419,7 +447,7 @@ read with `attr(x, "simulation")`:
 
 - `width_target_mc_ci`:
 
-  the exact binomial (Clopper-Pearson) limits for that proportion, at
+  the exact binomial (Clopper–Pearson) limits for that proportion, at
   the confidence level of the table. They describe the error of the
   simulation, which shrinks as `G` grows, and nothing else.
 
@@ -486,6 +514,7 @@ Other AIPE sample size planning:
 [`ss_aipe_composite_sem()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_composite_sem.md),
 [`ss_aipe_crossed()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_crossed.md),
 [`ss_aipe_crossed_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_crossed_sensitivity.md),
+[`ss_aipe_cv_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_cv_sensitivity.md),
 [`ss_aipe_equivalence_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_r.md),
 [`ss_aipe_equivalence_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_r_sensitivity.md),
 [`ss_aipe_equivalence_smd()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_smd.md),
@@ -504,6 +533,7 @@ Other AIPE sample size planning:
 [`ss_aipe_pcm_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_pcm_sensitivity.md),
 [`ss_aipe_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_r.md),
 [`ss_aipe_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_r_sensitivity.md),
+[`ss_aipe_rmsea_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_rmsea_sensitivity.md),
 [`ss_aipe_semipartial_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_semipartial_r.md),
 [`ss_aipe_semipartial_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_semipartial_r_sensitivity.md),
 [`ss_aipe_two_phase()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_two_phase.md),
@@ -521,11 +551,11 @@ Ken Kelley <kkelley@nd.edu>
 # raise G for a production sensitivity analysis.
 set.seed(113)
 ss_aipe_reliability_sensitivity(
-  true_reliability     = 0.80,
+  true_reliability = 0.80,
   supposed_reliability = 0.80,
   n_items = 4, width = 0.15,
   estimator = "alpha",
-  G = 20, print_iter = FALSE
+  G = 20, progress = FALSE
 )
 #>  term                 value
 #>  mean_reliability     0.782
@@ -557,7 +587,7 @@ ss_aipe_reliability_sensitivity(
 # shows the call; a reported check deserves G = 1000.
 set.seed(113)
 ss_aipe_reliability_sensitivity(
-  true_reliability     = 0.80,
+  true_reliability = 0.80,
   supposed_reliability = 0.80,
   n_items = 4, width = 0.15,
   estimator = "alpha",

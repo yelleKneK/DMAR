@@ -13,7 +13,7 @@ number of predictors, the quantity that governs how precisely
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -81,11 +81,15 @@ number of predictors, the quantity that governs how precisely
 The <code>term</code> value is <code>"var_R2"</code> and <code>value</code> is the
 exact variance of \(R^2\) under random sampling from a multivariate
 normal population.</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Uses the hypergeometric function as discussed in section 28 of Stuart, Ord, and Arnold (1999) in
-order to obtain the <em>correct</em> value for the variance of the squared multiple correlation coefficient.</p>
+    <p>Uses the hypergeometric function as discussed in section 28 of Stuart, Ord,
+and Arnold (1999) in
+order to obtain the <em>correct</em> value for the variance of the squared
+multiple correlation coefficient.</p>
     </div>
     <div class="section level2">
     <h2 id="note">Note<a class="anchor" aria-label="anchor" href="#note"></a></h2>
@@ -117,16 +121,16 @@ the internal <code>.hyperg_2F1</code>); no GSL system library is required.</p>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">var_R2</span><span class="op">(</span><span class="fl">.5</span>, <span class="fl">10</span>, <span class="fl">5</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">var_R2</span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">10</span>, <span class="fl">5</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term   value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  var_R2 0.027</span>
-<span class="r-in"><span><span class="fu">var_R2</span><span class="op">(</span><span class="fl">.5</span>, <span class="fl">25</span>, <span class="fl">5</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">var_R2</span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">25</span>, <span class="fl">5</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term   value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  var_R2 0.017</span>
-<span class="r-in"><span><span class="fu">var_R2</span><span class="op">(</span><span class="fl">.5</span>, <span class="fl">50</span>, <span class="fl">5</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">var_R2</span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">50</span>, <span class="fl">5</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term   value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  var_R2 0.009</span>
-<span class="r-in"><span><span class="fu">var_R2</span><span class="op">(</span><span class="fl">.5</span>, <span class="fl">100</span>, <span class="fl">5</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">var_R2</span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">100</span>, <span class="fl">5</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term   value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  var_R2 0.005</span>
 <span class="r-in"><span></span></span>

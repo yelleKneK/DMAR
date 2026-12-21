@@ -13,7 +13,7 @@ corrections.
   Standardization
 
 - [`smd_trimmed()`](https://yelleknek.github.io/DMAR/reference/smd_trimmed.md)
-  : Robust Standardized Mean Difference (Algina-Keselman-Penfield)
+  : Robust Standardized Mean Difference (Algina–Keselman–Penfield)
 
 - [`eta_squared()`](https://yelleknek.github.io/DMAR/reference/eta_squared.md)
   : Eta Squared (Effect Size for ANOVA)
@@ -36,6 +36,9 @@ corrections.
 - [`cles()`](https://yelleknek.github.io/DMAR/reference/cles.md) :
   Common-Language Effect Size (McGraw & Wong, 1992)
 
+- [`cles_r()`](https://yelleknek.github.io/DMAR/reference/cles_r.md) :
+  Common-Language Effect Size for a Correlation
+
 - [`cliff_delta()`](https://yelleknek.github.io/DMAR/reference/cliff_delta.md)
   : Cliff's \\\delta\\ Ordinal Effect Size
 
@@ -44,11 +47,37 @@ corrections.
 
   Vargha and Delaney's *A* (Stochastic-Superiority Effect Size)
 
+- [`auc_by_cluster()`](https://yelleknek.github.io/DMAR/reference/auc_by_cluster.md)
+  : Within-Cluster ROC Areas for One or Two Scoring Rules
+
+- [`auc_difference()`](https://yelleknek.github.io/DMAR/reference/auc_difference.md)
+  : Paired Difference Between the Areas Under Two ROC Curves
+
+- [`auc_pooled()`](https://yelleknek.github.io/DMAR/reference/auc_pooled.md)
+  : Pooled AUC With Independent Cases or Clusters
+
 - [`proportion_of_superiority()`](https://yelleknek.github.io/DMAR/reference/proportion_of_superiority.md)
   : Proportion of Superiority (Sometimes Called Cohen's \\U_3\\)
 
 - [`probability_of_superiority_paired()`](https://yelleknek.github.io/DMAR/reference/probability_of_superiority_paired.md)
   : Probability of Superiority for a Paired-Samples Design
+
+- [`risk_difference()`](https://yelleknek.github.io/DMAR/reference/risk_difference.md)
+  [`risk_ratio()`](https://yelleknek.github.io/DMAR/reference/risk_difference.md)
+  [`odds_ratio()`](https://yelleknek.github.io/DMAR/reference/risk_difference.md)
+  : Risk Difference, Risk Ratio and Odds Ratio for Two Independent
+  Groups
+
+- [`nnt_from_risk_difference()`](https://yelleknek.github.io/DMAR/reference/nnt_from_risk_difference.md)
+  : Number Needed to Treat From a Risk Difference and Its Interval
+
+- [`phi()`](https://yelleknek.github.io/DMAR/reference/phi.md)
+  [`cramers_V()`](https://yelleknek.github.io/DMAR/reference/phi.md) :
+  Signed Phi and Cramer's V for Contingency Tables
+
+- [`goodman_kruskal_gamma()`](https://yelleknek.github.io/DMAR/reference/goodman_kruskal_gamma.md)
+  [`somers_d()`](https://yelleknek.github.io/DMAR/reference/goodman_kruskal_gamma.md)
+  : Goodman–Kruskal Gamma and Directional Somers' D
 
 - [`nnt_from_smd()`](https://yelleknek.github.io/DMAR/reference/nnt_from_smd.md)
   : Number Needed to Treat From a Standardized Mean Difference
@@ -88,6 +117,12 @@ corrections.
 
 - [`descriptives()`](https://yelleknek.github.io/DMAR/reference/descriptives.md)
   : Descriptive Statistics for One or More Variables
+
+- [`descriptives_grouped()`](https://yelleknek.github.io/DMAR/reference/descriptives_grouped.md)
+  : Descriptive Statistics Within Observed Groups
+
+- [`score_scales()`](https://yelleknek.github.io/DMAR/reference/score_scales.md)
+  : Score Named Scales With Explicit Item Keys
 
 - [`skewness()`](https://yelleknek.github.io/DMAR/reference/skewness.md)
   : Bias-Corrected Sample Skewness
@@ -135,6 +170,9 @@ Confidence intervals for effect sizes and related quantities.
   : Confidence Interval for Eta Squared (Effect Size for ANOVA)
 - [`ci_eta_squared_generalized()`](https://yelleknek.github.io/DMAR/reference/ci_eta_squared_generalized.md)
   : Confidence Interval for Generalized Eta Squared (Approximate)
+- [`ci_ete()`](https://yelleknek.github.io/DMAR/reference/ci_ete.md) :
+  Interval for a Two-Group Treatment Effect With Unequal Covariate
+  Slopes
 - [`ci_games_howell()`](https://yelleknek.github.io/DMAR/reference/ci_games_howell.md)
   : Provides Games–Howell Simultaneous Confidence Intervals for All
   Pairwise Comparisons Without Assuming Homogeneity of Variance
@@ -170,7 +208,10 @@ Confidence intervals for effect sizes and related quantities.
   : Confidence Interval for a Standardized Contrast in ANCOVA With One
   Covariate
 - [`ci_scheffe()`](https://yelleknek.github.io/DMAR/reference/ci_scheffe.md)
-  : Scheffe-Adjusted Simultaneous Confidence Intervals for Contrasts
+  : Scheffé-Adjusted Simultaneous Confidence Intervals for Contrasts
+- [`ci_sem_R2()`](https://yelleknek.github.io/DMAR/reference/ci_sem_R2.md)
+  : Profile Likelihood Confidence Interval for a Latent Regression R
+  Squared
 - [`ci_sm()`](https://yelleknek.github.io/DMAR/reference/ci_sm.md) :
   Confidence Interval for the Standardized Mean
 - [`ci_smd()`](https://yelleknek.github.io/DMAR/reference/ci_smd.md) :
@@ -186,16 +227,19 @@ Confidence intervals for effect sizes and related quantities.
 - [`ci_srsnr()`](https://yelleknek.github.io/DMAR/reference/ci_srsnr.md)
   : Confidence Interval for the Square Root of the Signal-to-Noise Ratio
 - [`ci_tukey_kramer()`](https://yelleknek.github.io/DMAR/reference/ci_tukey_kramer.md)
-  : Tukey-Kramer Simultaneous Confidence Intervals for Pairwise
+  : Tukey–Kramer Simultaneous Confidence Intervals for Pairwise
   Contrasts
 - [`ci_two_phase()`](https://yelleknek.github.io/DMAR/reference/ci_two_phase.md)
   : Confidence Interval for a Mean Under Two-Phase Sampling With a Proxy
   Measurement
+- [`yuen_t()`](https://yelleknek.github.io/DMAR/reference/yuen_t.md)
+  [`ci_trimmed_mean()`](https://yelleknek.github.io/DMAR/reference/yuen_t.md)
+  : Yuen's Test and Confidence Intervals for Trimmed Means
 
 ## Sample size planning, accuracy in parameter estimation (AIPE)
 
 - [`ss_aipe_R2()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_R2.md)
-  : Sample Size Planning for Accuracy in Parameter Estimation for the
+  : Sample Size for a Narrow Confidence Interval for the Squared
   Multiple Correlation Coefficient
 - [`ss_aipe_R2_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_R2_sensitivity.md)
   : Sensitivity Analysis for Sample Size Planning With the Goal of
@@ -300,6 +344,9 @@ Confidence intervals for effect sizes and related quantities.
 - [`ss_aipe_pcm_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_pcm_sensitivity.md)
   : Sensitivity Analysis for Sample Size Planning From the AIPE
   Perspective for a Polynomial Change Parameter
+- [`ss_aipe_prop_diff()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_prop_diff.md)
+  [`ss_power_equivalence_prop()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_prop_diff.md)
+  : AIPE and Equivalence Planning for an Independent Risk Difference
 - [`ss_aipe_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_r.md)
   : Sample Size for AIPE on a Pearson Correlation
 - [`ss_aipe_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_r_sensitivity.md)
@@ -370,6 +417,10 @@ Confidence intervals for effect sizes and related quantities.
   : Sensitivity Analysis for Sample Size Planning From the Accuracy in
   Parameter Estimation Perspective for the Standardized Regression
   Coefficient
+- [`ss_aipe_srmr()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_srmr.md)
+  : Plan Sample Size for Accuracy in Estimating the Population SRMR
+- [`ss_aipe_srmr_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_srmr_sensitivity.md)
+  : Reassess an SRMR Interval-Width Target in Another Population
 - [`ss_aipe_two_phase()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_two_phase.md)
   : Sample Size Planning From the AIPE Perspective for a Mean Under
   Two-Phase Sampling
@@ -379,8 +430,17 @@ Confidence intervals for effect sizes and related quantities.
 - [`ss_aipe_two_phase_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_two_phase_sensitivity.md)
   : Sensitivity Analysis for Sample Size Planning From the AIPE
   Perspective for a Mean Under Two-Phase Sampling
+- [`ss_power_sem_R2()`](https://yelleknek.github.io/DMAR/reference/ss_sem_R2.md)
+  [`ss_aipe_sem_R2()`](https://yelleknek.github.io/DMAR/reference/ss_sem_R2.md)
+  : Plan Sample Size for a Latent Regression R Squared
+- [`ss_sem_R2_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_sem_R2_sensitivity.md)
+  : Sensitivity of a Latent R-Squared Plan to Its Population Assumptions
 
 ## Sample size planning, power
+
+- [`ss_aipe_prop_diff()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_prop_diff.md)
+  [`ss_power_equivalence_prop()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_prop_diff.md)
+  : AIPE and Equivalence Planning for an Independent Risk Difference
 
 - [`ss_power_R2()`](https://yelleknek.github.io/DMAR/reference/ss_power_R2.md)
   : Plan Sample Size to Make the Test of the Squared Multiple
@@ -401,6 +461,9 @@ Confidence intervals for effect sizes and related quantities.
 - [`ss_power_c_ancova()`](https://yelleknek.github.io/DMAR/reference/ss_power_c_ancova.md)
   : Sample Size or Power for an Unstandardized Contrast in a One-Way
   ANCOVA
+
+- [`ss_power_cliff_delta()`](https://yelleknek.github.io/DMAR/reference/ss_power_cliff_delta.md)
+  : Plan a Two-Sample Rank-Sum Test From Cliff's Delta
 
 - [`ss_power_composite_ancova()`](https://yelleknek.github.io/DMAR/reference/ss_power_composite_ancova.md)
   : Sample Size or Composite Power for a One-Way or Factorial ANCOVA
@@ -431,6 +494,9 @@ Confidence intervals for effect sizes and related quantities.
   : Sample Size and Statistical Power for a Contrast in a Fixed-Effects
   ANOVA
 
+- [`ss_power_cramers_V()`](https://yelleknek.github.io/DMAR/reference/ss_power_cramers_V.md)
+  : Sample Size to Detect Cramer's V in an Independence Test
+
 - [`ss_power_equivalence_c()`](https://yelleknek.github.io/DMAR/reference/ss_power_equivalence_c.md)
   : Sample Size for Equivalence or Noninferiority of a Linear Contrast
 
@@ -443,6 +509,13 @@ Confidence intervals for effect sizes and related quantities.
 - [`ss_power_indirect_effect()`](https://yelleknek.github.io/DMAR/reference/ss_power_indirect_effect.md)
   : Sample Size Planning for Power for the Indirect (Mediation) Effect
 
+- [`ss_power_icc()`](https://yelleknek.github.io/DMAR/reference/ss_power_measurement.md)
+  [`ss_power_alpha()`](https://yelleknek.github.io/DMAR/reference/ss_power_measurement.md)
+  [`ss_power_cv()`](https://yelleknek.github.io/DMAR/reference/ss_power_measurement.md)
+  [`ss_power_omega_squared()`](https://yelleknek.github.io/DMAR/reference/ss_power_measurement.md)
+  : Power for a One-Way ICC, Coefficient Alpha, a CV, or Population
+  Omega Squared
+
 - [`ss_power_mixed_effects()`](https://yelleknek.github.io/DMAR/reference/ss_power_mixed_effects.md)
   : Sample Size or Power for a Treatment Effect in a Two-Level
   Mixed-Effects Model
@@ -453,8 +526,14 @@ Confidence intervals for effect sizes and related quantities.
   Sample Size or Power for a One-Way Between-Subjects ANOVA Omnibus *F*
   Test
 
+- [`ss_power_pairwise_family()`](https://yelleknek.github.io/DMAR/reference/ss_power_pairwise_family.md)
+  : Complete, Minimal or Proportional Power for All Pairwise Comparisons
+
 - [`ss_power_pcm()`](https://yelleknek.github.io/DMAR/reference/ss_power_pcm.md)
   : Sample Size Planning for Power for Polynomial Change Models
+
+- [`ss_power_prop()`](https://yelleknek.github.io/DMAR/reference/ss_power_prop.md)
+  : Sample Size for a Test of Two Independent Proportions
 
 - [`ss_power_r()`](https://yelleknek.github.io/DMAR/reference/ss_power_r.md)
   : Sample Size or Power for a Pearson Correlation Coefficient (Fisher Z
@@ -492,6 +571,10 @@ Confidence intervals for effect sizes and related quantities.
   : Sample Size or Power for a Mixed-Effects ANOVA (Between X Within
   Design)
 
+- [`ss_power_sem_R2()`](https://yelleknek.github.io/DMAR/reference/ss_sem_R2.md)
+  [`ss_aipe_sem_R2()`](https://yelleknek.github.io/DMAR/reference/ss_sem_R2.md)
+  : Plan Sample Size for a Latent Regression R Squared
+
 - [`power_equivalence_c()`](https://yelleknek.github.io/DMAR/reference/power_equivalence_c.md)
   : Power of the TOST or Noninferiority Test for a Linear Contrast
 
@@ -512,7 +595,7 @@ Confidence intervals for effect sizes and related quantities.
 
 - [`design_consequences()`](https://yelleknek.github.io/DMAR/reference/design_consequences.md)
   : Consequences of a Design: Power, Sign and Magnitude Errors, and
-  Expected Precision
+  Confidence Interval Width
 - [`design_effect()`](https://yelleknek.github.io/DMAR/reference/design_effect.md)
   : Kish's Design Effect (DEFF), DEFT, and the Effective Sample Size
 - [`effects_coding()`](https://yelleknek.github.io/DMAR/reference/effects_coding.md)
@@ -532,6 +615,10 @@ Confidence intervals for effect sizes and related quantities.
 - [`mr_cv()`](https://yelleknek.github.io/DMAR/reference/mr_cv.md) :
   Minimum Risk Point Estimation of the Population Coefficient of
   Variation
+- [`cv_asymptotic_variance()`](https://yelleknek.github.io/DMAR/reference/cv_asymptotic_variance.md)
+  : Estimate the Asymptotic Variance of a Coefficient of Variation
+- [`unbiased_central_moments()`](https://yelleknek.github.io/DMAR/reference/unbiased_central_moments.md)
+  : Unbiased Third and Fourth Central Moments
 - [`ss_seq_c()`](https://yelleknek.github.io/DMAR/reference/ss_seq_c.md)
   : Sequential Sample Size for a Fixed-Width Contrast Interval
 - [`ss_seq_c_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_seq_c_sensitivity.md)
@@ -551,10 +638,18 @@ Confidence intervals for effect sizes and related quantities.
 - [`equivalence_c()`](https://yelleknek.github.io/DMAR/reference/equivalence_c.md)
   : Equivalence and Noninferiority Tests for a Linear Contrast via Two
   One-Sided Tests (TOST)
+- [`equivalence_proportion()`](https://yelleknek.github.io/DMAR/reference/equivalence_proportion.md)
+  : Equivalence and Noninferiority for Independent Event Probabilities
+- [`equivalence_margins()`](https://yelleknek.github.io/DMAR/reference/equivalence_margins.md)
+  : Evaluate Several Prespecified Equivalence or Noninferiority Margins
 - [`equivalence_proportion_paired()`](https://yelleknek.github.io/DMAR/reference/equivalence_proportion_paired.md)
   : Equivalence and Noninferiority Tests for Two Paired Proportions
 - [`equivalence_rmsea()`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md)
   : Equivalence Test for the Population RMSEA (Test of Not Close Fit)
+- [`equivalence_sem_fit_tsize()`](https://yelleknek.github.io/DMAR/reference/equivalence_sem_fit_tsize.md)
+  : T-Size RMSEA and CFI for a Single-Group Covariance Model
+- [`equivalence_bifactor_domain()`](https://yelleknek.github.io/DMAR/reference/equivalence_bifactor_domain.md)
+  : Item-Level Equivalence and Minimal Effects for Bifactor Loadings
 
 ## Reliability and agreement
 
@@ -570,8 +665,14 @@ Confidence intervals for effect sizes and related quantities.
 - [`reliability_alpha()`](https://yelleknek.github.io/DMAR/reference/reliability_alpha.md)
   : Coefficient Alpha With a Confidence Interval
 
+- [`reliability_alpha_stratified()`](https://yelleknek.github.io/DMAR/reference/reliability_alpha_stratified.md)
+  : Stratified Alpha for a Sum of Distinct Subscales
+
 - [`reliability_kr20()`](https://yelleknek.github.io/DMAR/reference/reliability_kr20.md)
-  : Kuder-Richardson Formula 20 (KR-20) With a Confidence Interval
+  : Kuder–Richardson Formula 20 (KR-20) With a Confidence Interval
+
+- [`reliability_lambda6()`](https://yelleknek.github.io/DMAR/reference/reliability_lambda6.md)
+  : Guttman's Lambda Six for a Unit Weighted Sum
 
 - [`reliability_omega()`](https://yelleknek.github.io/DMAR/reference/reliability_omega.md)
   : Coefficient Omega (McDonald) With a Confidence Interval
@@ -579,6 +680,9 @@ Confidence intervals for effect sizes and related quantities.
 - [`reliability_omega_categorical()`](https://yelleknek.github.io/DMAR/reference/reliability_omega_categorical.md)
   : Categorical Omega for Ordered-Categorical Items, With a Confidence
   Interval
+
+- [`reliability_split_half()`](https://yelleknek.github.io/DMAR/reference/reliability_split_half.md)
+  : Reliability for a Prespecified Split of a Scale
 
 - [`icc()`](https://yelleknek.github.io/DMAR/reference/icc.md) :
   Intraclass Correlation Coefficients With Confidence Intervals
@@ -606,6 +710,12 @@ Confidence intervals for effect sizes and related quantities.
 - [`krippendorff_alpha()`](https://yelleknek.github.io/DMAR/reference/krippendorff_alpha.md)
   : Krippendorff's \\\alpha\\ Inter-Rater Agreement
 
+- [`generalizability_study()`](https://yelleknek.github.io/DMAR/reference/generalizability_study.md)
+  : Generalizability and Decision Studies for Persons, Items and Raters
+
+- [`kendall_w()`](https://yelleknek.github.io/DMAR/reference/kendall_w.md)
+  : Kendall's Coefficient of Concordance
+
 - [`gwet_ac()`](https://yelleknek.github.io/DMAR/reference/gwet_ac.md) :
   Gwet's AC1 and AC2 Chance-Corrected Agreement Coefficients
 
@@ -614,11 +724,14 @@ Confidence intervals for effect sizes and related quantities.
 
 - [`limits_of_agreement()`](https://yelleknek.github.io/DMAR/reference/limits_of_agreement.md)
   [`loa()`](https://yelleknek.github.io/DMAR/reference/limits_of_agreement.md)
-  : Limits of Agreement (Bland-Altman) With Confidence Intervals on the
+  : Limits of Agreement (Bland–Altman) With Confidence Intervals on the
   Limits
 
 - [`content_validity_index()`](https://yelleknek.github.io/DMAR/reference/content_validity_index.md)
   : Content Validity Index From Expert Ratings
+
+- [`substantive_validity()`](https://yelleknek.github.io/DMAR/reference/substantive_validity.md)
+  : Substantive Validity From Judges' Item Assignments
 
 ## ANOVA, ANCOVA, and contrasts
 
@@ -650,6 +763,12 @@ Confidence intervals for effect sizes and related quantities.
 - [`contrast_test()`](https://yelleknek.github.io/DMAR/reference/contrast_test.md)
   : Tests One or More Contrasts of Group Means in a One-Way Design
 
+- [`contrast_family()`](https://yelleknek.github.io/DMAR/reference/contrast_family.md)
+  : Linear Contrasts and Their Joint Test in a Fitted Linear Model
+
+- [`dmar_emmeans()`](https://yelleknek.github.io/DMAR/reference/dmar_emmeans.md)
+  : Estimated Marginal Means From a Retained ANCOVA Fit
+
 - [`contrast_adjusted()`](https://yelleknek.github.io/DMAR/reference/contrast_adjusted.md)
   : Confidence Interval for a Contrast of Covariate-Adjusted Cell Means
   in a Factorial ANCOVA
@@ -661,6 +780,9 @@ Confidence intervals for effect sizes and related quantities.
   : Provides Dunn's Rank-Sum Test of All Pairwise Differences Following
   a Kruskal–Wallis Test
 
+- [`levene_test()`](https://yelleknek.github.io/DMAR/reference/levene_test.md)
+  : Levene and Brown–Forsythe Tests of Homogeneity of Spread
+
 - [`obrien_test()`](https://yelleknek.github.io/DMAR/reference/obrien_test.md)
   : O'Brien's Test for Homogeneity of Variance
 
@@ -668,21 +790,32 @@ Confidence intervals for effect sizes and related quantities.
   : Mauchly's Test of Sphericity for a One-Way Within-Subjects Design
 
 - [`epsilon_corrections()`](https://yelleknek.github.io/DMAR/reference/epsilon_corrections.md)
-  : Greenhouse-Geisser, Huynh-Feldt, and Lower-Bound Epsilon Corrections
+  : Greenhouse–Geisser, Huynh–Feldt, and Lower-Bound Epsilon Corrections
 
 - [`welch_t()`](https://yelleknek.github.io/DMAR/reference/welch_t.md) :
 
   Welch's Separate-Variance *t* Test
+
+- [`yuen_t()`](https://yelleknek.github.io/DMAR/reference/yuen_t.md)
+  [`ci_trimmed_mean()`](https://yelleknek.github.io/DMAR/reference/yuen_t.md)
+  : Yuen's Test and Confidence Intervals for Trimmed Means
 
 - [`summary_t_test()`](https://yelleknek.github.io/DMAR/reference/summary_t_test.md)
   :
 
   Two-Sample *t* Test From Summary Statistics
 
+- [`relative_importance()`](https://yelleknek.github.io/DMAR/reference/relative_importance.md)
+  : Allocate Multiple R Squared to Individual Predictors
+
 - [`correlations_test()`](https://yelleknek.github.io/DMAR/reference/correlations_test.md)
   :
 
-  Formatted Correlation Matrix With *p*-values and Confidence Intervals
+  Formatted Correlation Matrix With *p* Values and Confidence Intervals
+
+- [`canonical_correlation()`](https://yelleknek.github.io/DMAR/reference/canonical_correlation.md)
+  [`set_correlation()`](https://yelleknek.github.io/DMAR/reference/canonical_correlation.md)
+  : Canonical Correlations and Multivariate Set Association
 
 - [`randomization_test()`](https://yelleknek.github.io/DMAR/reference/randomization_test.md)
   : Randomization (Permutation) Test for Two Independent Groups
@@ -693,11 +826,13 @@ Confidence intervals for effect sizes and related quantities.
 ## Meta-analysis and evidence synthesis
 
 - [`meta_contrast()`](https://yelleknek.github.io/DMAR/reference/meta_contrast.md)
-  : Contrast Among Study Effect Sizes (Rosenthal-Rubin)
+  : Contrast Among Study Effect Sizes (Rosenthal–Rubin)
 - [`meta_es()`](https://yelleknek.github.io/DMAR/reference/meta_es.md) :
   Random Effects Meta-Analysis of Generic Effect Sizes
 - [`meta_r()`](https://yelleknek.github.io/DMAR/reference/meta_r.md) :
   Random Effects Meta-Analysis of Correlations
+- [`meta_ratio()`](https://yelleknek.github.io/DMAR/reference/meta_ratio.md)
+  : Meta-Analysis of Independent Study Ratio Effects
 - [`meta_smd()`](https://yelleknek.github.io/DMAR/reference/meta_smd.md)
   : Random Effects Meta-Analysis of Standardized Mean Differences
 - [`combine_p()`](https://yelleknek.github.io/DMAR/reference/combine_p.md)
@@ -731,6 +866,8 @@ Confidence intervals for effect sizes and related quantities.
 
 - [`analysis_of_change()`](https://yelleknek.github.io/DMAR/reference/analysis_of_change.md)
   : Analysis of Change: Fit Change Models to One or Many Trajectories
+- [`average_rate_of_change()`](https://yelleknek.github.io/DMAR/reference/average_rate_of_change.md)
+  : Average and Instantaneous Rates for Fitted Change Trajectories
 
 ## Maximum likelihood regression (FIML)
 
@@ -771,6 +908,11 @@ Confidence intervals for effect sizes and related quantities.
 - [`fa_confirmatory()`](https://yelleknek.github.io/DMAR/reference/fa_confirmatory.md)
   [`cfa_k()`](https://yelleknek.github.io/DMAR/reference/fa_confirmatory.md)
   : Multiple-Factor Confirmatory Factor Analysis Model
+- [`fa_compare_loadings()`](https://yelleknek.github.io/DMAR/reference/fa_compare_loadings.md)
+  : Compare Standardized Loadings Across Standalone and Joint Factor
+  Models
+- [`fa_compare_correlations()`](https://yelleknek.github.io/DMAR/reference/fa_compare_correlations.md)
+  : Compare Factor Correlations Under Three Measurement Procedures
 - [`fa_bifactor()`](https://yelleknek.github.io/DMAR/reference/fa_bifactor.md)
   [`tidy(`*`<dmar_fa_bifactor>`*`)`](https://yelleknek.github.io/DMAR/reference/fa_bifactor.md)
   [`glance(`*`<dmar_fa_bifactor>`*`)`](https://yelleknek.github.io/DMAR/reference/fa_bifactor.md)
@@ -786,6 +928,20 @@ Confidence intervals for effect sizes and related quantities.
 - [`factor_count()`](https://yelleknek.github.io/DMAR/reference/factor_count.md)
   [`print(`*`<dmar_factor_count>`*`)`](https://yelleknek.github.io/DMAR/reference/factor_count.md)
   : Factor Count Comparison: Model Fit, Parallel Analysis, and MAP
+- [`compare_factor_structures()`](https://yelleknek.github.io/DMAR/reference/compare_factor_structures.md)
+  : Compare Correlated, Bifactor and Second-Order Measurement Structures
+- [`factor_suitability()`](https://yelleknek.github.io/DMAR/reference/factor_suitability.md)
+  : KMO Measures and Bartlett's Test of an Identity Correlation Matrix
+- [`item_correlations()`](https://yelleknek.github.io/DMAR/reference/item_correlations.md)
+  : Correlations Among Continuous and Ordered Items
+- [`item_diagnostics()`](https://yelleknek.github.io/DMAR/reference/item_diagnostics.md)
+  : Item-Total Correlations and Reliability After Item Deletion
+- [`reduced_eigenvalues()`](https://yelleknek.github.io/DMAR/reference/reduced_eigenvalues.md)
+  : Eigenvalues After a Common-Factor Reduction
+- [`sem_h1_eligibility()`](https://yelleknek.github.io/DMAR/reference/sem_h1_eligibility.md)
+  : Screen a Fitted Model for Unrestricted Normal Moments
+- [`ss_factor_count_recovery()`](https://yelleknek.github.io/DMAR/reference/ss_factor_count_recovery.md)
+  : Plan a Study for Recovery of a Factor Count
 - [`factor_congruence()`](https://yelleknek.github.io/DMAR/reference/factor_congruence.md)
   : Tucker's Congruence Coefficients Between the Factors of Two
   Solutions
@@ -793,6 +949,15 @@ Confidence intervals for effect sizes and related quantities.
   : Parallel Analysis of Common-Factor Eigenvalues
 - [`sem_sam()`](https://yelleknek.github.io/DMAR/reference/sem_sam.md) :
   Structural Relations Estimated After the Measurement Models
+- [`sem_sam_correlations()`](https://yelleknek.github.io/DMAR/reference/sem_sam_correlations.md)
+  : Local SAM Correlations Among Constructs and Observed Criteria
+- [`sem_sam_standardized()`](https://yelleknek.github.io/DMAR/reference/sem_sam_standardized.md)
+  : Standardized Local SAM Regression Coefficients
+- [`sem_loading_drift()`](https://yelleknek.github.io/DMAR/reference/sem_loading_drift.md)
+  : Compare Measurement Loadings Before and After Adding Structural
+  Paths
+- [`sem_between_construct_test()`](https://yelleknek.github.io/DMAR/reference/sem_between_construct_test.md)
+  : Test Between-Construct Restrictions in a Correlated Factor Model
 - [`compare_cov_structures()`](https://yelleknek.github.io/DMAR/reference/compare_cov_structures.md)
   : Likelihood-Ratio Comparison of Covariance Structures
 - [`cov_sem()`](https://yelleknek.github.io/DMAR/reference/cov_sem.md) :
@@ -806,6 +971,8 @@ Confidence intervals for effect sizes and related quantities.
   : Modified-Large-Sample Confidence Intervals on Variance Components
 - [`measurement_invariance()`](https://yelleknek.github.io/DMAR/reference/measurement_invariance.md)
   : Measurement Invariance Across Groups
+- [`invariance_cfi()`](https://yelleknek.github.io/DMAR/reference/invariance_cfi.md)
+  : Modified Comparative Fit Index Across Measurement Invariance Models
 - [`htmt()`](https://yelleknek.github.io/DMAR/reference/htmt.md) :
   Heterotrait-Monotrait Ratio of Correlations (HTMT)
 - [`average_variance_extracted()`](https://yelleknek.github.io/DMAR/reference/average_variance_extracted.md)
@@ -840,10 +1007,35 @@ Confidence intervals for effect sizes and related quantities.
   of Fit
 - [`sem_information_criteria()`](https://yelleknek.github.io/DMAR/reference/sem_information_criteria.md)
   : Information Criteria for Structural Equation Models
+- [`sem_fiml_information()`](https://yelleknek.github.io/DMAR/reference/sem_fiml_information.md)
+  : Expected Information for a Gaussian Model With an Observed Anchor
 - [`compare_sem()`](https://yelleknek.github.io/DMAR/reference/compare_sem.md)
   [`tidy(`*`<dmar_compare_sem>`*`)`](https://yelleknek.github.io/DMAR/reference/compare_sem.md)
   [`glance(`*`<dmar_compare_sem>`*`)`](https://yelleknek.github.io/DMAR/reference/compare_sem.md)
   : Compare Structural Equation Models by an Information Criterion
+- [`sem_selection_stability()`](https://yelleknek.github.io/DMAR/reference/sem_selection_stability.md)
+  : Bootstrap the Selection Frequency of Competing SEMs
+- [`sem_fit_difference_ci()`](https://yelleknek.github.io/DMAR/reference/sem_fit_difference_ci.md)
+  : Paired Confidence Intervals for RMSEA and CFI Differences
+- [`sem_fit_multilevel()`](https://yelleknek.github.io/DMAR/reference/sem_fit_multilevel.md)
+  : Level-Specific Fit of Two-Level Covariance Models
+- [`sem_fit_growth_ci()`](https://yelleknek.github.io/DMAR/reference/sem_fit_growth_ci.md)
+  : RMSEA Confidence Intervals for Continuous Mean and Covariance Models
+- [`sem_fit_ordinal()`](https://yelleknek.github.io/DMAR/reference/sem_fit_ordinal.md)
+  : Ordinal ULS Fit and Polychoric Residual Intervals
+- [`sem_fit_missing()`](https://yelleknek.github.io/DMAR/reference/sem_fit_missing.md)
+  : Complete-Data RMSEA From Incomplete Continuous Observations
+- [`sem_fit_small_sample()`](https://yelleknek.github.io/DMAR/reference/sem_fit_small_sample.md)
+  : Small-Sample Corrections to Normal-Theory Covariance Model Fit
+- [`sem_fit_structural()`](https://yelleknek.github.io/DMAR/reference/sem_fit_structural.md)
+  : Two-Stage Fit of the Structural Model Among Latent Variables
+- [`ci_sem_R2()`](https://yelleknek.github.io/DMAR/reference/ci_sem_R2.md)
+  : Profile Likelihood Confidence Interval for a Latent Regression R
+  Squared
+- [`sem_fit_bootstrap_ci()`](https://yelleknek.github.io/DMAR/reference/sem_fit_bootstrap_ci.md)
+  : Transformed Bootstrap Intervals for SEM Fit
+- [`sem_local_fit()`](https://yelleknek.github.io/DMAR/reference/sem_local_fit.md)
+  : Inspect Local SEM Residuals and Prespecified Omitted Paths
 - [`ecvi()`](https://yelleknek.github.io/DMAR/reference/ecvi.md) :
   Expected Cross-Validation Index (ECVI) for a Covariance-Structure
   Model
@@ -859,6 +1051,9 @@ Confidence intervals for effect sizes and related quantities.
   : Item and Test Information for the Graded Response Model
 
 ## Critical values
+
+- [`cv_asymptotic_variance()`](https://yelleknek.github.io/DMAR/reference/cv_asymptotic_variance.md)
+  : Estimate the Asymptotic Variance of a Coefficient of Variation
 
 - [`cv_bonferroni_f()`](https://yelleknek.github.io/DMAR/reference/cv_bonferroni_f.md)
   :
@@ -890,16 +1085,14 @@ Confidence intervals for effect sizes and related quantities.
 
 - [`cv_t()`](https://yelleknek.github.io/DMAR/reference/cv_t.md) :
 
-  Provides the Critical Value(s) for a *t*-distribution
+  Critical Values of the *t* Distribution
 
 - [`cv_tukey_hsd()`](https://yelleknek.github.io/DMAR/reference/cv_tukey_hsd.md)
   : Provides the Critical Value for the Tukey Honestly Significant
   Difference (HSD) Test
 
 - [`cv_z()`](https://yelleknek.github.io/DMAR/reference/cv_z.md) :
-
-  Provides the Critical Value(s) for the Standard Normal Distribution
-  (the *z*-distribution, With Mean 0 and Variance 1)
+  Critical Values of the Standard Normal Distribution
 
 - [`cv()`](https://yelleknek.github.io/DMAR/reference/cv.md) :
   Coefficient of Variation (Sample Value or Nearly Unbiased Estimate)
@@ -907,7 +1100,7 @@ Confidence intervals for effect sizes and related quantities.
 - [`pbryant_paulson()`](https://yelleknek.github.io/DMAR/reference/bryant_paulson.md)
   [`qbryant_paulson()`](https://yelleknek.github.io/DMAR/reference/bryant_paulson.md)
   [`dbryant_paulson()`](https://yelleknek.github.io/DMAR/reference/bryant_paulson.md)
-  : The Bryant-Paulson Generalized Studentized Range Distribution
+  : The Bryant–Paulson Generalized Studentized Range Distribution
 
 ## Parameterization conversions
 
@@ -950,7 +1143,7 @@ Confidence intervals for effect sizes and related quantities.
   [`convert_lambda_delta()`](https://yelleknek.github.io/DMAR/reference/convert_t_smd.md)
   :
 
-  Conversion Functions for Noncentral *t*-distribution
+  Standardized Mean Differences and Noncentral *t* Parameters
 
 - [`convert_z_normal()`](https://yelleknek.github.io/DMAR/reference/convert_z_normal.md)
   :
@@ -959,6 +1152,9 @@ Confidence intervals for effect sizes and related quantities.
   Normal Distribution
 
 ## Variance utilities
+
+- [`delta_method()`](https://yelleknek.github.io/DMAR/reference/delta_method.md)
+  : First Order Inference for a Function of Model Coefficients
 
 - [`var_R2()`](https://yelleknek.github.io/DMAR/reference/var_R2.md) :
   Variance of the Squared Multiple Correlation Coefficient
@@ -988,6 +1184,10 @@ Confidence intervals for effect sizes and related quantities.
 - [`var_r()`](https://yelleknek.github.io/DMAR/reference/var_r.md) :
   Asymptotic Variance of the Pearson Correlation Coefficient
 
+- [`var_r_empirical()`](https://yelleknek.github.io/DMAR/reference/var_r_empirical.md)
+  : Estimate the Sampling Variance of Pearson Correlation From Paired
+  Data
+
 - [`var_semipartial_r()`](https://yelleknek.github.io/DMAR/reference/var_semipartial_r.md)
   : Asymptotic Variance of the Semipartial (Part) Correlation
   Coefficient
@@ -1001,6 +1201,9 @@ Confidence intervals for effect sizes and related quantities.
   : Asymptotic Variance of the Robust Trimmed SMD
 
 ## Noncentral distributions
+
+- [`density_nc_t()`](https://yelleknek.github.io/DMAR/reference/density_nc_t.md)
+  : Density of the Noncentral t Distribution
 
 - [`moments_nc_F()`](https://yelleknek.github.io/DMAR/reference/moments_nc_F.md)
   :
@@ -1056,6 +1259,8 @@ Confidence intervals for effect sizes and related quantities.
 
 - [`plot_R2()`](https://yelleknek.github.io/DMAR/reference/plot_R2.md) :
   Visualize the Proportion of Variance Explained (\\R^2\\)
+- [`plot_bayes_t()`](https://yelleknek.github.io/DMAR/reference/plot_bayes_t.md)
+  : Plot Prior, Likelihood and Posterior for a Bayesian t Analysis
 - [`plot_ci()`](https://yelleknek.github.io/DMAR/reference/plot_ci.md) :
   Forest-Plot-Style Confidence Interval Display
 - [`plot_equivalence()`](https://yelleknek.github.io/DMAR/reference/plot_equivalence.md)
@@ -1073,6 +1278,8 @@ Confidence intervals for effect sizes and related quantities.
   : Plot the Randomization Distribution Behind a Randomization Test
 - [`plot_regions_of_significance()`](https://yelleknek.github.io/DMAR/reference/plot_regions_of_significance.md)
   : Plot Regions of Significance for a Covariate by Group Interaction
+- [`plot_sem_fit_design()`](https://yelleknek.github.io/DMAR/reference/plot_sem_fit_design.md)
+  : Plot RMSEA Interval Width and Power Across Sample Sizes
 - [`plot_smd()`](https://yelleknek.github.io/DMAR/reference/plot_smd.md)
   : Visualize a Standardized Mean Difference With Overlapping
   Distributions
@@ -1085,9 +1292,11 @@ Confidence intervals for effect sizes and related quantities.
 
 ## Display helpers
 
-- [`format(`*`<dmar_tbl>`*`)`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+- [`format(`*`<dmar_nc_limits>`*`)`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+  [`format(`*`<dmar_tbl>`*`)`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
   [`print(`*`<dmar_tbl>`*`)`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
   [`rbind(`*`<dmar_tbl>`*`)`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+  [`as.data.frame(`*`<dmar_tbl>`*`)`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
   : Printing for DMAR Result Tables
 
 - [`dmar_metadata()`](https://yelleknek.github.io/DMAR/reference/dmar_metadata.md)
@@ -1111,12 +1320,12 @@ Confidence intervals for effect sizes and related quantities.
 - [`print_anova()`](https://yelleknek.github.io/DMAR/reference/print_anova.md)
   :
 
-  Print a Model Comparison or ANOVA Table With DMAR *p*-value Formatting
+  Print a Model Comparison or ANOVA Table With Formatted *p* Values
 
 - [`print_summary()`](https://yelleknek.github.io/DMAR/reference/print_summary.md)
   :
 
-  Print a Model Summary With DMAR *p*-value Formatting
+  Print a Model Summary With Formatted *p* Values
 
 - [`now()`](https://yelleknek.github.io/DMAR/reference/now.md) : A
   Plain-Language Date / Time Stamp and a Simple Stopwatch
@@ -1144,8 +1353,12 @@ tidy() and glance() views of DMAR results, and methods for mlmr fits.
   [`glance(`*`<dmar_compare_sem>`*`)`](https://yelleknek.github.io/DMAR/reference/compare_sem.md)
   : Compare Structural Equation Models by an Information Criterion
 
-- [`tidy(`*`<dmar_cliff_delta>`*`)`](https://yelleknek.github.io/DMAR/reference/dmar_tidiers.md)
+- [`tidy(`*`<dmar_nc_limits>`*`)`](https://yelleknek.github.io/DMAR/reference/dmar_tidiers.md)
+  [`glance(`*`<dmar_nc_limits>`*`)`](https://yelleknek.github.io/DMAR/reference/dmar_tidiers.md)
+  [`tidy(`*`<dmar_cliff_delta>`*`)`](https://yelleknek.github.io/DMAR/reference/dmar_tidiers.md)
   [`glance(`*`<dmar_cliff_delta>`*`)`](https://yelleknek.github.io/DMAR/reference/dmar_tidiers.md)
+  [`tidy(`*`<dmar_cov_structures>`*`)`](https://yelleknek.github.io/DMAR/reference/dmar_tidiers.md)
+  [`glance(`*`<dmar_cov_structures>`*`)`](https://yelleknek.github.io/DMAR/reference/dmar_tidiers.md)
   [`tidy(`*`<dmar_contrast_test>`*`)`](https://yelleknek.github.io/DMAR/reference/dmar_tidiers.md)
   [`glance(`*`<dmar_contrast_test>`*`)`](https://yelleknek.github.io/DMAR/reference/dmar_tidiers.md)
   [`tidy(`*`<dmar_df_barnard_rubin>`*`)`](https://yelleknek.github.io/DMAR/reference/dmar_tidiers.md)
@@ -1181,11 +1394,14 @@ tidy() and glance() views of DMAR results, and methods for mlmr fits.
   [`tidy(`*`<dmar_factor_analysis>`*`)`](https://yelleknek.github.io/DMAR/reference/dmar_tidiers.md)
   [`glance(`*`<dmar_factor_analysis>`*`)`](https://yelleknek.github.io/DMAR/reference/dmar_tidiers.md)
   [`tidy(`*`<dmar_factor_count>`*`)`](https://yelleknek.github.io/DMAR/reference/dmar_tidiers.md)
+  [`tidy(`*`<dmar_nnt>`*`)`](https://yelleknek.github.io/DMAR/reference/dmar_tidiers.md)
+  [`glance(`*`<dmar_nnt>`*`)`](https://yelleknek.github.io/DMAR/reference/dmar_tidiers.md)
   [`glance(`*`<dmar_parallel_analysis>`*`)`](https://yelleknek.github.io/DMAR/reference/dmar_tidiers.md)
   [`tidy(`*`<dmar_probability_of_superiority_paired>`*`)`](https://yelleknek.github.io/DMAR/reference/dmar_tidiers.md)
   [`glance(`*`<dmar_probability_of_superiority_paired>`*`)`](https://yelleknek.github.io/DMAR/reference/dmar_tidiers.md)
   [`tidy(`*`<dmar_ci_ratio_of_means>`*`)`](https://yelleknek.github.io/DMAR/reference/dmar_tidiers.md)
   [`glance(`*`<dmar_ci_ratio_of_means>`*`)`](https://yelleknek.github.io/DMAR/reference/dmar_tidiers.md)
+  [`tidy(`*`<dmar_responder>`*`)`](https://yelleknek.github.io/DMAR/reference/dmar_tidiers.md)
   [`tidy(`*`<dmar_vargha_delaney_A>`*`)`](https://yelleknek.github.io/DMAR/reference/dmar_tidiers.md)
   [`glance(`*`<dmar_vargha_delaney_A>`*`)`](https://yelleknek.github.io/DMAR/reference/dmar_tidiers.md)
   : Tidy and Glance Methods for DMAR Result Tables

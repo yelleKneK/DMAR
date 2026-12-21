@@ -17,7 +17,8 @@ sem_sam(
   data,
   estimator = "ML",
   conf_level = 0.95,
-  gamma_unbiased = TRUE
+  gamma_unbiased = TRUE,
+  missing = "complete"
 )
 ```
 
@@ -26,19 +27,21 @@ sem_sam(
 - model:
 
   A single-group lavaan model string with at least two simple-structure
-  factors, at least three distinct continuous indicators per factor, and
-  structural regressions among those factors. Indicators cannot
-  cross-load. Derived parameters, explicit equality constraints,
-  observed covariates, residual covariances, feedback paths, and latent
-  interactions are outside this interface's validated scope.
+  factors, at least three distinct continuous indicators per first-order
+  factor, and structural regressions or covariances. A second-order
+  factor may have at least three separate first-order factors as
+  indicators. Structural paths may involve those second-order factors,
+  stand-alone factors and distinct observed criteria or covariates.
+  Indicators cannot cross-load. Derived parameters, equality
+  constraints, indicator residual covariances, feedback paths, and
+  latent interactions are outside this interface's validated scope.
 
 - data:
 
-  Raw numeric observations on the model's indicators. Incomplete
-  observations are refused; the function never drops cases
-  automatically. Use a joint latent SEM with FIML for incomplete data.
-  An indicator of `model` that `data` lacks is refused with an error of
-  class `dmar_items_invalid` (see
+  Raw numeric observations on all model variables. The default requires
+  complete observations. The optional FIML method uses every record with
+  an observed indicator. An indicator of `model` that `data` lacks is
+  refused with an error of class `dmar_items_invalid` (see
   [`dmar_metadata`](https://yelleknek.github.io/DMAR/reference/dmar_metadata.md)),
   as are columns of `data` that share a name.
 
@@ -52,7 +55,8 @@ sem_sam(
 
 - conf_level:
 
-  Confidence level, default 0.95.
+  Nominal confidence level, default 0.95. A numeric level must be
+  greater than 0 and less than 1.
 
 - gamma_unbiased:
 
@@ -60,24 +64,72 @@ sem_sam(
   finite-sample unbiased moment-covariance correction. `FALSE` uses the
   empirical moment covariance (HC0 convention).
 
+- missing:
+
+  Missing-data method, `"complete"` (default) or `"fiml"`. FIML is
+  available under normal-theory ML for two or three disjoint first-order
+  measurement blocks, with one latent outcome regressed on the remaining
+  one or two factors. It requires observations linking the blocks.
+  Observed structural variables, higher-order blocks and robust standard
+  errors require the complete-data method.
+
 ## Value
 
-A `dmar_tbl` with parameter labels, `estimate`, `se`, `statistic`,
-`p_value`, confidence limits, `conf_level`, and `stage`. Attributes
-retain the `fit`, requested and actual `method`, and the covariance
-limitation. `tidy()` retains the rows and `glance()` gives the method
-and sample size.
+A [`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+with parameter labels, `estimate`, `se`, `statistic`, `p_value`,
+confidence limits, `conf_level`, and `stage`. Attributes retain the
+`fit`, requested and actual `method`, and the covariance limitation.
+`tidy()` retains the rows and `glance()` gives the method and sample
+size. For FIML, `sample_counts` gives supplied, informative, complete
+and empty records and the number with observations in every block. For
+two blocks the original `both_blocks` count is retained. The
+`block_counts` gives observed and complete counts per block, and
+`rows_used` identifies the informative input rows.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
-This interface currently supports unweighted, single-level, complete
-continuous data. It verifies the actual local mapping and two-step SE
-method after fitting and refuses a substitution. These restrictions
-distinguish numerical agreement with independent complete-data oracles
-from evidence for other models or missing-data uncertainty calculations.
-Small or moderate samples can benefit from separating measurement and
-structural estimation (Rosseel & Loh, 2024), but SAM does not repair a
-misspecified or unidentified measurement model.
+This interface supports unweighted, single-level continuous data. It
+verifies the actual local mapping and two-step SE method after fitting
+and refuses a substitution. These restrictions distinguish numerical
+agreement with independent complete-data oracles from evidence for other
+models or missing-data uncertainty calculations. Small or moderate
+samples can benefit from separating measurement and structural
+estimation (Rosseel & Loh, 2024), but SAM does not repair a misspecified
+or unidentified measurement model.
+
+A second-order measurement block with disjoint first-order indicator
+sets uses local SAM. For an orthogonal bifactor (general and specific
+factors on the same items), specify global SAM explicitly in
+[`lavaan::sam()`](https://rdrr.io/pkg/lavaan/man/sam.html). In lavaan
+0.7-3 the option `orthogonal = TRUE` can switch local SAM to global SAM.
+Writing zero covariances in model syntax can leave the selected method
+local. This interface detects overlapping items before fitting.
+
+Under FIML the separate measurement blocks and the covariance
+calculations for local SAM use the available data. Valid inference
+requires the likelihood and the missing-at-random assumptions to be
+appropriate for the fitted blocks. The returned counts distinguish any
+information in a block from a record complete on that block. A case
+observed on only one block supplies no observed cross-block product. At
+N = 300 with two four-item blocks, whole-block and item-level
+missingness, and 200 simulated data sets per mechanism, nominal 95 slope
+intervals covered 94.5 stronger measurement design. With six-fold larger
+item error variances, coverage fell to 86.0 points). In a three-block
+design with 128 studies per condition, two predictors correlated .30,
+three weak indicators per factor (loadings .45 to .525), and
+within-block MAR at N = 200, 105 intervals were returned and 94 covered
+the true path of .35. The corresponding counts under MCAR were 113 and
+102. These rates depend on the design and measurement.
+
+Observed structural variables are random variables analyzed in their
+original units. Each enters through an identity measurement equation
+with unit loading and zero error variance. This passes its sampling
+covariance with the other variables to both estimation stages. The
+representation adds no free measurement parameters and the returned
+parameter table omits the internal identity equations.
 
 Returned intervals concern individual, original-unit parameters. The
 underlying fit's joint covariance matrix does not populate every
@@ -94,6 +146,45 @@ approach to structural equation modeling. *Psychological Methods,
 29*(3), 561–588.
 [doi:10.1037/met0000503](https://doi.org/10.1037/met0000503)
 
+## See also
+
+Other multivariate and latent variable methods:
+[`average_variance_extracted()`](https://yelleknek.github.io/DMAR/reference/average_variance_extracted.md),
+[`bifactor_indices()`](https://yelleknek.github.io/DMAR/reference/bifactor_indices.md),
+[`cfa_1()`](https://yelleknek.github.io/DMAR/reference/cfa_1.md),
+[`cfa_2()`](https://yelleknek.github.io/DMAR/reference/cfa_2.md),
+[`ci_bifactor_indices()`](https://yelleknek.github.io/DMAR/reference/ci_bifactor_indices.md),
+[`ci_eigenvalue()`](https://yelleknek.github.io/DMAR/reference/ci_eigenvalue.md),
+[`common_method_adjusted_r()`](https://yelleknek.github.io/DMAR/reference/common_method_adjusted_r.md),
+[`common_method_marker()`](https://yelleknek.github.io/DMAR/reference/common_method_marker.md),
+[`common_method_single_factor()`](https://yelleknek.github.io/DMAR/reference/common_method_single_factor.md),
+[`compare_sem()`](https://yelleknek.github.io/DMAR/reference/compare_sem.md),
+[`cov_sem()`](https://yelleknek.github.io/DMAR/reference/cov_sem.md),
+[`dmacs()`](https://yelleknek.github.io/DMAR/reference/dmacs.md),
+[`ecvi()`](https://yelleknek.github.io/DMAR/reference/ecvi.md),
+[`equivalence_rmsea()`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md),
+[`fa_bifactor()`](https://yelleknek.github.io/DMAR/reference/fa_bifactor.md),
+[`fa_compare_loadings()`](https://yelleknek.github.io/DMAR/reference/fa_compare_loadings.md),
+[`fa_confirmatory()`](https://yelleknek.github.io/DMAR/reference/fa_confirmatory.md),
+[`fa_exploratory()`](https://yelleknek.github.io/DMAR/reference/fa_exploratory.md),
+[`fa_second_order()`](https://yelleknek.github.io/DMAR/reference/fa_second_order.md),
+[`factor_congruence()`](https://yelleknek.github.io/DMAR/reference/factor_congruence.md),
+[`factor_count()`](https://yelleknek.github.io/DMAR/reference/factor_count.md),
+[`factor_scores()`](https://yelleknek.github.io/DMAR/reference/factor_scores.md),
+[`htmt()`](https://yelleknek.github.io/DMAR/reference/htmt.md),
+[`irt_grm()`](https://yelleknek.github.io/DMAR/reference/irt_grm.md),
+[`irt_information()`](https://yelleknek.github.io/DMAR/reference/irt_information.md),
+[`measurement_alignment()`](https://yelleknek.github.io/DMAR/reference/measurement_alignment.md),
+[`measurement_invariance()`](https://yelleknek.github.io/DMAR/reference/measurement_invariance.md),
+[`parallel_analysis()`](https://yelleknek.github.io/DMAR/reference/parallel_analysis.md),
+[`procrustes_phi()`](https://yelleknek.github.io/DMAR/reference/procrustes_phi.md),
+[`sem_exact_fit_bootstrap()`](https://yelleknek.github.io/DMAR/reference/sem_exact_fit_bootstrap.md),
+[`sem_fiml_information()`](https://yelleknek.github.io/DMAR/reference/sem_fiml_information.md),
+[`sem_fit_measures()`](https://yelleknek.github.io/DMAR/reference/sem_fit_measures.md),
+[`sem_information_criteria()`](https://yelleknek.github.io/DMAR/reference/sem_information_criteria.md),
+[`sem_residual_fit()`](https://yelleknek.github.io/DMAR/reference/sem_residual_fit.md),
+[`simple_structure()`](https://yelleknek.github.io/DMAR/reference/simple_structure.md)
+
 ## Author
 
 Ken Kelley <kkelley@nd.edu>
@@ -101,9 +192,12 @@ Ken Kelley <kkelley@nd.edu>
 ## Examples
 
 ``` r
-model <- "visual =~ t1_visual_perception + t2_cubes + t4_lozenges
-          verbal =~ t6_paragraph_comprehension + t7_sentence + t9_word_meaning
-          verbal ~ visual"
+model <- base::paste0(
+  "visual =~ t1_visual_perception + t2_cubes + t4_lozenges\n",
+  "          verbal =~ t6_paragraph_comprehension + t7_sentence ",
+  "+ t9_word_meaning\n",
+  "          verbal ~ visual"
+)
 sem_sam(model, holzinger_swineford)
 #>  term                                                    
 #>  visual =~ t1_visual_perception                          

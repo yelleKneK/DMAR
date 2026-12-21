@@ -25,7 +25,7 @@ with which they agree."><meta property="og:image" content="https://yelleknek.git
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -130,7 +130,7 @@ to 0.05, so the decisions are read from the 90% score interval.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A <code>data.frame</code> (class <code>dmar_tbl</code>) with rows
+    <p>A <code>data.frame</code> (class <code><a href="dmar_tbl.html">dmar_tbl</a></code>) with rows
   <code>difference</code> (\(\hat\psi\)); the counts <code>n_10</code>,
   <code>n_01</code>, and <code>N</code>; the score statistics <code>z_lower</code>
   (\(Z(-\delta_L)\)) and <code>z_upper</code> (\(Z(\delta_U)\)) and their
@@ -149,6 +149,8 @@ to 0.05, so the decisions are read from the 90% score interval.</p></dd>
   <em>p</em>-value <code><a href="dmar_output_helpers.html">results_sentence</a></code> reports beside the
   interval: <code>p_tost</code>, or <code>p_noninferiority</code> for a
   noninferiority test alone.</p>
+<p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -265,6 +267,7 @@ itself: <code>prop_diff_lower = 0.05</code> is five percentage points.</p>
 <code><a href="compare_cov_structures.html">compare_cov_structures()</a></code>,
 <code><a href="contrast_test.html">contrast_test()</a></code>,
 <code><a href="correlations_test.html">correlations_test()</a></code>,
+<code><a href="dunn_test.html">dunn_test()</a></code>,
 <code><a href="equivalence_r.html">equivalence_r()</a></code>,
 <code><a href="equivalence_rmsea.html">equivalence_rmsea()</a></code>,
 <code><a href="equivalence_smd.html">equivalence_smd()</a></code>,
@@ -296,8 +299,10 @@ itself: <code>prop_diff_lower = 0.05</code> is five percentage points.</p>
 <span class="r-in"><span><span class="co"># prop_diff_lower is given, and the rows that would need an upper bound</span></span></span>
 <span class="r-in"><span><span class="co"># are NA. z_lower is the score statistic Nam reports, 2.795; the table</span></span></span>
 <span class="r-in"><span><span class="co"># rounds it for display and stores the full value.</span></span></span>
-<span class="r-in"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu">equivalence_proportion_paired</span><span class="op">(</span>n_10 <span class="op">=</span> <span class="fl">32</span>, n_01 <span class="op">=</span> <span class="fl">27</span>, N <span class="op">=</span> <span class="fl">344</span>,</span></span>
-<span class="r-in"><span>                                     prop_diff_lower <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu">equivalence_proportion_paired</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  n_10 <span class="op">=</span> <span class="fl">32</span>, n_01 <span class="op">=</span> <span class="fl">27</span>, N <span class="op">=</span> <span class="fl">344</span>,</span></span>
+<span class="r-in"><span>  prop_diff_lower <span class="op">=</span> <span class="fl">0.05</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">res</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term             value </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  difference       0.015 </span>
@@ -329,9 +334,11 @@ itself: <code>prop_diff_lower = 0.05</code> is five percentage points.</p>
 <span class="r-in"><span><span class="co"># Agreement within five points in both directions is a stronger</span></span></span>
 <span class="r-in"><span><span class="co"># claim. The interval rules out a shortfall of five points but not an</span></span></span>
 <span class="r-in"><span><span class="co"># excess of five, so the verdict is noninferiority only.</span></span></span>
-<span class="r-in"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu">equivalence_proportion_paired</span><span class="op">(</span>n_10 <span class="op">=</span> <span class="fl">32</span>, n_01 <span class="op">=</span> <span class="fl">27</span>, N <span class="op">=</span> <span class="fl">344</span>,</span></span>
-<span class="r-in"><span>                                     prop_diff_lower <span class="op">=</span> <span class="fl">0.05</span>,</span></span>
-<span class="r-in"><span>                                     prop_diff_upper <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu">equivalence_proportion_paired</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  n_10 <span class="op">=</span> <span class="fl">32</span>, n_01 <span class="op">=</span> <span class="fl">27</span>, N <span class="op">=</span> <span class="fl">344</span>,</span></span>
+<span class="r-in"><span>  prop_diff_lower <span class="op">=</span> <span class="fl">0.05</span>,</span></span>
+<span class="r-in"><span>  prop_diff_upper <span class="op">=</span> <span class="fl">0.05</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">res</span>, <span class="st">"verdict"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Noninferior only"</span>
 <span class="r-in"><span></span></span>
@@ -339,9 +346,11 @@ itself: <code>prop_diff_lower = 0.05</code> is five percentage points.</p>
 <span class="r-in"><span><span class="co"># the same 400 respondents: 38 screen positive on the short form only</span></span></span>
 <span class="r-in"><span><span class="co"># and 52 on the full form only. A shortfall of five points is not ruled</span></span></span>
 <span class="r-in"><span><span class="co"># out, but an excess of five is.</span></span></span>
-<span class="r-in"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu">equivalence_proportion_paired</span><span class="op">(</span>n_10 <span class="op">=</span> <span class="fl">38</span>, n_01 <span class="op">=</span> <span class="fl">52</span>, N <span class="op">=</span> <span class="fl">400</span>,</span></span>
-<span class="r-in"><span>                                     prop_diff_lower <span class="op">=</span> <span class="fl">0.05</span>,</span></span>
-<span class="r-in"><span>                                     prop_diff_upper <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu">equivalence_proportion_paired</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  n_10 <span class="op">=</span> <span class="fl">38</span>, n_01 <span class="op">=</span> <span class="fl">52</span>, N <span class="op">=</span> <span class="fl">400</span>,</span></span>
+<span class="r-in"><span>  prop_diff_lower <span class="op">=</span> <span class="fl">0.05</span>,</span></span>
+<span class="r-in"><span>  prop_diff_upper <span class="op">=</span> <span class="fl">0.05</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">res</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term             value </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  difference       -0.035</span>

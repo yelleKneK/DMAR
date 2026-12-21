@@ -4,7 +4,7 @@ Computes the variance of the sample standardized mean difference
 (Cohen's *d*) of two independent groups whose scores are normally
 distributed with a common variance, using the *exact* noncentral *t*
 sampling distribution (Hedges, 1981) as the default and reporting the
-large-sample Hedges-Olkin (1985) approximation alongside for comparison.
+large-sample Hedges–Olkin (1985) approximation alongside for comparison.
 Optionally returns the variance of Hedges' *g*, the bias-corrected
 counterpart of *d*.
 
@@ -39,8 +39,13 @@ var_smd(true_smd, n_1, n_2 = NULL, unbiased = FALSE)
 ## Value
 
 A `data.frame` with rows for the exact (noncentral- *t*) variance and
-the Hedges-Olkin large-sample approximation. Columns are `term`
+the Hedges–Olkin large-sample approximation. Columns are `term`
 (`"var_smd_exact"` or `"var_smd_approx"`) and `value`.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -70,11 +75,11 @@ where \\c(\mathit{df}) = \sqrt{\mathit{df}/2}\\
 \Gamma((\mathit{df}-1)/2)\\/\\\Gamma(\mathit{df}/2)\\; dividing by the
 design factor \\n_1 n_2 / (n_1 + n_2)\\ returns \\\mathrm{Var}(\hat
 d)\\. For Hedges' *g*, multiply the result by \\J(\mathit{df})^2\\ where
-\\J(\mathit{df}) = 1/c(\mathit{df})\\ is the Hedges-Olkin (1985)
+\\J(\mathit{df}) = 1/c(\mathit{df})\\ is the Hedges–Olkin (1985)
 bias-correction factor (see
 [`expected_smd`](https://yelleknek.github.io/DMAR/reference/expected_smd.md)).
 
-**Hedges-Olkin large-sample approximation.** The large-sample
+**Hedges–Olkin large-sample approximation.** The large-sample
 approximation (Hedges & Olkin, 1985, equation 8) is
 \$\$\mathrm{Var}(\hat d) \\\approx\\ \frac{n_1 + n_2}{n_1 n_2} \\+\\
 \frac{\delta^2}{2(n_1 + n_2 - 2)}.\$\$ This approaches the exact form
@@ -126,9 +131,12 @@ Other variance utilities:
 [`var_alpha()`](https://yelleknek.github.io/DMAR/reference/var_alpha.md),
 [`var_cv()`](https://yelleknek.github.io/DMAR/reference/var_cv.md),
 [`var_ete()`](https://yelleknek.github.io/DMAR/reference/var_ete.md),
+[`var_icc()`](https://yelleknek.github.io/DMAR/reference/var_icc.md),
 [`var_indirect_effect()`](https://yelleknek.github.io/DMAR/reference/var_indirect_effect.md),
 [`var_omega_squared()`](https://yelleknek.github.io/DMAR/reference/var_omega_squared.md),
+[`var_partial_r()`](https://yelleknek.github.io/DMAR/reference/var_partial_r.md),
 [`var_r()`](https://yelleknek.github.io/DMAR/reference/var_r.md),
+[`var_semipartial_r()`](https://yelleknek.github.io/DMAR/reference/var_semipartial_r.md),
 [`var_smd_trimmed()`](https://yelleknek.github.io/DMAR/reference/var_smd_trimmed.md)
 
 ## Author
@@ -144,7 +152,7 @@ var_smd(true_smd = 0.5, n_1 = 20)
 #>  var_smd_exact  0.109
 #>  var_smd_approx 0.103
 
-# 2. Hedges-Olkin approximation drifts from exact when n is small.
+# 2. Hedges--Olkin approximation drifts from exact when n is small.
 var_smd(true_smd = 0.5, n_1 = 5)
 #>  term           value
 #>  var_smd_exact  0.560

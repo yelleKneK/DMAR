@@ -35,6 +35,11 @@ A `data.frame` with the columns `term` and `value` and one row,
 `var_cv_normal`: the first-order variance of the sample coefficient of
 variation under normality (see Details).
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
 
 **Estimand.** The variance, over repeated samples of \\N\\ independent
@@ -144,9 +149,12 @@ variation. *The American Statistician, 50*(1), 21–26.
 Other variance utilities:
 [`var_alpha()`](https://yelleknek.github.io/DMAR/reference/var_alpha.md),
 [`var_ete()`](https://yelleknek.github.io/DMAR/reference/var_ete.md),
+[`var_icc()`](https://yelleknek.github.io/DMAR/reference/var_icc.md),
 [`var_indirect_effect()`](https://yelleknek.github.io/DMAR/reference/var_indirect_effect.md),
 [`var_omega_squared()`](https://yelleknek.github.io/DMAR/reference/var_omega_squared.md),
+[`var_partial_r()`](https://yelleknek.github.io/DMAR/reference/var_partial_r.md),
 [`var_r()`](https://yelleknek.github.io/DMAR/reference/var_r.md),
+[`var_semipartial_r()`](https://yelleknek.github.io/DMAR/reference/var_semipartial_r.md),
 [`var_smd()`](https://yelleknek.github.io/DMAR/reference/var_smd.md),
 [`var_smd_trimmed()`](https://yelleknek.github.io/DMAR/reference/var_smd_trimmed.md)
 
@@ -170,7 +178,7 @@ print(v, digits = 6)
 set.seed(113)
 k <- replicate(2000, {
   y <- rnorm(30, mean = 10, sd = 2)
-  sd(y) / mean(y)
+  sd(y)/mean(y)
 })
 c(normal_theory = sqrt(v$value), simulated = sd(k))
 #> normal_theory     simulated 
@@ -180,11 +188,13 @@ c(normal_theory = sqrt(v$value), simulated = sd(k))
 # with a coefficient of .80 and samples of 200: the normal-theory
 # standard error is too large.
 k_gamma <- replicate(2000, {
-  y <- rgamma(200, shape = 1 / 0.80^2)
-  sd(y) / mean(y)
+  y <- rgamma(200, shape = 1/(0.80^2))
+  sd(y)/mean(y)
 })
-c(normal_theory = sqrt(var_cv(true_cv = 0.80, N = 200)$value),
-  simulated = sd(k_gamma))
+c(
+  normal_theory = sqrt(var_cv(true_cv = 0.80, N = 200)$value),
+  simulated = sd(k_gamma)
+)
 #> normal_theory     simulated 
 #>    0.06055024    0.05082959 
 ```

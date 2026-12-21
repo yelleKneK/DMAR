@@ -18,25 +18,25 @@ where the independent or dependent variables involve the person.
 
 ``` r
 
-# The released version, from CRAN:
+# Install from CRAN:
 install.packages("DMAR")
+```
 
-# The development version, from GitHub:
-# install.packages("remotes")
+To install the development version, install `remotes` with
+`install.packages("remotes")` and then run
+
+``` r
+
 remotes::install_github("yelleKneK/DMAR")
 ```
 
-Each CRAN release is tagged on GitHub (`v1.0.0` for the first); between
-releases the GitHub copy carries the changes of the next one, listed in
-NEWS.
-
-R \>= 4.0.0 is required. Most estimation, inference, and planning
-functions return a tidy `data.frame(term, value)` that composes
-naturally with `dplyr` / `ggplot2` pipelines and with
-[`broom::tidy()`](https://generics.r-lib.org/reference/tidy.html) /
-[`broom::glance()`](https://generics.r-lib.org/reference/glance.html).
-Heavier dependencies (e.g., `lavaan`, `lme4`, `OpenMx`) are in
-`Suggests` and gated by
+DMAR requires R 4.5.0 or later. Most estimation, inference, and planning
+functions return a fitted table with named terms, numeric values, and a
+result identifier. Use `tidy()` or `glance()` to extract results for a
+report, and
+[`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) for an
+editable display copy. Heavier dependencies (e.g., `lavaan`, `lme4`,
+`OpenMx`) are in `Suggests` and gated by
 [`requireNamespace()`](https://rdrr.io/r/base/ns-load.html); install
 them only when you need the functions that use them.
 
@@ -310,10 +310,11 @@ ci_smd(smd = 0.5, n_1 = 30, n_2 = 30, conf_level = 0.95)
 
 Confidence level: 95%
 
-### 2. R² With a Noncentral *F* Confidence Interval and AIPE Sample Size
+### 2. R² With Random Predictors and AIPE Sample Size
 
 ``` r
 
+# With random predictors, invert the sampling distribution of R^2.
 ci_R2(R2 = 0.30, N = 100, p = 4, conf_level = 0.95)
 ```
 
@@ -328,13 +329,17 @@ Confidence level: 95%
 ``` r
 
 
-# What N is needed so the 95% CI on R^2 has full width <= 0.20?
-ss_aipe_R2(true_R2 = 0.30, width = 0.20, p = 4)
+# At population R^2 = 0.30, target an expected full width of 0.20 for a 95% CI.
+# Use the fast analytical plan here. The default uses simulation.
+ss_aipe_R2(true_R2 = 0.30, width = 0.20, p = 4, method = "analytic")
 ```
 
 | term        | value |
 |:------------|:------|
 | necessary_N | 228   |
+
+For this analytical plan, check the mean full interval width by
+simulation at the proposed N. See ?ss_aipe_R2.
 
 Confidence level: 95%
 
@@ -360,11 +365,11 @@ Confidence level: 95%
 # How does that plan hold up if the population SMD is actually 0.25?
 set.seed(113)
 ss_aipe_smd_sensitivity(
-  true_smd      = 0.25,
-  supposed_smd  = 0.40,
-  width         = 0.20,
-  G               = 200,
-  print_iter      = FALSE
+  true_smd = 0.25,
+  supposed_smd = 0.40,
+  width = 0.20,
+  G = 200,
+  progress = FALSE
 )
 ```
 
@@ -426,25 +431,28 @@ Confidence level: 95%
 
 # Cronbach's alpha plus the Bonett (2002) CI from a covariance matrix.
 S <- matrix(
-  c(1.0, 0.6, 0.5, 0.5,
+  c(
+    1.0, 0.6, 0.5, 0.5,
     0.6, 1.0, 0.6, 0.5,
     0.5, 0.6, 1.0, 0.6,
-    0.5, 0.5, 0.6, 1.0),
-  nrow = 4)
+    0.5, 0.5, 0.6, 1.0
+  ),
+  nrow = 4
+)
 reliability_alpha(S = S, N = 250, ci_method = "bonett")
 ```
 
-| term           | value |
-|:---------------|:------|
-| estimate       | 0.830 |
-| se             | 0.018 |
-| se_transformed | 0.104 |
-| ci_lower       | 0.792 |
-| ci_upper       | 0.861 |
-| conf_level     | 0.950 |
-| N              | 250   |
-| N_complete     | 250   |
-| n_items        | 4     |
+| term           | value | ci_method |
+|:---------------|:------|:----------|
+| estimate       | 0.830 | bonett    |
+| se             | 0.018 | bonett    |
+| se_transformed | 0.104 | bonett    |
+| ci_lower       | 0.792 | bonett    |
+| ci_upper       | 0.861 | bonett    |
+| conf_level     | 0.950 | bonett    |
+| N              | 250   | bonett    |
+| N_complete     | 250   | bonett    |
+| n_items        | 4     | bonett    |
 
 ### 6. Kish’s Design Effect in a Clustered Sample
 
@@ -452,8 +460,10 @@ reliability_alpha(S = S, N = 250, ci_method = "bonett")
 
 # 25 schools with attendance ranging from 0 (closed) to 30 (full class),
 # ICC = .10. How much clustering information do we actually have?
-sizes <- c(0, 0, 1, 1, 1, 2, 3, 5, 8, 10, 12, 15, 18, 20, 22,
-           22, 25, 26, 28, 28, 30, 30, 30, 30, 30)
+sizes <- c(
+  0, 0, 1, 1, 1, 2, 3, 5, 8, 10, 12, 15, 18, 20, 22,
+  22, 25, 26, 28, 28, 30, 30, 30, 30, 30
+)
 design_effect(cluster_sizes = sizes, icc = 0.10)
 ```
 
@@ -474,10 +484,8 @@ design_effect(cluster_sizes = sizes, icc = 0.10)
 
 ## Numerical Validation
 
-DMAR ships a dedicated numerical-correctness test suite
-(`tests/testthat/test-numerical-correctness.R` and companion files) that
-pins its output against authoritative reference implementations and
-published values, so results are reproducible and checkable:
+The following comparisons give independent references for selected
+designs and quantities.
 
 | Quantity | Reference | Agreement |
 |----|----|----|
@@ -487,19 +495,18 @@ published values, so results are reproducible and checkable:
 | [`krippendorff_alpha()`](https://yelleknek.github.io/DMAR/reference/krippendorff_alpha.md), [`gwet_ac()`](https://yelleknek.github.io/DMAR/reference/gwet_ac.md) | `irr`, `irrCAC` | machine precision (validated designs) |
 | [`R2_mixed_effects()`](https://yelleknek.github.io/DMAR/reference/R2_mixed_effects.md) (Nakagawa & Schielzeth), [`R2_mixed_effects_decomposition()`](https://yelleknek.github.io/DMAR/reference/R2_mixed_effects_decomposition.md) (Rights & Sterba) | `r2mlm` | machine precision (validated model classes) |
 | Multiple-comparison critical values and CIs | `multcomp`, published tables | published values |
-| Dunnett’s T3; the paired-proportion score interval; Fieller’s ratio of means; bifactor and second-order omegas | `PMCMRplus`, `PropCIs`, `mratios`, `semTools` | pinned values, compared live by the maintainer’s release tooling |
+| Dunnett’s T3; the paired-proportion score interval; Fieller’s ratio of means; bifactor and second-order omegas | `PMCMRplus`, `PropCIs`, `mratios`, `semTools` | reference-package values for the corresponding designs |
 
-The machine-precision rows hold for the model and design classes the
-test suite pins, including the boundary cases the tests cover. The
-mixed-effects R-squared functions match `r2mlm` and the direct Johnson
-quadratic form across random-intercept, correlated random-slope, split
-(`||`) random-slope, multi-slope, and nested two-level models; on split
-random-slope models `performance`/`insight` omits the random-slope
-variance, so DMAR agrees with `r2mlm` and the Johnson form there and not
-with `performance`. The agreement procedures match `irr` and `irrCAC` on
-the ordinary rating designs and on the boundary cases the tests cover:
-the zero-distance case of ratio-metric Krippendorff’s alpha, all-missing
-units in
+The machine-precision comparisons apply to the model and design classes
+listed. The mixed-effects R-squared functions match `r2mlm` and the
+direct Johnson quadratic form across random-intercept, correlated
+random-slope, split (`||`) random-slope, multi-slope, and nested
+two-level models; on split random-slope models `performance`/`insight`
+omits the random-slope variance, so DMAR agrees with `r2mlm` and the
+Johnson form there and not with `performance`. The agreement procedures
+match `irr` and `irrCAC` on the ordinary rating designs and on three
+boundary cases, the zero-distance case of ratio-metric Krippendorff’s
+alpha, all-missing units in
 [`gwet_ac()`](https://yelleknek.github.io/DMAR/reference/gwet_ac.md),
 and incomplete category sets in
 [`cohen_kappa()`](https://yelleknek.github.io/DMAR/reference/cohen_kappa.md).
@@ -565,7 +572,7 @@ confidence interval rather than for power.
 If you use DMAR in published work, please cite
 
 > Kelley, K. (2026). *DMAR: Design, Measurement, and Analysis in R*. R
-> package version 1.1.0. <https://doi.org/10.5281/zenodo.22960335>
+> package version 1.2.0. <https://doi.org/10.5281/zenodo.22960335>
 
 and, where appropriate, the original MBESS references for the
 methodological lineage:

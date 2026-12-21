@@ -172,7 +172,7 @@ table(pygmalion$treatment, pygmalion$grade)
 
 # ---- Heterogeneity-of-regression ANCOVA (book Chapter 9) ----
 # Separate IQ8-on-IQpre slopes for the two conditions.
-fit_het <- lm(iq_8 ~ iq_pre * treatment, data = pygmalion)
+fit_het <- lm(iq_8 ~ iq_pre*treatment, data = pygmalion)
 coef(fit_het)
 #>             (Intercept)                  iq_pre        treatmentBloomer 
 #>              30.3658665               0.7779856             -14.8328265 
@@ -198,14 +198,16 @@ anova(fit_add, fit_het)
 
 # Pooled within-group residual variance (175.3251) and the
 # covariate variance (348.91), as used by MBESS::var.ete.
-sum(residuals(fit_het)^2) / fit_het$df.residual
+sum(residuals(fit_het)^2)/fit_het$df.residual
 #> [1] 175.3251
 var(pygmalion$iq_pre)
 #> [1] 348.9097
 
 # ---- DMAR's ANCOVA, with the homogeneity-of-regression check ----
-ancova(pygmalion, outcome = "iq_8", treatment = "treatment",
-       covariates = "iq_pre")
+ancova(pygmalion,
+  outcome = "iq_8", treatment = "treatment",
+  covariates = "iq_pre"
+)
 #>  term                           value  
 #>  F_value                        5.383  
 #>  df_1                           1      

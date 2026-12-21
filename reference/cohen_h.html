@@ -4,19 +4,25 @@ proportions on the arcsine (variance-stabilizing) scale,
 $$h = \varphi_1 - \varphi_2, \qquad \varphi_i = 2\,\arcsin\!\sqrt{p_i}.$$
 The arcsine transform spaces proportions so that a given h carries the
 same detectability wherever the proportions sit, which a raw difference
-\(p_1 - p_2\) does not: a shift from .01 to .05 is easier to detect than one
-from .41 to .45, and h reflects that while the raw difference does not.
+\(p_1 - p_2\) does not: a shift from .01 to .05 is easier to detect
+than one
+from .41 to .45, and h reflects that while the raw difference does
+not.
 Cohen's h is the proportion analog of the standardized mean
-difference (smd): the effect size on which power and sample size
+difference (smd): the effect size on which power and sample
+size
 planning for a difference between two proportions is conventionally based."><meta property="og:description" content="Computes Cohen's h, the effect size for the difference between two
 proportions on the arcsine (variance-stabilizing) scale,
 $$h = \varphi_1 - \varphi_2, \qquad \varphi_i = 2\,\arcsin\!\sqrt{p_i}.$$
 The arcsine transform spaces proportions so that a given h carries the
 same detectability wherever the proportions sit, which a raw difference
-\(p_1 - p_2\) does not: a shift from .01 to .05 is easier to detect than one
-from .41 to .45, and h reflects that while the raw difference does not.
+\(p_1 - p_2\) does not: a shift from .01 to .05 is easier to detect
+than one
+from .41 to .45, and h reflects that while the raw difference does
+not.
 Cohen's h is the proportion analog of the standardized mean
-difference (smd): the effect size on which power and sample size
+difference (smd): the effect size on which power and sample
+size
 planning for a difference between two proportions is conventionally based."><meta property="og:image" content="https://yelleknek.github.io/DMAR/logo.svg"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
@@ -25,7 +31,7 @@ planning for a difference between two proportions is conventionally based."><met
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,10 +70,13 @@ proportions on the arcsine (variance-stabilizing) scale,
 $$h = \varphi_1 - \varphi_2, \qquad \varphi_i = 2\,\arcsin\!\sqrt{p_i}.$$
 The arcsine transform spaces proportions so that a given <em>h</em> carries the
 same detectability wherever the proportions sit, which a raw difference
-\(p_1 - p_2\) does not: a shift from .01 to .05 is easier to detect than one
-from .41 to .45, and <em>h</em> reflects that while the raw difference does not.
+\(p_1 - p_2\) does not: a shift from .01 to .05 is easier to detect
+than one
+from .41 to .45, and <em>h</em> reflects that while the raw difference does
+not.
 Cohen's <em>h</em> is the proportion analog of the standardized mean
-difference (<code><a href="smd.html">smd</a></code>): the effect size on which power and sample size
+difference (<code><a href="smd.html">smd</a></code>): the effect size on which power and sample
+size
 planning for a difference between two proportions is conventionally based.</p>
     </div>
 
@@ -90,6 +99,8 @@ larger.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A 1-row <code>data.frame</code> with columns <code>term</code> and <code>value</code>;
   <code>term</code> is <code>"cohen_h"</code> and <code>value</code> is the signed effect size.</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -107,7 +118,25 @@ effect irrespective of direction.</p>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="smd.html">smd</a></code> for the standardized mean difference,
-  <code><a href="cohen_f.html">cohen_f</a></code>, <code><a href="ci_proportion.html">ci_proportion</a></code></p></div>
+  <code><a href="cohen_f.html">cohen_f</a></code>, <code><a href="ci_proportion.html">ci_proportion</a></code></p>
+<p>Other effect size estimates:
+<code><a href="cles.html">cles()</a></code>,
+<code><a href="cliff_delta.html">cliff_delta()</a></code>,
+<code><a href="cohen_f.html">cohen_f()</a></code>,
+<code><a href="correction_for_attenuation.html">correction_for_attenuation()</a></code>,
+<code><a href="eta_squared.html">eta_squared()</a></code>,
+<code><a href="eta_squared_generalized.html">eta_squared_generalized()</a></code>,
+<code><a href="expected_partial_r.html">expected_partial_r()</a></code>,
+<code><a href="expected_r.html">expected_r()</a></code>,
+<code><a href="expected_smd.html">expected_smd()</a></code>,
+<code><a href="nnt_from_smd.html">nnt_from_smd()</a></code>,
+<code><a href="omega_squared.html">omega_squared()</a></code>,
+<code><a href="probability_of_superiority_paired.html">probability_of_superiority_paired()</a></code>,
+<code><a href="proportion_of_superiority.html">proportion_of_superiority()</a></code>,
+<code><a href="responder_analysis.html">responder_analysis()</a></code>,
+<code><a href="smd_trimmed.html">smd_trimmed()</a></code>,
+<code><a href="unbiased_R2.html">unbiased_R2()</a></code>,
+<code><a href="vargha_delaney_A.html">vargha_delaney_A()</a></code></p></div>
     </div>
     <div class="section level2">
     <h2 id="author">Author<a class="anchor" aria-label="anchor" href="#author"></a></h2>

@@ -32,6 +32,11 @@ A 1-row `data.frame` with columns `term` and `value`. The `term` is
 `"value_from_z"` and `value` is the point on \\N(mean, sd^2)\\ that lies
 at the same percentile as `z` does on the standard normal distribution.
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
 
 The conversion is `value = mean + z * sd`, which places the returned

@@ -48,7 +48,8 @@ ci_two_phase(
 
 - conf_level:
 
-  Confidence level (default `0.95`).
+  Nominal confidence level (default `0.95`). A numeric level must be
+  greater than 0 and less than 1.
 
 - method:
 
@@ -69,8 +70,9 @@ ci_two_phase(
 
 ## Value
 
-A `data.frame` (class `dmar_tbl`), its `method` attribute naming the
-method, with rows
+A `data.frame` (class
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)),
+its `method` attribute naming the method, with rows
 
 - mean_Y:
 
@@ -118,6 +120,9 @@ method, with rows
 
   the numbers of labeled units and of units in the pool, \\n\\ and
   \\M\\.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -200,6 +205,14 @@ only when its proxy (and cluster) is present; the others are set aside,
 which leaves the design intact when values are missing completely at
 random. The `n_labeled` and `n_pool` rows count the units used.
 
+For a perfectly linear proxy on the labeled observations, this
+fixed-sample regression estimate can still have uncertainty from the
+proxy mean in the pool. That interval uses the observed zero residual
+variance. The sequential rule requires positive observed residual
+variation for a stopping decision because additional labels may reveal
+discrepancies. See
+[`ss_seq_two_phase`](https://yelleknek.github.io/DMAR/reference/ss_seq_two_phase.md).
+
 ## References
 
 Angelopoulos, A. N., Bates, S., Fannjiang, C., Jordan, M. I., & Zrnic,
@@ -238,11 +251,13 @@ Ken Kelley <kkelley@nd.edu>
 # respondents of a survey; a structured interview (the target) is given
 # to a random 150 of them.
 set.seed(113)
-screen    <- rnorm(2000, mean = 50, sd = 10)
-interview <- 20 + 0.6 * screen + rnorm(2000, sd = 5)
-labeled   <- sample(2000, 150)
-ci_two_phase(y = interview[labeled], x = screen[labeled],
-             x_unlabeled = screen[-labeled])
+screen <- rnorm(2000, mean = 50, sd = 10)
+interview <- 20 + 0.6*screen + rnorm(2000, sd = 5)
+labeled <- sample(2000, 150)
+ci_two_phase(
+  y = interview[labeled], x = screen[labeled],
+  x_unlabeled = screen[-labeled]
+)
 #>  term                 value 
 #>  mean_Y               51.045
 #>  se                   0.405 
@@ -263,9 +278,11 @@ ci_two_phase(y = interview[labeled], x = screen[labeled],
 # about 0.6 points per screener point. The prediction-powered estimate
 # gives the screener a weight of 1 regardless, so it stays unbiased but
 # its interval is wider than the regression estimator's.
-ci_two_phase(y = interview[labeled], x = screen[labeled],
-             x_unlabeled = screen[-labeled],
-             method = "prediction_powered")
+ci_two_phase(
+  y = interview[labeled], x = screen[labeled],
+  x_unlabeled = screen[-labeled],
+  method = "prediction_powered"
+)
 #>  term                 value 
 #>  mean_Y               50.387
 #>  se                   0.552 

@@ -21,7 +21,8 @@ eta_squared(
   SS_total = NULL,
   F_value = NULL,
   df_effect = NULL,
-  df_error = NULL
+  df_error = NULL,
+  ss_type = NULL
 )
 ```
 
@@ -79,6 +80,15 @@ eta_squared(
   The error (residual) degrees of freedom. Required with `F_value`;
   optional with sums of squares.
 
+- ss_type:
+
+  Sums-of-squares type for fitted linear models. The default uses Type
+  III in ordinary models with an intercept, with equal weights across
+  factor levels and continuous covariates at zero as entered. Type I
+  adjusts for preceding terms. Type II respects marginality. Type I
+  applies to multi-stratum and intercept-free fits. Type II and III
+  require a full-rank design with positive residual degrees of freedom.
+
 ## Value
 
 A `data.frame` (class `dmar_anova_es`, printed through
@@ -96,6 +106,9 @@ the reason, which the line beneath the printed table states.
 [`tidy()`](https://generics.r-lib.org/reference/tidy.html) gives one row
 per effect and estimand (see
 [`dmar_tidiers`](https://yelleknek.github.io/DMAR/reference/dmar_tidiers.md)).
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -163,41 +176,17 @@ total” of 5863.715, and the second is `SS_total`. A fitted model without
 an intercept does not partition the corrected total, and its total
 \\\eta^2\\ is `NA`.
 
-**Sums of squares of a fitted model.** The sums of squares and *F*
-statistics of a fitted model are those of
-[`anova()`](https://rdrr.io/r/stats/anova.html) (one stratum) or
-[`summary()`](https://rdrr.io/r/base/summary.html) (an `aovlist`), which
-are Type I (sequential): each effect is adjusted for the effects before
-it in the formula. Sequential sums of squares add up to the corrected
-total, so the total \\\eta^2\\ of every effect and the error's share sum
-to 1. In a balanced design Types I, II, and III agree; in an unbalanced
-one they differ, and the order of the terms changes the Type I values.
-For Type II or III sums of squares, compute them with, for example,
-`car::Anova(object, type = 3)`, and give the effect's sum of squares
-with the error and corrected total sums of squares to the
-sums-of-squares interface (Type III sums of squares need not add up to
-the total in an unbalanced design, so the total values of the effects
-then need not sum with the error's share to 1). Type III tests depend on
-how the factors are coded. The Type III main-effect tests compare
-unweighted marginal means only when the factors are coded with contrasts
-that sum to zero over their levels, such as
-[`contr.sum`](https://rdrr.io/r/stats/contrast.html) (`contr.helmert`
-and `contr.poly` also qualify). Under R's default treatment contrasts,
-the Type III test of a factor that enters an interaction compares its
-levels only at the reference levels of the factors it interacts with,
-which is seldom the hypothesis intended. Set the coding before the model
-is fitted, either in the call
-(`lm(y ~ A * B, data = d, contrasts = list(A = contr.sum, B = contr.sum))`)
-or for the session
-(`options(contrasts = c("contr.sum", "contr.poly"))`). The help page of
-[`car::Anova()`](https://rdrr.io/pkg/car/man/Anova.html) gives the same
-warning, and notes that when a model has numeric covariates and
-interactions, the Type III test of a factor compares the groups where
-the covariates are 0; Type II tests do not depend on the coding.
-[`factorial_anova`](https://yelleknek.github.io/DMAR/reference/factorial_anova.md)
-applies sum-to-zero contrasts itself and reports partial \\\eta^2\\ and
-partial \\\omega^2\\ with their confidence intervals for
-between-subjects factorial designs.
+**Sums of squares of a fitted model.** The ordinary single-stratum model
+defaults to Type III. DMAR applies sum-to-zero contrasts internally.
+Thus a main effect in a factorial interaction compares marginal means
+averaged equally across levels of the other factor. With an interacting
+quantitative covariate, the comparison is evaluated at its zero. Center
+that covariate before fitting to use another reference value. Specify
+`ss_type = 1` for sequential tests in formula order, or `ss_type = 2` to
+adjust each term for those outside its higher-order relatives. In a
+balanced factorial design with orthogonal effects the three tests agree.
+Adjusted sums of squares can overlap. The corrected total comes from the
+original model with its intercept.
 
 **Interactions and covariates.** An interaction is an effect like any
 other, with its own sum of squares and degrees of freedom, and so is a
@@ -289,6 +278,8 @@ for the confidence interval,
 Other effect size estimates:
 [`cles()`](https://yelleknek.github.io/DMAR/reference/cles.md),
 [`cliff_delta()`](https://yelleknek.github.io/DMAR/reference/cliff_delta.md),
+[`cohen_f()`](https://yelleknek.github.io/DMAR/reference/cohen_f.md),
+[`cohen_h()`](https://yelleknek.github.io/DMAR/reference/cohen_h.md),
 [`correction_for_attenuation()`](https://yelleknek.github.io/DMAR/reference/correction_for_attenuation.md),
 [`eta_squared_generalized()`](https://yelleknek.github.io/DMAR/reference/eta_squared_generalized.md),
 [`expected_partial_r()`](https://yelleknek.github.io/DMAR/reference/expected_partial_r.md),
@@ -299,7 +290,9 @@ Other effect size estimates:
 [`probability_of_superiority_paired()`](https://yelleknek.github.io/DMAR/reference/probability_of_superiority_paired.md),
 [`proportion_of_superiority()`](https://yelleknek.github.io/DMAR/reference/proportion_of_superiority.md),
 [`responder_analysis()`](https://yelleknek.github.io/DMAR/reference/responder_analysis.md),
-[`smd_trimmed()`](https://yelleknek.github.io/DMAR/reference/smd_trimmed.md)
+[`smd_trimmed()`](https://yelleknek.github.io/DMAR/reference/smd_trimmed.md),
+[`unbiased_R2()`](https://yelleknek.github.io/DMAR/reference/unbiased_R2.md),
+[`vargha_delaney_A()`](https://yelleknek.github.io/DMAR/reference/vargha_delaney_A.md)
 
 ## Author
 
@@ -311,10 +304,14 @@ Ken Kelley <kkelley@nd.edu>
 # 1. The sums of squares of a published two-way table: Kim (2016,
 #    Table 3), light by material, 2 by 4 with 10 per cell (N = 80).
 #    SS_total is the corrected total, 5863.715.
-eta_squared(SS_effect = c(LIGHT = 34.716, MATERIAL = 1996.998,
-                          "LIGHT:MATERIAL" = 1570.389),
-            SS_error = 2261.612, SS_total = 5863.715,
-            df_effect = c(1, 3, 3), df_error = 72)
+eta_squared(
+  SS_effect = c(
+    LIGHT = 34.716, MATERIAL = 1996.998,
+    "LIGHT:MATERIAL" = 1570.389
+  ),
+  SS_error = 2261.612, SS_total = 5863.715,
+  df_effect = c(1, 3, 3), df_error = 72
+)
 #>  effect         eta_squared_total eta_squared_partial F_value df_effect
 #>  LIGHT          0.006             0.015               1.105   1        
 #>  MATERIAL       0.341             0.469               21.192  3        
@@ -329,8 +326,10 @@ eta_squared(SS_effect = c(LIGHT = 34.716, MATERIAL = 1996.998,
 #    (1975), Fleishman (1980), and Steiger (2004): a one-way ANOVA with
 #    five groups of 11 and an observed F of 11.221 on 4 and 50 df. In a
 #    one-way design the partial value is the total.
-eta_squared(F_value = 11.221, df_effect = 4, df_error = 50,
-            estimand = "partial")
+eta_squared(
+  F_value = 11.221, df_effect = 4, df_error = 50,
+  estimand = "partial"
+)
 #>  effect  eta_squared_partial F_value df_effect df_error
 #>  overall 0.473               11.221  4         50      
 
@@ -340,20 +339,24 @@ fit_one <- aov(bdi_post ~ condition, data = depression_bdi)
 eta_squared(fit_one)
 #>  effect    eta_squared_total eta_squared_partial F_value df_effect df_error
 #>  condition 0.184             0.184               3.035   2         27      
+#> 
+#> Sum of squares: Type III
 
 # 4. Factorial ANOVA (pygmalion: expectancy treatment by grade, 2 by 6
 #    with unequal cell sizes, N = 310). The treatment is manipulated;
 #    grade is a measured classification of the pupils.
-fit_factorial <- aov(iq_8 ~ treatment * factor(grade), data = pygmalion)
+fit_factorial <- aov(iq_8 ~ treatment*factor(grade), data = pygmalion)
 eta_squared(fit_factorial)
 #>  effect                  eta_squared_total eta_squared_partial F_value
-#>  treatment               0.020             0.021               6.539  
-#>  factor(grade)           0.043             0.045               2.795  
+#>  treatment               0.018             0.019               5.872  
+#>  factor(grade)           0.026             0.027               1.662  
 #>  treatment:factor(grade) 0.018             0.020               1.191  
 #>  df_effect df_error
 #>  1         298     
 #>  5         298     
 #>  5         298     
+#> 
+#> Sum of squares: Type III
 
 # 5. Within-subjects ANOVA: 20 simulated subjects, each measured at Pre,
 #    Mid, and Post. The total value includes the differences among
@@ -362,10 +365,11 @@ set.seed(113)
 n <- 20
 rm_data <- data.frame(
   subject = factor(rep(seq_len(n), each = 3)),
-  time    = factor(rep(c("Pre", "Mid", "Post"), n),
-                   levels = c("Pre", "Mid", "Post")),
-  y       = rnorm(n, sd = 1.5)[rep(seq_len(n), each = 3)] +
-            0.7 * rep(1:3, n) + rnorm(n * 3, sd = 1.2)
+  time = factor(rep(c("Pre", "Mid", "Post"), n),
+    levels = c("Pre", "Mid", "Post")
+  ),
+  y = rnorm(n, sd = 1.5)[rep(seq_len(n), each = 3)] +
+    0.7*rep(1:3, n) + rnorm(n*3, sd = 1.2)
 )
 fit_rm <- aov(y ~ time + Error(subject/time), data = rm_data)
 eta_squared(fit_rm)
@@ -373,4 +377,6 @@ eta_squared(fit_rm)
 #>  time   0.097             0.231               subject:time 5.701   2        
 #>  df_error
 #>  38      
+#> 
+#> Sum of squares: Type I
 ```

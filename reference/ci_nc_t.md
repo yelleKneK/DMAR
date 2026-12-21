@@ -44,9 +44,10 @@ ci_nc_t(
 
 - conf_level:
 
-  The level of confidence for a symmetric confidence interval. A level
-  above .999999998, whose tail areas are below 1e-9, is refused (see
-  "Small tail areas" in Details)
+  Nominal confidence level (default `0.95`) for a symmetric confidence
+  interval. The level must be greater than 0 and at most `0.999999998`.
+  The upper endpoint is included; each tail area must be at least `1e-9`
+  (see "Small tail areas" in Details).
 
 - alpha_lower:
 
@@ -62,15 +63,15 @@ ci_nc_t(
 
 - tol:
 
-  The convergence tolerance passed to
+  A finite positive convergence tolerance passed to
   [`uniroot`](https://rdrr.io/r/stats/uniroot.html) when locating each
   limit
 
 - verbose:
 
-  If `TRUE` (the default), the returned data frame additionally reports
-  the achieved tail probabilities at each limit; if `FALSE`, only `term`
-  and `value` are returned
+  Logical. The default, `TRUE`, returns and prints the tail
+  probabilities alongside the values. Use `FALSE` to omit those
+  probabilities from the returned table.
 
 - ...:
 
@@ -79,7 +80,15 @@ ci_nc_t(
 
 ## Value
 
-A `data.frame` with one row per confidence limit and the columns:
+A fitted
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+with one row per confidence limit and no point estimate. The nominal
+`conf_level` and requested `alpha_lower` and `alpha_upper` are numeric
+columns. The `result_id` identifies the calculation. The
+`noncentral_reference` attribute records the distribution, observed
+statistic and degrees of freedom. `tidy()` retains both limit rows.
+`glance()` places their endpoints side by side. The scientific columns
+are:
 
 - term:
 
@@ -259,22 +268,34 @@ Ken Kelley <kkelley@nd.edu>
 # Suppose observed t-value based on 'df'=126 is 2.83. Finding the lower
 # and upper critical values for the population noncentrality parameter
 # with a symmetric confidence interval with 95\% confidence is given as:
-ci_nc_t(ncp = 2.83, df = 126, conf_level = .95)
-#>       term     value prob_less prob_greater
-#> 1 ci_lower 0.8337503     0.975        0.025
-#> 2 ci_upper 4.8153591     0.025        0.975
+ci_nc_t(ncp = 2.83, df = 126, conf_level = 0.95)
+#>  term     value prob_less prob_greater
+#>  ci_lower 0.834 0.975     0.025       
+#>  ci_upper 4.815 0.025     0.975       
+#> 
+#> Confidence level: 95%
 
 # Modifying the above example so that a nonsymmetric 95% confidence interval
 # can be formed:
-ci_nc_t(ncp = 2.83, df = 126, alpha_lower = .01, alpha_upper = .04, conf_level = NULL)
-#>       term    value prob_less prob_greater
-#> 1 ci_lower 0.461692      0.99         0.01
-#> 2 ci_upper 4.602743      0.04         0.96
+ci_nc_t(
+  ncp = 2.83, df = 126, alpha_lower = 0.01, alpha_upper = 0.04,
+  conf_level = NULL
+)
+#>  term     value prob_less prob_greater
+#>  ci_lower 0.462 0.990     0.010       
+#>  ci_upper 4.603 0.040     0.960       
+#> 
+#> Confidence level: 95% (unequal tail areas: 0.01 below the lower limit, 0.04 above the upper limit)
 
 # Modifying the above example so that a single-sided 95% confidence interval
 # can be formed:
-ci_nc_t(ncp = 2.83, df = 126, alpha_lower = 0, alpha_upper = .05, conf_level = NULL)
-#>       term    value prob_less prob_greater
-#> 1 ci_lower     -Inf      1.00         0.00
-#> 2 ci_upper 4.495225      0.05         0.95
+ci_nc_t(
+  ncp = 2.83, df = 126, alpha_lower = 0, alpha_upper = 0.05,
+  conf_level = NULL
+)
+#>  term     value prob_less prob_greater
+#>  ci_lower -Inf  1.000     0.000       
+#>  ci_upper 4.495 0.050     0.950       
+#> 
+#> Confidence level: 95% (one-sided: the upper limit is the 95% upper confidence bound, with tail area 0.05 above it and none below the lower limit)
 ```

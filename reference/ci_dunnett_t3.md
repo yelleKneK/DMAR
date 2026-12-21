@@ -34,7 +34,8 @@ ci_dunnett_t3(x, group = NULL, conf_level = 0.95)
 
 - conf_level:
 
-  Family-wise confidence level. Default `0.95`.
+  Nominal familywise confidence level for the set of comparisons,
+  strictly between 0 and 1 (default `0.95`).
 
 ## Value
 
@@ -55,6 +56,9 @@ display layer and works with
 [`tidy`](https://generics.r-lib.org/reference/tidy.html) and
 [`glance`](https://generics.r-lib.org/reference/glance.html) (see
 [`dmar_tidiers`](https://yelleknek.github.io/DMAR/reference/dmar_tidiers.md)).
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -184,6 +188,7 @@ Other hypothesis tests:
 [`compare_cov_structures()`](https://yelleknek.github.io/DMAR/reference/compare_cov_structures.md),
 [`contrast_test()`](https://yelleknek.github.io/DMAR/reference/contrast_test.md),
 [`correlations_test()`](https://yelleknek.github.io/DMAR/reference/correlations_test.md),
+[`dunn_test()`](https://yelleknek.github.io/DMAR/reference/dunn_test.md),
 [`equivalence_proportion_paired()`](https://yelleknek.github.io/DMAR/reference/equivalence_proportion_paired.md),
 [`equivalence_r()`](https://yelleknek.github.io/DMAR/reference/equivalence_r.md),
 [`equivalence_rmsea()`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md),
@@ -210,7 +215,7 @@ Ken Kelley <kkelley@nd.edu>
 ``` r
 # The raw drinks_per_week outcome of the drinks_trial data: the arms hold
 # 37, 32, and 19 patients, fewer than the roughly 50 per group below
-# which Games-Howell runs slightly liberal, and the Standard arm's
+# which Games--Howell runs slightly liberal, and the Standard arm's
 # variance is more than three times that of either CRA arm.
 ci_dunnett_t3(drinks_trial$drinks_per_week, drinks_trial$treatment)
 #>  contrast                    mean_difference se     df     t_value ci_lower
@@ -243,6 +248,6 @@ ci_dunnett_t3(aov(drinks_per_week ~ treatment, data = drinks_trial))
 t3 <- ci_dunnett_t3(drinks_trial$drinks_per_week, drinks_trial$treatment)
 t3$ci_upper[1] - t3$mean_difference[1]
 #> [1] 49.42394
-cv_smm(alpha_level = .05, df = t3$df[1], n_comparisons = 3)$value * t3$se[1]
+cv_smm(alpha_level = 0.05, df = t3$df[1], n_comparisons = 3)$value*t3$se[1]
 #> [1] 49.42394
 ```

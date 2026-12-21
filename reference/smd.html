@@ -19,7 +19,7 @@ returned."><meta property="og:image" content="https://yelleknek.github.io/DMAR/l
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -99,15 +99,18 @@ returned.</p>
 
 
 <dt id="arg-s-">s_1<a class="anchor" aria-label="anchor" href="#arg-s-"></a></dt>
-<dd><p>The standard deviation of group 1 (i.e., the square root of the unbiased estimator of the population variance)</p></dd>
+<dd><p>The standard deviation of group 1 (i.e., the square root of the
+unbiased estimator of the population variance)</p></dd>
 
 
 <dt id="arg-s-">s_2<a class="anchor" aria-label="anchor" href="#arg-s-"></a></dt>
-<dd><p>The standard deviation of group 2 (i.e., the square root of the unbiased estimator of the population variance)</p></dd>
+<dd><p>The standard deviation of group 2 (i.e., the square root of the
+unbiased estimator of the population variance)</p></dd>
 
 
 <dt id="arg-s">s<a class="anchor" aria-label="anchor" href="#arg-s"></a></dt>
-<dd><p>The pooled group standard deviation (i.e., the square root of the unbiased estimator of the population variance)</p></dd>
+<dd><p>The pooled group standard deviation (i.e., the square root of the
+unbiased estimator of the population variance)</p></dd>
 
 
 <dt id="arg-n-">n_1<a class="anchor" aria-label="anchor" href="#arg-n-"></a></dt>
@@ -119,17 +122,28 @@ returned.</p>
 
 
 <dt id="arg-unbiased">unbiased<a class="anchor" aria-label="anchor" href="#arg-unbiased"></a></dt>
-<dd><p>Returns the unbiased estimate of the standardized mean difference</p></dd>
+<dd><p>Returns the unbiased estimate of the standardized mean
+difference</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A 1-row <code>data.frame</code> with columns <code>term</code> (<code>"smd"</code>) and
-<code>value</code> (the estimated standardized mean difference).</p>
+<code>value</code> (the estimated standardized mean difference). The pooled
+standard deviation the mean difference was divided by is the attribute
+<code>pooled_sd</code>: computed from the groups or from <code>s_1</code>,
+<code>s_2</code>, <code>n_1</code>, and <code>n_2</code>, or <code>s</code> itself when
+<code>s</code> is given. Its square is the pooled variance.</p>
+<p>At extreme input scales the calculation changes units by powers of
+two. A nonzero result outside the floating-point range raises
+<code>dmar_numeric_range</code>.</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>When <code>unbiased=TRUE</code>, the unbiased estimate of the standardized mean difference is returned (Hedges, 1981).
+    <p>When <code>unbiased=TRUE</code>, the unbiased estimate of the standardized mean
+difference is returned (Hedges, 1981).
 The correction multiplies the estimate by
 \(J(\nu) = \Gamma(\nu/2) / \{\sqrt{\nu/2}\,\Gamma((\nu - 1)/2)\}\)
 with \(\nu = n_1 + n_2 - 2\) degrees of freedom. \(J(1) = 0\): on 1
@@ -155,13 +169,17 @@ group of one are refused.</p>
   calculation of confidence intervals that are based on central and
   noncentral distributions. <em>Educational and Psychological
   Measurement, 61</em>(4), 532–574. <a href="https://doi.org/10.1177/0013164401614002" class="external-link">doi:10.1177/0013164401614002</a></p>
-<p>Hedges, L. V. (1981). Distribution theory for Glass's Estimator of effect size and related estimators.
+<p>Hedges, L. V. (1981). Distribution theory for Glass's Estimator of effect
+size and related estimators.
 <em>Journal of Educational Statistics, 6</em>(2), 107–128.</p>
-<p>Kelley, K. (2005) The effects of nonnormal distributions on confidence intervals around the standardized
-mean difference: Bootstrap and parametric confidence intervals, <em>Educational and Psychological
+<p>Kelley, K. (2005) The effects of nonnormal distributions on confidence
+intervals around the standardized
+mean difference: Bootstrap and parametric confidence intervals,
+<em>Educational and Psychological
 Measurement, 65</em>, 51–69. <a href="https://doi.org/10.1177/0013164404264850" class="external-link">doi:10.1177/0013164404264850</a></p>
 <p>Kelley, K. (2007). Confidence intervals for standardized effect sizes:
-Theory, application, and implementation. <em>Journal of Statistical Software, 20</em>(8), 1–24.
+Theory, application, and implementation. <em>Journal of Statistical
+Software, 20</em>(8), 1–24.
   <a href="https://doi.org/10.18637/jss.v020.i08" class="external-link">doi:10.18637/jss.v020.i08</a></p>
 <p>Kelley, K., &amp; Rausch, J. R. (2006). Sample size planning for the
   standardized mean difference: Accuracy in parameter estimation via
@@ -191,31 +209,33 @@ Theory, application, and implementation. <em>Journal of Statistical Software, 20
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Generate sample data.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">113</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">g.1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">25</span>, mean <span class="op">=</span> <span class="fl">.5</span>, sd <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">g.1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">25</span>, mean <span class="op">=</span> <span class="fl">0.5</span>, sd <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">g.2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">25</span>, mean <span class="op">=</span> <span class="fl">0</span>, sd <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">smd</span><span class="op">(</span>group_1 <span class="op">=</span> <span class="va">g.1</span>, group_2 <span class="op">=</span> <span class="va">g.2</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  smd  0.399</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="va">M.x</span> <span class="op">&lt;-</span> <span class="fl">.66745</span></span></span>
-<span class="r-in"><span><span class="va">M.y</span> <span class="op">&lt;-</span> <span class="fl">.24878</span></span></span>
+<span class="r-in"><span><span class="va">M.x</span> <span class="op">&lt;-</span> <span class="fl">0.66745</span></span></span>
+<span class="r-in"><span><span class="va">M.y</span> <span class="op">&lt;-</span> <span class="fl">0.24878</span></span></span>
 <span class="r-in"><span><span class="va">sd</span> <span class="op">&lt;-</span> <span class="fl">1.048</span></span></span>
 <span class="r-in"><span><span class="fu">smd</span><span class="op">(</span>mean_1 <span class="op">=</span> <span class="va">M.x</span>, mean_2 <span class="op">=</span> <span class="va">M.y</span>, s <span class="op">=</span> <span class="va">sd</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  smd  0.399</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="va">M.x</span> <span class="op">&lt;-</span> <span class="fl">.66745</span></span></span>
-<span class="r-in"><span><span class="va">M.y</span> <span class="op">&lt;-</span> <span class="fl">.24878</span></span></span>
+<span class="r-in"><span><span class="va">M.x</span> <span class="op">&lt;-</span> <span class="fl">0.66745</span></span></span>
+<span class="r-in"><span><span class="va">M.y</span> <span class="op">&lt;-</span> <span class="fl">0.24878</span></span></span>
 <span class="r-in"><span><span class="va">n1</span> <span class="op">&lt;-</span> <span class="fl">25</span></span></span>
 <span class="r-in"><span><span class="va">n2</span> <span class="op">&lt;-</span> <span class="fl">25</span></span></span>
-<span class="r-in"><span><span class="va">sd.1</span> <span class="op">&lt;-</span> <span class="fl">.95817</span></span></span>
+<span class="r-in"><span><span class="va">sd.1</span> <span class="op">&lt;-</span> <span class="fl">0.95817</span></span></span>
 <span class="r-in"><span><span class="va">sd.2</span> <span class="op">&lt;-</span> <span class="fl">1.1311</span></span></span>
 <span class="r-in"><span><span class="fu">smd</span><span class="op">(</span>mean_1 <span class="op">=</span> <span class="va">M.x</span>, mean_2 <span class="op">=</span> <span class="va">M.y</span>, s_1 <span class="op">=</span> <span class="va">sd.1</span>, s_2 <span class="op">=</span> <span class="va">sd.2</span>, n_1 <span class="op">=</span> <span class="va">n1</span>, n_2 <span class="op">=</span> <span class="va">n2</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  smd  0.399</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="fu">smd</span><span class="op">(</span>mean_1 <span class="op">=</span> <span class="va">M.x</span>, mean_2 <span class="op">=</span> <span class="va">M.y</span>, s_1 <span class="op">=</span> <span class="va">sd.1</span>, s_2 <span class="op">=</span> <span class="va">sd.2</span>, n_1 <span class="op">=</span> <span class="va">n1</span>, n_2 <span class="op">=</span> <span class="va">n2</span>,</span></span>
-<span class="r-in"><span>    unbiased <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">smd</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  mean_1 <span class="op">=</span> <span class="va">M.x</span>, mean_2 <span class="op">=</span> <span class="va">M.y</span>, s_1 <span class="op">=</span> <span class="va">sd.1</span>, s_2 <span class="op">=</span> <span class="va">sd.2</span>, n_1 <span class="op">=</span> <span class="va">n1</span>, n_2 <span class="op">=</span> <span class="va">n2</span>,</span></span>
+<span class="r-in"><span>  unbiased <span class="op">=</span> <span class="cn">TRUE</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  smd  0.393</span>
 <span class="r-in"><span></span></span>

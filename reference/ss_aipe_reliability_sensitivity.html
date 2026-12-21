@@ -73,7 +73,7 @@ the opposite misspecification, widths narrower than planned."><meta property="og
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -155,8 +155,8 @@ the opposite misspecification, widths narrower than planned.</p>
 <span>  ci_method <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  conf_level <span class="op">=</span> <span class="fl">0.95</span>,</span>
 <span>  assurance <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  G <span class="op">=</span> <span class="fl">1000</span>,</span>
-<span>  print_iter <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  G <span class="op">=</span> <span class="fl">1000L</span>,</span>
+<span>  progress <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  filename <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  fmi <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  missing_prop <span class="op">=</span> <span class="fl">0</span>,</span>
@@ -215,7 +215,8 @@ offers can be named.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence level (default <code>0.95</code>).</p></dd>
+<dd><p>Nominal confidence level (default <code>0.95</code>).
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-assurance">assurance<a class="anchor" aria-label="anchor" href="#arg-assurance"></a></dt>
@@ -230,10 +231,10 @@ theory interval, which the default <code>ci_method</code> evaluates;
 
 
 <dt id="arg-g">G<a class="anchor" aria-label="anchor" href="#arg-g"></a></dt>
-<dd><p>Number of Monte Carlo replications.</p></dd>
+<dd><p>The number of data sets generated for the run.</p></dd>
 
 
-<dt id="arg-print-iter">print_iter<a class="anchor" aria-label="anchor" href="#arg-print-iter"></a></dt>
+<dt id="arg-progress">progress<a class="anchor" aria-label="anchor" href="#arg-progress"></a></dt>
 <dd><p>Logical.</p></dd>
 
 
@@ -282,8 +283,9 @@ quarter its limits still rest on about the required number. A simulated
 study in which more than half of the replications return no value
 reports no interval.
 Every simulated study runs <code>B</code> replications, so the run time is
-proportional to <code>G</code> times <code>B</code>. Not used by the other
-interval methods.</p></dd>
+proportional to <code>G</code> times <code>B</code>.
+Supplying a count for a method that draws no bootstrap samples gives a
+<code>dmar_argument_invalid</code> error.</p></dd>
 
 
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
@@ -325,6 +327,8 @@ number state is restored when the function returns.</p></dd>
   because replications dropped inside a simulated study are not
   totaled), and <code>bootstrap_status</code> is <code>"exploratory"</code> when
   <code>B</code> is below <code>B_required</code>.</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -366,8 +370,9 @@ Coefficient omega is <code><a href="reliability_omega.html">reliability_omega</a
 whose <code>"ml"</code> interval takes its standard error from the FIML
 information matrix of the single-factor model. These are the Wald
 intervals the planner's <code>fmi</code> adjustment plans for, with the
-standard error the missing data inflate. The complete data closed forms (Bonett, Feldt,
-Fisher, Hakstian-Whalen) and the asymptotic distribution-free intervals
+standard error the missing data inflate. The complete data closed forms
+(Bonett, Feldt,
+Fisher, Hakstian–Whalen) and the asymptotic distribution-free intervals
 do not apply to partially observed rows, so, with <code>missing_prop</code>
 above 0, <code>ci_method</code> must be <code>"ml"</code> or <code>"ml_logistic"</code> for
 alpha and one of <code>"ml"</code>, <code>"mlr"</code>, <code>"ml_logistic"</code>, or
@@ -492,6 +497,26 @@ the function stops with that reason rather than return a table of
 missing values.</p>
     </div>
     <div class="section level2">
+    <h2 id="coverage-when-bootstrap-resamples-fail">Coverage When Bootstrap Resamples Fail<a class="anchor" aria-label="anchor" href="#coverage-when-bootstrap-resamples-fail"></a></h2>
+
+
+<p>Percentile limits use the empirical distribution of the retained estimates.
+A bootstrap standard error uses their spread, and a BCa interval adjusts
+the percentile positions. Each calculation uses only the methods offered
+for the statistic. When all resamples yield an estimate, all contribute.
+When a failed fit or undefined estimate is dropped, the calculation
+describes the resampling distribution conditional on obtaining a usable
+estimate. If failures occur preferentially for small or large estimates,
+increasing the number requested can reduce Monte Carlo error while leaving
+that selection in place. The nominal confidence level alone gives no
+coverage guarantee for the unconditional target in this case.</p>
+<p>For a method that drops failed resamples, more than half of the requested
+replications lost for an estimate withholds its interval. At exactly half,
+this rule permits an interval. Other requirements of the selected method
+can still withhold or change it, as described on its help page. Inspect the
+returned counts and warnings along with the limits.</p>
+    </div>
+    <div class="section level2">
     <h2 id="the-record-of-the-simulation">The record of the simulation<a class="anchor" aria-label="anchor" href="#the-record-of-the-simulation"></a></h2>
 
 
@@ -528,7 +553,7 @@ a list read with <code>attr(x, "simulation")</code>:</p><dl><dt><code>attempted<
 
   <dt><code>width_target_mc_ci</code></dt>
 <dd><p>the exact binomial
-    (Clopper-Pearson) limits for that proportion, at the confidence
+    (Clopper–Pearson) limits for that proportion, at the confidence
     level of the table. They describe the error of the simulation, which
     shrinks as <code>G</code> grows, and nothing else.</p></dd>
 
@@ -571,7 +596,8 @@ so <code>failed</code> is to be reported beside them.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="ss_aipe_reliability.html">ss_aipe_reliability</a></code>, <code><a href="reliability_alpha.html">reliability_alpha</a></code>, <code><a href="reliability_omega.html">reliability_omega</a></code></p>
+    <div class="dont-index"><p><code><a href="ss_aipe_reliability.html">ss_aipe_reliability</a></code>, <code><a href="reliability_alpha.html">reliability_alpha</a></code>,
+<code><a href="reliability_omega.html">reliability_omega</a></code></p>
 <p><code><a href="design_consequences.html">design_consequences</a></code> for what a chosen design delivers:
   power, the Type S (sign) and Type M (exaggeration) errors of the
   significance filter, and the expected confidence interval width.</p>
@@ -582,6 +608,7 @@ so <code>failed</code> is to be reported beside them.</p>
 <code><a href="ss_aipe_composite_sem.html">ss_aipe_composite_sem()</a></code>,
 <code><a href="ss_aipe_crossed.html">ss_aipe_crossed()</a></code>,
 <code><a href="ss_aipe_crossed_sensitivity.html">ss_aipe_crossed_sensitivity()</a></code>,
+<code><a href="ss_aipe_cv_sensitivity.html">ss_aipe_cv_sensitivity()</a></code>,
 <code><a href="ss_aipe_equivalence_r.html">ss_aipe_equivalence_r()</a></code>,
 <code><a href="ss_aipe_equivalence_r_sensitivity.html">ss_aipe_equivalence_r_sensitivity()</a></code>,
 <code><a href="ss_aipe_equivalence_smd.html">ss_aipe_equivalence_smd()</a></code>,
@@ -600,6 +627,7 @@ so <code>failed</code> is to be reported beside them.</p>
 <code><a href="ss_aipe_pcm_sensitivity.html">ss_aipe_pcm_sensitivity()</a></code>,
 <code><a href="ss_aipe_r.html">ss_aipe_r()</a></code>,
 <code><a href="ss_aipe_r_sensitivity.html">ss_aipe_r_sensitivity()</a></code>,
+<code><a href="ss_aipe_rmsea_sensitivity.html">ss_aipe_rmsea_sensitivity()</a></code>,
 <code><a href="ss_aipe_semipartial_r.html">ss_aipe_semipartial_r()</a></code>,
 <code><a href="ss_aipe_semipartial_r_sensitivity.html">ss_aipe_semipartial_r_sensitivity()</a></code>,
 <code><a href="ss_aipe_two_phase.html">ss_aipe_two_phase()</a></code>,
@@ -617,11 +645,11 @@ so <code>failed</code> is to be reported beside them.</p>
 <span class="r-in"><span><span class="co"># raise G for a production sensitivity analysis.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">113</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">ss_aipe_reliability_sensitivity</span><span class="op">(</span></span></span>
-<span class="r-in"><span>  true_reliability     <span class="op">=</span> <span class="fl">0.80</span>,</span></span>
+<span class="r-in"><span>  true_reliability <span class="op">=</span> <span class="fl">0.80</span>,</span></span>
 <span class="r-in"><span>  supposed_reliability <span class="op">=</span> <span class="fl">0.80</span>,</span></span>
 <span class="r-in"><span>  n_items <span class="op">=</span> <span class="fl">4</span>, width <span class="op">=</span> <span class="fl">0.15</span>,</span></span>
 <span class="r-in"><span>  estimator <span class="op">=</span> <span class="st">"alpha"</span>,</span></span>
-<span class="r-in"><span>  G <span class="op">=</span> <span class="fl">20</span>, print_iter <span class="op">=</span> <span class="cn">FALSE</span></span></span>
+<span class="r-in"><span>  G <span class="op">=</span> <span class="fl">20</span>, progress <span class="op">=</span> <span class="cn">FALSE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                 value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  mean_reliability     0.782</span>
@@ -653,7 +681,7 @@ so <code>failed</code> is to be reported beside them.</p>
 <span class="r-in"><span><span class="co"># shows the call; a reported check deserves G = 1000.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">113</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">ss_aipe_reliability_sensitivity</span><span class="op">(</span></span></span>
-<span class="r-in"><span>  true_reliability     <span class="op">=</span> <span class="fl">0.80</span>,</span></span>
+<span class="r-in"><span>  true_reliability <span class="op">=</span> <span class="fl">0.80</span>,</span></span>
 <span class="r-in"><span>  supposed_reliability <span class="op">=</span> <span class="fl">0.80</span>,</span></span>
 <span class="r-in"><span>  n_items <span class="op">=</span> <span class="fl">4</span>, width <span class="op">=</span> <span class="fl">0.15</span>,</span></span>
 <span class="r-in"><span>  estimator <span class="op">=</span> <span class="st">"alpha"</span>,</span></span>

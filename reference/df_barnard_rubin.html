@@ -19,7 +19,7 @@ degrees of freedom. The function is vectorized over parameters."><meta property=
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -104,7 +104,7 @@ of 0 or more. Defaults to 3, von Hippel's (2016) recommendation;
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A <code>data.frame</code> (class <code>dmar_tbl</code>) with one row per
+    <p>A <code>data.frame</code> (class <code><a href="dmar_tbl.html">dmar_tbl</a></code>) with one row per
   parameter and the columns <code>term</code>, <code>df</code> (bounded below by
   <code>floor</code>), <code>df_unbounded</code> (\(\nu_{BR}\)), <code>gamma</code>,
   <code>relative_increase</code> (\(r\)), <code>total_variance</code>
@@ -113,6 +113,8 @@ of 0 or more. Defaults to 3, von Hippel's (2016) recommendation;
   and the printed table, at the console or knitted, is followed by a
   line naming the rule, <em>m</em>, <code>df_complete</code>, and the floor. A
   missing input value gives missing values in its row.</p>
+<p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -145,11 +147,13 @@ freedom, and when \(\gamma\) is small they can exceed the degrees of
 freedom the analysis would have with no missing values at all, which
 cannot be right in a small sample. Barnard and Rubin (1999) combine
 them with observed data degrees of freedom,
-$$\nu_{obs} = \nu_{com} (1 - \gamma) \frac{\nu_{com} + 1}{\nu_{com} + 3},$$
+$$\nu_{obs} = \nu_{com} (1 - \gamma) \frac{\nu_{com} + 1}{\nu_{com} +
+3},$$
 where \(\nu_{com}\), given as <code>df_complete</code>, is the complete
 data degrees of freedom (for a regression coefficient, \(n - k\),
 with \(k\) the number of regression parameters), as
-$$\nu_{BR} = \left(\frac{1}{\nu_m} + \frac{1}{\nu_{obs}}\right)^{-1},$$
+$$\nu_{BR} = \left(\frac{1}{\nu_m} +
+\frac{1}{\nu_{obs}}\right)^{-1},$$
 which never exceeds \(\nu_{obs}\) and hence never exceeds
 \(\nu_{com}\). The formulas are as von Hippel (2016, Eqs. 23 and 24)
 writes them, and they agree with <span class="pkg">mice</span>'s <code>barnard.rubin()</code>.
@@ -200,7 +204,9 @@ information, without imputations.</p>
 <code><a href="df_missing.html">df_missing()</a></code>,
 <code><a href="fraction_missing_information.html">fraction_missing_information()</a></code>,
 <code><a href="missing_coverage.html">missing_coverage()</a></code>,
-<code><a href="missing_patterns.html">missing_patterns()</a></code></p></div>
+<code><a href="missing_patterns.html">missing_patterns()</a></code>,
+<code><a href="mlmr.html">mlmr()</a></code>,
+<code><a href="mlmr_mv.html">mlmr_mv()</a></code></p></div>
     </div>
     <div class="section level2">
     <h2 id="author">Author<a class="anchor" aria-label="anchor" href="#author"></a></h2>
@@ -212,8 +218,10 @@ information, without imputations.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># One coefficient from m = 5 imputations, with complete data error</span></span></span>
 <span class="r-in"><span><span class="co"># degrees of freedom of 23: B = 0.04 and a within-imputation variance of</span></span></span>
 <span class="r-in"><span><span class="co"># 0.10. floor = 0 gives Barnard and Rubin's formula itself.</span></span></span>
-<span class="r-in"><span><span class="fu">df_barnard_rubin</span><span class="op">(</span>between <span class="op">=</span> <span class="fl">0.04</span>, within <span class="op">=</span> <span class="fl">0.10</span>, m <span class="op">=</span> <span class="fl">5</span>, df_complete <span class="op">=</span> <span class="fl">23</span>,</span></span>
-<span class="r-in"><span>                 floor <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">df_barnard_rubin</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  between <span class="op">=</span> <span class="fl">0.04</span>, within <span class="op">=</span> <span class="fl">0.10</span>, m <span class="op">=</span> <span class="fl">5</span>, df_complete <span class="op">=</span> <span class="fl">23</span>,</span></span>
+<span class="r-in"><span>  floor <span class="op">=</span> <span class="fl">0</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term        df     df_unbounded gamma relative_increase total_variance nu_m  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  parameter_1 10.416 10.416       0.324 0.480             0.148          38.028</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  nu_obs at_floor</span>
@@ -236,12 +244,18 @@ information, without imputations.</p>
 <span class="r-in"><span><span class="co"># Pooling by hand: five estimates of each of two coefficients and their</span></span></span>
 <span class="r-in"><span><span class="co"># squared standard errors (illustrative values), one column per</span></span></span>
 <span class="r-in"><span><span class="co"># coefficient.</span></span></span>
-<span class="r-in"><span><span class="va">est</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>slope <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.42</span>, <span class="fl">0.51</span>, <span class="fl">0.38</span>, <span class="fl">0.47</span>, <span class="fl">0.55</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>             intercept <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.90</span>, <span class="fl">1.94</span>, <span class="fl">1.88</span>, <span class="fl">1.93</span>, <span class="fl">1.91</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">u</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>slope <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.010</span>, <span class="fl">0.011</span>, <span class="fl">0.009</span>, <span class="fl">0.010</span>, <span class="fl">0.012</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>           intercept <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.020</span>, <span class="fl">0.021</span>, <span class="fl">0.019</span>, <span class="fl">0.020</span>, <span class="fl">0.022</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">df_barnard_rubin</span><span class="op">(</span>between <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="va">est</span>, <span class="fl">2</span>, <span class="va">var</span><span class="op">)</span>, within <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colMeans</a></span><span class="op">(</span><span class="va">u</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>                 m <span class="op">=</span> <span class="fl">5</span>, df_complete <span class="op">=</span> <span class="fl">23</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">est</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  slope <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.42</span>, <span class="fl">0.51</span>, <span class="fl">0.38</span>, <span class="fl">0.47</span>, <span class="fl">0.55</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  intercept <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.90</span>, <span class="fl">1.94</span>, <span class="fl">1.88</span>, <span class="fl">1.93</span>, <span class="fl">1.91</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">u</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  slope <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.010</span>, <span class="fl">0.011</span>, <span class="fl">0.009</span>, <span class="fl">0.010</span>, <span class="fl">0.012</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  intercept <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.020</span>, <span class="fl">0.021</span>, <span class="fl">0.019</span>, <span class="fl">0.020</span>, <span class="fl">0.022</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">df_barnard_rubin</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  between <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="va">est</span>, <span class="fl">2</span>, <span class="va">var</span><span class="op">)</span>, within <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colMeans</a></span><span class="op">(</span><span class="va">u</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  m <span class="op">=</span> <span class="fl">5</span>, df_complete <span class="op">=</span> <span class="fl">23</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term      df     df_unbounded gamma relative_increase total_variance nu_m    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  slope     9.749  9.749        0.348 0.534             0.016          32.990  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  intercept 20.432 20.432       0.032 0.034             0.021          3800.614</span>

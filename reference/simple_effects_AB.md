@@ -21,7 +21,9 @@ simple_effects_AB(
   which = "both",
   error_term = "pooled",
   adjust = "none",
-  conf_level = 0.95
+  conf_level = 0.95,
+  error_ms = NULL,
+  error_df = NULL
 )
 ```
 
@@ -90,8 +92,19 @@ simple_effects_AB(
 
 - conf_level:
 
-  Confidence level for each row's partial \\\eta^2\\ interval. Default
-  `0.95`.
+  Nominal confidence level for each row's partial \\\eta^2\\ interval.
+  Default `0.95`. A numeric level must be greater than 0 and less than
+  1.
+
+- error_ms, error_df:
+
+  Optional pooled residual mean square and its degrees of freedom from a
+  larger design. Supply both with `error_term = "pooled"` to test the
+  two-factor simple effects against this external error. The factors and
+  cell means come from `object`. The denominator sum of squares for
+  partial eta squared is `error_ms * error_df`. The
+  noncentrality-to-effect conversion uses the sample size in the
+  supplied two-factor design.
 
 ## Value
 
@@ -100,6 +113,11 @@ A `data.frame` with one row per simple effect test and columns `effect`,
 `df_effect`, `df_error`, `p_value`, `p_adjusted`, `eta_squared_partial`,
 `ci_lower`, `ci_upper`, `n_at_level`. Attributes `error_term`, `adjust`,
 `conf_level`, `factor_A`, and `factor_B` record the call options.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -227,6 +245,7 @@ Other hypothesis tests:
 [`compare_cov_structures()`](https://yelleknek.github.io/DMAR/reference/compare_cov_structures.md),
 [`contrast_test()`](https://yelleknek.github.io/DMAR/reference/contrast_test.md),
 [`correlations_test()`](https://yelleknek.github.io/DMAR/reference/correlations_test.md),
+[`dunn_test()`](https://yelleknek.github.io/DMAR/reference/dunn_test.md),
 [`equivalence_proportion_paired()`](https://yelleknek.github.io/DMAR/reference/equivalence_proportion_paired.md),
 [`equivalence_r()`](https://yelleknek.github.io/DMAR/reference/equivalence_r.md),
 [`equivalence_rmsea()`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md),
@@ -255,7 +274,7 @@ Ken Kelley <kkelley@nd.edu>
 # simple effects stays short enough to read at a glance.
 pyg <- pygmalion[pygmalion$grade <= 3, ]
 pyg$grade <- factor(pyg$grade)
-fit <- aov(iq_gain ~ treatment * grade, data = pyg)
+fit <- aov(iq_gain ~ treatment*grade, data = pyg)
 
 # Default: pooled MS_W, both families, no adjustment. The expectancy
 # effect on IQ gain is concentrated in grades 1 and 2; at grade 3 the
@@ -361,12 +380,12 @@ simple_effects_AB(fit, adjust = "bonferroni")
 set.seed(113)
 d <- simulate_ancova_factorial_data(
   a = 2, b = 2,
-  true_mean_Y = c(50, 60, 55, 50),   # crossover at B = 2
+  true_mean_Y = c(50, 60, 55, 50), # crossover at B = 2
   true_mean_X = matrix(10, nrow = 4, ncol = 1),
   true_sd_Y = 8, true_sd_X = 3, true_cor_YX = 0,
   n_per_cell = 30
 )
-fit_sim <- aov(y ~ A * B, data = d)
+fit_sim <- aov(y ~ A*B, data = d)
 simple_effects_AB(fit_sim, conf_level = 0.95)
 #>  effect    focal_factor conditioning_factor conditioning_level F_value
 #>  A | B = 1 A            B                   1                  31.563 

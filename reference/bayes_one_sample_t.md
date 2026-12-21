@@ -3,7 +3,7 @@
 The Bayesian counterpart of the one-sample *t* test. It reports the
 posterior distribution of the standardized effect \\\delta = (\mu -
 \mu_0)/\sigma\\, where \\\mu_0\\ is `null_mean`, under the default
-Jeffreys-Zellner-Siow (JZS) prior, a Cauchy prior on \\\delta\\ with
+Jeffreys–Zellner–Siow (JZS) prior, a Cauchy prior on \\\delta\\ with
 Jeffreys priors on the nuisance parameters (the variance), summarized by
 its median, mean, a credible interval, and the direct probability
 statement \\P(\delta \> 0 \mid \mathrm{data})\\. The JZS default Bayes
@@ -22,7 +22,7 @@ bayes_one_sample_t(
   prior_scale = sqrt(2)/2,
   prior_mean = NULL,
   prior_sd = NULL,
-  conf_level = 0.95
+  credible_level = 0.95
 )
 ```
 
@@ -73,18 +73,24 @@ bayes_one_sample_t(
   they cannot be combined with the Cauchy arguments. See the prior
   section of Details.
 
-- conf_level:
+- credible_level:
 
   Probability mass of the (central) credible interval. Defaults to 0.95.
+  A numeric level must be greater than 0 and less than 1.
 
 ## Value
 
-A `data.frame` (class `dmar_tbl`) with the posterior summaries of
-\\\delta\\ (`delta_posterior_median`, `delta_posterior_mean`,
-`delta_lower`, `delta_upper`, `p_delta_positive`), the same summaries
-mapped to the raw mean difference scale (`raw_*`), the Bayes factors
-(`bf_10`, `bf_01`), the observed `t` and `df`, the `prior_scale`, and
-`N`.
+A [`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+containing the posterior median, mean and central credible limits of the
+standardized population effect \\\delta\\, and the median and limits
+rescaled by the sample standard deviation. The row
+`posterior_probability_effect_positive` gives the posterior probability
+that the population effect is positive. It integrates the posterior for
+\\\delta \> 0\\ under the continuous effect model with the chosen prior.
+It has the same value on the standardized and original scales. The Bayes
+factors `bf_10` and `bf_01` compare the effect model with the point null
+separately. The `posterior` attribute contains `delta`, possible values
+of the standardized population effect, and their posterior density.
 
 **Specifying the prior.** The default prior on the standardized effect
 \\\delta\\ is the JZS Cauchy centered at zero. Its `prior_scale` \\r\\
@@ -111,6 +117,9 @@ probability, not only the reported ones, can be computed from it.
 
 A standardized effect size enters through the summary form directly: an
 observed *d* relative to `null_mean = 0` is `mean = d, sd = 1`.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -182,43 +191,43 @@ Ken Kelley <kkelley@nd.edu>
 set.seed(113)
 x <- rnorm(40, mean = 0.4, sd = 1)
 bayes_one_sample_t(x)
-#>  term                   value 
-#>  delta_posterior_median 0.503 
-#>  delta_posterior_mean   0.503 
-#>  delta_lower            0.179 
-#>  delta_upper            0.832 
-#>  p_delta_positive       0.999 
-#>  raw_posterior_median   0.519 
-#>  raw_lower              0.185 
-#>  raw_upper              0.859 
-#>  bf_10                  19.998
-#>  bf_01                  0.050 
-#>  t_value                3.390 
-#>  df                     39    
-#>  prior_location         0     
-#>  prior_scale            0.707 
-#>  N                      40    
+#>  term                                  value  credible_level
+#>  standardized_posterior_median         0.503  0.950         
+#>  standardized_posterior_mean           0.503  0.950         
+#>  standardized_credible_lower           0.179  0.950         
+#>  standardized_credible_upper           0.833  0.950         
+#>  posterior_probability_effect_positive 0.999  0.950         
+#>  unstandardized_posterior_median       0.519  0.950         
+#>  unstandardized_credible_lower         0.185  0.950         
+#>  unstandardized_credible_upper         0.859  0.950         
+#>  bf_10                                 19.998 0.950         
+#>  bf_01                                 0.050  0.950         
+#>  t_value                               3.390  0.950         
+#>  df                                    39     0.950         
+#>  prior_location                        0      0.950         
+#>  prior_scale                           0.707  0.950         
+#>  N                                     40     0.950         
 #> 
-#> Confidence level: 95%
+#> Posterior credible level: 95%
 
 # Against a nonzero comparison value, with a wider prior.
 bayes_one_sample_t(x, null_mean = 0.1, prior_scale = 1)
-#>  term                   value
-#>  delta_posterior_median 0.422
-#>  delta_posterior_mean   0.423
-#>  delta_lower            0.105
-#>  delta_upper            0.744
-#>  p_delta_positive       0.995
-#>  raw_posterior_median   0.436
-#>  raw_lower              0.108
-#>  raw_upper              0.768
-#>  bf_10                  3.867
-#>  bf_01                  0.259
-#>  t_value                2.777
-#>  df                     39   
-#>  prior_location         0    
-#>  prior_scale            1    
-#>  N                      40   
+#>  term                                  value credible_level
+#>  standardized_posterior_median         0.423 0.950         
+#>  standardized_posterior_mean           0.423 0.950         
+#>  standardized_credible_lower           0.105 0.950         
+#>  standardized_credible_upper           0.744 0.950         
+#>  posterior_probability_effect_positive 0.995 0.950         
+#>  unstandardized_posterior_median       0.436 0.950         
+#>  unstandardized_credible_lower         0.108 0.950         
+#>  unstandardized_credible_upper         0.768 0.950         
+#>  bf_10                                 3.867 0.950         
+#>  bf_01                                 0.259 0.950         
+#>  t_value                               2.777 0.950         
+#>  df                                    39    0.950         
+#>  prior_location                        0     0.950         
+#>  prior_scale                           1     0.950         
+#>  N                                     40    0.950         
 #> 
-#> Confidence level: 95%
+#> Posterior credible level: 95%
 ```

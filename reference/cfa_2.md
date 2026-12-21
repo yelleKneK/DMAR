@@ -7,13 +7,12 @@ the function is a convenience wrapper that only requires the items of
 each factor, builds the two factor specification, and forwards
 everything else to
 [`fa_confirmatory()`](https://yelleknek.github.io/DMAR/reference/fa_confirmatory.md).
-The factors are named `f1` and `f2`, so the rows of the returned table
-are `lambda_f1_1`, `lambda_f2_1`, `phi_f1_f2` (the factor correlation),
-`omega_f1`, `omega_f2`, and so on, exactly as a two factor
+The factors are by default named `f1` and `f2`, so the rows of the
+returned table are `lambda_f1_1`, `lambda_f2_1`, `phi_f1_f2` (the factor
+correlation), `omega_f1`, `omega_f2`, and so on, exactly as a two factor
 [`fa_confirmatory()`](https://yelleknek.github.io/DMAR/reference/fa_confirmatory.md)
 call would report them (the `syntax` column names the item behind each
-number). To name the factors substantively, or for three or more
-factors, call
+number). For three or more factors, call
 [`fa_confirmatory`](https://yelleknek.github.io/DMAR/reference/fa_confirmatory.md)
 directly.
 
@@ -36,7 +35,8 @@ cfa_2(
   output = c("verbose", "measurement", "summary", "standardized", "fit"),
   ...,
   wald_df = Inf,
-  rmsea_conf_level = 0.9
+  rmsea_conf_level = 0.9,
+  factor_names = c("f1", "f2")
 )
 ```
 
@@ -97,7 +97,7 @@ cfa_2(
   likelihood estimates with the test statistic corrected for
   nonnormality, the scaled statistic of Satorra and Bentler, 1994, in
   the form Yuan and Bentler, 2000, gave it for incomplete data; its
-  matching Huber-White sandwich standard errors are used when `se` is
+  matching Huber–White sandwich standard errors are used when `se` is
   omitted), `"WLS"` (the asymptotic distribution free estimator of
   Browne, 1984; raw data and a large sample required), `"WLSMV"`
   (diagonally weighted least squares with mean- and variance-adjusted
@@ -122,10 +122,10 @@ cfa_2(
   covariance matrix has no incomplete cases. With `ordered` items,
   `"ml"`/`"fiml"` and the two-stage options are not available; use
   `"pairwise"` or `"listwise"`. FIML needs a maximum likelihood
-  estimator of continuous items with normal theory or Huber-White
+  estimator of continuous items with normal theory or Huber–White
   standard errors. When the default meets ordered items, a least squares
   estimator (`"WLS"`, `"WLSMV"`, `"GLS"`), `se = "robust.sem"`, or a
-  Satorra-Bentler kind of test passed through `...`, the items are
+  Satorra–Bentler kind of test passed through `...`, the items are
   fitted as they stand if no item value is missing (listwise deletion
   then deletes nothing), and otherwise the call stops and names the
   option to choose, rather than deleting cases unasked. With complete
@@ -140,7 +140,7 @@ cfa_2(
 
   Standard error method passed to lavaan. The default, `NULL`, follows
   the estimator: model-based `"standard"` errors for ML, GLS and WLS;
-  Huber-White sandwich `"robust.huber.white"` errors for MLR; and
+  Huber–White sandwich `"robust.huber.white"` errors for MLR; and
   `"robust.sem"` errors for WLSMV. Explicit compatible choices are
   retained. The ML and MLR point estimates use the same likelihood;
   their standard errors and tests use different reference assumptions.
@@ -151,15 +151,17 @@ cfa_2(
   standard-error request silently changes the missing-data treatment.
   `"none"` requests point estimates only. Under two-stage estimation the
   matching corrected two-stage errors are used; `se` must be `NULL`,
-  `"standard"`, or `"none"`. MLR and Huber-White errors require raw
+  `"standard"`, or `"none"`. MLR and Huber–White errors require raw
   data. Robust SEM errors from covariance input require ML and a
   matching `NACOV` in `...`.
 
 - conf_level:
 
-  Confidence level for the parameter confidence intervals, including the
-  delta method intervals for omega, AVE, and *H*. Defaults to 0.95. It
-  does not reach the RMSEA interval, whose level is `rmsea_conf_level`.
+  Nominal confidence level for the parameter confidence intervals,
+  including the delta method intervals for omega, AVE, and *H*. Defaults
+  to 0.95. It does not reach the RMSEA interval, whose level is
+  `rmsea_conf_level`. A numeric level must be greater than 0 and less
+  than 1.
 
 - output:
 
@@ -233,14 +235,14 @@ cfa_2(
   loading), and either needs standard errors other than `"none"` and
   `"bootstrap"`; the keyword also needs the fits its calibration covers,
   maximum likelihood (`estimator = "ML"` or `"MLR"`) of continuous items
-  by FIML or with complete data, with normal theory or Huber-White
+  by FIML or with complete data, with normal theory or Huber–White
   standard errors. Anything else is an error that says why. It follows
   `...`, so it must be named in full. See *Details*.
 
 - rmsea_conf_level:
 
-  Confidence level of the RMSEA interval of the fit rows, which the
-  `rmsea_ci_level` row records. Defaults to 0.90, the conventional
+  Nominal confidence level of the RMSEA interval of the fit rows, which
+  the `rmsea_ci_level` row records. Defaults to 0.90, the conventional
   level, whose limits decide the tests of close and not close fit at .05
   (see
   [`sem_fit_measures`](https://yelleknek.github.io/DMAR/reference/sem_fit_measures.md));
@@ -249,15 +251,23 @@ cfa_2(
   `output = "summary"` returns the lavaan summary, which shows lavaan's
   90 percent interval whatever this argument is.
 
+- factor_names:
+
+  Two distinct factor names in block order. Defaults to `c("f1", "f2")`.
+
 ## Value
 
 The value of the corresponding
 [`fa_confirmatory`](https://yelleknek.github.io/DMAR/reference/fa_confirmatory.md)
-call: a `data.frame` (classes `dmar_fa_confirmatory`, `dmar_tbl`) with
-one row per parameter (`estimate`, `se`, `test_statistic`, `p_value`,
-`ci_lower`, `ci_upper`) followed by the fit rows, or the alternative
-shapes selected by `output` (see
+call: a `data.frame` (classes `dmar_fa_confirmatory`,
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with one row per parameter (`estimate`, `se`, `test_statistic`,
+`p_value`, `ci_lower`, `ci_upper`) followed by the fit rows, or the
+alternative shapes selected by `output` (see
 [`?fa_confirmatory`](https://yelleknek.github.io/DMAR/reference/fa_confirmatory.md)).
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -333,24 +343,31 @@ Other multivariate and latent variable methods:
 [`common_method_marker()`](https://yelleknek.github.io/DMAR/reference/common_method_marker.md),
 [`common_method_single_factor()`](https://yelleknek.github.io/DMAR/reference/common_method_single_factor.md),
 [`compare_sem()`](https://yelleknek.github.io/DMAR/reference/compare_sem.md),
+[`cov_sem()`](https://yelleknek.github.io/DMAR/reference/cov_sem.md),
 [`dmacs()`](https://yelleknek.github.io/DMAR/reference/dmacs.md),
 [`ecvi()`](https://yelleknek.github.io/DMAR/reference/ecvi.md),
 [`equivalence_rmsea()`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md),
 [`fa_bifactor()`](https://yelleknek.github.io/DMAR/reference/fa_bifactor.md),
+[`fa_compare_loadings()`](https://yelleknek.github.io/DMAR/reference/fa_compare_loadings.md),
 [`fa_confirmatory()`](https://yelleknek.github.io/DMAR/reference/fa_confirmatory.md),
+[`fa_exploratory()`](https://yelleknek.github.io/DMAR/reference/fa_exploratory.md),
 [`fa_second_order()`](https://yelleknek.github.io/DMAR/reference/fa_second_order.md),
 [`factor_congruence()`](https://yelleknek.github.io/DMAR/reference/factor_congruence.md),
+[`factor_count()`](https://yelleknek.github.io/DMAR/reference/factor_count.md),
 [`factor_scores()`](https://yelleknek.github.io/DMAR/reference/factor_scores.md),
 [`htmt()`](https://yelleknek.github.io/DMAR/reference/htmt.md),
 [`irt_grm()`](https://yelleknek.github.io/DMAR/reference/irt_grm.md),
 [`irt_information()`](https://yelleknek.github.io/DMAR/reference/irt_information.md),
 [`measurement_alignment()`](https://yelleknek.github.io/DMAR/reference/measurement_alignment.md),
 [`measurement_invariance()`](https://yelleknek.github.io/DMAR/reference/measurement_invariance.md),
+[`parallel_analysis()`](https://yelleknek.github.io/DMAR/reference/parallel_analysis.md),
 [`procrustes_phi()`](https://yelleknek.github.io/DMAR/reference/procrustes_phi.md),
 [`sem_exact_fit_bootstrap()`](https://yelleknek.github.io/DMAR/reference/sem_exact_fit_bootstrap.md),
+[`sem_fiml_information()`](https://yelleknek.github.io/DMAR/reference/sem_fiml_information.md),
 [`sem_fit_measures()`](https://yelleknek.github.io/DMAR/reference/sem_fit_measures.md),
 [`sem_information_criteria()`](https://yelleknek.github.io/DMAR/reference/sem_information_criteria.md),
 [`sem_residual_fit()`](https://yelleknek.github.io/DMAR/reference/sem_residual_fit.md),
+[`sem_sam()`](https://yelleknek.github.io/DMAR/reference/sem_sam.md),
 [`simple_structure()`](https://yelleknek.github.io/DMAR/reference/simple_structure.md)
 
 ## Author
@@ -364,10 +381,15 @@ data(holzinger_swineford)
 
 # Two factors, each named by its items.
 cfa_2(holzinger_swineford,
-      factor_1 = c("t6_paragraph_comprehension", "t7_sentence",
-                   "t9_word_meaning"),
-      factor_2 = c("t20_deduction", "t22_problem_reasoning",
-                   "t23_series_completion"))
+  factor_1 = c(
+    "t6_paragraph_comprehension", "t7_sentence",
+    "t9_word_meaning"
+  ),
+  factor_2 = c(
+    "t20_deduction", "t22_problem_reasoning",
+    "t23_series_completion"
+  )
+)
 #> Measurement structure, per factor:
 #>   f1: congeneric (no equality constraints)
 #>   f2: congeneric (no equality constraints)
@@ -472,11 +494,16 @@ cfa_2(holzinger_swineford,
 # The measurement properties: omega, ave, and H per factor, the
 # factor correlation, and the htmt ratio.
 cfa_2(holzinger_swineford,
-      factor_1 = c("t6_paragraph_comprehension", "t7_sentence",
-                   "t9_word_meaning"),
-      factor_2 = c("t20_deduction", "t22_problem_reasoning",
-                   "t23_series_completion"),
-      output = "measurement")
+  factor_1 = c(
+    "t6_paragraph_comprehension", "t7_sentence",
+    "t9_word_meaning"
+  ),
+  factor_2 = c(
+    "t20_deduction", "t22_problem_reasoning",
+    "t23_series_completion"
+  ),
+  output = "measurement"
+)
 #> Measurement structure, per factor:
 #>   f1: congeneric (no equality constraints)
 #>   f2: congeneric (no equality constraints)

@@ -1,14 +1,14 @@
-# The Bryant-Paulson Generalized Studentized Range Distribution
+# The Bryant–Paulson Generalized Studentized Range Distribution
 
 Distribution function (`pbryant_paulson`), quantile/critical-value
 function (`qbryant_paulson`), and density (`dbryant_paulson`) for the
-Bryant-Paulson generalized studentized range, the sampling distribution
+Bryant–Paulson generalized studentized range, the sampling distribution
 of the studentized range of covariate-*adjusted* means in the analysis
 of covariance (ANCOVA) when the covariate(s) are *random*. These are the
 analysis-of-covariance analogs of
 [`ptukey`](https://rdrr.io/r/stats/Tukey.html) /
 [`qtukey`](https://rdrr.io/r/stats/Tukey.html) and supply the critical
-values needed for Tukey-Kramer-type simultaneous confidence intervals on
+values needed for Tukey–Kramer-type simultaneous confidence intervals on
 (and tests of) contrasts of adjusted means.
 
 ## Usage
@@ -70,10 +70,14 @@ studentized range. Results are recycled to the length of the longest of
 
 ## Details
 
+Studentized-range quantiles obtained by numerical integration require
+both tail areas to exceed `1e-13`, the mass truncated by the quadrature.
+The ordinary two-group range has a closed form and needs no such cutoff.
+
 **The statistic.** In a balanced ANCOVA with \\k\\ groups and \\p\\
 random covariates, let \\\hat\theta_i\\ be the adjusted group means and
 \\\hat\sigma\_{y \mid x}\\ the square root of the ANCOVA error mean
-square (on \\\nu\\ degrees of freedom). The Bryant-Paulson statistic is
+square (on \\\nu\\ degrees of freedom). The Bryant–Paulson statistic is
 the studentized range of the adjusted means, \$\$Q \\=\\ \frac{\max_i
 \hat\theta_i - \min_i \hat\theta_i}{\hat\sigma\_{y\mid x}\sqrt{K_1 -
 K_2}},\$\$ where \\K_1 - K_2\\ is the design constant that scales the
@@ -173,7 +177,6 @@ two independent high-order quadrature engines that share no code with
 the package implementation. A large-scale simulation of the Bryant and
 Paulson statistic confirms the computed values independently, and the
 Bryant and Bruvold (1980) Table 2 Duncan ranges are reproduced as well.
-See the package tests.
 
 ## References
 
@@ -218,14 +221,16 @@ qbryant_paulson(0.95, n_covariates = 1, n_groups = 6, df = 14)
 qtukey(0.95, nmeans = 6, df = 14)
 #> [1] 4.638538
 
-# How much too narrow: the Bryant-Paulson area beyond the Tukey value is the
+# How much too narrow: the Bryant--Paulson area beyond the Tukey value is the
 # familywise error rate Tukey's method actually delivers in this design.
 # With no covariate the two distributions coincide, so the area is .0499,
 # the nominal .05 up to the rounding of 4.64 itself. Each additional random
 # covariate carries more estimation uncertainty, stretches the distribution
 # to the right, and pushes the rate up, to .063, .076, and .091.
-pbryant_paulson(4.64, n_covariates = 0:3, n_groups = 6, df = 14,
-                lower_tail = FALSE)
+pbryant_paulson(4.64,
+  n_covariates = 0:3, n_groups = 6, df = 14,
+  lower_tail = FALSE
+)
 #> [1] 0.04990724 0.06273456 0.07633320 0.09054790
 
 # The p = 0 entry above is exactly the ordinary studentized range:

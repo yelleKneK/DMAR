@@ -24,12 +24,15 @@ fa_exploratory(
   estimator = "ML",
   missing = "fiml",
   ordered = NULL,
-  rotation = "oblimin",
+  rotation = c("oblimin", "quartimin", "geomin", "simplimax", "oblimax", "infomax",
+    "bentler", "target", "promax", "varimax", "quartimax", "equamax",
+    "target_orthogonal", "none"),
   target = NULL,
   conf_level = 0.95,
   rmsea_conf_level = 0.9,
   seed = NULL,
-  point_estimates_only = FALSE
+  point_estimates_only = FALSE,
+  aux = NULL
 )
 
 efa_k(
@@ -41,12 +44,15 @@ efa_k(
   estimator = "ML",
   missing = "fiml",
   ordered = NULL,
-  rotation = "oblimin",
+  rotation = c("oblimin", "quartimin", "geomin", "simplimax", "oblimax", "infomax",
+    "bentler", "target", "promax", "varimax", "quartimax", "equamax",
+    "target_orthogonal", "none"),
   target = NULL,
   conf_level = 0.95,
   rmsea_conf_level = 0.9,
   seed = NULL,
-  point_estimates_only = FALSE
+  point_estimates_only = FALSE,
+  aux = NULL
 )
 
 # S3 method for class 'dmar_fa_exploratory'
@@ -92,7 +98,7 @@ print(x, digits = getOption("dmar.digits", 3L), ...)
   minimum residual (minres) solution of Harman and Jones (1966),
   unweighted least squares fitted to the correlation matrix (see
   Details); explicitly request `"WLSMV"` for ordered items. MLR uses the
-  same likelihood estimates with Huber-White sandwich errors.
+  same likelihood estimates with Huber–White sandwich errors.
 
 - missing:
 
@@ -120,16 +126,20 @@ print(x, digits = getOption("dmar.digits", 3L), ...)
   & Sampson, 1966), `"quartimin"` (Carroll, 1953), `"geomin"` (Yates,
   1987; epsilon 0.001), `"simplimax"` (Kiers, 1994), `"oblimax"`
   (Saunders, 1961), `"infomax"` (McKeon, 1968, as Browne, 2001, presents
-  it), and `"bentler"` (Bentler, 1977). Orthogonal, the factors kept
-  uncorrelated: `"varimax"` (Kaiser, 1958; with Kaiser row weights, as
-  lavaan applies it) and `"quartimax"` (Neuhaus & Wrigley, 1954).
-  `"target"` and `"target_orthogonal"` rotate to the partially specified
-  target given in `target`, the factors free to correlate (Browne,
-  1972b) or kept uncorrelated (Browne, 1972a); see Details. `"none"`
-  returns the unrotated solution lavaan identifies, whose factors are
-  uncorrelated. Each criterion is applied in the form named here by
-  lavaan's gradient projection algorithm from 30 random starts;
-  Browne (2001) reviews the family.
+  it), `"bentler"` (Bentler, 1977), and `"promax"` (Kaiser-weighted
+  varimax followed by the power-four oblique transformation). Promax
+  requires `point_estimates_only = TRUE` because lavaan supplies no
+  rotation-aware standard errors for that transformation. Orthogonal,
+  the factors kept uncorrelated: `"varimax"` (Kaiser, 1958; with Kaiser
+  row weights, as lavaan applies it), `"quartimax"` (Neuhaus & Wrigley,
+  1954), and `"equamax"` (Crawford–Ferguson criterion with weight
+  `nfactors / (2 * p)` for `p` items, without row weighting). `"target"`
+  and `"target_orthogonal"` rotate to the partially specified target
+  given in `target`, the factors free to correlate (Browne, 1972b) or
+  kept uncorrelated (Browne, 1972a); see Details. `"none"` returns the
+  unrotated solution lavaan identifies, whose factors are uncorrelated.
+  The gradient-based criteria use lavaan's gradient projection algorithm
+  from 30 random starts. Browne (2001) reviews the family.
 
 - target:
 
@@ -151,14 +161,15 @@ print(x, digits = getOption("dmar.digits", 3L), ...)
 
 - conf_level:
 
-  Confidence level of the intervals for the parameters, the
-  communalities, and the determinacy and *H*, default 0.95.
+  Nominal confidence level of the intervals for the parameters, the
+  communalities, and the determinacy and *H*, default 0.95. A numeric
+  level must be greater than 0 and less than 1.
 
 - rmsea_conf_level:
 
-  Confidence level of the RMSEA interval on the fit line and in the
-  `fit_measures` attribute (with the gamma hat and adjusted gamma hat
-  intervals there, which come from the same noncentrality limits),
+  Nominal confidence level of the RMSEA interval on the fit line and in
+  the `fit_measures` attribute (with the gamma hat and adjusted gamma
+  hat intervals there, which come from the same noncentrality limits),
   default 0.90, the conventional level, whose limits decide the tests of
   close and not close fit at .05 (see
   [`sem_fit_measures`](https://yelleknek.github.io/DMAR/reference/sem_fit_measures.md));
@@ -176,6 +187,17 @@ print(x, digits = getOption("dmar.digits", 3L), ...)
   without their standard errors, tests, and intervals, which are then
   not computed (see Details), for a program that needs only the
   estimates and wants them sooner.
+
+- aux:
+
+  Optional names of auxiliary continuous variables for raw
+  full-information ML or MLR. With `items = NULL`, the remaining columns
+  are the indicators. The joint observed-data likelihood frees each
+  auxiliary mean, variance and covariance with the indicators and the
+  other auxiliaries. Parameter intervals use its information. Fit
+  measures compare with a baseline that frees the same auxiliary
+  relations. Cases observed only on auxiliaries enter both models.
+  Corrected indices unavailable from lavaan remain missing.
 
 - x:
 
@@ -214,7 +236,13 @@ table, whose RMSEA interval is at `rmsea_conf_level`),
 called). `tidy()` preserves the parameter rows; `glance()` reports the
 analysis method and sample size, and both carry `point_estimates_only`
 as a column; [`print()`](https://rdrr.io/r/base/print.html) shows the
-display described in Details.
+display described in Details. The `rotation_matrices` attribute gives
+the standardized `pattern` matrix, the item-factor correlations in
+`structure`, and the `factor_correlations` matrix. Structure equals the
+pattern times the factor-correlation matrix.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -293,7 +321,7 @@ with a value outside that range is refused: the target is stated in the
 standardized metric, and such a value is more likely a loading taken
 from an item's original metric than an expected standardized loading. No
 row weights are applied (Browne, 2001, p. 125, finds the Kaiser and
-Cureton-Mulaik row weights unsuited to a partially specified target),
+Cureton–Mulaik row weights unsuited to a partially specified target),
 and the rotation is iterated to a gradient tolerance of 1e-8 rather than
 lavaan's 1e-5, so that zeros the rotation attains exactly (below) are
 attained to about that precision. The factors keep lavaan's names (f1,
@@ -679,6 +707,43 @@ which takes the lavaan object in the `fit` attribute, and
 [`reliability_H`](https://yelleknek.github.io/DMAR/reference/reliability_H.md)
 for coefficient *H* of one scale with bootstrap intervals.
 
+Other multivariate and latent variable methods:
+[`average_variance_extracted()`](https://yelleknek.github.io/DMAR/reference/average_variance_extracted.md),
+[`bifactor_indices()`](https://yelleknek.github.io/DMAR/reference/bifactor_indices.md),
+[`cfa_1()`](https://yelleknek.github.io/DMAR/reference/cfa_1.md),
+[`cfa_2()`](https://yelleknek.github.io/DMAR/reference/cfa_2.md),
+[`ci_bifactor_indices()`](https://yelleknek.github.io/DMAR/reference/ci_bifactor_indices.md),
+[`ci_eigenvalue()`](https://yelleknek.github.io/DMAR/reference/ci_eigenvalue.md),
+[`common_method_adjusted_r()`](https://yelleknek.github.io/DMAR/reference/common_method_adjusted_r.md),
+[`common_method_marker()`](https://yelleknek.github.io/DMAR/reference/common_method_marker.md),
+[`common_method_single_factor()`](https://yelleknek.github.io/DMAR/reference/common_method_single_factor.md),
+[`compare_sem()`](https://yelleknek.github.io/DMAR/reference/compare_sem.md),
+[`cov_sem()`](https://yelleknek.github.io/DMAR/reference/cov_sem.md),
+[`dmacs()`](https://yelleknek.github.io/DMAR/reference/dmacs.md),
+[`ecvi()`](https://yelleknek.github.io/DMAR/reference/ecvi.md),
+[`equivalence_rmsea()`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md),
+[`fa_bifactor()`](https://yelleknek.github.io/DMAR/reference/fa_bifactor.md),
+[`fa_compare_loadings()`](https://yelleknek.github.io/DMAR/reference/fa_compare_loadings.md),
+[`fa_confirmatory()`](https://yelleknek.github.io/DMAR/reference/fa_confirmatory.md),
+[`fa_second_order()`](https://yelleknek.github.io/DMAR/reference/fa_second_order.md),
+[`factor_congruence()`](https://yelleknek.github.io/DMAR/reference/factor_congruence.md),
+[`factor_count()`](https://yelleknek.github.io/DMAR/reference/factor_count.md),
+[`factor_scores()`](https://yelleknek.github.io/DMAR/reference/factor_scores.md),
+[`htmt()`](https://yelleknek.github.io/DMAR/reference/htmt.md),
+[`irt_grm()`](https://yelleknek.github.io/DMAR/reference/irt_grm.md),
+[`irt_information()`](https://yelleknek.github.io/DMAR/reference/irt_information.md),
+[`measurement_alignment()`](https://yelleknek.github.io/DMAR/reference/measurement_alignment.md),
+[`measurement_invariance()`](https://yelleknek.github.io/DMAR/reference/measurement_invariance.md),
+[`parallel_analysis()`](https://yelleknek.github.io/DMAR/reference/parallel_analysis.md),
+[`procrustes_phi()`](https://yelleknek.github.io/DMAR/reference/procrustes_phi.md),
+[`sem_exact_fit_bootstrap()`](https://yelleknek.github.io/DMAR/reference/sem_exact_fit_bootstrap.md),
+[`sem_fiml_information()`](https://yelleknek.github.io/DMAR/reference/sem_fiml_information.md),
+[`sem_fit_measures()`](https://yelleknek.github.io/DMAR/reference/sem_fit_measures.md),
+[`sem_information_criteria()`](https://yelleknek.github.io/DMAR/reference/sem_information_criteria.md),
+[`sem_residual_fit()`](https://yelleknek.github.io/DMAR/reference/sem_residual_fit.md),
+[`sem_sam()`](https://yelleknek.github.io/DMAR/reference/sem_sam.md),
+[`simple_structure()`](https://yelleknek.github.io/DMAR/reference/simple_structure.md)
+
 ## Author
 
 Ken Kelley <kkelley@nd.edu>
@@ -686,11 +751,15 @@ Ken Kelley <kkelley@nd.edu>
 ## Examples
 
 ``` r
-items <- c("t1_visual_perception", "t2_cubes", "t4_lozenges",
-           "t6_paragraph_comprehension", "t7_sentence", "t9_word_meaning")
-two <- fa_exploratory(holzinger_swineford, nfactors = 2, items = items,
-                      seed = 113)
-two                       # the solution: loadings with intervals,
+items <- c(
+  "t1_visual_perception", "t2_cubes", "t4_lozenges",
+  "t6_paragraph_comprehension", "t7_sentence", "t9_word_meaning"
+)
+two <- fa_exploratory(holzinger_swineford,
+  nfactors = 2, items = items,
+  seed = 113
+)
+two # the solution: loadings with intervals,
 #> Exploratory factor analysis: 2 factors, 6 items, N = 301
 #> Estimator: ML; missing data: FIML; rotation: oblimin (oblique); SE: standard
 #> 
@@ -735,23 +804,23 @@ two                       # the solution: loadings with intervals,
 #> Confidence level: 95%
 #> 
 #> Intervals condition on the selected factor count and rotation.
-                          # communalities, complexity, variance, fit
+# communalities, complexity, variance, fit
 attr(two, "variance_accounted")
 #>   factor sum_sq_loadings proportion_variance proportion_common
 #> 1     f1        1.132905           0.1888174          0.335269
 #> 2     f2        2.246187           0.3743645          0.664731
 #> 3  total        3.379092           0.5631820          1.000000
-attr(two, "factor_quality")  # determinacy and H with intervals
+attr(two, "factor_quality") # determinacy and H with intervals
 #>   factor determinacy determinacy_se determinacy_ci_lower determinacy_ci_upper
-#> 1     f1   0.8325100    0.026150086            0.7748582            0.8777286
-#> 2     f2   0.9444978    0.005930719            0.9316611            0.9550396
+#> 1     f1   0.8325100     0.02615009            0.7748582            0.8777286
+#> 2     f2   0.9444978     0.00593072            0.9316611            0.9550396
 #>   min_score_correlation min_score_correlation_se min_score_correlation_ci_lower
 #> 1             0.3861459               0.08708084                      0.2008103
-#> 2             0.7841521               0.02240620                      0.7359848
+#> 2             0.7841521               0.02240621                      0.7359848
 #>   min_score_correlation_ci_upper         H       H_se H_ci_lower H_ci_upper
 #> 1                      0.5408150 0.6781128 0.05463200  0.5632974  0.7748093
 #> 2                      0.8242012 0.8936313 0.01334572  0.8645025  0.9170986
-generics::tidy(two)[1:6, ]   # every parameter, both metrics
+generics::tidy(two)[1:6, ] # every parameter, both metrics
 #>                               term lhs op                        rhs   estimate
 #> 1       f1 =~ t1_visual_perception  f1 =~       t1_visual_perception  3.8183915
 #> 2                   f1 =~ t2_cubes  f1 =~                   t2_cubes  2.0842072
@@ -760,24 +829,33 @@ generics::tidy(two)[1:6, ]   # every parameter, both metrics
 #> 5                f1 =~ t7_sentence  f1 =~                t7_sentence -0.4550080
 #> 6            f1 =~ t9_word_meaning  f1 =~            t9_word_meaning  0.6478122
 #>          se statistic      p_value    ci_lower   ci_upper conf_level   metric
-#> 1 0.5977834  6.387583 1.685276e-10  2.64675750  4.9900255       0.95 original
+#> 1 0.5977834  6.387583 1.685276e-10  2.64675751  4.9900255       0.95 original
 #> 2 0.3607920  5.776755 7.615491e-09  1.37706785  2.7913466       0.95 original
 #> 3 0.7401286  9.349606 0.000000e+00  5.46928586  8.3705367       0.95 original
 #> 4 0.1286618  1.085078 2.778872e-01 -0.11256440  0.3917805       0.95 original
 #> 5 0.1322710 -3.439967 5.817852e-04 -0.71425444 -0.1957615       0.95 original
 #> 6 0.2968840  2.182038 2.910673e-02  0.06593022  1.2296942       0.95 original
-#>   estimator se_method missing h1_diagnostic point_estimates_only
-#> 1        ML  standard    fiml          <NA>                FALSE
-#> 2        ML  standard    fiml          <NA>                FALSE
-#> 3        ML  standard    fiml          <NA>                FALSE
-#> 4        ML  standard    fiml          <NA>                FALSE
-#> 5        ML  standard    fiml          <NA>                FALSE
-#> 6        ML  standard    fiml          <NA>                FALSE
+#>                          result_id estimator se_method missing h1_diagnostic
+#> 1 cf8885e3595b2937e7a8c63cf7683db4        ML  standard    fiml          <NA>
+#> 2 cf8885e3595b2937e7a8c63cf7683db4        ML  standard    fiml          <NA>
+#> 3 cf8885e3595b2937e7a8c63cf7683db4        ML  standard    fiml          <NA>
+#> 4 cf8885e3595b2937e7a8c63cf7683db4        ML  standard    fiml          <NA>
+#> 5 cf8885e3595b2937e7a8c63cf7683db4        ML  standard    fiml          <NA>
+#> 6 cf8885e3595b2937e7a8c63cf7683db4        ML  standard    fiml          <NA>
+#>   point_estimates_only
+#> 1                FALSE
+#> 2                FALSE
+#> 3                FALSE
+#> 4                FALSE
+#> 5                FALSE
+#> 6                FALSE
 
 # An orthogonal rotation, its estimates alone: the standard errors,
 # tests, and intervals are not computed, which saves time.
-fa_exploratory(holzinger_swineford, nfactors = 2, items = items,
-               rotation = "varimax", seed = 113, point_estimates_only = TRUE)
+fa_exploratory(holzinger_swineford,
+  nfactors = 2, items = items,
+  rotation = "varimax", seed = 113, point_estimates_only = TRUE
+)
 #> Exploratory factor analysis: 2 factors, 6 items, N = 301
 #> Estimator: ML; missing data: FIML; rotation: varimax (orthogonal), Kaiser row weights; SE: not computed (point_estimates_only = TRUE)
 #> 
@@ -817,8 +895,10 @@ fa_exploratory(holzinger_swineford, nfactors = 2, items = items,
 # sandwich standard errors from the raw data. Each item is targeted at
 # zero on the factor it is not keyed to, and the items and the number of
 # factors are read from the target.
-efa_k(holzinger_swineford, rotation = "target", estimator = "ULS",
-      seed = 113, target = list(spatial = items[1:3], verbal = items[4:6]))
+efa_k(holzinger_swineford,
+  rotation = "target", estimator = "ULS",
+  seed = 113, target = list(spatial = items[1:3], verbal = items[4:6])
+)
 #> Exploratory factor analysis: 2 factors, 6 items, N = 301
 #> Estimator: ULS (minimum residual: unweighted least squares on the correlation matrix); missing data: listwise deletion; rotation: target (oblique), 6 of 12 loadings specified (all 0); SE: sandwich with the normal theory covariance matrix of the correlations (robust.sem.nt)
 #> 

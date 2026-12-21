@@ -5,7 +5,7 @@ unstandardized contrast in a one-covariate randomized ANCOVA is
 sufficiently narrow, following the accuracy in parameter estimation
 (AIPE) approach. To the extent the covariate correlates with the
 response, the covariate adjustment shrinks the error variance, so the
-desired precision is reached with a smaller sample size than the
+target interval width is reached with a smaller sample size than the
 corresponding ANOVA design requires.
 
 ## Usage
@@ -49,8 +49,8 @@ ss_aipe_c_ancova(
 
 - conf_level:
 
-  The desired confidence interval coverage, (i.e., 1 - Type I error
-  rate)
+  Nominal confidence level (default `0.95`). A numeric level must be
+  greater than 0 and less than 1.
 
 - assurance:
 
@@ -65,6 +65,11 @@ A 1-row `data.frame` with columns `term` and `value`:
 - necessary_n_per_group:
 
   The necessary sample size *per group*
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -116,8 +121,10 @@ Ken Kelley <kkelley@nd.edu>
 # that, with 90 percent certainty, the obtained 95 percent full
 # confidence interval width is no wider than 3:
 
-ss_aipe_c_ancova(true_var_error_anova = 40, true_cor = .22, c_weights = c(1, -0.5, -0.5),
-                 width = 3, assurance = .90)
+ss_aipe_c_ancova(
+  true_var_error_anova = 40, true_cor = 0.22, c_weights = c(1, -0.5, -0.5),
+  width = 3, assurance = 0.90
+)
 #>  term                  value
 #>  necessary_n_per_group 109  
 #> 

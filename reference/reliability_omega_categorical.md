@@ -28,7 +28,10 @@ reliability_omega_categorical(
   aux = NULL,
   impute = c("pmm", "polr"),
   imputations = 20L,
-  progress = NULL
+  progress = NULL,
+  cluster = NULL,
+  keys = NULL,
+  weights = NULL
 )
 ```
 
@@ -61,7 +64,8 @@ reliability_omega_categorical(
 
 - conf_level:
 
-  Confidence level for the interval. Defaults to `0.95`.
+  Nominal confidence level for the interval. Defaults to `0.95`. A
+  numeric level must be greater than 0 and less than 1.
 
 - B:
 
@@ -73,21 +77,23 @@ reliability_omega_categorical(
   recommended one (see *Run time under multiple imputation*). When no
   item value is missing, `missing = "mi"` has nothing to impute and
   returns the complete data result, whose bootstrap refits once per
-  replication, so the default there is 10000, as the message says. When
-  a bootstrap is requested, `B` (supplied or default) must be a single
-  whole number of at least the count the interval method and the level
-  require, as in the rest of the family: at the default `conf_level`,
-  400 for `"percentile"` (10 replications beyond each limit), 2000 for
-  `"bca"` (50 beyond each nominal limit), and 100 for the two bootstrap
-  standard error methods; at 0.99 the first two are 2000 and 10000, so
-  the default of 1000 under `missing = "mi"` does not serve a 99 percent
-  percentile interval and the refusal names the number. A smaller `B` is
-  refused before anything is computed (class `dmar_count_invalid`). When
-  fewer replications than required return a value the interval is
-  withheld under a warning of class `dmar_bootstrap_insufficient`. See
+  replication, so the default there is 10000, as the printed note says.
+  When a bootstrap is requested, `B` (supplied or default) must be a
+  single whole number of at least the count the interval method and the
+  level require, as in the rest of the family: at the default
+  `conf_level`, 400 for `"percentile"` (10 replications beyond each
+  limit), 2000 for `"bca"` (50 beyond each nominal limit), and 100 for
+  the two bootstrap standard error methods; at 0.99 the first two are
+  2000 and 10000, so the default of 1000 under `missing = "mi"` does not
+  serve a 99 percent percentile interval and the refusal names the
+  number. A smaller `B` is refused before anything is computed (class
+  `dmar_count_invalid`). When fewer replications than required return a
+  value the interval is withheld under a warning of class
+  `dmar_bootstrap_insufficient`. See
   [`dmar_bootstrap`](https://yelleknek.github.io/DMAR/reference/dmar_bootstrap.md),
   which also describes `options(dmar.bootstrap_exploratory = TRUE)` for
-  a first look with a smaller `B`.
+  a first look with a smaller `B`. Supplying a count for a method that
+  draws no bootstrap samples gives a `dmar_argument_invalid` error.
 
 - seed:
 
@@ -111,14 +117,13 @@ reliability_omega_categorical(
 
   The number of processes over which the bootstrap replications are
   spread. The default `1` runs them in this R session; a larger number
-  uses forked workers (boot's `parallel = "multicore"`) or, on Windows,
-  which cannot fork, a socket cluster (`"snow"`), whose workers load the
-  installed DMAR. boot draws every resample before any replication runs,
-  so a given `seed` returns the same interval, counts, and replicates
-  whatever `ncpus` is. A session that forks workers and also starts
-  background processes through callr or processx needs the environment
-  variable `PROCESSX_NOTIFY_OLD_SIGCHLD` set before processx is loaded
-  (see
+  uses forked workers or, on Windows, which cannot fork, a socket
+  cluster (`"snow"`), whose workers load the installed DMAR. boot draws
+  every resample before any replication runs, so a given `seed` returns
+  the same interval, counts, and replicates whatever `ncpus` is. A
+  session that forks workers and also starts background processes
+  through callr or processx needs the environment variable
+  `PROCESSX_NOTIFY_OLD_SIGCHLD` set before processx is loaded (see
   [`sem_exact_fit_bootstrap`](https://yelleknek.github.io/DMAR/reference/sem_exact_fit_bootstrap.md)).
   Ignored unless a bootstrap method is selected.
 
@@ -196,6 +201,37 @@ reliability_omega_categorical(
   leaves the caller's stream as it found it. With `NULL` nothing is
   called. Ignored unless a bootstrap method is selected.
 
+- cluster:
+
+  Optional vector of cluster identifiers, one per input row (for a
+  supplied fit, in the row order of `lavaan::lavInspect(fit, "data")`).
+  Choose a bootstrap interval to resample independent clusters with
+  replacement, retaining all analyzed rows in each selected cluster. BCa
+  estimates influence at the cluster level, including any explicit
+  leave-one-cluster-out refits. The point estimand uses the pooled item
+  scores with each observation contributing once. The bootstrap
+  attribute records the number and sizes of clusters. This design
+  assumes exchangeable independent clusters and does not model
+  stratification or survey weights. See Field and Welsh (2007),
+  [doi:10.1111/j.1467-9868.2007.00593.x](https://doi.org/10.1111/j.1467-9868.2007.00593.x)
+  .
+
+- keys:
+
+  Optional named list of category scores. For each keyed item, supply a
+  numeric vector named by its original category codes, for example
+  `list(y1 = c("1" = 4, "2" = 2, "3" = 0))`. Unspecified items use
+  consecutive ranks. Keys may reverse an item or use uneven score steps
+  independently of the ordered response model.
+
+- weights:
+
+  Optional finite item weights in column order, or named by item. They
+  multiply the keyed responses in the composite; at least one weighted
+  item must vary. The same scores and weights apply in each resample and
+  each completed data set. If a category vanishes in a resample, the
+  remaining categories keep their assigned values.
+
 ## Value
 
 A `data.frame` with columns `term` and `value` and rows `"estimate"`
@@ -242,17 +278,19 @@ did not converge is, as an improper one is, and, under the observed
 denominator, as one that left a polychoric correlation undetermined is,
 and, under either, as one whose determined correlations leave the
 loadings unidentified is), `error_messages` (the distinct error messages
-with their counts, empty when none), `undetermined` (the replications
-set aside because the resample left a polychoric correlation
-undetermined, which the observed setting needs, or left correlations
-undetermined whose absence leaves the loadings unidentified, under
-either setting; see *Details*), `improper` (the replications set aside
-because their single-factor solution was improper, with a standardized
-loading above one, which is an error variance below zero),
-`improper_kept` (always zero here: categorical omega is not defined for
-an improper solution, so such a replication has no estimate to keep),
-`improper_rule` (`"drop"`, for the same reason), `no_solution` (always
-zero here: it counts the replications that
+with their counts, empty when none), `error_replicates` (present when a
+fit raises an error in the ordinary case bootstrap, with the replication
+number, original message and too-few-cases indicator), `undetermined`
+(the replications set aside because the resample left a polychoric
+correlation undetermined, which the observed setting needs, or left
+correlations undetermined whose absence leaves the loadings
+unidentified, under either setting; see *Details*), `improper` (the
+replications set aside because their single-factor solution was
+improper, with a standardized loading above one, which is an error
+variance below zero), `improper_kept` (always zero here: categorical
+omega is not defined for an improper solution, so such a replication has
+no estimate to keep), `improper_rule` (`"drop"`, for the same reason),
+`no_solution` (always zero here: it counts the replications that
 [`reliability_omega`](https://yelleknek.github.io/DMAR/reference/reliability_omega.md)
 sets aside because the correlations of three items admit no
 single-factor solution, a check the categorical fit does not make),
@@ -328,6 +366,11 @@ out of the imputation model as linear functions of other predictors,
 table adds a line naming the treatment and its assumption, and under
 `"mi"` a line giving the number of imputations, the fraction of missing
 information, and the widening (none when no interval is reported).
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -410,24 +453,24 @@ model implied setting, which is the reliability of the sum score under
 the fitted model.
 
 **How the categories are scored.** Categorical omega is the reliability
-of a sum in which each item's categories are scored as consecutive
-ranks, 0, 1, ..., \\C - 1\\, in the order of the item's codes: Green and
-Yang (2009, Eq. 11) and Kelley and Pornprasertmanit (2016, Eq. 16)
-define the observed item as \\X\_{ij} = c\\ for \\c = 0, 1, \ldots, C -
-1\\, and MBESS and semTools compute the same coefficient. The function
-therefore uses the order of the codes in `data`, not their values, and
-the coefficient is that of the sum of the codes as given whenever every
-item's codes are equally spaced with one step shared by all the items
-(codes 0, 2, 4, 6 on every item give the same result as 1, 2, 3, 4).
-When they are not, as with codes -2, -1, 1, 2, with items stepping by 2
-beside items stepping by 1, or with a category between two used ones
-that no respondent chose, the sum of the codes is a different composite,
-and a message says so and names the items; the coefficient is still that
-of the ranks. In the examples behind this paragraph the coded sum's
-reliability was lower by 0.009 to 0.012 for codes -2, -1, 1, 2 on every
-item and by 0.034 for two three-category items coded 1, 3, 5 beside two
-coded 1, 2, 3, and an unused interior category changed it by about
-0.001.
+of a sum in which, by default, each item's categories are scored as
+consecutive ranks, 0, 1, ..., \\C - 1\\, in the order of the item's
+codes: Green and Yang (2009, Eq. 11) and Kelley and Pornprasertmanit
+(2016, Eq. 16) define the observed item as \\X\_{ij} = c\\ for \\c = 0,
+1, \ldots, C - 1\\, and MBESS and semTools compute the same coefficient.
+The default therefore uses the order of the codes in `data`, not their
+values, and the coefficient is that of the sum of the codes as given
+whenever every item's codes are equally spaced with one step shared by
+all the items (codes 0, 2, 4, 6 on every item give the same result as 1,
+2, 3, 4). When they are not, as with codes -2, -1, 1, 2, with items
+stepping by 2 beside items stepping by 1, or with a category between two
+used ones that no respondent chose, the sum of the codes is a different
+composite. A printed result note names the items; the coefficient is
+still that of the ranks. In the examples behind this paragraph the coded
+sum's reliability was lower by 0.009 to 0.012 for codes -2, -1, 1, 2 on
+every item and by 0.034 for two three-category items coded 1, 3, 5
+beside two coded 1, 2, 3, and an unused interior category changed it by
+about 0.001.
 
 **When the data do not determine a polychoric correlation.** The
 observed setting needs every unrestricted polychoric correlation. When
@@ -465,8 +508,13 @@ the single-factor fit itself, which agrees with a second, saturated fit
 whenever every correlation is determined. MBESS computes them from such
 a saturated fit, which returns 0 for an undetermined correlation and so
 removes the pair from the total variance without a message. The example
-below uses Green and Yang's design at a sample size where samples rarely
-have this problem; at \\N = 500\\ most of them do.
+below uses Green and Yang's design at a larger sample size. In 2,000
+independent samples of 500 generated as in that example, all fits
+converged and 1,044 (52.2 percent, exact 95 percent Monte Carlo interval
+50.0 to 54.4 percent) had at least one undetermined pair. Among all
+2,000 samples, 110 left the loadings unidentified. Among the 1,890
+identified samples, 15 had an improper solution. These counts describe
+independently generated samples.
 
 A bootstrap meets the problem far more often than the sample does. The
 few respondents in the sparse cells of an oppositely skewed pair are
@@ -525,10 +573,10 @@ coverage dipped somewhat below the acceptable range when the number of
 items and the population reliability were both high. They specifically
 recommend BCa for categorical omega. Because no bootstrap runs in DMAR
 unless the user requests one, the default output is the point estimate
-with a message naming the call that produces the recommended interval;
-request `ci_method = "bca"` to obtain it. The interval is not a quick
-one. Every replication refits the ordered-categorical factor model,
-whose sample statistics also supply the unrestricted polychoric
+with a stored note naming the call that produces the recommended
+interval; request `ci_method = "bca"` to obtain it. The interval is not
+a quick one. Every replication refits the ordered-categorical factor
+model, whose sample statistics also supply the unrestricted polychoric
 correlations behind the denominator. That is a fraction of a second for
 a scale of moderate length, so the recommended interval at the default
 `B = 10000` can run for several minutes; when `B` is below the number of
@@ -637,13 +685,13 @@ and BCa is refused (see *Missing data*).
 item, which carry no information about the items, are set aside, as
 under full information maximum likelihood elsewhere in the family, and
 when no item value is missing in the rows that remain both return the
-complete data result, with a message. Under multiple imputation a row
-with no observed item is kept when an auxiliary variable is observed on
-it, and its items are imputed from the auxiliaries, as full information
-maximum likelihood elsewhere in the family keeps such a row: setting it
-aside would make the analysis conditional on having an observed item,
-which biases the estimate when the items go missing together at random
-given the auxiliaries.
+complete data result and record that choice. Under multiple imputation a
+row with no observed item is kept when an auxiliary variable is observed
+on it, and its items are imputed from the auxiliaries, as full
+information maximum likelihood elsewhere in the family keeps such a row:
+setting it aside would make the analysis conditional on having an
+observed item, which biases the estimate when the items go missing
+together at random given the auxiliaries.
 
 - `"listwise"` (default):
 
@@ -734,6 +782,17 @@ samples (5 of the 61, against 13) but estimates lower than the complete
 data value by 0.066 on average, and predictive mean matching with ten
 donors in place of five lowered the average share of improper sets only
 from 3% to 2%.
+
+These counts, and the simulation results under *The imputation model*
+below, are from mice 3.19.0. Predictive mean matching breaks ties among
+donors at random, and ties are common when the predictors are items with
+few categories. Version 3.19.0 broke them once per completed data set,
+and versions from 3.20.0 on break them separately for each missing
+value, which makes improper sets fewer: of 100 completed data sets of
+one sample of the example's design, 10 were improper under version
+3.19.0 and 3 under version 3.20.0. Results under `impute = "pmm"` with a
+given `seed` therefore differ between the two; those under `"polr"` do
+not.
 
 Categorical omega is not defined for an improper solution, so such a
 completed data set has no estimate, and Rubin's rules, which average an
@@ -838,21 +897,22 @@ The same check also set aside an auxiliary variable that duplicates
 another (a score and its rescaling, age in years and in months). Without
 it both reach every item's regression, and when the predictors carry a
 second exact dependency (a second such pair, or an auxiliary variable
-computed from complete items) mice 3.19.0 removes only one of them and
-falls back to a ridge penalty, after which its imputations are unstable:
-on the five-item example of the tests, an auxiliary variable computed
-from the first three items and its rescaling gave 0.768 with a
-between-imputation standard deviation of 0.062, against 0.800 and 0.008
-without them. So the auxiliary variables are screened before anything is
-imputed: one whose multiple correlation with the columns observed on
-every row that observes it (the items and the auxiliary variables kept
-before it) reaches .999, mice's own threshold for a pair, is a linear
-function of predictors already in the model, carries no information
-about the missing values, and is left out, with a message naming it; the
-items are not screened, so a planned missing design is still imputed in
-full. When mice still applies its ridge penalty, which it does when the
-predictors of an item are (nearly) linearly dependent, the warning says
-how often, and the `imputation` attribute counts it (`ridge`).
+computed from complete items) mice before version 3.20.0 removes only
+one of them and falls back to a ridge penalty, after which its
+imputations are unstable: on the five-item example of the tests, an
+auxiliary variable computed from the first three items and its rescaling
+gave 0.768 with a between-imputation standard deviation of 0.062,
+against 0.800 and 0.008 without them. So the auxiliary variables are
+screened before anything is imputed: one whose multiple correlation with
+the columns observed on every row that observes it (the items and the
+auxiliary variables kept before it) reaches .999, mice's own threshold
+for a pair, is a linear function of predictors already in the model,
+carries no information about the missing values, and is left out. The
+result names it. The items are not screened, so a planned missing design
+is still imputed in full. When mice still applies its ridge penalty,
+which it does when the predictors of an item are (nearly) linearly
+dependent, the warning says how often, and the `imputation` attribute
+counts it (`ridge`).
 
 The items are imputed as plain integer codes, whatever their class: a
 column read with haven, which carries value labels, and a factor whose
@@ -935,19 +995,48 @@ been separately calibrated for interval coverage. The default `B` is
 treatments (a percentile interval reads its limits from less extreme
 quantiles than BCa), and why BCa, whose jackknife would add
 `imputations` imputations per case, is refused. `ncpus` spreads the
-replications over processes; every resample, and a seed for each
-replication's imputations, is drawn before any replication runs, so a
-given `seed` returns the same result whatever `ncpus` is.
+replications over processes. Resampling indices are drawn in the calling
+session. Each replication's imputations use an independent L'Ecuyer-CMRG
+stream indexed by replication number. The same seed and caller generator
+reproduce the result across worker counts and restarts. R keeps a
+pending Box–Muller normal draw outside its saved state. A caller using
+that generator can lose the pending draw.
 
 **Comparison with other packages.** The psych package's `omega` fits a
-Schmid-Leiman hierarchical factor model to Pearson correlations or, with
+Schmid–Leiman hierarchical factor model to Pearson correlations or, with
 `poly = TRUE`, to polychoric correlations, and does not implement
 categorical omega in the sense of Green and Yang (2009), which
 `reliability_omega_categorical` computes for ordered-categorical items;
 `polychoric` provides polychoric correlation estimation as a separate
 tool.
 
+## Coverage When Bootstrap Resamples Fail
+
+Percentile limits use the empirical distribution of the retained
+estimates. A bootstrap standard error uses their spread, and a BCa
+interval adjusts the percentile positions. Each calculation uses only
+the methods offered for the statistic. When all resamples yield an
+estimate, all contribute. When a failed fit or undefined estimate is
+dropped, the calculation describes the resampling distribution
+conditional on obtaining a usable estimate. If failures occur
+preferentially for small or large estimates, increasing the number
+requested can reduce Monte Carlo error while leaving that selection in
+place. The nominal confidence level alone gives no coverage guarantee
+for the unconditional target in this case.
+
+For a method that drops failed resamples, more than half of the
+requested replications lost for an estimate withholds its interval. At
+exactly half, this rule permits an interval. Other requirements of the
+selected method can still withhold or change it, as described on its
+help page. Inspect the returned counts and warnings along with the
+limits.
+
 ## References
+
+Field, C. A., & Welsh, A. H. (2007). Bootstrapping clustered data.
+*Journal of the Royal Statistical Society, Series B, 69*(3), 369–390.
+[doi:10.1111/j.1467-9868.2007.00593.x](https://doi.org/10.1111/j.1467-9868.2007.00593.x)
+.
 
 Asparouhov, T., & Muthén, B. (2010). *Weighted least squares estimation
 with missing data* (Mplus technical appendix). Muthén & Muthén.
@@ -1078,30 +1167,33 @@ set.seed(113)
 # into the top category and two into the bottom. Their population
 # categorical omega for this design is 0.716.
 N <- 1000
-p_top <- c(.011, .027, .047, .118, .797)
+p_top <- c(0.011, 0.027, 0.047, 0.118, 0.797)
 cut_top <- c(-Inf, qnorm(cumsum(p_top)[-5]), Inf)
 cut_bottom <- c(-Inf, qnorm(cumsum(rev(p_top))[-5]), Inf)
 latent <- outer(rnorm(N), rep(0.8, 4)) +
-          matrix(rnorm(N * 4, sd = 0.6), N, 4)
-items <- cbind(y1 = cut(latent[, 1], cut_top, labels = FALSE),
-               y2 = cut(latent[, 2], cut_top, labels = FALSE),
-               y3 = cut(latent[, 3], cut_bottom, labels = FALSE),
-               y4 = cut(latent[, 4], cut_bottom, labels = FALSE))
+  matrix(rnorm(N*4, sd = 0.6), N, 4)
+items <- cbind(
+  y1 = cut(latent[, 1], cut_top, labels = FALSE),
+  y2 = cut(latent[, 2], cut_top, labels = FALSE),
+  y3 = cut(latent[, 3], cut_bottom, labels = FALSE),
+  y4 = cut(latent[, 4], cut_bottom, labels = FALSE)
+)
 
 # Categorical omega as Green and Yang defined it: the total variance
 # of the summed categories comes from the correlations the fitted
 # single-factor model reproduces.
 reliability_omega_categorical(data = items, denominator = "model_implied")
+#>  term       value ci_method
+#>  estimate   0.714 none     
+#>  se         <NA>  none     
+#>  ci_lower   <NA>  none     
+#>  ci_upper   <NA>  none     
+#>  conf_level 0.950 none     
+#>  N          1000  none     
+#>  N_complete 1000  none     
+#>  n_items    4     none     
+#> 
 #> Categorical omega is reported without a confidence interval by default because its interval is bootstrap based. Request it with ci_method = "bca" (the recommended method) or "percentile"; B = 10000 replications is the default when you do.
-#>  term       value
-#>  estimate   0.714
-#>  se         <NA> 
-#>  ci_lower   <NA> 
-#>  ci_upper   <NA> 
-#>  conf_level 0.950
-#>  N          1000 
-#>  N_complete 1000 
-#>  n_items    4    
 #> 
 #> Denominator: variance of the summed categories from the model implied polychoric correlations (Green & Yang, 2009)
 #> Largest residual correlation under the single-factor model: 0.028 (y1 with y4)
@@ -1112,16 +1204,17 @@ reliability_omega_categorical(data = items, denominator = "model_implied")
 # this design, so the two agree to within about 0.01; they part ways
 # as the model misfits.
 reliability_omega_categorical(data = items)
+#>  term       value ci_method
+#>  estimate   0.720 none     
+#>  se         <NA>  none     
+#>  ci_lower   <NA>  none     
+#>  ci_upper   <NA>  none     
+#>  conf_level 0.950 none     
+#>  N          1000  none     
+#>  N_complete 1000  none     
+#>  n_items    4     none     
+#> 
 #> Categorical omega is reported without a confidence interval by default because its interval is bootstrap based. Request it with ci_method = "bca" (the recommended method) or "percentile"; B = 10000 replications is the default when you do.
-#>  term       value
-#>  estimate   0.720
-#>  se         <NA> 
-#>  ci_lower   <NA> 
-#>  ci_upper   <NA> 
-#>  conf_level 0.950
-#>  N          1000 
-#>  N_complete 1000 
-#>  n_items    4    
 #> 
 #> Denominator: variance of the summed categories from the unrestricted polychoric correlations (Kelley & Pornprasertmanit, 2016)
 #> Largest residual correlation under the single-factor model: 0.028 (y1 with y4)
@@ -1131,16 +1224,17 @@ reliability_omega_categorical(data = items)
 # pile up at opposite ends relate to the factor far from linearly,
 # which is the case Green and Yang designed their coefficient for.
 reliability_omega(data = items)
+#>  term       value ci_method
+#>  estimate   0.549 none     
+#>  se         <NA>  none     
+#>  ci_lower   <NA>  none     
+#>  ci_upper   <NA>  none     
+#>  conf_level 0.950 none     
+#>  N          1000  none     
+#>  N_complete 1000  none     
+#>  n_items    4     none     
+#> 
 #> Robust omega is reported without a confidence interval by default because its interval is bootstrap based. Request it with ci_method = "percentile" (or "bca"); B = 10000 replications is the default when you do.
-#>  term       value
-#>  estimate   0.549
-#>  se         <NA> 
-#>  ci_lower   <NA> 
-#>  ci_upper   <NA> 
-#>  conf_level 0.950
-#>  N          1000 
-#>  N_complete 1000 
-#>  n_items    4    
 #> 
 #> Denominator: observed composite variance (robust omega)
 #> Largest residual correlation under the single-factor model: 0.283 (y3 with y4)
@@ -1156,28 +1250,31 @@ reliability_omega(data = items)
 # so (see Details).
 z <- as.numeric(scale(items[, "y1"] + items[, "y2"]))
 items_mar <- items
-items_mar[runif(N) < plogis(-1.5 - 1.2 * z), "y3"] <- NA
-items_mar[runif(N) < plogis(-1.5 - 1.2 * z), "y4"] <- NA
+items_mar[runif(N) < plogis(-1.5 - 1.2*z), "y3"] <- NA
+items_mar[runif(N) < plogis(-1.5 - 1.2*z), "y4"] <- NA
 
 # Pairwise deletion estimates each polychoric correlation from the rows
 # that observe both items, so every row contributes. It still assumes
 # values missing completely at random, as listwise deletion does.
 # Multiple imputation, which assumes only that they are missing at
 # random, takes longer than an example here can (see Details).
-reliability_omega_categorical(data = items_mar,
-                              denominator = "model_implied",
-                              missing = "pairwise")
+reliability_omega_categorical(
+  data = items_mar,
+  denominator = "model_implied",
+  missing = "pairwise"
+)
+#>  term       value ci_method
+#>  estimate   0.691 none     
+#>  se         <NA>  none     
+#>  ci_lower   <NA>  none     
+#>  ci_upper   <NA>  none     
+#>  conf_level 0.950 none     
+#>  N          1000  none     
+#>  N_complete 686   none     
+#>  n_items    4     none     
+#> 
 #> The data do not determine the polychoric correlation of y2 and y3 (the bivariate table has empty cells). The model implied denominator does not need it, and the correlations the data do determine identify the single-factor loadings; its residual correlation is reported as NA.
 #> Categorical omega is reported without a confidence interval by default because its interval is bootstrap based. Request it with ci_method = "bca" (the recommended method) or "percentile"; B = 10000 replications is the default when you do.
-#>  term       value
-#>  estimate   0.691
-#>  se         <NA> 
-#>  ci_lower   <NA> 
-#>  ci_upper   <NA> 
-#>  conf_level 0.950
-#>  N          1000 
-#>  N_complete 686  
-#>  n_items    4    
 #> 
 #> Denominator: variance of the summed categories from the model implied polychoric correlations (Green & Yang, 2009)
 #> Largest residual correlation under the single-factor model: 0.029 (y2 with y4)

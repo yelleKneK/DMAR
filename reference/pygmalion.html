@@ -33,7 +33,7 @@ Chapter 9 example (and as a Chapter 3 exercise)."><meta property="og:image" cont
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -236,7 +236,7 @@ Classroom</em>. <em>American Educational Research Journal, 5</em>(4),
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># ---- Heterogeneity-of-regression ANCOVA (book Chapter 9) ----</span></span></span>
 <span class="r-in"><span><span class="co"># Separate IQ8-on-IQpre slopes for the two conditions.</span></span></span>
-<span class="r-in"><span><span class="va">fit_het</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">iq_8</span> <span class="op">~</span> <span class="va">iq_pre</span> <span class="op">*</span> <span class="va">treatment</span>, data <span class="op">=</span> <span class="va">pygmalion</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fit_het</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">iq_8</span> <span class="op">~</span> <span class="va">iq_pre</span><span class="op">*</span><span class="va">treatment</span>, data <span class="op">=</span> <span class="va">pygmalion</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit_het</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             (Intercept)                  iq_pre        treatmentBloomer </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>              30.3658665               0.7779856             -14.8328265 </span>
@@ -262,14 +262,16 @@ Classroom</em>. <em>American Educational Research Journal, 5</em>(4),
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Pooled within-group residual variance (175.3251) and the</span></span></span>
 <span class="r-in"><span><span class="co"># covariate variance (348.91), as used by MBESS::var.ete.</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals</a></span><span class="op">(</span><span class="va">fit_het</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="va">fit_het</span><span class="op">$</span><span class="va">df.residual</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals</a></span><span class="op">(</span><span class="va">fit_het</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">/</span><span class="va">fit_het</span><span class="op">$</span><span class="va">df.residual</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 175.3251</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">var</a></span><span class="op">(</span><span class="va">pygmalion</span><span class="op">$</span><span class="va">iq_pre</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 348.9097</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># ---- DMAR's ANCOVA, with the homogeneity-of-regression check ----</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="ancova.html">ancova</a></span><span class="op">(</span><span class="va">pygmalion</span>, outcome <span class="op">=</span> <span class="st">"iq_8"</span>, treatment <span class="op">=</span> <span class="st">"treatment"</span>,</span></span>
-<span class="r-in"><span>       covariates <span class="op">=</span> <span class="st">"iq_pre"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="ancova.html">ancova</a></span><span class="op">(</span><span class="va">pygmalion</span>,</span></span>
+<span class="r-in"><span>  outcome <span class="op">=</span> <span class="st">"iq_8"</span>, treatment <span class="op">=</span> <span class="st">"treatment"</span>,</span></span>
+<span class="r-in"><span>  covariates <span class="op">=</span> <span class="st">"iq_pre"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                           value  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  F_value                        5.383  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  df_1                           1      </span>

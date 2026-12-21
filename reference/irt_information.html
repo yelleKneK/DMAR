@@ -27,7 +27,7 @@ building and trimming a scale."><meta property="og:image" content="https://yelle
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -139,7 +139,7 @@ in either metric. Supply this or the parameters, not both.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A <code>data.frame</code> (class <code>dmar_tbl</code>) with one row per
+    <p>A <code>data.frame</code> (class <code><a href="dmar_tbl.html">dmar_tbl</a></code>) with one row per
   value of <code>trait_value</code> and columns:</p><dl><dt><code>trait_value</code></dt>
 <dd><p>The latent trait value, as supplied.</p></dd>
 
@@ -181,7 +181,9 @@ in either metric. Supply this or the parameters, not both.</p></dd>
       locates the peak more sharply.</p></dd>
 
 
-</dl></div>
+</dl><p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
+    </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>For item <em>i</em> with discrimination \(a_i\) (<code>discrimination</code>)
@@ -203,7 +205,8 @@ $$P'_{ik}(\theta) = a_i \{\phi[a_i (\theta - b_{i,k-1})] -
 where \(\phi\) is the standard normal density and the density terms
 vanish at the two extreme categories (there is no \(b_{i0}\) and no
 \(b_{im}\)). Item information is
-$$I_i(\theta) = \sum_{k=1}^{m} \frac{[P'_{ik}(\theta)]^2}{P_{ik}(\theta)},$$
+$$I_i(\theta) = \sum_{k=1}^{m}
+\frac{[P'_{ik}(\theta)]^2}{P_{ik}(\theta)},$$
 test information is \(I(\theta) = \sum_i I_i(\theta)\), and the
 standard error of the maximum likelihood estimate of \(\theta\) is
 \(SE(\theta) = 1 / \sqrt{I(\theta)}\).</p>
@@ -217,8 +220,7 @@ here as the <code>"trait_value_max_information"</code> attribute.</p>
 ogive, whose information has the closed form
 $$I_i(\theta) = \frac{a_i^2 \phi[a_i(\theta - b_i)]^2}{
   \Phi[a_i(\theta - b_i)] \{1 - \Phi[a_i(\theta - b_i)]\}},$$
-which the general expression above reproduces; that identity is one of
-the tests of this function.</p>
+which the general expression above reproduces.</p>
 <p>The category probabilities underflow to zero for \(\theta\) far from
 every boundary, where the ratio \((P')^2 / P\) would be \(0/0\). A
 category whose probability is not strictly positive contributes zero to
@@ -270,23 +272,30 @@ numbers.</p>
 <code><a href="common_method_marker.html">common_method_marker()</a></code>,
 <code><a href="common_method_single_factor.html">common_method_single_factor()</a></code>,
 <code><a href="compare_sem.html">compare_sem()</a></code>,
+<code><a href="cov_sem.html">cov_sem()</a></code>,
 <code><a href="dmacs.html">dmacs()</a></code>,
 <code><a href="ecvi.html">ecvi()</a></code>,
 <code><a href="equivalence_rmsea.html">equivalence_rmsea()</a></code>,
 <code><a href="fa_bifactor.html">fa_bifactor()</a></code>,
+<code><a href="fa_compare_loadings.html">fa_compare_loadings()</a></code>,
 <code><a href="fa_confirmatory.html">fa_confirmatory()</a></code>,
+<code><a href="fa_exploratory.html">fa_exploratory()</a></code>,
 <code><a href="fa_second_order.html">fa_second_order()</a></code>,
 <code><a href="factor_congruence.html">factor_congruence()</a></code>,
+<code><a href="factor_count.html">factor_count()</a></code>,
 <code><a href="factor_scores.html">factor_scores()</a></code>,
 <code><a href="htmt.html">htmt()</a></code>,
 <code><a href="irt_grm.html">irt_grm()</a></code>,
 <code><a href="measurement_alignment.html">measurement_alignment()</a></code>,
 <code><a href="measurement_invariance.html">measurement_invariance()</a></code>,
+<code><a href="parallel_analysis.html">parallel_analysis()</a></code>,
 <code><a href="procrustes_phi.html">procrustes_phi()</a></code>,
 <code><a href="sem_exact_fit_bootstrap.html">sem_exact_fit_bootstrap()</a></code>,
+<code><a href="sem_fiml_information.html">sem_fiml_information()</a></code>,
 <code><a href="sem_fit_measures.html">sem_fit_measures()</a></code>,
 <code><a href="sem_information_criteria.html">sem_information_criteria()</a></code>,
 <code><a href="sem_residual_fit.html">sem_residual_fit()</a></code>,
+<code><a href="sem_sam.html">sem_sam()</a></code>,
 <code><a href="simple_structure.html">simple_structure()</a></code></p></div>
     </div>
     <div class="section level2">
@@ -327,10 +336,12 @@ numbers.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> -3.5 0.048230063 0.007753454 3.295750e-05</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># A dichotomous item matches the two parameter normal ogive closed form.</span></span></span>
-<span class="r-in"><span><span class="va">one</span> <span class="op">&lt;-</span> <span class="fu">irt_information</span><span class="op">(</span>discrimination <span class="op">=</span> <span class="fl">1.5</span>, threshold <span class="op">=</span> <span class="fl">0.25</span>,</span></span>
-<span class="r-in"><span>                       trait_value <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">z</span> <span class="op">&lt;-</span> <span class="fl">1.5</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span> <span class="op">-</span> <span class="fl">0.25</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fl">1.5</span><span class="op">^</span><span class="fl">2</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">dnorm</a></span><span class="op">(</span><span class="va">z</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span> <span class="op">/</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">pnorm</a></span><span class="op">(</span><span class="va">z</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">pnorm</a></span><span class="op">(</span><span class="va">z</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">one</span> <span class="op">&lt;-</span> <span class="fu">irt_information</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  discrimination <span class="op">=</span> <span class="fl">1.5</span>, threshold <span class="op">=</span> <span class="fl">0.25</span>,</span></span>
+<span class="r-in"><span>  trait_value <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">z</span> <span class="op">&lt;-</span> <span class="fl">1.5</span><span class="op">*</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span> <span class="op">-</span> <span class="fl">0.25</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">(</span><span class="fl">1.5</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">*</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">dnorm</a></span><span class="op">(</span><span class="va">z</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">/</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">pnorm</a></span><span class="op">(</span><span class="va">z</span><span class="op">)</span><span class="op">*</span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">pnorm</a></span><span class="op">(</span><span class="va">z</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.3612187 1.3607816 0.8913543</span>
 <span class="r-in"><span><span class="va">one</span><span class="op">$</span><span class="va">test_information</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.3612187 1.3607816 0.8913543</span>

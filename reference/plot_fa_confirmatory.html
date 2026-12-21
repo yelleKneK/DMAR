@@ -33,7 +33,7 @@ under another name."><meta property="og:image" content="https://yelleknek.github
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -109,7 +109,8 @@ under another name.</p>
 
 
 <dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
-<dd><p>A <code>dmar_fa_confirmatory</code> object from <code><a href="fa_confirmatory.html">fa_confirmatory</a></code> with the
+<dd><p>A <code>dmar_fa_confirmatory</code> object from
+<code><a href="fa_confirmatory.html">fa_confirmatory</a></code> with the
 default <code>output = "verbose"</code>.</p></dd>
 
 
@@ -138,7 +139,7 @@ of the plotted parameter.</p></dd>
 
 <dt id="arg-palette">palette<a class="anchor" aria-label="anchor" href="#arg-palette"></a></dt>
 <dd><p>Character string naming the color palette. Defaults to
-<code>"okabe_ito"</code>, base R's colorblind-safe Okabe-Ito palette;
+<code>"okabe_ito"</code>, base R's colorblind-safe Okabe–Ito palette;
 <code>"tableau"</code> is also available.</p></dd>
 
 </dl></div>
@@ -177,10 +178,15 @@ of the plotted parameter.</p></dd>
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">holzinger_swineford</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">hs_factors</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>  verbal <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"t6_paragraph_comprehension"</span>,</span></span>
-<span class="r-in"><span>             <span class="st">"t7_sentence"</span>, <span class="st">"t9_word_meaning"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  deduction <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"t20_deduction"</span>, <span class="st">"t22_problem_reasoning"</span>,</span></span>
-<span class="r-in"><span>             <span class="st">"t23_series_completion"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  verbal <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="st">"t6_paragraph_comprehension"</span>,</span></span>
+<span class="r-in"><span>    <span class="st">"t7_sentence"</span>, <span class="st">"t9_word_meaning"</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span>,</span></span>
+<span class="r-in"><span>  deduction <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="st">"t20_deduction"</span>, <span class="st">"t22_problem_reasoning"</span>,</span></span>
+<span class="r-in"><span>    <span class="st">"t23_series_completion"</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="fa_confirmatory.html">fa_confirmatory</a></span><span class="op">(</span><span class="va">holzinger_swineford</span>, <span class="va">hs_factors</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Are equal loadings plausible? Compare each interval with the anchor.</span></span></span>
@@ -196,7 +202,8 @@ of the plotted parameter.</p></dd>
 <span class="r-in"><span><span class="co"># common estimate and the dashed line is that estimate rather than</span></span></span>
 <span class="r-in"><span><span class="co"># the mean of the free ones.</span></span></span>
 <span class="r-in"><span><span class="va">res_equal</span> <span class="op">&lt;-</span> <span class="fu"><a href="fa_confirmatory.html">fa_confirmatory</a></span><span class="op">(</span><span class="va">holzinger_swineford</span>, <span class="va">hs_factors</span>,</span></span>
-<span class="r-in"><span>                   equal_loading <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  equal_loading <span class="op">=</span> <span class="cn">TRUE</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">plot_fa_confirmatory</span><span class="op">(</span><span class="va">res_equal</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="plot_fa_confirmatory-3.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>

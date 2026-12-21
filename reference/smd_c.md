@@ -58,6 +58,11 @@ A 1-row `data.frame` with columns `term` (`"smd_c"`) and `value` (the
 estimated standardized mean difference using the control group standard
 deviation as the basis of standardization).
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
 
 When `unbiased=TRUE`, the unbiased estimate of the standardized mean
@@ -116,14 +121,14 @@ Ken Kelley <kkelley@nd.edu>
 ``` r
 # Generate sample data.
 set.seed(113)
-g.T <- rnorm(n = 25, mean = .5, sd = 1)
+g.T <- rnorm(n = 25, mean = 0.5, sd = 1)
 g.C <- rnorm(n = 25, mean = 0, sd = 1)
 smd_c(group_T = g.T, group_C = g.C)
 #>  term  value
 #>  smd_c 0.370
 
-M.T <- .66745
-M.C <- .24878
+M.T <- 0.66745
+M.C <- 0.24878
 sd.c <- 1.1311
 n.c <- 25
 smd_c(mean_T = M.T, mean_C = M.C, s_C = sd.c)

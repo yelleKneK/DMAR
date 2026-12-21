@@ -1,12 +1,12 @@
 # Asymptotic Variance of the Intraclass Correlation Coefficient
 
 Computes the asymptotic (large-sample) variance of the intraclass
-correlation coefficient (ICC) for any of the six classical Shrout-Fleiss
+correlation coefficient (ICC) for any of the six classical Shrout–Fleiss
 (1979) forms, given a value of the population ICC, the number of
 subjects \\N\\, and the number of raters \\k\\. The single-rater forms
 use Smith's (1956) one-way-ANOVA asymptotic variance, equivalently the
 Fisher (1925) information-matrix result, and the average-of-\\k\\ forms
-use a delta method transformation through the Spearman-Brown relation.
+use a delta method transformation through the Spearman–Brown relation.
 
 ## Usage
 
@@ -49,7 +49,7 @@ var_icc(icc, N, n_raters, type = "ICC(1,1)")
 
 - type:
 
-  Which Shrout-Fleiss ICC variant the population value represents. One
+  Which Shrout–Fleiss ICC variant the population value represents. One
   of `"ICC(1,1)"`, `"ICC(2,1)"`, `"ICC(3,1)"`, `"ICC(1,k)"`,
   `"ICC(2,k)"`, `"ICC(3,k)"`. The shorthand aliases used in
   [`icc`](https://yelleknek.github.io/DMAR/reference/icc.md) (`"1"`,
@@ -59,6 +59,11 @@ var_icc(icc, N, n_raters, type = "ICC(1,1)")
 
 A one-row `data.frame` with columns `term` (always `"var_icc"`) and
 `value` (the asymptotic variance).
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -77,11 +82,11 @@ matters, prefer the *F*-distribution-based confidence intervals returned
 by [`icc`](https://yelleknek.github.io/DMAR/reference/icc.md), which
 follow Shrout and Fleiss (1979) directly.
 
-**Average-of-*k* forms.** Applying the Spearman-Brown transformation
+**Average-of-*k* forms.** Applying the Spearman–Brown transformation
 \\\rho_k = k\rho / \[1 + (k - 1)\rho\]\\ together with the delta method
 gives the closed-form \$\$\mathrm{Var}(\hat\rho_k) \\\approx\\
 \frac{2\\k\\(1 - \rho_k)^2}{N\\(k - 1)},\$\$ expressed directly in the
-average-level ICC \\\rho_k\\ (so the user need not invert Spearman-Brown
+average-level ICC \\\rho_k\\ (so the user need not invert Spearman–Brown
 when working with reliability of composites). The reduction to this form
 follows from the substitutions \\1 - \rho = k(1 - \rho_k)/\[k -
 (k-1)\rho_k\]\\ and \\1 + (k-1)\rho = k / \[k - (k-1)\rho_k\]\\.
@@ -131,6 +136,18 @@ Smith, C. A. B. (1956). On the estimation of intraclass correlation.
 [`ss_aipe_reliability`](https://yelleknek.github.io/DMAR/reference/ss_aipe_reliability.md),
 [`var_R2`](https://yelleknek.github.io/DMAR/reference/var_R2.md)
 
+Other variance utilities:
+[`var_alpha()`](https://yelleknek.github.io/DMAR/reference/var_alpha.md),
+[`var_cv()`](https://yelleknek.github.io/DMAR/reference/var_cv.md),
+[`var_ete()`](https://yelleknek.github.io/DMAR/reference/var_ete.md),
+[`var_indirect_effect()`](https://yelleknek.github.io/DMAR/reference/var_indirect_effect.md),
+[`var_omega_squared()`](https://yelleknek.github.io/DMAR/reference/var_omega_squared.md),
+[`var_partial_r()`](https://yelleknek.github.io/DMAR/reference/var_partial_r.md),
+[`var_r()`](https://yelleknek.github.io/DMAR/reference/var_r.md),
+[`var_semipartial_r()`](https://yelleknek.github.io/DMAR/reference/var_semipartial_r.md),
+[`var_smd()`](https://yelleknek.github.io/DMAR/reference/var_smd.md),
+[`var_smd_trimmed()`](https://yelleknek.github.io/DMAR/reference/var_smd_trimmed.md)
+
 ## Author
 
 Ken Kelley <kkelley@nd.edu>
@@ -144,9 +161,9 @@ var_icc(icc = 0.60, N = 30, n_raters = 4, type = "ICC(1,1)")
 #>  var_icc 0.007
 
 # Same study, but expressed at the average-of-4-rater level. The
-# Spearman-Brown relation carries the single-rater value of .60 up
+# Spearman--Brown relation carries the single-rater value of .60 up
 # to the average-of-4 scale, about .857.
-rho_k <- 4 * 0.60 / (1 + 3 * 0.60)
+rho_k <- 4*0.60/(1 + 3*0.60)
 rho_k
 #> [1] 0.8571429
 var_icc(icc = rho_k, N = 30, n_raters = 4, type = "ICC(1,k)")

@@ -30,10 +30,15 @@ moments_nc_t(df, ncp = 0)
 
 ## Value
 
-A `data.frame` (class `dmar_tbl`) in `term` / `value` layout with the
-`mean`, `variance`, `sd`, `skewness`, and `excess_kurtosis` (any of
-which may be `NA` when the degrees of freedom are too small), followed
-by the `df` and `ncp` that produced them.
+A `data.frame` (class
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)) in
+`term` / `value` layout with the `mean`, `variance`, `sd`, `skewness`,
+and `excess_kurtosis` (any of which may be `NA` when the degrees of
+freedom are too small), followed by the `df` and `ncp` that produced
+them.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 

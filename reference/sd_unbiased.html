@@ -19,7 +19,7 @@ removes that bias under normality."><meta property="og:image" content="https://y
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -92,6 +92,8 @@ exclusive with <code>s</code> and <code>N</code>.</p></dd>
     <p>A 1-row <code>data.frame</code> with columns <code>term</code> and <code>value</code>.
 The <code>term</code> value is <code>"sd"</code> and <code>value</code> is the unbiased
 estimate of \(\sigma\).</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -107,7 +109,8 @@ $$E[s] \;=\; \sigma \cdot c_N^{-1},
 unbiased estimator of \(\sigma\). The correction is non-trivial in
 small samples: \(c_N\) is about 1.064 at \(N = 5\), 1.028 at
 \(N = 10\), 1.009 at \(N = 30\), and is essentially 1 by
-\(N = 100\) (about 1.003). For most applied work the bias of \(s\) is small
+\(N = 100\) (about 1.003). For most applied work the bias of \(s\) is
+small
 enough to ignore, but it matters when \(s\) feeds into downstream
 quantities (variance components, standardizers, planning calculations)
 at small \(N\).</p>
@@ -127,7 +130,8 @@ to two units in the last place at any \(N\), and it is never below 1.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>Holtzman, W. H. (1950). The unbiased estimate of the population variance and standard deviation.
+    <p>Holtzman, W. H. (1950). The unbiased estimate of the population variance and
+standard deviation.
 <em>American Journal of Psychology</em>, <em>63</em>, 615–617.</p>
 <p>Maxwell, S. E., Delaney, H. D., &amp; Kelley, K. (2027). <em>Designing
   experiments and analyzing data: A model comparison perspective</em>
@@ -148,11 +152,11 @@ to two units in the last place at any \(N\), and it is never below 1.</p>
 <span class="r-in"><span><span class="va">X</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">100</span>, <span class="fl">15</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># The plug-in estimate sqrt(s^2) is biased downward for sigma.</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">var</a></span><span class="op">(</span><span class="va">X</span><span class="op">)</span><span class="op">^</span><span class="fl">.5</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">var</a></span><span class="op">(</span><span class="va">X</span><span class="op">)</span><span class="op">^</span><span class="fl">0.5</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 14.31461</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Holtzman (1950) bias-corrected estimate, supplying s and N.</span></span></span>
-<span class="r-in"><span><span class="fu">sd_unbiased</span><span class="op">(</span>s <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">var</a></span><span class="op">(</span><span class="va">X</span><span class="op">)</span><span class="op">^</span><span class="fl">.5</span>, N <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">X</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">sd_unbiased</span><span class="op">(</span>s <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">var</a></span><span class="op">(</span><span class="va">X</span><span class="op">)</span><span class="op">^</span><span class="fl">0.5</span>, N <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">X</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term value </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  sd   14.717</span>
 <span class="r-in"><span></span></span>

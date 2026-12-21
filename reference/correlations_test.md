@@ -1,4 +1,4 @@
-# Formatted Correlation Matrix With *p*-values and Confidence Intervals
+# Formatted Correlation Matrix With *p* Values and Confidence Intervals
 
 Computes a correlation matrix along with, for every pair of variables,
 the two-sided *p*-value, a confidence interval, and the pairwise sample
@@ -40,7 +40,8 @@ correlations_test(
 
 - conf_level:
 
-  Confidence level for the interval (default `0.95`).
+  Nominal confidence level for the interval (default `0.95`). A numeric
+  level must be greater than 0 and less than 1.
 
 - listwise:
 
@@ -87,10 +88,11 @@ correlations_test(
 
 ## Value
 
-An object of class `"correlations_test"` containing the matrices `r`,
-`p`, `ci_lower`, `ci_upper`, and `n` (all \\p \times p\\ with variable
-names as row/column names), plus the arguments used. When
-`format = "html"` or `format = "latex"` and `file` is `NULL`, a
+An object of class `"dmar_correlations_test"` that inherits from
+`"correlations_test"`. It contains the matrices `r`, `p`, `ci_lower`,
+`ci_upper`, and `n` (all \\p \times p\\ with variable names as
+row/column names), plus the arguments used. When `format = "html"` or
+`format = "latex"` and `file` is `NULL`, a
 [`kable`](https://rdrr.io/pkg/knitr/man/kable.html) object is returned
 instead so that the table renders inside R Markdown / Quarto documents.
 When `format = "text"`, the table is printed to the console and the raw
@@ -224,6 +226,7 @@ Other hypothesis tests:
 [`ci_tukey_kramer()`](https://yelleknek.github.io/DMAR/reference/ci_tukey_kramer.md),
 [`compare_cov_structures()`](https://yelleknek.github.io/DMAR/reference/compare_cov_structures.md),
 [`contrast_test()`](https://yelleknek.github.io/DMAR/reference/contrast_test.md),
+[`dunn_test()`](https://yelleknek.github.io/DMAR/reference/dunn_test.md),
 [`equivalence_proportion_paired()`](https://yelleknek.github.io/DMAR/reference/equivalence_proportion_paired.md),
 [`equivalence_r()`](https://yelleknek.github.io/DMAR/reference/equivalence_r.md),
 [`equivalence_rmsea()`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md),
@@ -256,9 +259,11 @@ Ken Kelley <kkelley@nd.edu>
 # pairwise sample size. See Kelley (2007) and Maxwell, Delaney, & Kelley
 # (2027, Chapter 9) for discussion of why effect sizes should be
 # accompanied by confidence intervals.
-hs_tests <- holzinger_swineford[, c("t1_visual_perception", "t2_cubes",
-                                    "t4_lozenges",
-                                    "t6_paragraph_comprehension")]
+hs_tests <- holzinger_swineford[, c(
+  "t1_visual_perception", "t2_cubes",
+  "t4_lozenges",
+  "t6_paragraph_comprehension"
+)]
 
 # Pearson correlations (the default). Each lower-triangle cell stacks r,
 # the two-sided p-value, the 95\% confidence interval (Fisher's Z

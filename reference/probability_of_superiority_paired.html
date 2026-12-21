@@ -19,7 +19,7 @@ cliff_delta, which are for two independent groups."><meta property="og:image" co
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -83,13 +83,14 @@ vector are refused; see <em>What is refused, and why</em>.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence level. Default <code>0.95</code>.</p></dd>
+<dd><p>Nominal confidence level. Default <code>0.95</code>.
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A <code>data.frame</code> (classes
-  <code>dmar_probability_of_superiority_paired</code> and <code>dmar_tbl</code>)
+  <code>dmar_probability_of_superiority_paired</code> and <code><a href="dmar_tbl.html">dmar_tbl</a></code>)
   with columns <code>term</code> and <code>value</code> and these rows:</p><dl><dt><code>probability_of_superiority</code></dt>
 <dd><p>The estimate
     \(\hat P_S\), the proportion of pairs with \(y_i &gt; x_i\) plus
@@ -121,6 +122,8 @@ vector are refused; see <em>What is refused, and why</em>.</p></dd>
   <code>"no_variation"</code>. The <code>tidy()</code> and <code>glance()</code> verbs
   (see <code><a href="dmar_tidiers.html">dmar_tidiers</a></code>) add a logical column
   <code>interval_degenerate</code>.</p>
+<p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -243,6 +246,8 @@ have a higher <code>post</code> than <code>pre</code> score and none is tied, so
 <p>Other effect size estimates:
 <code><a href="cles.html">cles()</a></code>,
 <code><a href="cliff_delta.html">cliff_delta()</a></code>,
+<code><a href="cohen_f.html">cohen_f()</a></code>,
+<code><a href="cohen_h.html">cohen_h()</a></code>,
 <code><a href="correction_for_attenuation.html">correction_for_attenuation()</a></code>,
 <code><a href="eta_squared.html">eta_squared()</a></code>,
 <code><a href="eta_squared_generalized.html">eta_squared_generalized()</a></code>,
@@ -253,7 +258,9 @@ have a higher <code>post</code> than <code>pre</code> score and none is tied, so
 <code><a href="omega_squared.html">omega_squared()</a></code>,
 <code><a href="proportion_of_superiority.html">proportion_of_superiority()</a></code>,
 <code><a href="responder_analysis.html">responder_analysis()</a></code>,
-<code><a href="smd_trimmed.html">smd_trimmed()</a></code></p></div>
+<code><a href="smd_trimmed.html">smd_trimmed()</a></code>,
+<code><a href="unbiased_R2.html">unbiased_R2()</a></code>,
+<code><a href="vargha_delaney_A.html">vargha_delaney_A()</a></code></p></div>
     </div>
     <div class="section level2">
     <h2 id="author">Author<a class="anchor" aria-label="anchor" href="#author"></a></h2>
@@ -264,8 +271,8 @@ have a higher <code>post</code> than <code>pre</code> score and none is tied, so
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># 1. Paired pre/post data:</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">113</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">pre</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">30</span>, mean <span class="op">=</span> <span class="fl">100</span>, sd <span class="op">=</span> <span class="fl">15</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">post</span> <span class="op">&lt;-</span> <span class="va">pre</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">30</span>, mean <span class="op">=</span>  <span class="fl">5</span>, sd <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">pre</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">30</span>, mean <span class="op">=</span> <span class="fl">100</span>, sd <span class="op">=</span> <span class="fl">15</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">post</span> <span class="op">&lt;-</span> <span class="va">pre</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">30</span>, mean <span class="op">=</span> <span class="fl">5</span>, sd <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">probability_of_superiority_paired</span><span class="op">(</span>x <span class="op">=</span> <span class="va">pre</span>, y <span class="op">=</span> <span class="va">post</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                       value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  probability_of_superiority 0.667</span>
@@ -281,8 +288,10 @@ have a higher <code>post</code> than <code>pre</code> score and none is tied, so
 <span class="r-in"><span><span class="co"># 2. Every pair favors the same member: the estimated variance is 0,</span></span></span>
 <span class="r-in"><span><span class="co">#    the two limits equal the estimate, and a warning says that they</span></span></span>
 <span class="r-in"><span><span class="co">#    are not a confidence interval.</span></span></span>
-<span class="r-in"><span><span class="va">all_up</span> <span class="op">&lt;-</span> <span class="fu">probability_of_superiority_paired</span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">4</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>                                            y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">5</span>, <span class="fl">6</span>, <span class="fl">7</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">all_up</span> <span class="op">&lt;-</span> <span class="fu">probability_of_superiority_paired</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">4</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">5</span>, <span class="fl">6</span>, <span class="fl">7</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>probability_of_superiority_paired(): every pair favors the same member (probability of superiority = 1), so the estimated variance is 0. Both confidence limits are reported equal to the estimate (1, 1). They are not a confidence interval with the stated coverage: the variance estimate is built from how much the comparisons differ from one pair to the next, and in a sample in which every pair favors the same member they do not differ at all. That describes this sample, not the population. A population in which some pairs favor the other member often produces a sample with none when there are few pairs (here 4 pairs), so the limits must not be read as showing that the population value is 1. Report the estimate with the sample size and say that every pair favored the same member; the randomization test (randomization_test_paired()) gives a p-value that remains valid here.</span>
 <span class="r-in"><span><span class="va">all_up</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                       value</span>

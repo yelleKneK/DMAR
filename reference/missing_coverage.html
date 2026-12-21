@@ -29,7 +29,7 @@ gives that fraction for each parameter of a fitted model."><meta property="og:im
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -99,7 +99,7 @@ matters.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A <code>data.frame</code> (class <code>dmar_tbl</code>) with one row per
+    <p>A <code>data.frame</code> (class <code><a href="dmar_tbl.html">dmar_tbl</a></code>) with one row per
   pair of items, the item itself included, in the order of
   <code>items</code> (the pairs \((i, j)\) with \(i \le j\)), and the
   columns <code>var_1</code>, <code>var_2</code>, <code>n_both</code> (the cases that
@@ -108,6 +108,8 @@ matters.</p></dd>
   cases with at least one observed item). The attributes are
   <code>matrix</code> (the symmetric coverage matrix), <code>N_used</code> (the
   denominator), <code>N_all_missing</code>, and <code>min_coverage</code>.</p>
+<p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -135,7 +137,9 @@ items; cases with every item missing are counted in the
 <code><a href="df_barnard_rubin.html">df_barnard_rubin()</a></code>,
 <code><a href="df_missing.html">df_missing()</a></code>,
 <code><a href="fraction_missing_information.html">fraction_missing_information()</a></code>,
-<code><a href="missing_patterns.html">missing_patterns()</a></code></p></div>
+<code><a href="missing_patterns.html">missing_patterns()</a></code>,
+<code><a href="mlmr.html">mlmr()</a></code>,
+<code><a href="mlmr_mv.html">mlmr_mv()</a></code></p></div>
     </div>
     <div class="section level2">
     <h2 id="author">Author<a class="anchor" aria-label="anchor" href="#author"></a></h2>
@@ -147,8 +151,10 @@ items; cases with every item missing are counted in the
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># The revised paper form board (t25) and the flags test (t26) were</span></span></span>
 <span class="r-in"><span><span class="co"># given only at Grant-White, so every pair involving either is covered</span></span></span>
 <span class="r-in"><span><span class="co"># by the 145 Grant-White pupils, 48 percent of the 301.</span></span></span>
-<span class="r-in"><span><span class="va">spatial</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"t1_visual_perception"</span>, <span class="st">"t2_cubes"</span>, <span class="st">"t3_paper_form_board"</span>,</span></span>
-<span class="r-in"><span>             <span class="st">"t4_lozenges"</span>, <span class="st">"t25_paper_form_board_r"</span>, <span class="st">"t26_flags"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">spatial</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="st">"t1_visual_perception"</span>, <span class="st">"t2_cubes"</span>, <span class="st">"t3_paper_form_board"</span>,</span></span>
+<span class="r-in"><span>  <span class="st">"t4_lozenges"</span>, <span class="st">"t25_paper_form_board_r"</span>, <span class="st">"t26_flags"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">cov_tbl</span> <span class="op">&lt;-</span> <span class="fu">missing_coverage</span><span class="op">(</span><span class="va">holzinger_swineford</span>, items <span class="op">=</span> <span class="va">spatial</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">cov_tbl</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  var_1                  var_2                  n_both coverage</span>

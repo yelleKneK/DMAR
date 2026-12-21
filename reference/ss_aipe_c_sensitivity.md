@@ -24,8 +24,8 @@ ss_aipe_c_sensitivity(
   specified_n_per_group = NULL,
   conf_level = 0.95,
   assurance = NULL,
-  G = 1000,
-  print_iter = FALSE,
+  G = 1000L,
+  progress = FALSE,
   filename = NULL,
   seed = NULL
 )
@@ -67,9 +67,10 @@ ss_aipe_c_sensitivity(
 
 - conf_level:
 
-  Confidence level (default `0.95`). A level above .999999998, whose
-  tail areas are below 1e-9, is refused (see "Small tail areas" in
-  [`ci_nc_t`](https://yelleknek.github.io/DMAR/reference/ci_nc_t.md)).
+  Nominal confidence level (default `0.95`). A level above .999999998,
+  whose tail areas are below 1e-9, is refused (see "Small tail areas" in
+  [`ci_nc_t`](https://yelleknek.github.io/DMAR/reference/ci_nc_t.md)). A
+  numeric level must be greater than 0 and less than 1.
 
 - assurance:
 
@@ -80,9 +81,9 @@ ss_aipe_c_sensitivity(
 
 - G:
 
-  Number of Monte Carlo replications (default 1000).
+  The number of data sets generated for the run. The default is 1000.
 
-- print_iter:
+- progress:
 
   Logical. Print the iteration index after each replication (helpful for
   long runs); default `FALSE`.
@@ -113,6 +114,11 @@ the input echoes (per-group sample size, total sample size, the true and
 supposed error variances `true_var_error` and `supposed_var_error`,
 `true_contrast`, width, confidence level, and, when one was supplied,
 assurance).
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## The record of the simulation
 
@@ -152,7 +158,7 @@ read with `attr(x, "simulation")`:
 
 - `width_target_mc_ci`:
 
-  the exact binomial (Clopper-Pearson) limits for that proportion, at
+  the exact binomial (Clopper–Pearson) limits for that proportion, at
   the confidence level of the table. They describe the error of the
   simulation, which shrinks as `G` grows, and nothing else.
 
@@ -192,6 +198,7 @@ Other AIPE sample size planning:
 [`ss_aipe_composite_sem()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_composite_sem.md),
 [`ss_aipe_crossed()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_crossed.md),
 [`ss_aipe_crossed_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_crossed_sensitivity.md),
+[`ss_aipe_cv_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_cv_sensitivity.md),
 [`ss_aipe_equivalence_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_r.md),
 [`ss_aipe_equivalence_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_r_sensitivity.md),
 [`ss_aipe_equivalence_smd()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_smd.md),
@@ -211,6 +218,7 @@ Other AIPE sample size planning:
 [`ss_aipe_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_r.md),
 [`ss_aipe_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_r_sensitivity.md),
 [`ss_aipe_reliability_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_reliability_sensitivity.md),
+[`ss_aipe_rmsea_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_rmsea_sensitivity.md),
 [`ss_aipe_semipartial_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_semipartial_r.md),
 [`ss_aipe_semipartial_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_semipartial_r_sensitivity.md),
 [`ss_aipe_two_phase()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_two_phase.md),
@@ -229,10 +237,10 @@ Ken Kelley <kkelley@nd.edu>
 # error variance of 4, and the truth is 4.
 set.seed(113)
 ss_aipe_c_sensitivity(
-  true_var_error     = 4,
+  true_var_error = 4,
   supposed_var_error = 4,
   c_weights = c(-1, 0, 1),
-  width = 1, G = 50, print_iter = FALSE
+  width = 1, G = 50, progress = FALSE
 )
 #>  term               value 
 #>  mean_contrast      -0.010
@@ -260,10 +268,10 @@ ss_aipe_c_sensitivity(
 # Misspecified: planner used 4, truth is 9. Realized widths inflate.
 set.seed(113)
 ss_aipe_c_sensitivity(
-  true_var_error     = 9,
+  true_var_error = 9,
   supposed_var_error = 4,
   c_weights = c(-1, 0, 1),
-  width = 1, G = 50, print_iter = FALSE
+  width = 1, G = 50, progress = FALSE
 )
 #>  term               value 
 #>  mean_contrast      -0.015

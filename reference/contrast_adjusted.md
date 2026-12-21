@@ -36,16 +36,21 @@ contrast_adjusted(model, contrast, conf_level = 0.95)
 
 - conf_level:
 
-  The confidence level for the interval (default `0.95`).
+  Nominal confidence level for the interval (default `0.95`). A numeric
+  level must be greater than 0 and less than 1.
 
 ## Value
 
-A five-row `dmar_tbl` (a `data.frame` with columns `term` and `value`).
-The `term` values are `"contrast"` (the point estimate \\\hat{\psi}\\ of
-the contrast of adjusted cell means), `"ci_lower"` and `"ci_upper"` (the
-confidence limits), `"t_value"` (the *t* statistic), and `"p_value"`
-(the two-sided *p*-value). The stored `value` column is numeric at full
-precision.
+A five-row
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md) (a
+`data.frame` with columns `term` and `value`). The `term` values are
+`"contrast"` (the point estimate \\\hat{\psi}\\ of the contrast of
+adjusted cell means), `"ci_lower"` and `"ci_upper"` (the confidence
+limits), `"t_value"` (the *t* statistic), and `"p_value"` (the two-sided
+*p*-value). The stored `value` column is numeric at full precision.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -71,7 +76,7 @@ cells of the reference grid (see `Note`).
 The *t* interval returned here has exact per-comparison coverage for a
 single contrast chosen in advance. For a family of contrasts examined
 together, adjust the critical value for multiplicity (for example the
-Scheffe critical value for the full cell space,
+Scheffé critical value for the full cell space,
 [`cv_scheffe`](https://yelleknek.github.io/DMAR/reference/cv_scheffe.md),
 or a Bryant–Paulson simultaneous interval,
 [`ci_c_ancova_bp`](https://yelleknek.github.io/DMAR/reference/ci_c_ancova_bp.md)).
@@ -141,9 +146,9 @@ d <- data.frame(
   B = factor(rep(rep(c("b1", "b2"), each = 20), 2)),
   x = rnorm(80)
 )
-d$y <- 5 + 2 * (d$A == "a2") + 1.5 * (d$B == "b2") +
-  0.8 * d$x + rnorm(80)
-fit <- lm(y ~ A * B + x, data = d)
+d$y <- 5 + 2*(d$A == "a2") + 1.5*(d$B == "b2") +
+  0.8*d$x + rnorm(80)
+fit <- lm(y ~ A*B + x, data = d)
 
 # Cells in reference-grid order: (a1,b1), (a2,b1), (a1,b2), (a2,b2).
 # Main effect of A, averaged over B: mean(a2 cells) - mean(a1 cells).

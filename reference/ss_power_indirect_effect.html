@@ -31,7 +31,7 @@ the analysis function mediate."><meta property="og:image" content="https://yelle
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -157,6 +157,8 @@ when groups are assigned. The mediator is random under either setting.</p></dd>
   detect the indirect effect (the row <code>power_ab</code>), and
   <code><a href="https://generics.r-lib.org/reference/glance.html" class="external-link">glance</a></code> adds the component powers and the
   planning inputs.</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -176,7 +178,7 @@ freedom in every design, because \(M\) is random given \(X\);
 \(SS_X\) is chi square on \(N - 1\) with \(X\) random, and \(N\)
 with \(X\) fixed at variance 1 (divisor \(N\); two groups of equal
 size, for example). Each power averages the noncentral <em>t</em> power
-over these chi squares, by Gauss-Hermite sums on their normal scores.</p>
+over these chi squares, by Gauss–Hermite sums on their normal scores.</p>
 <p>\(SS_{M \cdot X}\) is the error sum of squares of one test and the
 predictor sum of squares of the other, so the tests are dependent:
 <code>power_ab</code> is the probability that both reject, which is below
@@ -207,9 +209,9 @@ square of its noncentrality (for the Sobel method, the test of
 is at most the smaller of \(|t_a|\) and \(|t_b|\)), which lets the
 search pass at once over a long range in which the power stays just
 below <code>desired_power</code>. It stops at \(N\) = 10,000,000 with an
-error of class <code>dmar_computation_failed</code>. The tests check
-<code>power_ab</code> against raw-data simulation within Monte Carlo error at
-the plan for power .80 and at one case fewer.</p>
+error of class <code>dmar_computation_failed</code>. In a design with
+target power .80, <code>power_ab</code> agrees with raw-data simulation
+within Monte Carlo error at the planned sample size and one case below.</p>
 <p>Fixing each noncentrality at its population standard error and
 multiplying the two powers overstates the joint significance power: with
 paths of .39 that approximation gives .8017 at \(N = 65\), where the
@@ -274,8 +276,10 @@ power is .7675, and the plan for .80 is 69.</p>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Fritz and MacKinnon's (2007) running scenario (a = b = .39), X random.</span></span></span>
-<span class="r-in"><span><span class="fu">ss_power_indirect_effect</span><span class="op">(</span>true_std_reg_coef_a <span class="op">=</span> <span class="fl">.39</span>,</span></span>
-<span class="r-in"><span>                         true_std_reg_coef_b <span class="op">=</span> <span class="fl">.39</span>, desired_power <span class="op">=</span> <span class="fl">.80</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ss_power_indirect_effect</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  true_std_reg_coef_a <span class="op">=</span> <span class="fl">0.39</span>,</span></span>
+<span class="r-in"><span>  true_std_reg_coef_b <span class="op">=</span> <span class="fl">0.39</span>, desired_power <span class="op">=</span> <span class="fl">0.80</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                     value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  necessary_N              69   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  power_ab                 0.801</span>
@@ -288,9 +292,11 @@ power is .7675, and the plan for .80 is 69.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  alpha_level              0.050</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># X fixed by design (two groups of equal size); the mediator is random.</span></span></span>
-<span class="r-in"><span><span class="fu">ss_power_indirect_effect</span><span class="op">(</span>true_std_reg_coef_a <span class="op">=</span> <span class="fl">.39</span>,</span></span>
-<span class="r-in"><span>                         true_std_reg_coef_b <span class="op">=</span> <span class="fl">.39</span>, desired_power <span class="op">=</span> <span class="fl">.80</span>,</span></span>
-<span class="r-in"><span>                         random_predictors <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ss_power_indirect_effect</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  true_std_reg_coef_a <span class="op">=</span> <span class="fl">0.39</span>,</span></span>
+<span class="r-in"><span>  true_std_reg_coef_b <span class="op">=</span> <span class="fl">0.39</span>, desired_power <span class="op">=</span> <span class="fl">0.80</span>,</span></span>
+<span class="r-in"><span>  random_predictors <span class="op">=</span> <span class="cn">FALSE</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                     value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  necessary_N              68   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  power_ab                 0.805</span>
@@ -302,9 +308,12 @@ power is .7675, and the plan for .80 is 69.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  true_std_indirect_effect 0.152</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  alpha_level              0.050</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># A near-zero a path against a larger b: the weak link drives the requirement.</span></span></span>
-<span class="r-in"><span><span class="fu">ss_power_indirect_effect</span><span class="op">(</span>true_std_reg_coef_a <span class="op">=</span> <span class="fl">.14</span>,</span></span>
-<span class="r-in"><span>                         true_std_reg_coef_b <span class="op">=</span> <span class="fl">.39</span>, desired_power <span class="op">=</span> <span class="fl">.80</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># A near-zero a path against a larger b: the weak link drives the</span></span></span>
+<span class="r-in"><span><span class="co"># requirement.</span></span></span>
+<span class="r-in"><span><span class="fu">ss_power_indirect_effect</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  true_std_reg_coef_a <span class="op">=</span> <span class="fl">0.14</span>,</span></span>
+<span class="r-in"><span>  true_std_reg_coef_b <span class="op">=</span> <span class="fl">0.39</span>, desired_power <span class="op">=</span> <span class="fl">0.80</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                     value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  necessary_N              398  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  power_ab                 0.801</span>
@@ -317,8 +326,10 @@ power is .7675, and the plan for .80 is 69.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  alpha_level              0.050</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Realized power at a given N, and the Sobel test at the same N.</span></span></span>
-<span class="r-in"><span><span class="fu">ss_power_indirect_effect</span><span class="op">(</span>true_std_reg_coef_a <span class="op">=</span> <span class="fl">.39</span>,</span></span>
-<span class="r-in"><span>                         true_std_reg_coef_b <span class="op">=</span> <span class="fl">.39</span>, specified_N <span class="op">=</span> <span class="fl">75</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ss_power_indirect_effect</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  true_std_reg_coef_a <span class="op">=</span> <span class="fl">0.39</span>,</span></span>
+<span class="r-in"><span>  true_std_reg_coef_b <span class="op">=</span> <span class="fl">0.39</span>, specified_N <span class="op">=</span> <span class="fl">75</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                     value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  specified_N              75   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  power_ab                 0.844</span>
@@ -329,9 +340,11 @@ power is .7675, and the plan for .80 is 69.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  true_std_reg_coef_direct 0    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  true_std_indirect_effect 0.152</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  alpha_level              0.050</span>
-<span class="r-in"><span><span class="fu">ss_power_indirect_effect</span><span class="op">(</span>true_std_reg_coef_a <span class="op">=</span> <span class="fl">.39</span>,</span></span>
-<span class="r-in"><span>                         true_std_reg_coef_b <span class="op">=</span> <span class="fl">.39</span>, specified_N <span class="op">=</span> <span class="fl">75</span>,</span></span>
-<span class="r-in"><span>                         method <span class="op">=</span> <span class="st">"sobel"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ss_power_indirect_effect</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  true_std_reg_coef_a <span class="op">=</span> <span class="fl">0.39</span>,</span></span>
+<span class="r-in"><span>  true_std_reg_coef_b <span class="op">=</span> <span class="fl">0.39</span>, specified_N <span class="op">=</span> <span class="fl">75</span>,</span></span>
+<span class="r-in"><span>  method <span class="op">=</span> <span class="st">"sobel"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                     value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  specified_N              75   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  power_ab                 0.727</span>

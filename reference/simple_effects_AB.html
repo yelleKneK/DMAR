@@ -6,7 +6,8 @@ factors, computes the family of simple main effects: the
 effect of \(A\) at each level of \(B\) and/or the effect of \(B\)
 at each level of \(A\). Each row carries the simple effect F
 test, its (optionally adjusted) p-value, and the partial
-\(\eta^2\) with a noncentrality-based confidence interval under the pooled error term. The error
+\(\eta^2\) with a noncentrality-based confidence interval under the pooled
+error term. The error
 term can be either the full-model pooled \(\mathit{MS}_W\) (the
 textbook default) or a Welch–Satterthwaite test refitted within each
 conditioning level (robust to within-level heteroscedasticity)."><meta property="og:description" content="Given a fitted aov or lm object
@@ -16,7 +17,8 @@ factors, computes the family of simple main effects: the
 effect of \(A\) at each level of \(B\) and/or the effect of \(B\)
 at each level of \(A\). Each row carries the simple effect F
 test, its (optionally adjusted) p-value, and the partial
-\(\eta^2\) with a noncentrality-based confidence interval under the pooled error term. The error
+\(\eta^2\) with a noncentrality-based confidence interval under the pooled
+error term. The error
 term can be either the full-model pooled \(\mathit{MS}_W\) (the
 textbook default) or a Welch–Satterthwaite test refitted within each
 conditioning level (robust to within-level heteroscedasticity)."><meta property="og:image" content="https://yelleknek.github.io/DMAR/logo.svg"></head><body>
@@ -27,7 +29,7 @@ conditioning level (robust to within-level heteroscedasticity)."><meta property=
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -68,7 +70,8 @@ factors, computes the family of <em>simple main effects</em>: the
 effect of \(A\) at each level of \(B\) and/or the effect of \(B\)
 at each level of \(A\). Each row carries the simple effect <em>F</em>
 test, its (optionally adjusted) <em>p</em>-value, and the partial
-\(\eta^2\) with a noncentrality-based confidence interval under the pooled error term. The error
+\(\eta^2\) with a noncentrality-based confidence interval under the pooled
+error term. The error
 term can be either the full-model pooled \(\mathit{MS}_W\) (the
 textbook default) or a Welch–Satterthwaite test refitted within each
 conditioning level (robust to within-level heteroscedasticity).</p>
@@ -81,7 +84,9 @@ conditioning level (robust to within-level heteroscedasticity).</p>
 <span>  which <span class="op">=</span> <span class="st">"both"</span>,</span>
 <span>  error_term <span class="op">=</span> <span class="st">"pooled"</span>,</span>
 <span>  adjust <span class="op">=</span> <span class="st">"none"</span>,</span>
-<span>  conf_level <span class="op">=</span> <span class="fl">0.95</span></span>
+<span>  conf_level <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  error_ms <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  error_df <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -147,8 +152,19 @@ as \(A\); the second as \(B\).</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence level for each row's partial \(\eta^2\)
-interval. Default <code>0.95</code>.</p></dd>
+<dd><p>Nominal confidence level for each row's partial
+\(\eta^2\) interval. Default <code>0.95</code>.
+A numeric level must be greater than 0 and less than 1.</p></dd>
+
+
+<dt id="arg-error-ms-error-df">error_ms, error_df<a class="anchor" aria-label="anchor" href="#arg-error-ms-error-df"></a></dt>
+<dd><p>Optional pooled residual mean square and its
+degrees of freedom from a larger design. Supply both with
+<code>error_term = "pooled"</code> to test the two-factor simple effects
+against this external error. The factors and cell means come from
+<code>object</code>. The denominator sum of squares for partial eta squared
+is <code>error_ms * error_df</code>. The noncentrality-to-effect conversion
+uses the sample size in the supplied two-factor design.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -162,6 +178,8 @@ interval. Default <code>0.95</code>.</p></dd>
   <code>n_at_level</code>. Attributes <code>error_term</code>, <code>adjust</code>,
   <code>conf_level</code>, <code>factor_A</code>, and <code>factor_B</code> record the
   call options.</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -174,7 +192,8 @@ symmetrically.</p>
 <p><strong>Test statistic.</strong> For the simple effect of \(A\) at \(B = b_j\),
 let \(\mathit{SS}_{A\,|\,b_j} = \sum_i n_{ij}\,(\bar{Y}_{ij\cdot} -
 \bar{Y}_{\cdot j\cdot})^2\) be the between-A sum of squares computed at
-that level, and let \(\mathit{MS}_{A\,|\,b_j} = \mathit{SS}_{A\,|\,b_j} / (a - 1)\).</p><ul><li><p><em>Pooled</em> \(\mathit{MS}_W\): \(F = \mathit{MS}_{A\,|\,b_j} /
+that level, and let \(\mathit{MS}_{A\,|\,b_j} = \mathit{SS}_{A\,|\,b_j} /
+(a - 1)\).</p><ul><li><p><em>Pooled</em> \(\mathit{MS}_W\): \(F = \mathit{MS}_{A\,|\,b_j} /
     \mathit{MS}_W\) with degrees of freedom \((a - 1,\, N - ab)\),
     where \(\mathit{MS}_W\) and its <em>df</em> come from the fitted full
     factorial model.</p></li>
@@ -196,7 +215,8 @@ carries the full \(N - ab\) residual <em>df</em>, whereas Welch carries
 the Welch–Satterthwaite <em>df</em> based on the \(a\) cell variances
 at that level only.</p>
 <p><strong>Partial \(\eta^2\) and its CI.</strong> The point estimate is
-$$\hat{\eta}^2_p = \frac{df_{\text{effect}}\, F}{df_{\text{effect}}\, F + df_{\text{error}}},$$
+$$\hat{\eta}^2_p = \frac{df_{\text{effect}}\, F}{df_{\text{effect}}\, F +
+df_{\text{error}}},$$
 computed from the pooled-error <em>F</em> and <em>df</em>. The confidence
 interval is built by Steiger's (2004) transformation principle: a CI
 for the noncentrality parameter \(\lambda\) of the <em>F</em>
@@ -273,6 +293,7 @@ alternative approach. <em>Biometrika, 38</em>, 330–336.</p>
 <code><a href="compare_cov_structures.html">compare_cov_structures()</a></code>,
 <code><a href="contrast_test.html">contrast_test()</a></code>,
 <code><a href="correlations_test.html">correlations_test()</a></code>,
+<code><a href="dunn_test.html">dunn_test()</a></code>,
 <code><a href="equivalence_proportion_paired.html">equivalence_proportion_paired()</a></code>,
 <code><a href="equivalence_r.html">equivalence_r()</a></code>,
 <code><a href="equivalence_rmsea.html">equivalence_rmsea()</a></code>,
@@ -301,7 +322,7 @@ alternative approach. <em>Biometrika, 38</em>, 330–336.</p>
 <span class="r-in"><span><span class="co"># simple effects stays short enough to read at a glance.</span></span></span>
 <span class="r-in"><span><span class="va">pyg</span> <span class="op">&lt;-</span> <span class="va">pygmalion</span><span class="op">[</span><span class="va">pygmalion</span><span class="op">$</span><span class="va">grade</span> <span class="op">&lt;=</span> <span class="fl">3</span>, <span class="op">]</span></span></span>
 <span class="r-in"><span><span class="va">pyg</span><span class="op">$</span><span class="va">grade</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">pyg</span><span class="op">$</span><span class="va">grade</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/aov.html" class="external-link">aov</a></span><span class="op">(</span><span class="va">iq_gain</span> <span class="op">~</span> <span class="va">treatment</span> <span class="op">*</span> <span class="va">grade</span>, data <span class="op">=</span> <span class="va">pyg</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/aov.html" class="external-link">aov</a></span><span class="op">(</span><span class="va">iq_gain</span> <span class="op">~</span> <span class="va">treatment</span><span class="op">*</span><span class="va">grade</span>, data <span class="op">=</span> <span class="va">pyg</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Default: pooled MS_W, both families, no adjustment. The expectancy</span></span></span>
 <span class="r-in"><span><span class="co"># effect on IQ gain is concentrated in grades 1 and 2; at grade 3 the</span></span></span>
@@ -407,12 +428,12 @@ alternative approach. <em>Biometrika, 38</em>, 330–336.</p>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">113</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="simulate_ancova_factorial_data.html">simulate_ancova_factorial_data</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>  a <span class="op">=</span> <span class="fl">2</span>, b <span class="op">=</span> <span class="fl">2</span>,</span></span>
-<span class="r-in"><span>  true_mean_Y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">50</span>, <span class="fl">60</span>, <span class="fl">55</span>, <span class="fl">50</span><span class="op">)</span>,   <span class="co"># crossover at B = 2</span></span></span>
+<span class="r-in"><span>  true_mean_Y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">50</span>, <span class="fl">60</span>, <span class="fl">55</span>, <span class="fl">50</span><span class="op">)</span>, <span class="co"># crossover at B = 2</span></span></span>
 <span class="r-in"><span>  true_mean_X <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fl">10</span>, nrow <span class="op">=</span> <span class="fl">4</span>, ncol <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  true_sd_Y <span class="op">=</span> <span class="fl">8</span>, true_sd_X <span class="op">=</span> <span class="fl">3</span>, true_cor_YX <span class="op">=</span> <span class="fl">0</span>,</span></span>
 <span class="r-in"><span>  n_per_cell <span class="op">=</span> <span class="fl">30</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">fit_sim</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/aov.html" class="external-link">aov</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">A</span> <span class="op">*</span> <span class="va">B</span>, data <span class="op">=</span> <span class="va">d</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fit_sim</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/aov.html" class="external-link">aov</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">A</span><span class="op">*</span><span class="va">B</span>, data <span class="op">=</span> <span class="va">d</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">simple_effects_AB</span><span class="op">(</span><span class="va">fit_sim</span>, conf_level <span class="op">=</span> <span class="fl">0.95</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  effect    focal_factor conditioning_factor conditioning_level F_value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  A | B = 1 A            B                   1                  31.563 </span>

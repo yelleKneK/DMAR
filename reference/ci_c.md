@@ -47,7 +47,9 @@ ci_c(
 - n_per_group:
 
   Sample sizes *per group* or level of the particular factor (if length
-  1 it is assumed that the per group/level sample sizes are equal)
+  1 it is assumed that the per group/level sample sizes are equal) Write
+  the full name in scripts. R also matches the legacy spelling `n =` to
+  this same per-group count.
 
 - N:
 
@@ -60,9 +62,9 @@ ci_c(
 
 - conf_level:
 
-  Confidence interval coverage (i.e., 1- Type I error rate); default is
-  .95. A level above .999999998, whose tail areas are below 1e-9, is
-  refused
+  Nominal confidence level (default `0.95`). A level above .999999998,
+  whose tail areas are below 1e-9, is refused. A numeric level must be
+  greater than 0 and less than 1.
 
 - alpha_lower:
 
@@ -71,9 +73,9 @@ ci_c(
 
 - alpha_upper:
 
-  Type I error for the upper confidence limit. The table records the
-  coverage, `1 - alpha_lower - alpha_upper`, as its level and, when the
-  two tail areas differ, the areas themselves, which the line beneath
+  Type I error for the upper confidence limit. The table records
+  `1 - alpha_lower - alpha_upper` as the nominal level. When the two
+  tail areas differ, it also records both areas, which the line beneath
   the printed table,
   [`results_sentence`](https://yelleknek.github.io/DMAR/reference/dmar_output_helpers.md),
   and the `alpha_lower` and `alpha_upper` columns of `tidy()` state;
@@ -93,6 +95,26 @@ A 3-row `data.frame` with columns `term` and `value`. The `term` values
 are `"ci_lower"` (the lower confidence limit on the population
 contrast), `"contrast"` (the estimated unstandardized contrast), and
 `"ci_upper"` (the upper limit).
+
+The `se`, `df_error`, and `critical_t` attributes give the contrast
+standard error, error degrees of freedom and signed lower and upper
+critical t values for the supplied tails.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
+## Details
+
+The interval is for one prespecified contrast of population means. Under
+independent normally distributed errors with a common variance, the
+difference between the estimated and true contrasts, divided by its
+estimated standard error, has the central *t* distribution with the
+residual degrees of freedom. Inverting that distribution gives exact
+coverage under this model. Selecting the contrast after seeing the
+differences requires a simultaneous procedure such as
+[`ci_scheffe`](https://yelleknek.github.io/DMAR/reference/ci_scheffe.md).
 
 ## Note
 
@@ -168,13 +190,22 @@ Ken Kelley <kkelley@nd.edu>
 ## Examples
 
 ``` r
-# Here is a four group example. Suppose that the means of groups 1--4 are 2, 4, 9,
-# and 13, respectively. Further, let the error variance be .64 and thus the standard
-# deviation would be .80 (note we use the standard deviation in the function, not the
-# variance). The contrast of interest here is the average of groups 1 and 4 versus the
+# Here is a four group example. Suppose that the means of groups 1--4 are 2,
+# 4, 9,
+# and 13, respectively. Further, let the error variance be .64 and thus the
+# standard
+# deviation would be .80 (note we use the standard deviation in the function,
+# not the
+# variance). The contrast of interest here is the average of groups 1 and 4
+# versus the
 # average of groups 2 and 3.
-ci_c(means = c(2, 4, 9, 13), s_anova = .80, c_weights = c(.5, -.5, -.5, .5),
-n_per_group = c(3, 3, 3, 3), N = 12, conf_level = .95)
+ci_c(
+  means = c(2, 4, 9, 13), s_anova = 0.80, c_weights = c(
+    0.5, -0.5, -0.5,
+    0.5
+  ),
+  n_per_group = c(3, 3, 3, 3), N = 12, conf_level = 0.95
+)
 #>  term     value 
 #>  ci_lower -0.065
 #>  contrast 1.000 
@@ -183,8 +214,10 @@ n_per_group = c(3, 3, 3, 3), N = 12, conf_level = .95)
 #> Confidence level: 95%
 
 # Here is an example with two groups.
-ci_c(means = c(1.6, 0), s_anova = .80, c_weights = c(1, -1),
-n_per_group = c(10, 10), N = 20, conf_level = .95)
+ci_c(
+  means = c(1.6, 0), s_anova = 0.80, c_weights = c(1, -1),
+  n_per_group = c(10, 10), N = 20, conf_level = 0.95
+)
 #>  term     value
 #>  ci_lower 0.848
 #>  contrast 1.600
@@ -193,8 +226,10 @@ n_per_group = c(10, 10), N = 20, conf_level = .95)
 #> Confidence level: 95%
 
 # An example given by Maxwell, Delaney, & Kelley (2027) :
-# 20 subjects of mild hypertensives are assigned to one of four treatments: drug
-# therapy, biofeedback, dietary modification, and a treatment combining all the
+# 20 subjects of mild hypertensives are assigned to one of four treatments:
+# drug
+# therapy, biofeedback, dietary modification, and a treatment combining all
+# the
 # three previous treatments. Subjects' blood pressure is measured two weeks
 # after the termination of treatment. Now we want to form a 95% level
 # confidence interval for the difference in blood pressure between subjects
@@ -206,8 +241,13 @@ n_per_group = c(10, 10), N = 20, conf_level = .95)
 ## Combination group's mean = 83; group size=5
 ## Mean Square Within (i.e., 'error_variance') = 67.375
 
-ci_c(means = c(94, 91, 92, 83), s_anova = sqrt(67.375), c_weights = c(1, -1, 0, 0),
-n_per_group = c(4, 6, 5, 5), N = 20, conf_level = .95)
+ci_c(
+  means = c(94, 91, 92, 83), s_anova = sqrt(67.375), c_weights = c(
+    1, -1, 0,
+    0
+  ),
+  n_per_group = c(4, 6, 5, 5), N = 20, conf_level = 0.95
+)
 #>  term     value 
 #>  ci_lower -8.232
 #>  contrast 3.000 

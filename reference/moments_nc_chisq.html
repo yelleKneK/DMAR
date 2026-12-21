@@ -25,7 +25,7 @@ NA."><meta property="og:image" content="https://yelleknek.github.io/DMAR/logo.sv
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -92,18 +92,22 @@ number. Defaults to 0, the central chi square.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A <code>data.frame</code> (class <code>dmar_tbl</code>) in
+    <p>A <code>data.frame</code> (class <code><a href="dmar_tbl.html">dmar_tbl</a></code>) in
   <code>term</code> / <code>value</code> layout with the <code>mean</code>, <code>variance</code>,
   <code>sd</code>, <code>skewness</code>, and <code>excess_kurtosis</code>, followed by the
   <code>df</code> and <code>ncp</code> that produced them.</p>
+<p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The cumulants of the noncentral chi square are
 \(\kappa_n = 2^{n-1}(n-1)!\,(\nu + n\lambda)\) for \(n \ge 1\), from
-which the moments follow directly: the mean is \(\kappa_1 = \nu + \lambda\),
+which the moments follow directly: the mean is \(\kappa_1 = \nu +
+\lambda\),
 the variance is \(\kappa_2 = 2(\nu + 2\lambda)\), the skewness is
-\(\kappa_3 / \kappa_2^{3/2} = \sqrt{8}\,(\nu + 3\lambda)/(\nu + 2\lambda)^{3/2}\),
+\(\kappa_3 / \kappa_2^{3/2} = \sqrt{8}\,(\nu + 3\lambda)/(\nu +
+2\lambda)^{3/2}\),
 and the excess kurtosis is
 \(\kappa_4 / \kappa_2^{2} = 12(\nu + 4\lambda)/(\nu + 2\lambda)^{2}\). At
 \(\lambda = 0\) these reduce to the central chi square values: mean

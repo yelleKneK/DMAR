@@ -51,9 +51,11 @@ pairwise_within(
 
 - conf_level:
 
-  Family-wise confidence level for the per-pair CIs. Default `0.95`. CIs
-  are computed at the per-pair nominal level (\\1 - \alpha/m\\ under
-  Bonferroni; `conf_level` otherwise).
+  Nominal confidence level (default `0.95`). With
+  `bonferroni_ci = TRUE`, this is the simultaneous level for all pairs.
+  Otherwise it is the level of each pair's interval. The adjustment of
+  the *p* values is controlled separately by `adjust`. A numeric level
+  must be greater than 0 and less than 1.
 
 - bonferroni_ci:
 
@@ -64,11 +66,13 @@ pairwise_within(
 
 ## Value
 
-A `data.frame` (class `dmar_tbl`) with one row per pair. Columns:
-`contrast` (the labeled difference, e.g. `"B - A"`), `mean_difference`,
-`sd_difference`, `t_value`, `df`, `p_value` (raw), `p_adjusted`,
-`ci_lower`, `ci_upper`, `n_pairs`. The table records `conf_level` in its
-`conf_level` attribute, which the console prints beneath the table and
+A `data.frame` (class
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with one row per pair. Columns: `contrast` (the labeled difference, e.g.
+`"B - A"`), `mean_difference`, `sd_difference`, `t_value`, `df`,
+`p_value` (raw), `p_adjusted`, `ci_lower`, `ci_upper`, `n_pairs`. The
+table records `conf_level` in its `conf_level` attribute, which the
+console prints beneath the table and
 [`results_sentence`](https://yelleknek.github.io/DMAR/reference/dmar_output_helpers.md)
 reports. With `bonferroni_ci = TRUE` that is the simultaneous level of
 the \\m\\ intervals, the convention of
@@ -78,6 +82,9 @@ with `adjust = "bonferroni"` and of the post hoc intervals
 and the rest), and the line beneath the table names the Bonferroni
 adjustment and the level of each interval, \\1 - (1 -
 \mathrm{conf\\level}) / m\\.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -108,6 +115,7 @@ procedure. *Scandinavian Journal of Statistics, 6*(2), 65–70.
 [`anova_within`](https://yelleknek.github.io/DMAR/reference/anova_within.md)
 
 Other within-subjects analysis:
+[`analysis_of_change()`](https://yelleknek.github.io/DMAR/reference/analysis_of_change.md),
 [`anova_within()`](https://yelleknek.github.io/DMAR/reference/anova_within.md),
 [`anova_within_two_way()`](https://yelleknek.github.io/DMAR/reference/anova_within_two_way.md),
 [`epsilon_corrections()`](https://yelleknek.github.io/DMAR/reference/epsilon_corrections.md),
@@ -126,6 +134,7 @@ Other hypothesis tests:
 [`compare_cov_structures()`](https://yelleknek.github.io/DMAR/reference/compare_cov_structures.md),
 [`contrast_test()`](https://yelleknek.github.io/DMAR/reference/contrast_test.md),
 [`correlations_test()`](https://yelleknek.github.io/DMAR/reference/correlations_test.md),
+[`dunn_test()`](https://yelleknek.github.io/DMAR/reference/dunn_test.md),
 [`equivalence_proportion_paired()`](https://yelleknek.github.io/DMAR/reference/equivalence_proportion_paired.md),
 [`equivalence_r()`](https://yelleknek.github.io/DMAR/reference/equivalence_r.md),
 [`equivalence_rmsea()`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md),
@@ -151,10 +160,11 @@ Ken Kelley <kkelley@nd.edu>
 ``` r
 # 1. Wide-format input: 4 timepoints x 10 subjects.
 set.seed(113)
-n <- 10; k <- 4
-Y <- matrix(rnorm(n * k, 0, 1), n, k) +
-     matrix(rep(seq(0, 0.9, length.out = k), n), n, k, byrow = TRUE) +
-     rnorm(n, 0, 1.5)
+n <- 10
+k <- 4
+Y <- matrix(rnorm(n*k, 0, 1), n, k) +
+  matrix(rep(seq(0, 0.9, length.out = k), n), n, k, byrow = TRUE) +
+  rnorm(n, 0, 1.5)
 colnames(Y) <- paste0("T", 1:k)
 pairwise_within(Y)
 #>  contrast mean_difference sd_difference t_value df p_value p_adjusted ci_lower

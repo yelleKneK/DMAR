@@ -15,7 +15,7 @@ under normality and is not robust to departures from it (see Details)."><meta pr
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -86,7 +86,8 @@ and <code>N</code>.</p></dd>
 
 
 <dt id="arg-sd">sd<a class="anchor" aria-label="anchor" href="#arg-sd"></a></dt>
-<dd><p>Sample standard deviation (square root of the unbiased estimate of the variance). Must be positive.</p></dd>
+<dd><p>Sample standard deviation (square root of the unbiased estimate of
+the variance). Must be positive.</p></dd>
 
 
 <dt id="arg-n">N<a class="anchor" aria-label="anchor" href="#arg-n"></a></dt>
@@ -101,24 +102,25 @@ sample size are taken from it.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Desired confidence level (1-Type I error rate). A level above .999999998, whose tail areas
-are below 1e-9, is refused</p></dd>
+<dd><p>Nominal confidence level (default <code>0.95</code>). A level
+above .999999998, whose tail areas are below 1e-9, is refused.
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-alpha-lower">alpha_lower<a class="anchor" aria-label="anchor" href="#arg-alpha-lower"></a></dt>
-<dd><p>The lower tail area. An omitted confidence level yields to supplied tail areas; an explicit level must agree with them.</p></dd>
+<dd><p>The lower tail area. An omitted confidence level yields to
+supplied tail areas; an explicit level must agree with them.</p></dd>
 
 
 <dt id="arg-alpha-upper">alpha_upper<a class="anchor" aria-label="anchor" href="#arg-alpha-upper"></a></dt>
-<dd><p>The upper tail area, supplied together with <code>alpha_lower</code>.
-The table records the coverage, <code>1 - alpha_lower - alpha_upper</code>,
-as its level and, when the two tail areas differ, the areas
-themselves, which the line beneath the printed table,
+<dd><p>The upper tail area, supplied together with
+<code>alpha_lower</code>. The table records <code>1 - alpha_lower - alpha_upper</code>
+as the nominal level. When the two tail areas differ, it also records both
+areas, which the line beneath the printed table,
 <code><a href="dmar_output_helpers.html">results_sentence</a></code>, and the <code>alpha_lower</code> and
-<code>alpha_upper</code> columns of <code>tidy()</code> state; with a tail area
-of 0 the interval is a one-sided confidence bound. A nonzero tail
-area below 1e-9 is refused (see "Small tail areas" in
-<code><a href="ci_nc_t.html">ci_nc_t</a></code>).</p></dd>
+<code>alpha_upper</code> columns of <code>tidy()</code> state; with a tail area of 0
+the interval is a one-sided confidence bound. A nonzero tail area below
+1e-9 is refused (see "Small tail areas" in <code><a href="ci_nc_t.html">ci_nc_t</a></code>).</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -136,6 +138,8 @@ and <code>prob_greater</code> columns hold the requested tail areas:
 <code>1 - alpha_upper</code> and <code>alpha_upper</code> at the upper limit, also
 when the upper limit is infinite. They are <code>NA</code> for the
 point-estimate rows.</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -199,13 +203,20 @@ percent interval with a coefficient of 1 and \(N = 5\), where 1.3
 percent of samples have a mean that is not positive. Of the 20,000
 samples with a coefficient of .8 above, 25 had such a mean, and the
 figures given describe the other 19,975.</p>
+<p>With raw scores or their sample mean and standard deviation, a
+  positive mean no larger than ten times machine precision times the
+  sample standard deviation is indistinguishable from a centering residual.
+  The check is invariant to units. A directly supplied CV supplies no
+  numerator or denominator to assess for cancellation.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Johnson, N. L., &amp; Welch, B. L. (1940). Applications of the non-central
   <em>t</em>-distribution. <em>Biometrika, 31</em>(3–4), 362–389.
   <a href="https://doi.org/10.1093/biomet/31.3-4.362" class="external-link">doi:10.1093/biomet/31.3-4.362</a></p>
-<p>Kelley, K. (2007). Sample size planning for the coefficient of variation from the accuracy in parameter estimation approach. <em>Behavior Research Methods, 39</em>(4), 755–766.
+<p>Kelley, K. (2007). Sample size planning for the coefficient of variation from
+the accuracy in parameter estimation approach. <em>Behavior Research
+Methods, 39</em>(4), 755–766.
   <a href="https://doi.org/10.3758/BF03192966" class="external-link">doi:10.3758/BF03192966</a></p>
 <p>Kelley, K., Darku, F. B., &amp; Chattopadhyay, B. (2018). Accuracy in
   parameter estimation for a general class of effect sizes: A
@@ -279,7 +290,7 @@ figures given describe the other 19,975.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  ci_upper    0.335 0.975     0.025       </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 95%</span>
-<span class="r-in"><span><span class="fu">ci_cv</span><span class="op">(</span>cv <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, N <span class="op">=</span> <span class="fl">15</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ci_cv</span><span class="op">(</span>cv <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, N <span class="op">=</span> <span class="fl">15</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term        value prob_less prob_greater</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower    0.150 0.025     0.975       </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  cv          0.207 &lt;NA&gt;      &lt;NA&gt;        </span>
@@ -289,7 +300,7 @@ figures given describe the other 19,975.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 95%</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Unequal tail areas, with .01 below the interval and .04 above it.</span></span></span>
-<span class="r-in"><span><span class="fu">ci_cv</span><span class="op">(</span>data <span class="op">=</span> <span class="va">x</span>, alpha_lower <span class="op">=</span> <span class="fl">.01</span>, alpha_upper <span class="op">=</span> <span class="fl">.04</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ci_cv</span><span class="op">(</span>data <span class="op">=</span> <span class="va">x</span>, alpha_lower <span class="op">=</span> <span class="fl">0.01</span>, alpha_upper <span class="op">=</span> <span class="fl">0.04</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term        value prob_less prob_greater</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower    0.142 0.010     0.990       </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  cv          0.207 &lt;NA&gt;      &lt;NA&gt;        </span>

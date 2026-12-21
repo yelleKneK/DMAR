@@ -25,7 +25,7 @@ proportions that miss true_smd."><meta property="og:image" content="https://yell
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -80,10 +80,10 @@ proportions that miss <code>true_smd</code>.</p>
 <span>  smd_lower <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  smd_upper <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  specified_n_per_group <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  conf_level <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  conf_level <span class="op">=</span> <span class="fl">0.9</span>,</span>
 <span>  assurance <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  G <span class="op">=</span> <span class="fl">1000</span>,</span>
-<span>  print_iter <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  G <span class="op">=</span> <span class="fl">1000L</span>,</span>
+<span>  progress <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  filename <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  seed <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -127,9 +127,10 @@ number of at least 2.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence level of the interval (default
-<code>0.95</code>); the two one-sided tests it decides are at level
-(1 - <code>conf_level</code>) / 2.</p></dd>
+<dd><p>Nominal confidence level of the interval (default
+<code>0.90</code>, as in <code><a href="ss_aipe_equivalence_smd.html">ss_aipe_equivalence_smd</a></code>); the two
+one-sided tests it decides are at level (1 - <code>conf_level</code>) / 2.
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-assurance">assurance<a class="anchor" aria-label="anchor" href="#arg-assurance"></a></dt>
@@ -139,10 +140,10 @@ from <code>supposed_smd</code>.</p></dd>
 
 
 <dt id="arg-g">G<a class="anchor" aria-label="anchor" href="#arg-g"></a></dt>
-<dd><p>Number of Monte Carlo replications.</p></dd>
+<dd><p>The number of data sets generated for the run.</p></dd>
 
 
-<dt id="arg-print-iter">print_iter<a class="anchor" aria-label="anchor" href="#arg-print-iter"></a></dt>
+<dt id="arg-progress">progress<a class="anchor" aria-label="anchor" href="#arg-progress"></a></dt>
 <dd><p>Logical.</p></dd>
 
 
@@ -174,6 +175,8 @@ number state is restored when the function returns.</p></dd>
   <code>equivalent</code> (CI fully inside the bounds), and the input
   echoes, including <code>assurance</code> (present only when an
 assurance was supplied).</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -184,11 +187,10 @@ $$\hat d \pm t_{1 - \alpha,\, 2n - 2}
   \sqrt{(8 + \hat d^{\,2}) / (4n)},$$
 a large-sample standard error of \(\hat d\) with a Student <em>t</em>
 critical value, at confidence level <code>conf_level</code>, so that
-\(\alpha\) is (1 - <code>conf_level</code>) / 2: the default 0.95 is the
-interval of the two one-sided tests at \(\alpha = .025\), and
-<code>conf_level = 0.90</code> is the interval of the tests at .05. A sample
+\(\alpha\) is (1 - <code>conf_level</code>) / 2: the default 0.90 is the
+interval of the two one-sided tests at \(\alpha = .05\). A sample
 size from <code>supposed_smd</code> is planned by
-<code>ss_aipe_equivalence_smd(alpha_level = (1 - conf_level) / 2)</code>, so
+<code>ss_aipe_equivalence_smd(conf_level = conf_level)</code>, so
 the plan, the analysis, and the simulation describe one interval at one
 level: a simulated sample with standardized mean difference \(\hat d\)
 gives the limits <code>equivalence_smd(smd = d, n_1 = n, n_2 = n,
@@ -244,7 +246,7 @@ a list read with <code>attr(x, "simulation")</code>:</p><dl><dt><code>attempted<
 
   <dt><code>width_target_mc_ci</code></dt>
 <dd><p>the exact binomial
-    (Clopper-Pearson) limits for that proportion, at the confidence
+    (Clopper–Pearson) limits for that proportion, at the confidence
     level of the table. They describe the error of the simulation, which
     shrinks as <code>G</code> grows, and nothing else.</p></dd>
 
@@ -268,7 +270,8 @@ so <code>failed</code> is to be reported beside them.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="ss_aipe_equivalence_smd.html">ss_aipe_equivalence_smd</a></code>, <code><a href="equivalence_smd.html">equivalence_smd</a></code>, <code><a href="ss_aipe_smd_sensitivity.html">ss_aipe_smd_sensitivity</a></code></p>
+    <div class="dont-index"><p><code><a href="ss_aipe_equivalence_smd.html">ss_aipe_equivalence_smd</a></code>,
+<code><a href="equivalence_smd.html">equivalence_smd</a></code>, <code><a href="ss_aipe_smd_sensitivity.html">ss_aipe_smd_sensitivity</a></code></p>
 <p><code><a href="design_consequences.html">design_consequences</a></code> for what a chosen design delivers:
   power, the Type S (sign) and Type M (exaggeration) errors of the
   significance filter, and the expected confidence interval width.</p>
@@ -279,6 +282,7 @@ so <code>failed</code> is to be reported beside them.</p>
 <code><a href="ss_aipe_composite_sem.html">ss_aipe_composite_sem()</a></code>,
 <code><a href="ss_aipe_crossed.html">ss_aipe_crossed()</a></code>,
 <code><a href="ss_aipe_crossed_sensitivity.html">ss_aipe_crossed_sensitivity()</a></code>,
+<code><a href="ss_aipe_cv_sensitivity.html">ss_aipe_cv_sensitivity()</a></code>,
 <code><a href="ss_aipe_equivalence_r.html">ss_aipe_equivalence_r()</a></code>,
 <code><a href="ss_aipe_equivalence_r_sensitivity.html">ss_aipe_equivalence_r_sensitivity()</a></code>,
 <code><a href="ss_aipe_equivalence_smd.html">ss_aipe_equivalence_smd()</a></code>,
@@ -297,6 +301,7 @@ so <code>failed</code> is to be reported beside them.</p>
 <code><a href="ss_aipe_r.html">ss_aipe_r()</a></code>,
 <code><a href="ss_aipe_r_sensitivity.html">ss_aipe_r_sensitivity()</a></code>,
 <code><a href="ss_aipe_reliability_sensitivity.html">ss_aipe_reliability_sensitivity()</a></code>,
+<code><a href="ss_aipe_rmsea_sensitivity.html">ss_aipe_rmsea_sensitivity()</a></code>,
 <code><a href="ss_aipe_semipartial_r.html">ss_aipe_semipartial_r()</a></code>,
 <code><a href="ss_aipe_semipartial_r_sensitivity.html">ss_aipe_semipartial_r_sensitivity()</a></code>,
 <code><a href="ss_aipe_two_phase.html">ss_aipe_two_phase()</a></code>,
@@ -313,36 +318,36 @@ so <code>failed</code> is to be reported beside them.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Reduced Monte Carlo sweep (small G) for a fast, illustrative run.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">113</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">ss_aipe_equivalence_smd_sensitivity</span><span class="op">(</span></span></span>
-<span class="r-in"><span>  true_smd      <span class="op">=</span> <span class="fl">0.0</span>,</span></span>
-<span class="r-in"><span>  supposed_smd  <span class="op">=</span> <span class="fl">0.0</span>,</span></span>
-<span class="r-in"><span>  width         <span class="op">=</span> <span class="fl">0.30</span>,</span></span>
-<span class="r-in"><span>  smd_upper     <span class="op">=</span> <span class="fl">0.20</span>,</span></span>
-<span class="r-in"><span>  G <span class="op">=</span> <span class="fl">50</span>, print_iter <span class="op">=</span> <span class="cn">FALSE</span></span></span>
+<span class="r-in"><span>  true_smd <span class="op">=</span> <span class="fl">0.0</span>,</span></span>
+<span class="r-in"><span>  supposed_smd <span class="op">=</span> <span class="fl">0.0</span>,</span></span>
+<span class="r-in"><span>  width <span class="op">=</span> <span class="fl">0.30</span>,</span></span>
+<span class="r-in"><span>  smd_upper <span class="op">=</span> <span class="fl">0.20</span>,</span></span>
+<span class="r-in"><span>  G <span class="op">=</span> <span class="fl">50</span>, progress <span class="op">=</span> <span class="cn">FALSE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term               value </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  mean_smd           0.000 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  median_smd         0.010 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  sd_smd             0.087 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  mean_smd           0.006 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  median_smd         -0.009</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  sd_smd             0.088 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  mean_ci_width      0.300 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  median_ci_width    0.300 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  sd_ci_width        0.000 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  pct_ci_less_width  0.620 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  pct_equivalent     0.460 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  pct_ci_miss_low    0.020 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  pct_ci_miss_high   0.040 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  total_type_I_error 0.060 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  n_per_group        343   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  total_N            686   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  pct_ci_less_width  0.880 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  pct_equivalent     0.480 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  pct_ci_miss_low    0.040 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  pct_ci_miss_high   0.060 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  total_type_I_error 0.100 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  n_per_group        242   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  total_N            484   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  true_smd           0     </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  supposed_smd       0     </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  width              0.300 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  conf_level         0.950 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  conf_level         0.900 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  smd_lower          -0.200</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  smd_upper          0.200 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Replications: 50</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 95%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 90%</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

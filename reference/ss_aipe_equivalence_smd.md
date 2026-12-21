@@ -3,14 +3,15 @@
 Computes the smallest per-group sample size at which the confidence
 interval that
 [`equivalence_smd`](https://yelleknek.github.io/DMAR/reference/equivalence_smd.md)
-reports, the 100(1 - 2\\\alpha\\)% interval on the standardized mean
-difference whose position against the equivalence bounds decides the two
-one-sided tests (Lakens, 2017), is no wider than `width` when the sample
-standardized mean difference equals the planning value `true_smd`
-(accuracy in parameter estimation, AIPE; Kelley & Rausch, 2006). With
-the conventional \\\alpha = .05\\ the interval is the 90% interval. With
-`assurance` the function returns the smallest per-group sample size at
-which the realized interval is no wider than `width` with at least that
+reports, the interval on the standardized mean difference at confidence
+level `conf_level` whose position against the equivalence bounds decides
+the two one-sided tests at level \\\alpha\\ = (1 - `conf_level`) / 2
+(Lakens, 2017), is no wider than `width` when the sample standardized
+mean difference equals the planning value `true_smd` (accuracy in
+parameter estimation, AIPE; Kelley & Rausch, 2006). With the default 90%
+interval the tests are at the conventional .05. With `assurance` the
+function returns the smallest per-group sample size at which the
+realized interval is no wider than `width` with at least that
 probability.
 
 ## Usage
@@ -19,7 +20,7 @@ probability.
 ss_aipe_equivalence_smd(
   true_smd = 0,
   width,
-  alpha_level = 0.05,
+  conf_level = 0.9,
   assurance = NULL,
   balanced = TRUE
 )
@@ -39,12 +40,13 @@ ss_aipe_equivalence_smd(
   Target full width of the interval on the standardized mean difference
   scale (e.g., `0.20` for a 90% interval of width 0.20).
 
-- alpha_level:
+- conf_level:
 
-  One-sided significance level of each of the two tests. The interval
-  planned for is at confidence level \\1 - 2\alpha\\, as in
+  Confidence level of the interval planned for, a single number strictly
+  between 0 and 1. The interval decides the two one-sided tests at level
+  \\\alpha\\ = (1 - `conf_level`) / 2, which is `alpha_level` in
   [`equivalence_smd`](https://yelleknek.github.io/DMAR/reference/equivalence_smd.md).
-  Default `0.05` (90% interval).
+  Default `0.90`, the interval of tests at .05.
 
 - assurance:
 
@@ -87,7 +89,7 @@ A `data.frame` with columns `term` and `value` and one row per term:
   reports with `necessary_n_per_group` in each group when the sample
   standardized mean difference equals `true_smd`, that is, `ci_upper`
   minus `ci_lower` of
-  `equivalence_smd(smd = true_smd, n_1 = n, n_2 = n, alpha_level = alpha_level)`
+  `equivalence_smd(smd = true_smd, n_1 = n, n_2 = n, alpha_level = (1 - conf_level) / 2)`
   with `n` the planned size. It is no larger than `width`. Without
   `assurance`, the same interval with one fewer case in each group is
   wider than `width`, unless the plan is the smallest size, 2 per group.
@@ -104,8 +106,12 @@ A `data.frame` with columns `term` and `value` and one row per term:
   given. It is computed, not simulated (see Details), and it is at least
   `assurance`.
 
-The `conf_level` attribute records the confidence level of the interval,
-\\1 - 2\alpha\\.
+The `conf_level` attribute records the confidence level of the interval.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -213,9 +219,10 @@ with 100 per group. At the 80 percent level it can be the narrower, by
 less than 1 percent, when \\\|\hat d\|\\ is 5 or more
 ([`equivalence_smd`](https://yelleknek.github.io/DMAR/reference/equivalence_smd.md)
 says where the comparison was computed). A study that will report
-[`ci_smd()`](https://yelleknek.github.io/DMAR/reference/ci_smd.md) at
-level \\1 - 2\alpha\\ is planned with
-`ss_aipe_smd(conf_level = 1 - 2 * alpha_level)`.
+[`ci_smd()`](https://yelleknek.github.io/DMAR/reference/ci_smd.md)
+instead is planned with
+[`ss_aipe_smd`](https://yelleknek.github.io/DMAR/reference/ss_aipe_smd.md)
+at the same `conf_level`.
 
 ## References
 
@@ -271,6 +278,7 @@ Other AIPE sample size planning:
 [`ss_aipe_composite_sem()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_composite_sem.md),
 [`ss_aipe_crossed()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_crossed.md),
 [`ss_aipe_crossed_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_crossed_sensitivity.md),
+[`ss_aipe_cv_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_cv_sensitivity.md),
 [`ss_aipe_equivalence_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_r.md),
 [`ss_aipe_equivalence_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_r_sensitivity.md),
 [`ss_aipe_equivalence_smd_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_smd_sensitivity.md),
@@ -289,6 +297,7 @@ Other AIPE sample size planning:
 [`ss_aipe_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_r.md),
 [`ss_aipe_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_r_sensitivity.md),
 [`ss_aipe_reliability_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_reliability_sensitivity.md),
+[`ss_aipe_rmsea_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_rmsea_sensitivity.md),
 [`ss_aipe_semipartial_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_semipartial_r.md),
 [`ss_aipe_semipartial_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_semipartial_r_sensitivity.md),
 [`ss_aipe_two_phase()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_two_phase.md),

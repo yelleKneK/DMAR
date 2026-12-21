@@ -56,13 +56,16 @@ content_validity_index(
 
 - conf_level:
 
-  Confidence level for the exact binomial interval on each I-CVI.
-  Default `0.95`. Must be in (0, 1).
+  Nominal confidence level for the exact binomial interval on each
+  I-CVI. Default `0.95`. Must be in (0, 1). A numeric level must be
+  greater than 0 and less than 1.
 
 ## Value
 
-A `data.frame` (class `dmar_tbl`) with one row per item, in the order
-the items appear in `ratings`, and columns:
+A `data.frame` (class
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with one row per item, in the order the items appear in `ratings`, and
+columns:
 
 - `item`:
 
@@ -102,6 +105,9 @@ counted as essential for the content validity ratio (equal to
 `"relevant"` when `essential` was `NULL`); and `"conf_level"`, the
 confidence level used.
 
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
+
 ## Details
 
 Let \\N\\ be the number of experts who rated an item and \\A\\ the
@@ -114,12 +120,16 @@ conventional criteria: with five or fewer experts an item is expected to
 reach 1.00, and with six to ten experts at least 0.78.
 
 **Confidence interval.** The I-CVI is a binomial proportion, so the
-interval reported here is the exact (Clopper-Pearson) interval from
+interval reported here is the exact (Clopper–Pearson) interval from
 [`binom.test`](https://rdrr.io/r/stats/binom.test.html) at `conf_level`.
-Expert panels are small by design and the interval states plainly how
-little a handful of ratings pins down the population proportion. This is
-the accuracy in parameter estimation view of content validity: if the
-interval is too wide to act on, the remedy is more experts.
+Given a fixed number of independent experts with the same probability of
+rating the item relevant, coverage is at least the nominal level. The
+count of relevant ratings is discrete, so coverage can exceed that level
+by an amount that depends on the unknown probability. Expert panels are
+small by design and the interval states plainly how little a handful of
+ratings pins down the population proportion. This is the accuracy in
+parameter estimation view of content validity: if the interval is too
+wide to act on, the remedy is more experts.
 
 **Chance corrected agreement.** Some of the observed agreement on
 relevance would occur if experts responded at random with probability
@@ -193,7 +203,8 @@ ratings <- rbind(
   item_2 = c(4, 3, 4, 4, 3, 2),
   item_3 = c(2, 3, 1, 2, 3, 2),
   item_4 = c(4, 4, 4, 4, 4, 4),
-  item_5 = c(3, 4, 4, 3, NA, 4))
+  item_5 = c(3, 4, 4, 3, NA, 4)
+)
 colnames(ratings) <- paste0("expert_", 1:6)
 cvi <- content_validity_index(ratings)
 cvi

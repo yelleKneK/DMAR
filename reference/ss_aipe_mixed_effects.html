@@ -25,7 +25,7 @@ other than the ones planned with."><meta property="og:image" content="https://ye
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -124,7 +124,8 @@ cluster (i.e., Level 2 unit), the same in every cluster. Default
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence level. Default <code>0.95</code>.</p></dd>
+<dd><p>Nominal confidence level. Default <code>0.95</code>.
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-predictor-level">predictor_level<a class="anchor" aria-label="anchor" href="#arg-predictor-level"></a></dt>
@@ -163,6 +164,8 @@ used with <code>predictor_level = 2</code>.</p></dd>
   <em>t</em> quantile, and the inputs <code>true_icc</code>, <code>true_icc_X</code>,
   <code>cluster_size</code>, and <code>predictor_level</code>. The centering is
   recorded in <code>attr(x, "centering")</code>.</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -203,7 +206,7 @@ sums of squares of a balanced design.</p><ul><li><p><em>Individual-level predict
     standard error is exactly
     $$E[\widehat{SE}(\hat\beta)] =
       \frac{\sqrt{\tau^2 + \sigma^2 / m}}{\sigma_X \sqrt{K - 2}}.$$
-    Here the number of clusters is what buys precision: as \(m\)
+    Additional clusters reduce the expected standard error. As \(m\)
     grows the numerator approaches \(\tau\) and not 0.</p></li>
 <li><p><em>Individual-level predictor centered at its grand mean, or
     not centered.</em> The estimate pools the within-cluster and the
@@ -302,8 +305,10 @@ random-intercept model is treated at length by Snijders and Bosker
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># 1. An individual-level predictor centered at its cluster mean (the</span></span></span>
 <span class="r-in"><span><span class="co">#    default): clusters of 20, intraclass correlation .10, unit</span></span></span>
 <span class="r-in"><span><span class="co">#    variances, and a desired width of .20.</span></span></span>
-<span class="r-in"><span><span class="fu">ss_aipe_mixed_effects</span><span class="op">(</span>true_total_var <span class="op">=</span> <span class="fl">1</span>, true_var_X <span class="op">=</span> <span class="fl">1</span>, true_icc <span class="op">=</span> <span class="fl">0.10</span>,</span></span>
-<span class="r-in"><span>                      width <span class="op">=</span> <span class="fl">0.20</span>, cluster_size <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ss_aipe_mixed_effects</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  true_total_var <span class="op">=</span> <span class="fl">1</span>, true_var_X <span class="op">=</span> <span class="fl">1</span>, true_icc <span class="op">=</span> <span class="fl">0.10</span>,</span></span>
+<span class="r-in"><span>  width <span class="op">=</span> <span class="fl">0.20</span>, cluster_size <span class="op">=</span> <span class="fl">20</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                 value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  necessary_n_clusters 19   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  total_N              380  </span>
@@ -319,9 +324,11 @@ random-intercept model is treated at length by Snijders and Bosker
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># 2. The same predictor not centered, when 30 percent of its variance</span></span></span>
 <span class="r-in"><span><span class="co">#    lies between clusters.</span></span></span>
-<span class="r-in"><span><span class="fu">ss_aipe_mixed_effects</span><span class="op">(</span>true_total_var <span class="op">=</span> <span class="fl">1</span>, true_var_X <span class="op">=</span> <span class="fl">1</span>, true_icc <span class="op">=</span> <span class="fl">0.10</span>,</span></span>
-<span class="r-in"><span>                      width <span class="op">=</span> <span class="fl">0.20</span>, cluster_size <span class="op">=</span> <span class="fl">20</span>,</span></span>
-<span class="r-in"><span>                      centering <span class="op">=</span> <span class="st">"none"</span>, true_icc_X <span class="op">=</span> <span class="fl">0.30</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ss_aipe_mixed_effects</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  true_total_var <span class="op">=</span> <span class="fl">1</span>, true_var_X <span class="op">=</span> <span class="fl">1</span>, true_icc <span class="op">=</span> <span class="fl">0.10</span>,</span></span>
+<span class="r-in"><span>  width <span class="op">=</span> <span class="fl">0.20</span>, cluster_size <span class="op">=</span> <span class="fl">20</span>,</span></span>
+<span class="r-in"><span>  centering <span class="op">=</span> <span class="st">"none"</span>, true_icc_X <span class="op">=</span> <span class="fl">0.30</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                 value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  necessary_n_clusters 23   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  total_N              460  </span>
@@ -337,9 +344,11 @@ random-intercept model is treated at length by Snijders and Bosker
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># 3. A cluster-level predictor: far more clusters are needed for the</span></span></span>
 <span class="r-in"><span><span class="co">#    same width, because each cluster supplies one value of it.</span></span></span>
-<span class="r-in"><span><span class="fu">ss_aipe_mixed_effects</span><span class="op">(</span>true_total_var <span class="op">=</span> <span class="fl">1</span>, true_var_X <span class="op">=</span> <span class="fl">1</span>, true_icc <span class="op">=</span> <span class="fl">0.10</span>,</span></span>
-<span class="r-in"><span>                      width <span class="op">=</span> <span class="fl">0.20</span>, cluster_size <span class="op">=</span> <span class="fl">20</span>,</span></span>
-<span class="r-in"><span>                      predictor_level <span class="op">=</span> <span class="fl">2</span>, centering <span class="op">=</span> <span class="st">"grand_mean"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ss_aipe_mixed_effects</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  true_total_var <span class="op">=</span> <span class="fl">1</span>, true_var_X <span class="op">=</span> <span class="fl">1</span>, true_icc <span class="op">=</span> <span class="fl">0.10</span>,</span></span>
+<span class="r-in"><span>  width <span class="op">=</span> <span class="fl">0.20</span>, cluster_size <span class="op">=</span> <span class="fl">20</span>,</span></span>
+<span class="r-in"><span>  predictor_level <span class="op">=</span> <span class="fl">2</span>, centering <span class="op">=</span> <span class="st">"grand_mean"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                 value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  necessary_n_clusters 61   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  total_N              1220 </span>

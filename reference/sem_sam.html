@@ -19,7 +19,7 @@ available when this wrapper's narrower scope does not fit the study."><meta prop
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,7 +69,8 @@ available when this wrapper's narrower scope does not fit the study.</p>
 <span>  <span class="va">data</span>,</span>
 <span>  estimator <span class="op">=</span> <span class="st">"ML"</span>,</span>
 <span>  conf_level <span class="op">=</span> <span class="fl">0.95</span>,</span>
-<span>  gamma_unbiased <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  gamma_unbiased <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  missing <span class="op">=</span> <span class="st">"complete"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -80,16 +81,19 @@ available when this wrapper's narrower scope does not fit the study.</p>
 <dl><dt id="arg-model">model<a class="anchor" aria-label="anchor" href="#arg-model"></a></dt>
 <dd><p>A single-group lavaan model string with at least two
 simple-structure factors, at least three distinct continuous indicators
-per factor, and structural regressions among those factors. Indicators
-cannot cross-load. Derived parameters, explicit equality constraints,
-observed covariates, residual covariances, feedback paths, and latent
+per first-order factor, and structural regressions or covariances. A
+second-order factor may have at least three separate first-order factors
+as indicators. Structural paths may involve those second-order factors,
+stand-alone factors and distinct observed criteria or covariates.
+Indicators cannot cross-load. Derived parameters, equality constraints,
+indicator residual covariances, feedback paths, and latent
 interactions are outside this interface's validated scope.</p></dd>
 
 
 <dt id="arg-data">data<a class="anchor" aria-label="anchor" href="#arg-data"></a></dt>
-<dd><p>Raw numeric observations on the model's indicators.
-Incomplete observations are refused; the function never drops cases
-automatically. Use a joint latent SEM with FIML for incomplete data.
+<dd><p>Raw numeric observations on all model variables.
+The default requires complete observations. The optional FIML method
+uses every record with an observed indicator.
 An indicator of <code>model</code> that <code>data</code> lacks is refused with an
 error of class <code>dmar_items_invalid</code> (see
 <code><a href="dmar_metadata.html">dmar_metadata</a></code>), as are columns of <code>data</code> that
@@ -106,7 +110,8 @@ determine which SE is appropriate.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence level, default 0.95.</p></dd>
+<dd><p>Nominal confidence level, default 0.95.
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-gamma-unbiased">gamma_unbiased<a class="anchor" aria-label="anchor" href="#arg-gamma-unbiased"></a></dt>
@@ -114,26 +119,72 @@ determine which SE is appropriate.</p></dd>
 use lavaan's finite-sample unbiased moment-covariance correction.
 <code>FALSE</code> uses the empirical moment covariance (HC0 convention).</p></dd>
 
+
+<dt id="arg-missing">missing<a class="anchor" aria-label="anchor" href="#arg-missing"></a></dt>
+<dd><p>Missing-data method, <code>"complete"</code> (default) or
+<code>"fiml"</code>. FIML is available under normal-theory ML for two
+or three disjoint first-order measurement blocks, with one latent
+outcome regressed on the remaining one or two factors.
+It requires observations linking the blocks. Observed structural
+variables, higher-order blocks and robust standard errors require the
+complete-data method.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A <code>dmar_tbl</code> with parameter labels, <code>estimate</code>,
+    <p>A <code><a href="dmar_tbl.html">dmar_tbl</a></code> with parameter labels, <code>estimate</code>,
   <code>se</code>, <code>statistic</code>, <code>p_value</code>, confidence limits,
   <code>conf_level</code>, and <code>stage</code>. Attributes retain the
   <code>fit</code>, requested and actual <code>method</code>, and the covariance
   limitation. <code>tidy()</code> retains the rows and <code>glance()</code> gives
-  the method and sample size.</p>
+  the method and sample size. For FIML, <code>sample_counts</code> gives
+  supplied, informative, complete and empty records and the number with
+  observations in every block. For two blocks the original
+  <code>both_blocks</code> count is retained. The
+  <code>block_counts</code> gives observed and complete counts per block,
+  and <code>rows_used</code> identifies the informative input rows.</p>
+<p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>This interface currently supports unweighted, single-level, complete
-continuous data. It verifies the actual local mapping and two-step SE
+    <p>This interface supports unweighted, single-level continuous data. It
+verifies the actual local mapping and two-step SE
 method after fitting and refuses a substitution. These restrictions
 distinguish numerical agreement with independent complete-data oracles
 from evidence for other models or missing-data uncertainty calculations.
 Small or moderate samples can benefit from separating measurement and
 structural estimation (Rosseel &amp; Loh, 2024), but SAM does not repair a
 misspecified or unidentified measurement model.</p>
+<p>A second-order measurement block with disjoint first-order indicator
+sets uses local SAM. For an orthogonal bifactor (general and specific
+factors on the same items), specify global SAM explicitly in
+<code><a href="https://rdrr.io/pkg/lavaan/man/sam.html" class="external-link">lavaan::sam()</a></code>. In lavaan 0.7-3 the option
+<code>orthogonal = TRUE</code> can switch local SAM to global SAM. Writing
+zero covariances in model syntax can leave the selected method local.
+This interface detects overlapping items before fitting.</p>
+<p>Under FIML the separate measurement blocks and the covariance
+calculations for local SAM use the available data. Valid inference
+requires the likelihood and the missing-at-random assumptions to be
+appropriate for the fitted blocks. The returned counts distinguish any
+information in a block from a record complete on that block. A case
+observed on only one block supplies no observed cross-block product.
+At N = 300 with two four-item blocks, whole-block and item-level
+missingness, and 200 simulated data sets per mechanism, nominal 95<!-- % -->
+slope intervals covered 94.5<!-- % under MCAR and 94.0% under MAR for the -->
+stronger measurement design. With six-fold larger item error variances,
+coverage fell to 86.0<!-- % and 89.5% (Monte Carlo SE 2.5 and 2.2 percentage -->
+points). In a three-block design with 128 studies per condition, two
+predictors correlated .30, three weak indicators per factor (loadings .45
+to .525), and within-block MAR at N = 200, 105 intervals were returned
+and 94 covered the true path of .35. The corresponding counts under MCAR
+were 113 and 102. These rates depend on the design and measurement.</p>
+<p>Observed structural variables are random variables analyzed in their
+original units. Each enters through an identity measurement equation
+with unit loading and zero error variance. This passes its sampling
+covariance with the other variables to both estimation stages. The
+representation adds no free measurement parameters and the returned
+parameter table omits the internal identity equations.</p>
 <p>Returned intervals concern individual, original-unit parameters.
 The underlying fit's joint covariance matrix does not populate every
 cross-stage covariance. Consequently this function refuses user-defined
@@ -149,15 +200,57 @@ a complete covariance matrix for arbitrary delta-method calculations.</p>
   Methods, 29</em>(3), 561–588. <a href="https://doi.org/10.1037/met0000503" class="external-link">doi:10.1037/met0000503</a></p>
     </div>
     <div class="section level2">
+    <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
+    <div class="dont-index"><p>Other multivariate and latent variable methods:
+<code><a href="average_variance_extracted.html">average_variance_extracted()</a></code>,
+<code><a href="bifactor_indices.html">bifactor_indices()</a></code>,
+<code><a href="cfa_1.html">cfa_1()</a></code>,
+<code><a href="cfa_2.html">cfa_2()</a></code>,
+<code><a href="ci_bifactor_indices.html">ci_bifactor_indices()</a></code>,
+<code><a href="ci_eigenvalue.html">ci_eigenvalue()</a></code>,
+<code><a href="common_method_adjusted_r.html">common_method_adjusted_r()</a></code>,
+<code><a href="common_method_marker.html">common_method_marker()</a></code>,
+<code><a href="common_method_single_factor.html">common_method_single_factor()</a></code>,
+<code><a href="compare_sem.html">compare_sem()</a></code>,
+<code><a href="cov_sem.html">cov_sem()</a></code>,
+<code><a href="dmacs.html">dmacs()</a></code>,
+<code><a href="ecvi.html">ecvi()</a></code>,
+<code><a href="equivalence_rmsea.html">equivalence_rmsea()</a></code>,
+<code><a href="fa_bifactor.html">fa_bifactor()</a></code>,
+<code><a href="fa_compare_loadings.html">fa_compare_loadings()</a></code>,
+<code><a href="fa_confirmatory.html">fa_confirmatory()</a></code>,
+<code><a href="fa_exploratory.html">fa_exploratory()</a></code>,
+<code><a href="fa_second_order.html">fa_second_order()</a></code>,
+<code><a href="factor_congruence.html">factor_congruence()</a></code>,
+<code><a href="factor_count.html">factor_count()</a></code>,
+<code><a href="factor_scores.html">factor_scores()</a></code>,
+<code><a href="htmt.html">htmt()</a></code>,
+<code><a href="irt_grm.html">irt_grm()</a></code>,
+<code><a href="irt_information.html">irt_information()</a></code>,
+<code><a href="measurement_alignment.html">measurement_alignment()</a></code>,
+<code><a href="measurement_invariance.html">measurement_invariance()</a></code>,
+<code><a href="parallel_analysis.html">parallel_analysis()</a></code>,
+<code><a href="procrustes_phi.html">procrustes_phi()</a></code>,
+<code><a href="sem_exact_fit_bootstrap.html">sem_exact_fit_bootstrap()</a></code>,
+<code><a href="sem_fiml_information.html">sem_fiml_information()</a></code>,
+<code><a href="sem_fit_measures.html">sem_fit_measures()</a></code>,
+<code><a href="sem_information_criteria.html">sem_information_criteria()</a></code>,
+<code><a href="sem_residual_fit.html">sem_residual_fit()</a></code>,
+<code><a href="simple_structure.html">simple_structure()</a></code></p></div>
+    </div>
+    <div class="section level2">
     <h2 id="author">Author<a class="anchor" aria-label="anchor" href="#author"></a></h2>
     <p>Ken Kelley <a href="mailto:kkelley@nd.edu">kkelley@nd.edu</a></p>
     </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="st">"visual =~ t1_visual_perception + t2_cubes + t4_lozenges</span></span></span>
-<span class="r-in"><span><span class="st">          verbal =~ t6_paragraph_comprehension + t7_sentence + t9_word_meaning</span></span></span>
-<span class="r-in"><span><span class="st">          verbal ~ visual"</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu">base</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="st">"visual =~ t1_visual_perception + t2_cubes + t4_lozenges\n"</span>,</span></span>
+<span class="r-in"><span>  <span class="st">"          verbal =~ t6_paragraph_comprehension + t7_sentence "</span>,</span></span>
+<span class="r-in"><span>  <span class="st">"+ t9_word_meaning\n"</span>,</span></span>
+<span class="r-in"><span>  <span class="st">"          verbal ~ visual"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">sem_sam</span><span class="op">(</span><span class="va">model</span>, <span class="va">holzinger_swineford</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                                                    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  visual =~ t1_visual_perception                          </span>

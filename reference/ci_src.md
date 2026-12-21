@@ -62,9 +62,9 @@ ci_src(
 
 - conf_level:
 
-  Desired level of confidence for the computed interval (i.e., 1 - the
-  Type I error rate). A level above .999999998, whose tail areas are
-  below 1e-9, is refused
+  Nominal confidence level (default `0.95`) for the computed interval. A
+  level above .999999998, whose tail areas are below 1e-9, is refused. A
+  numeric level must be greater than 0 and less than 1.
 
 - R2_Y_X_without_j:
 
@@ -99,9 +99,9 @@ ci_src(
 - alpha_upper:
 
   The Type I error rate for the upper confidence interval limit. The
-  table records the coverage, `1 - alpha_lower - alpha_upper`, as its
-  level and, when the two tail areas differ, the areas themselves, which
-  the line beneath the printed table,
+  table records `1 - alpha_lower - alpha_upper` as the nominal level.
+  When the two tail areas differ, it also records both areas, which the
+  line beneath the printed table,
   [`results_sentence`](https://yelleknek.github.io/DMAR/reference/dmar_output_helpers.md),
   and the `alpha_lower` and `alpha_upper` columns of `tidy()` state;
   with a tail area of 0 the interval is a one-sided confidence bound. A
@@ -116,6 +116,11 @@ standardized regression coefficient point estimate), and `"ci_upper"`,
 so the estimate sits between its confidence limits. The `prob_less` and
 `prob_greater` columns report the achieved tail probabilities at each
 limit when the noncentral t method is used (`NA` for the estimate row).
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -278,7 +283,7 @@ Ken Kelley <kkelley@nd.edu>
 ## Examples
 
 ``` r
-ci_src(std_reg_coef_j = .6707, .1761, N = 30, p = 6, conf_level = .95)
+ci_src(std_reg_coef_j = 0.6707, 0.1761, N = 30, p = 6, conf_level = 0.95)
 #>  term     value prob_less prob_greater
 #>  ci_lower 0.270 0.025     0.975       
 #>  src      0.671 <NA>      <NA>        

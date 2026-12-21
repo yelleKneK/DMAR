@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -66,7 +66,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Composite Sample Size Planning for SEM: A Simple Model and a Latent Growth Curve</h1>
                         <h4 data-toc-skip class="author">Ken Kelley</h4>
             
-            <h4 data-toc-skip class="date">November 2026</h4>
+            <h4 data-toc-skip class="date">December 2026</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/yelleKneK/DMAR/blob/main/vignettes/composite_sem_planning.Rmd" class="external-link"><code>vignettes/composite_sem_planning.Rmd</code></a></small>
       <div class="d-none name"><code>composite_sem_planning.Rmd</code></div>
@@ -75,30 +75,46 @@
     
     
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Produced by tools/composite_sem_reference.R, which runs each of the eight</span></span>
-<span><span class="co"># calls in this vignette at G = 10000. Carried as literals because that sweep</span></span>
-<span><span class="co"># takes about an hour and cannot run while the document is being knitted.</span></span>
+<code class="sourceCode R"><span><span class="co"># Produced by running each of the eight calls in this vignette at G = 10000.</span></span>
+<span><span class="co"># Carried as literals because that sweep takes about an hour and cannot run</span></span>
+<span><span class="co"># while the document is being knitted.</span></span>
 <span><span class="va">ref</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>  med_at_100  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>composite_power <span class="op">=</span> <span class="fl">0.8692</span>, power_a <span class="op">=</span> <span class="fl">0.9883</span>,</span>
-<span>                  power_b <span class="op">=</span> <span class="fl">0.9367</span>, power_ab <span class="op">=</span> <span class="fl">0.8692</span><span class="op">)</span>,</span>
-<span>  med_plan    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>necessary_N <span class="op">=</span> <span class="fl">88</span>, composite_power <span class="op">=</span> <span class="fl">0.8052</span>,</span>
-<span>                  power_a <span class="op">=</span> <span class="fl">0.9762</span>, power_b <span class="op">=</span> <span class="fl">0.9067</span>, power_ab <span class="op">=</span> <span class="fl">0.8052</span><span class="op">)</span>,</span>
-<span>  med_plan_cp <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>necessary_N <span class="op">=</span> <span class="fl">343</span>, composite_power <span class="op">=</span> <span class="fl">0.8143</span>,</span>
-<span>                  power_a <span class="op">=</span> <span class="fl">1.0000</span>, power_b <span class="op">=</span> <span class="fl">1.0000</span>, power_cp <span class="op">=</span> <span class="fl">0.8143</span>,</span>
-<span>                  power_ab <span class="op">=</span> <span class="fl">1.0000</span><span class="op">)</span>,</span>
-<span>  med_aipe    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>necessary_N <span class="op">=</span> <span class="fl">238</span>, composite_assurance <span class="op">=</span> <span class="fl">0.3816</span>,</span>
-<span>                  mean_width_a <span class="op">=</span> <span class="fl">0.2330</span>, mean_width_b <span class="op">=</span> <span class="fl">0.2499</span>,</span>
-<span>                  mean_width_ab <span class="op">=</span> <span class="fl">0.1301</span><span class="op">)</span>,</span>
-<span>  med_aipe_80 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>necessary_N <span class="op">=</span> <span class="fl">268</span>, composite_assurance <span class="op">=</span> <span class="fl">0.8082</span>,</span>
-<span>                  mean_width_a <span class="op">=</span> <span class="fl">0.2196</span>, mean_width_b <span class="op">=</span> <span class="fl">0.2355</span>,</span>
-<span>                  mean_width_ab <span class="op">=</span> <span class="fl">0.1224</span><span class="op">)</span>,</span>
-<span>  lgm_at_150  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>composite_power <span class="op">=</span> <span class="fl">0.6673</span>, power_mu_s <span class="op">=</span> <span class="fl">1.0000</span>,</span>
-<span>                  power_cov_is <span class="op">=</span> <span class="fl">0.6673</span><span class="op">)</span>,</span>
-<span>  lgm_plan    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>necessary_N <span class="op">=</span> <span class="fl">202</span>, composite_power <span class="op">=</span> <span class="fl">0.8008</span>,</span>
-<span>                  power_mu_s <span class="op">=</span> <span class="fl">1.0000</span>, power_cov_is <span class="op">=</span> <span class="fl">0.8008</span><span class="op">)</span>,</span>
-<span>  lgm_aipe    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>necessary_N <span class="op">=</span> <span class="fl">219</span>, composite_assurance <span class="op">=</span> <span class="fl">0.8011</span>,</span>
-<span>                  pct_ci_less_width_mu_s <span class="op">=</span> <span class="fl">0.8011</span>,</span>
-<span>                  pct_ci_less_width_cov_is <span class="op">=</span> <span class="fl">0.9958</span><span class="op">)</span></span>
+<span>  med_at_100 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>    composite_power <span class="op">=</span> <span class="fl">0.8692</span>, power_a <span class="op">=</span> <span class="fl">0.9883</span>,</span>
+<span>    power_b <span class="op">=</span> <span class="fl">0.9367</span>, power_ab <span class="op">=</span> <span class="fl">0.8692</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  med_plan <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>    necessary_N <span class="op">=</span> <span class="fl">88</span>, composite_power <span class="op">=</span> <span class="fl">0.8052</span>,</span>
+<span>    power_a <span class="op">=</span> <span class="fl">0.9762</span>, power_b <span class="op">=</span> <span class="fl">0.9067</span>, power_ab <span class="op">=</span> <span class="fl">0.8052</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  med_plan_cp <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>    necessary_N <span class="op">=</span> <span class="fl">343</span>, composite_power <span class="op">=</span> <span class="fl">0.8143</span>,</span>
+<span>    power_a <span class="op">=</span> <span class="fl">1.0000</span>, power_b <span class="op">=</span> <span class="fl">1.0000</span>, power_cp <span class="op">=</span> <span class="fl">0.8143</span>,</span>
+<span>    power_ab <span class="op">=</span> <span class="fl">1.0000</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  med_aipe <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>    necessary_N <span class="op">=</span> <span class="fl">238</span>, composite_assurance <span class="op">=</span> <span class="fl">0.3816</span>,</span>
+<span>    mean_width_a <span class="op">=</span> <span class="fl">0.2330</span>, mean_width_b <span class="op">=</span> <span class="fl">0.2499</span>,</span>
+<span>    mean_width_ab <span class="op">=</span> <span class="fl">0.1301</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  med_aipe_80 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>    necessary_N <span class="op">=</span> <span class="fl">268</span>, composite_assurance <span class="op">=</span> <span class="fl">0.8082</span>,</span>
+<span>    mean_width_a <span class="op">=</span> <span class="fl">0.2196</span>, mean_width_b <span class="op">=</span> <span class="fl">0.2355</span>,</span>
+<span>    mean_width_ab <span class="op">=</span> <span class="fl">0.1224</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  lgm_at_150 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>    composite_power <span class="op">=</span> <span class="fl">0.6673</span>, power_mu_s <span class="op">=</span> <span class="fl">1.0000</span>,</span>
+<span>    power_cov_is <span class="op">=</span> <span class="fl">0.6673</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  lgm_plan <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>    necessary_N <span class="op">=</span> <span class="fl">202</span>, composite_power <span class="op">=</span> <span class="fl">0.8008</span>,</span>
+<span>    power_mu_s <span class="op">=</span> <span class="fl">1.0000</span>, power_cov_is <span class="op">=</span> <span class="fl">0.8008</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  lgm_aipe <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>    necessary_N <span class="op">=</span> <span class="fl">219</span>, composite_assurance <span class="op">=</span> <span class="fl">0.8011</span>,</span>
+<span>    pct_ci_less_width_mu_s <span class="op">=</span> <span class="fl">0.8011</span>,</span>
+<span>    pct_ci_less_width_cov_is <span class="op">=</span> <span class="fl">0.9958</span></span>
+<span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <blockquote>
 <p><strong>The sample sizes these calls print are not planning
@@ -114,13 +130,11 @@ is reported beside the same call at
 The gap is not small: the first plan below needs
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>88</mn></mrow><annotation encoding="application/x-tex">N = 88</annotation></semantics></math>
 at 10,000 replications, and <code>G = 25</code> misses it. Those
-reference values were produced by
-<code>tools/composite_sem_reference.R</code>, which runs the identical
-calls at <code>G = 10000</code> and takes about an hour; the script is
-in the maintained repository and is not shipped with the package.
-<strong>A plan you intend to defend is worth <code>G = 1000</code> or
-more</strong>, which is what every <code>G</code> argument in this
-document should become before its answer is used.</p>
+reference values come from the identical calls at
+<code>G = 10000</code>, a sweep that takes about an hour. <strong>A plan
+you intend to defend is worth <code>G = 1000</code> or more</strong>,
+which is what every <code>G</code> argument in this document should
+become before its answer is used.</p>
 </blockquote>
 <p>Most studies that fit a structural equation model state more than one
 hypothesis, and the paper’s conclusion holds only when all of them do. A
@@ -256,7 +270,8 @@ defend is worth <code>G = 1000</code> or more.</p>
 <code class="sourceCode R"><span><span class="va">med_at_100</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ss_power_composite_sem.html">ss_power_composite_sem</a></span><span class="op">(</span></span>
 <span>  model <span class="op">=</span> <span class="va">med_model</span>, true_model <span class="op">=</span> <span class="va">pop_med</span>,</span>
 <span>  parameters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"ab"</span><span class="op">)</span>,</span>
-<span>  specified_N <span class="op">=</span> <span class="fl">100</span>, G <span class="op">=</span> <span class="fl">25</span>, seed <span class="op">=</span> <span class="fl">113</span><span class="op">)</span></span>
+<span>  specified_N <span class="op">=</span> <span class="fl">100</span>, G <span class="op">=</span> <span class="fl">25</span>, seed <span class="op">=</span> <span class="fl">113</span></span>
+<span><span class="op">)</span></span>
 <span><span class="va">med_at_100</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">
@@ -316,8 +331,10 @@ defend is worth <code>G = 1000</code> or more.</p>
 </table>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
-<span><span class="fu">compare</span><span class="op">(</span><span class="va">med_at_100</span>, <span class="va">ref</span><span class="op">$</span><span class="va">med_at_100</span>,</span>
-<span>        <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"composite_power"</span>, <span class="st">"power_a"</span>, <span class="st">"power_b"</span>, <span class="st">"power_ab"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">compare</span><span class="op">(</span></span>
+<span>  <span class="va">med_at_100</span>, <span class="va">ref</span><span class="op">$</span><span class="va">med_at_100</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"composite_power"</span>, <span class="st">"power_a"</span>, <span class="st">"power_b"</span>, <span class="st">"power_ab"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
 <span><span class="co">#&gt;                 G = 25 G = 10000</span></span>
 <span><span class="co">#&gt; composite_power   0.84    0.8692</span></span>
 <span><span class="co">#&gt; power_a           0.96    0.9883</span></span>
@@ -343,7 +360,8 @@ right without any independence assumption.</p>
 <code class="sourceCode R"><span><span class="va">med_plan</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ss_power_composite_sem.html">ss_power_composite_sem</a></span><span class="op">(</span></span>
 <span>  model <span class="op">=</span> <span class="va">med_model</span>, true_model <span class="op">=</span> <span class="va">pop_med</span>,</span>
 <span>  parameters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"ab"</span><span class="op">)</span>,</span>
-<span>  desired_power <span class="op">=</span> <span class="fl">0.80</span>, G <span class="op">=</span> <span class="fl">25</span>, seed <span class="op">=</span> <span class="fl">113</span><span class="op">)</span></span>
+<span>  desired_power <span class="op">=</span> <span class="fl">0.80</span>, G <span class="op">=</span> <span class="fl">25</span>, seed <span class="op">=</span> <span class="fl">113</span></span>
+<span><span class="op">)</span></span>
 <span><span class="va">med_plan</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">
@@ -407,8 +425,10 @@ right without any independence assumption.</p>
 </table>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
-<span><span class="fu">compare</span><span class="op">(</span><span class="va">med_plan</span>, <span class="va">ref</span><span class="op">$</span><span class="va">med_plan</span>,</span>
-<span>        <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"necessary_N"</span>, <span class="st">"composite_power"</span>, <span class="st">"power_a"</span>, <span class="st">"power_b"</span>, <span class="st">"power_ab"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">compare</span><span class="op">(</span></span>
+<span>  <span class="va">med_plan</span>, <span class="va">ref</span><span class="op">$</span><span class="va">med_plan</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"necessary_N"</span>, <span class="st">"composite_power"</span>, <span class="st">"power_a"</span>, <span class="st">"power_b"</span>, <span class="st">"power_ab"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
 <span><span class="co">#&gt;                 G = 25 G = 10000</span></span>
 <span><span class="co">#&gt; necessary_N      76.00   88.0000</span></span>
 <span><span class="co">#&gt; composite_power   0.80    0.8052</span></span>
@@ -436,7 +456,8 @@ choice of the set is a substantive decision, not a formality:</p>
 <code class="sourceCode R"><span><span class="va">med_plan_cp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ss_power_composite_sem.html">ss_power_composite_sem</a></span><span class="op">(</span></span>
 <span>  model <span class="op">=</span> <span class="va">med_model</span>, true_model <span class="op">=</span> <span class="va">pop_med</span>,</span>
 <span>  parameters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"cp"</span>, <span class="st">"ab"</span><span class="op">)</span>,</span>
-<span>  desired_power <span class="op">=</span> <span class="fl">0.80</span>, G <span class="op">=</span> <span class="fl">25</span>, seed <span class="op">=</span> <span class="fl">113</span><span class="op">)</span></span>
+<span>  desired_power <span class="op">=</span> <span class="fl">0.80</span>, G <span class="op">=</span> <span class="fl">25</span>, seed <span class="op">=</span> <span class="fl">113</span></span>
+<span><span class="op">)</span></span>
 <span><span class="va">med_plan_cp</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">
@@ -508,8 +529,10 @@ choice of the set is a substantive decision, not a formality:</p>
 </table>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
-<span><span class="fu">compare</span><span class="op">(</span><span class="va">med_plan_cp</span>, <span class="va">ref</span><span class="op">$</span><span class="va">med_plan_cp</span>,</span>
-<span>        <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"necessary_N"</span>, <span class="st">"composite_power"</span>, <span class="st">"power_cp"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">compare</span><span class="op">(</span></span>
+<span>  <span class="va">med_plan_cp</span>, <span class="va">ref</span><span class="op">$</span><span class="va">med_plan_cp</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"necessary_N"</span>, <span class="st">"composite_power"</span>, <span class="st">"power_cp"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
 <span><span class="co">#&gt;                 G = 25 G = 10000</span></span>
 <span><span class="co">#&gt; necessary_N     353.00  343.0000</span></span>
 <span><span class="co">#&gt; composite_power   0.84    0.8143</span></span>
@@ -537,7 +560,8 @@ here.</p>
 <span>  model <span class="op">=</span> <span class="va">med_model</span>, true_model <span class="op">=</span> <span class="va">pop_med</span>,</span>
 <span>  parameters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"ab"</span><span class="op">)</span>,</span>
 <span>  width <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>a <span class="op">=</span> <span class="fl">0.25</span>, b <span class="op">=</span> <span class="fl">0.25</span>, ab <span class="op">=</span> <span class="fl">0.15</span><span class="op">)</span>,</span>
-<span>  G <span class="op">=</span> <span class="fl">25</span>, seed <span class="op">=</span> <span class="fl">113</span><span class="op">)</span></span>
+<span>  G <span class="op">=</span> <span class="fl">25</span>, seed <span class="op">=</span> <span class="fl">113</span></span>
+<span><span class="op">)</span></span>
 <span><span class="va">med_aipe</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">
@@ -618,9 +642,13 @@ here.</p>
 <p>Confidence level: 95%</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
-<span><span class="fu">compare</span><span class="op">(</span><span class="va">med_aipe</span>, <span class="va">ref</span><span class="op">$</span><span class="va">med_aipe</span>,</span>
-<span>        <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"necessary_N"</span>, <span class="st">"composite_assurance"</span>, <span class="st">"mean_width_a"</span>,</span>
-<span>          <span class="st">"mean_width_b"</span>, <span class="st">"mean_width_ab"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">compare</span><span class="op">(</span></span>
+<span>  <span class="va">med_aipe</span>, <span class="va">ref</span><span class="op">$</span><span class="va">med_aipe</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>    <span class="st">"necessary_N"</span>, <span class="st">"composite_assurance"</span>, <span class="st">"mean_width_a"</span>,</span>
+<span>    <span class="st">"mean_width_b"</span>, <span class="st">"mean_width_ab"</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">)</span></span>
 <span><span class="co">#&gt;                       G = 25 G = 10000</span></span>
 <span><span class="co">#&gt; necessary_N         245.0000  238.0000</span></span>
 <span><span class="co">#&gt; composite_assurance   0.5200    0.3816</span></span>
@@ -641,7 +669,8 @@ against that joint event directly:</p>
 <span>  model <span class="op">=</span> <span class="va">med_model</span>, true_model <span class="op">=</span> <span class="va">pop_med</span>,</span>
 <span>  parameters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"ab"</span><span class="op">)</span>,</span>
 <span>  width <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>a <span class="op">=</span> <span class="fl">0.25</span>, b <span class="op">=</span> <span class="fl">0.25</span>, ab <span class="op">=</span> <span class="fl">0.15</span><span class="op">)</span>,</span>
-<span>  assurance <span class="op">=</span> <span class="fl">0.80</span>, G <span class="op">=</span> <span class="fl">25</span>, seed <span class="op">=</span> <span class="fl">113</span><span class="op">)</span></span>
+<span>  assurance <span class="op">=</span> <span class="fl">0.80</span>, G <span class="op">=</span> <span class="fl">25</span>, seed <span class="op">=</span> <span class="fl">113</span></span>
+<span><span class="op">)</span></span>
 <span><span class="va">med_aipe_80</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">
@@ -726,16 +755,19 @@ against that joint event directly:</p>
 <p>Confidence level: 95%</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
-<span><span class="fu">compare</span><span class="op">(</span><span class="va">med_aipe_80</span>, <span class="va">ref</span><span class="op">$</span><span class="va">med_aipe_80</span>,</span>
-<span>        <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"necessary_N"</span>, <span class="st">"composite_assurance"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">compare</span><span class="op">(</span></span>
+<span>  <span class="va">med_aipe_80</span>, <span class="va">ref</span><span class="op">$</span><span class="va">med_aipe_80</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"necessary_N"</span>, <span class="st">"composite_assurance"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
 <span><span class="co">#&gt;                     G = 25 G = 10000</span></span>
 <span><span class="co">#&gt; necessary_N         262.00  268.0000</span></span>
 <span><span class="co">#&gt; composite_assurance   0.92    0.8082</span></span></code></pre></div>
-<p>A planning summary an author could report: with
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>268</mn></mrow><annotation encoding="application/x-tex">N = 268</annotation></semantics></math>,
-all three intervals are simultaneously no wider than their targets
-(0.25, 0.25, and 0.15) in an estimated 92 percent of studies, under the
-stated population model and a 95% confidence level.</p>
+<p>In the 10,000-replication reference, the AIPE plan recommends
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>268</mn></mrow><annotation encoding="application/x-tex">N = 268</annotation></semantics></math>.
+Under the assumed population model, all three 95% intervals meet their
+full-width targets (0.25, 0.25, and 0.15) in 80.82% of usable fits. This
+probability describes joint width attainment. Simultaneous coverage of
+the three population parameters is a separate event.</p>
 </div>
 </div>
 <div class="section level2">
@@ -802,30 +834,42 @@ the bold line is the average trajectory.</p>
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">113</span><span class="op">)</span></span>
 <span><span class="va">growth_factors</span> <span class="op">&lt;-</span> <span class="fu">MASS</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/MASS/man/mvrnorm.html" class="external-link">mvrnorm</a></span><span class="op">(</span></span>
 <span>  n <span class="op">=</span> <span class="fl">40</span>, mu <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">0.3</span><span class="op">)</span>,</span>
-<span>  Sigma <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="op">-</span><span class="fl">0.15</span>, <span class="op">-</span><span class="fl">0.15</span>, <span class="fl">0.2</span><span class="op">)</span>, <span class="fl">2</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<span>  Sigma <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="op">-</span><span class="fl">0.15</span>, <span class="op">-</span><span class="fl">0.15</span>, <span class="fl">0.2</span><span class="op">)</span>, <span class="fl">2</span>, <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
 <span><span class="va">traj</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  person <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fl">40</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">4</span><span class="op">)</span>,</span>
 <span>  wave <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span>, times <span class="op">=</span> <span class="fl">40</span><span class="op">)</span>,</span>
 <span>  wellbeing <span class="op">=</span> <span class="va">growth_factors</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fl">40</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">4</span><span class="op">)</span>, <span class="fl">1</span><span class="op">]</span> <span class="op">+</span></span>
-<span>    <span class="va">growth_factors</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fl">40</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">4</span><span class="op">)</span>, <span class="fl">2</span><span class="op">]</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">0</span><span class="op">:</span><span class="fl">3</span>, times <span class="op">=</span> <span class="fl">40</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="va">growth_factors</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fl">40</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">4</span><span class="op">)</span>, <span class="fl">2</span><span class="op">]</span><span class="op">*</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">0</span><span class="op">:</span><span class="fl">3</span>, times <span class="op">=</span> <span class="fl">40</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">traj</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">wave</span>, <span class="va">wellbeing</span>, group <span class="op">=</span> <span class="va">person</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span>color <span class="op">=</span> <span class="st">"grey70"</span>, linewidth <span class="op">=</span> <span class="fl">0.4</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span>data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>person <span class="op">=</span> <span class="fl">0</span>, wave <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">4</span>,</span>
-<span>                              wellbeing <span class="op">=</span> <span class="fl">5</span> <span class="op">+</span> <span class="fl">0.3</span> <span class="op">*</span> <span class="fl">0</span><span class="op">:</span><span class="fl">3</span><span class="op">)</span>,</span>
-<span>            color <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu">grDevices</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/grDevices/palette.html" class="external-link">palette.colors</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>            linewidth <span class="op">=</span> <span class="fl">1.4</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"The Population the Design Is Planned On"</span>,</span>
-<span>       subtitle <span class="op">=</span> <span class="st">"Individual latent trajectories; the bold line is the average trajectory"</span>,</span>
-<span>       x <span class="op">=</span> <span class="st">"Wave"</span>, y <span class="op">=</span> <span class="st">"Well-being"</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span></span>
+<span>    data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>      person <span class="op">=</span> <span class="fl">0</span>, wave <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">4</span>,</span>
+<span>      wellbeing <span class="op">=</span> <span class="fl">5</span> <span class="op">+</span> <span class="fl">0.3</span><span class="op">*</span><span class="op">(</span><span class="fl">0</span><span class="op">:</span><span class="fl">3</span><span class="op">)</span></span>
+<span>    <span class="op">)</span>,</span>
+<span>    color <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu">grDevices</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/grDevices/palette.html" class="external-link">palette.colors</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>    linewidth <span class="op">=</span> <span class="fl">1.4</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span></span>
+<span>    title <span class="op">=</span> <span class="st">"The Population the Design Is Planned On"</span>,</span>
+<span>    subtitle <span class="op">=</span></span>
+<span>      <span class="st">"Individual latent trajectories; the bold line is the average trajectory"</span>,</span>
+<span>    x <span class="op">=</span> <span class="st">"Wave"</span>, y <span class="op">=</span> <span class="st">"Well-being"</span></span>
+<span>  <span class="op">)</span></span></code></pre></div>
 <div class="figure" style="text-align: center">
-<img src="composite_sem_planning-fig-lgm-trajectories-1.png" alt="plot of chunk lgm-trajectories"><p class="caption">
-plot of chunk lgm-trajectories
+<img src="composite_sem_planning-fig-lgm-trajectories-1.png" alt="Forty light lines of well-being across four waves, and one bold line, the average, that rises from 5 to 5.9. The individual lines start between about 3 and 7 and spread to between about 2 and 10.5 by the fourth wave. Many rise, some fall, and they cross one another."><p class="caption">
+Latent trajectories of 40 people drawn from the population, with the
+average trajectory in bold.
 </p>
 </div>
 <p>The negative intercept-slope covariance is visible: trajectories that
-start high tend to tilt down relative to the average, so the fan narrows
-over time.</p>
+start high tend to rise less than the average, so lines cross. The fan
+still widens over time, because the slopes differ from person to person:
+the variance of the trajectories is 1 at the first wave and 1.9 at the
+fourth.</p>
 </div>
 <div class="section level3">
 <h3 id="the-analysis-model">The Analysis Model<a class="anchor" aria-label="anchor" href="#the-analysis-model"></a>
@@ -855,7 +899,8 @@ deliver?</p>
 <code class="sourceCode R"><span><span class="va">lgm_at_150</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ss_power_composite_sem.html">ss_power_composite_sem</a></span><span class="op">(</span></span>
 <span>  model <span class="op">=</span> <span class="va">lgm_model</span>, true_model <span class="op">=</span> <span class="va">pop_lgm</span>,</span>
 <span>  parameters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mu_s"</span>, <span class="st">"cov_is"</span><span class="op">)</span>,</span>
-<span>  specified_N <span class="op">=</span> <span class="fl">150</span>, G <span class="op">=</span> <span class="fl">25</span>, seed <span class="op">=</span> <span class="fl">113</span><span class="op">)</span></span>
+<span>  specified_N <span class="op">=</span> <span class="fl">150</span>, G <span class="op">=</span> <span class="fl">25</span>, seed <span class="op">=</span> <span class="fl">113</span></span>
+<span><span class="op">)</span></span>
 <span><span class="va">lgm_at_150</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">
@@ -907,8 +952,10 @@ deliver?</p>
 </table>
 <div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
-<span><span class="fu">compare</span><span class="op">(</span><span class="va">lgm_at_150</span>, <span class="va">ref</span><span class="op">$</span><span class="va">lgm_at_150</span>,</span>
-<span>        <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"composite_power"</span>, <span class="st">"power_mu_s"</span>, <span class="st">"power_cov_is"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">compare</span><span class="op">(</span></span>
+<span>  <span class="va">lgm_at_150</span>, <span class="va">ref</span><span class="op">$</span><span class="va">lgm_at_150</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"composite_power"</span>, <span class="st">"power_mu_s"</span>, <span class="st">"power_cov_is"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
 <span><span class="co">#&gt;                 G = 25 G = 10000</span></span>
 <span><span class="co">#&gt; composite_power   0.68    0.6673</span></span>
 <span><span class="co">#&gt; power_mu_s        1.00    1.0000</span></span>
@@ -921,7 +968,8 @@ and the composite power is 0.68. Planning for the pair:</p>
 <code class="sourceCode R"><span><span class="va">lgm_plan</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ss_power_composite_sem.html">ss_power_composite_sem</a></span><span class="op">(</span></span>
 <span>  model <span class="op">=</span> <span class="va">lgm_model</span>, true_model <span class="op">=</span> <span class="va">pop_lgm</span>,</span>
 <span>  parameters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mu_s"</span>, <span class="st">"cov_is"</span><span class="op">)</span>,</span>
-<span>  desired_power <span class="op">=</span> <span class="fl">0.80</span>, G <span class="op">=</span> <span class="fl">25</span>, seed <span class="op">=</span> <span class="fl">113</span><span class="op">)</span></span>
+<span>  desired_power <span class="op">=</span> <span class="fl">0.80</span>, G <span class="op">=</span> <span class="fl">25</span>, seed <span class="op">=</span> <span class="fl">113</span></span>
+<span><span class="op">)</span></span>
 <span><span class="va">lgm_plan</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">
@@ -977,8 +1025,10 @@ and the composite power is 0.68. Planning for the pair:</p>
 </table>
 <div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
-<span><span class="fu">compare</span><span class="op">(</span><span class="va">lgm_plan</span>, <span class="va">ref</span><span class="op">$</span><span class="va">lgm_plan</span>,</span>
-<span>        <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"necessary_N"</span>, <span class="st">"composite_power"</span>, <span class="st">"power_cov_is"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">compare</span><span class="op">(</span></span>
+<span>  <span class="va">lgm_plan</span>, <span class="va">ref</span><span class="op">$</span><span class="va">lgm_plan</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"necessary_N"</span>, <span class="st">"composite_power"</span>, <span class="st">"power_cov_is"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
 <span><span class="co">#&gt;                 G = 25 G = 10000</span></span>
 <span><span class="co">#&gt; necessary_N     154.00  202.0000</span></span>
 <span><span class="co">#&gt; composite_power   0.84    0.8008</span></span>
@@ -1005,7 +1055,8 @@ in 80 percent of studies:</p>
 <span>  model <span class="op">=</span> <span class="va">lgm_model</span>, true_model <span class="op">=</span> <span class="va">pop_lgm</span>,</span>
 <span>  parameters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mu_s"</span>, <span class="st">"cov_is"</span><span class="op">)</span>,</span>
 <span>  width <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>mu_s <span class="op">=</span> <span class="fl">0.15</span>, cov_is <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span>,</span>
-<span>  assurance <span class="op">=</span> <span class="fl">0.80</span>, G <span class="op">=</span> <span class="fl">25</span>, seed <span class="op">=</span> <span class="fl">113</span><span class="op">)</span></span>
+<span>  assurance <span class="op">=</span> <span class="fl">0.80</span>, G <span class="op">=</span> <span class="fl">25</span>, seed <span class="op">=</span> <span class="fl">113</span></span>
+<span><span class="op">)</span></span>
 <span><span class="va">lgm_aipe</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">
@@ -1074,9 +1125,13 @@ in 80 percent of studies:</p>
 <p>Confidence level: 95%</p>
 <div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
-<span><span class="fu">compare</span><span class="op">(</span><span class="va">lgm_aipe</span>, <span class="va">ref</span><span class="op">$</span><span class="va">lgm_aipe</span>,</span>
-<span>        <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"necessary_N"</span>, <span class="st">"composite_assurance"</span>,</span>
-<span>          <span class="st">"pct_ci_less_width_mu_s"</span>, <span class="st">"pct_ci_less_width_cov_is"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">compare</span><span class="op">(</span></span>
+<span>  <span class="va">lgm_aipe</span>, <span class="va">ref</span><span class="op">$</span><span class="va">lgm_aipe</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>    <span class="st">"necessary_N"</span>, <span class="st">"composite_assurance"</span>,</span>
+<span>    <span class="st">"pct_ci_less_width_mu_s"</span>, <span class="st">"pct_ci_less_width_cov_is"</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">)</span></span>
 <span><span class="co">#&gt;                          G = 25 G = 10000</span></span>
 <span><span class="co">#&gt; necessary_N               217.0  219.0000</span></span>
 <span><span class="co">#&gt; composite_assurance         0.8    0.8011</span></span>
@@ -1149,7 +1204,7 @@ study to decide on sample size and determine power. <em>Structural
 Equation Modeling, 9</em>(4), 599–620.</p>
 <p>Rosseel, Y. (2012). lavaan: An R package for structural equation
 modeling. <em>Journal of Statistical Software, 48</em>(2), 1–36.</p>
-<!-- precomputed by tools/precompute_vignettes.R from composite_sem_planning.Rmd.orig, md5 047fa4a29d9470a4ecfdcfa905131031. Edit the .Rmd.orig and re-knit; do not edit this file. -->
+<!-- precomputed by tools/precompute_vignettes.R from composite_sem_planning.Rmd.orig, md5 649fbd82a341d80fba1ffbca8834d376. Edit the .Rmd.orig and re-knit; do not edit this file. -->
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

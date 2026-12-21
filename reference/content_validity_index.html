@@ -9,7 +9,8 @@ interval, the chance corrected modified kappa of Polit, Beck, and Owen
 (2007), Lawshe's (1975) content validity ratio, and the two scale level
 summaries S-CVI/Ave and S-CVI/UA. The confidence interval is what keeps a
 small panel from being read as more informative than it is: with five experts
-an I-CVI of 0.80 carries an interval roughly seven tenths of the width of the scale."><meta property="og:description" content="Quantifies how well a pool of candidate items covers the construct it is
+an I-CVI of 0.80 carries an interval roughly seven tenths of the width of the
+scale."><meta property="og:description" content="Quantifies how well a pool of candidate items covers the construct it is
 meant to measure, using the relevance ratings of a panel of subject matter
 experts. Validation begins before any respondent data are collected: experts
 rate each item for relevance, and the content validity index summarizes their
@@ -19,7 +20,8 @@ interval, the chance corrected modified kappa of Polit, Beck, and Owen
 (2007), Lawshe's (1975) content validity ratio, and the two scale level
 summaries S-CVI/Ave and S-CVI/UA. The confidence interval is what keeps a
 small panel from being read as more informative than it is: with five experts
-an I-CVI of 0.80 carries an interval roughly seven tenths of the width of the scale."><meta property="og:image" content="https://yelleknek.github.io/DMAR/logo.svg"></head><body>
+an I-CVI of 0.80 carries an interval roughly seven tenths of the width of the
+scale."><meta property="og:image" content="https://yelleknek.github.io/DMAR/logo.svg"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -27,7 +29,7 @@ an I-CVI of 0.80 carries an interval roughly seven tenths of the width of the sc
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -71,7 +73,8 @@ interval, the chance corrected modified kappa of Polit, Beck, and Owen
 (2007), Lawshe's (1975) content validity ratio, and the two scale level
 summaries S-CVI/Ave and S-CVI/UA. The confidence interval is what keeps a
 small panel from being read as more informative than it is: with five experts
-an I-CVI of 0.80 carries an interval roughly seven tenths of the width of the scale.</p>
+an I-CVI of 0.80 carries an interval roughly seven tenths of the width of the
+scale.</p>
     </div>
 
     <div class="section level2">
@@ -118,13 +121,15 @@ ratio is computed from the same dichotomization as relevance, that is from
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence level for the exact binomial interval on each
-I-CVI. Default <code>0.95</code>. Must be in (0, 1).</p></dd>
+<dd><p>Nominal confidence level for the exact binomial interval on
+each I-CVI. Default <code>0.95</code>. Must be in (0, 1).
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A <code>data.frame</code> (class <code>dmar_tbl</code>) with one row per item,
+    <p>A <code>data.frame</code> (class <code><a href="dmar_tbl.html">dmar_tbl</a></code>) with one row per
+item,
   in the order the items appear in <code>ratings</code>, and columns:</p><dl><dt><code>item</code></dt>
 <dd><p>The item name, from the row names of <code>ratings</code>
       when present.</p></dd>
@@ -160,6 +165,8 @@ I-CVI. Default <code>0.95</code>. Must be in (0, 1).</p></dd>
   <code>"essential"</code>, the rating values counted as essential for the content
   validity ratio (equal to <code>"relevant"</code> when <code>essential</code> was
   <code>NULL</code>); and <code>"conf_level"</code>, the confidence level used.</p>
+<p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -171,8 +178,13 @@ $$\mathrm{I\mbox{-}CVI} = A / N.$$
 Lynn (1986) gives the conventional criteria: with five or fewer experts an
 item is expected to reach 1.00, and with six to ten experts at least 0.78.</p>
 <p><strong>Confidence interval.</strong> The I-CVI is a binomial proportion, so the
-interval reported here is the exact (Clopper-Pearson) interval from
-<code><a href="https://rdrr.io/r/stats/binom.test.html" class="external-link">binom.test</a></code> at <code>conf_level</code>. Expert panels are
+interval reported here is the exact (Clopper–Pearson) interval from
+<code><a href="https://rdrr.io/r/stats/binom.test.html" class="external-link">binom.test</a></code> at <code>conf_level</code>. Given a
+fixed number of independent experts with the same probability of
+rating the item relevant, coverage is at least the nominal level.
+The count of relevant ratings is discrete, so coverage can exceed
+that level by an amount that depends on the unknown probability.
+Expert panels are
 small by design and the interval states plainly how little a handful of
 ratings pins down the population proportion. This is the accuracy in
 parameter estimation view of content validity: if the interval is too wide
@@ -241,7 +253,8 @@ I-CVI equals 1, a stricter and considerably more conservative summary.</p>
 <span class="r-in"><span>  item_2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">3</span>, <span class="fl">4</span>, <span class="fl">4</span>, <span class="fl">3</span>, <span class="fl">2</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  item_3 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">2</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  item_4 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">4</span>, <span class="fl">4</span>, <span class="fl">4</span>, <span class="fl">4</span>, <span class="fl">4</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  item_5 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">4</span>, <span class="fl">4</span>, <span class="fl">3</span>, <span class="cn">NA</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  item_5 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">4</span>, <span class="fl">4</span>, <span class="fl">3</span>, <span class="cn">NA</span>, <span class="fl">4</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">ratings</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"expert_"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">6</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">cvi</span> <span class="op">&lt;-</span> <span class="fu">content_validity_index</span><span class="op">(</span><span class="va">ratings</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">cvi</span></span></span>

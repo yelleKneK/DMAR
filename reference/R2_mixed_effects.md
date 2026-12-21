@@ -20,7 +20,7 @@ R2_mixed_effects(
   model,
   conf_level = 0.95,
   ci_method = c("none", "boot"),
-  B = 1000,
+  B = 1000L,
   seed = NULL
 )
 ```
@@ -36,8 +36,9 @@ R2_mixed_effects(
 
 - conf_level:
 
-  Confidence level. Default `0.95`. Used only when a bootstrap interval
-  is requested (see `ci_method`).
+  Nominal confidence level. Default `0.95`. Used only when a bootstrap
+  interval is requested (see `ci_method`). A numeric level must be
+  greater than 0 and less than 1.
 
 - ci_method:
 
@@ -57,6 +58,8 @@ R2_mixed_effects(
   (class `dmar_count_invalid`). See *Bootstrap replications* under
   *Details* and
   [`dmar_bootstrap`](https://yelleknek.github.io/DMAR/reference/dmar_bootstrap.md).
+  Supplying a count for a method that draws no bootstrap samples gives a
+  `dmar_argument_invalid` error.
 
 - seed:
 
@@ -75,6 +78,11 @@ for each quantity are appended (`R2_marginal_ci_lower`,
 object, and the attributes `B`, `B_used`, `n_dropped`, `B_required`, and
 `bootstrap_status` record the replications (see *Bootstrap replications*
 under Details).
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -154,6 +162,27 @@ to report. See
 [`dmar_bootstrap`](https://yelleknek.github.io/DMAR/reference/dmar_bootstrap.md)
 for the rule and its reasons.
 
+## Coverage When Bootstrap Resamples Fail
+
+Percentile limits use the empirical distribution of the retained
+estimates. A bootstrap standard error uses their spread, and a BCa
+interval adjusts the percentile positions. Each calculation uses only
+the methods offered for the statistic. When all resamples yield an
+estimate, all contribute. When a failed fit or undefined estimate is
+dropped, the calculation describes the resampling distribution
+conditional on obtaining a usable estimate. If failures occur
+preferentially for small or large estimates, increasing the number
+requested can reduce Monte Carlo error while leaving that selection in
+place. The nominal confidence level alone gives no coverage guarantee
+for the unconditional target in this case.
+
+For a method that drops failed resamples, more than half of the
+requested replications lost for an estimate withholds its interval. At
+exactly half, this rule permits an interval. Other requirements of the
+selected method can still withhold or change it, as described on its
+help page. Inspect the returned counts and warnings along with the
+limits.
+
 ## References
 
 Efron, B., & Tibshirani, R. J. (1993). *An introduction to the
@@ -203,7 +232,8 @@ Ken Kelley <kkelley@nd.edu>
 
 ``` r
 fit <- lme4::lmer(Reaction ~ Days + (Days | Subject),
-                  data = lme4::sleepstudy)
+  data = lme4::sleepstudy
+)
 
 # Marginal R2 is the proportion of variance the fixed effects account for;
 # conditional R2 adds what the random effects account for, so the gap

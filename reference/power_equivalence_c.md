@@ -114,6 +114,11 @@ power_equivalence_c(
 A one-row `data.frame` with columns `term` (`"power"`) and `value` (the
 computed power, in \\\[0, 1\]\\).
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
 
 **Equivalence power.** Conditional on the estimated error standard
@@ -203,33 +208,41 @@ Ken Kelley <kkelley@nd.edu>
 #    (so df_error = 404 - 5 = 399), bounds of 5 raw-scale points:
 #    the design's probability of declaring equivalence when the
 #    groups are truly identical.
-power_equivalence_c(c_weights = c(1, -1), n_per_group = c(61, 113),
-                    true_sd = 15.67, contrast_upper = 5,
-                    true_contrast = 0, df_error = 399)
+power_equivalence_c(
+  c_weights = c(1, -1), n_per_group = c(61, 113),
+  true_sd = 15.67, contrast_upper = 5,
+  true_contrast = 0, df_error = 399
+)
 #>  term  value
 #>  power 0.281
 
 # 2. The same design's noninferiority power at the same point.
-power_equivalence_c(c_weights = c(1, -1), n_per_group = c(61, 113),
-                    true_sd = 15.67, contrast_upper = 5,
-                    true_contrast = 0, df_error = 399,
-                    side = "noninferiority")
+power_equivalence_c(
+  c_weights = c(1, -1), n_per_group = c(61, 113),
+  true_sd = 15.67, contrast_upper = 5,
+  true_contrast = 0, df_error = 399,
+  side = "noninferiority"
+)
 #>  term  value
 #>  power 0.641
 
 # 3. Agreement with power_equivalence_md() in the two-group case
 #    (Phillips, 1990, Table 1: expected 0.8029678).
-power_equivalence_c(c_weights = c(1, -1), n_per_group = 24, true_sd = 0.20,
-                    contrast_lower = 0.2, contrast_upper = 0.2,
-                    true_contrast = 0.05, df_error = 22)
+power_equivalence_c(
+  c_weights = c(1, -1), n_per_group = 24, true_sd = 0.20,
+  contrast_lower = 0.2, contrast_upper = 0.2,
+  true_contrast = 0.05, df_error = 22
+)
 #>  term  value
 #>  power 0.803
 
 # 4. A paired design: 50 units measured under both conditions, with
 #    difference scores whose SD is 1, and a noninferiority margin of
 #    0.5. No upper bound is needed for a noninferiority question.
-power_equivalence_c(N = 50, true_sd = 1, contrast_lower = 0.5,
-                    side = "noninferiority", design = "paired")
+power_equivalence_c(
+  N = 50, true_sd = 1, contrast_lower = 0.5,
+  side = "noninferiority", design = "paired"
+)
 #>  term  value
 #>  power 0.967
 ```

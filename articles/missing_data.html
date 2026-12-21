@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -66,7 +66,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Missing Data: What the Missing Values Cost</h1>
                         <h4 data-toc-skip class="author">Ken Kelley</h4>
             
-            <h4 data-toc-skip class="date">November 2026</h4>
+            <h4 data-toc-skip class="date">December 2026</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/yelleKneK/DMAR/blob/main/vignettes/missing_data.Rmd" class="external-link"><code>vignettes/missing_data.Rmd</code></a></small>
       <div class="d-none name"><code>missing_data.Rmd</code></div>
@@ -205,8 +205,10 @@ substitutes for the paper form board and lozenges tests and were never
 given at Pasteur. The six spatial tests are the running example.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://kenkelley.org" class="external-link">DMAR</a></span><span class="op">)</span></span>
-<span><span class="va">spatial</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"t1_visual_perception"</span>, <span class="st">"t2_cubes"</span>, <span class="st">"t3_paper_form_board"</span>,</span>
-<span>             <span class="st">"t4_lozenges"</span>, <span class="st">"t25_paper_form_board_r"</span>, <span class="st">"t26_flags"</span><span class="op">)</span></span>
+<span><span class="va">spatial</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  <span class="st">"t1_visual_perception"</span>, <span class="st">"t2_cubes"</span>, <span class="st">"t3_paper_form_board"</span>,</span>
+<span>  <span class="st">"t4_lozenges"</span>, <span class="st">"t25_paper_form_board_r"</span>, <span class="st">"t26_flags"</span></span>
+<span><span class="op">)</span></span>
 <span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/descriptives.html">descriptives</a></span><span class="op">(</span><span class="va">holzinger_swineford</span><span class="op">[</span><span class="va">spatial</span><span class="op">]</span><span class="op">)</span><span class="op">$</span><span class="va">descriptives</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">d</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"variable"</span>, <span class="st">"n"</span>, <span class="st">"n_missing"</span>, <span class="st">"mean"</span>, <span class="st">"sd"</span><span class="op">)</span><span class="op">]</span>, digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="co">#&gt;                 variable   n n_missing mean   sd</span></span>
@@ -415,24 +417,59 @@ fit is asked for with <code>missing = "listwise"</code>, and for the
 means with <code>meanstructure = TRUE</code>.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">spatial_factor</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>spatial <span class="op">=</span> <span class="va">spatial</span><span class="op">)</span></span>
-<span><span class="va">fit_sp</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fa_confirmatory.html">fa_confirmatory</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">holzinger_swineford</span>, factors <span class="op">=</span> <span class="va">spatial_factor</span>,</span>
-<span>                 missing <span class="op">=</span> <span class="st">"fiml"</span>, output <span class="op">=</span> <span class="st">"fit"</span><span class="op">)</span></span>
-<span><span class="va">tab_sp</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fa_confirmatory.html">fa_confirmatory</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">holzinger_swineford</span>, factors <span class="op">=</span> <span class="va">spatial_factor</span>,</span>
-<span>                 missing <span class="op">=</span> <span class="st">"fiml"</span><span class="op">)</span></span>
-<span><span class="va">tab_lw</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fa_confirmatory.html">fa_confirmatory</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">holzinger_swineford</span>, factors <span class="op">=</span> <span class="va">spatial_factor</span>,</span>
-<span>                 missing <span class="op">=</span> <span class="st">"listwise"</span>, meanstructure <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">fit_sp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fa_confirmatory.html">fa_confirmatory</a></span><span class="op">(</span></span>
+<span>  data <span class="op">=</span> <span class="va">holzinger_swineford</span>, factors <span class="op">=</span> <span class="va">spatial_factor</span>,</span>
+<span>  missing <span class="op">=</span> <span class="st">"fiml"</span>, output <span class="op">=</span> <span class="st">"fit"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">tab_sp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fa_confirmatory.html">fa_confirmatory</a></span><span class="op">(</span></span>
+<span>  data <span class="op">=</span> <span class="va">holzinger_swineford</span>, factors <span class="op">=</span> <span class="va">spatial_factor</span>,</span>
+<span>  missing <span class="op">=</span> <span class="st">"fiml"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">tab_lw</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fa_confirmatory.html">fa_confirmatory</a></span><span class="op">(</span></span>
+<span>  data <span class="op">=</span> <span class="va">holzinger_swineford</span>, factors <span class="op">=</span> <span class="va">spatial_factor</span>,</span>
+<span>  missing <span class="op">=</span> <span class="st">"listwise"</span>, meanstructure <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Extract by checked column and term names, in the requested order.</span></span>
+<span><span class="va">check_fields</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">required</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">available</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">required</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">available</span><span class="op">)</span>,</span>
+<span>    <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/duplicated.html" class="external-link">anyDuplicated</a></span><span class="op">(</span><span class="va">available</span><span class="op">[</span><span class="va">available</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">required</span><span class="op">]</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="va">term_rows</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">tab</span>, <span class="va">terms</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu">check_fields</span><span class="op">(</span><span class="va">tab</span>, <span class="st">"term"</span><span class="op">)</span></span>
+<span>  <span class="va">labels</span> <span class="op">&lt;-</span> <span class="va">tab</span><span class="op">[[</span><span class="st">"term"</span><span class="op">]</span><span class="op">]</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">terms</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">labels</span><span class="op">)</span>,</span>
+<span>    <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/duplicated.html" class="external-link">anyDuplicated</a></span><span class="op">(</span><span class="va">labels</span><span class="op">[</span><span class="va">labels</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">terms</span><span class="op">]</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">terms</span>, <span class="va">labels</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="va">term_values</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">tab</span>, <span class="va">terms</span>, <span class="va">column</span> <span class="op">=</span> <span class="st">"value"</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu">check_fields</span><span class="op">(</span><span class="va">tab</span>, <span class="va">column</span><span class="op">)</span></span>
+<span>  <span class="va">tab</span><span class="op">[[</span><span class="va">column</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="fu">term_rows</span><span class="op">(</span><span class="va">tab</span>, <span class="va">terms</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="op">}</span></span>
 <span></span>
 <span><span class="co"># Estimate and 95% confidence interval of named rows, for display.</span></span>
 <span><span class="va">est_ci</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">tab</span>, <span class="va">terms</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">i</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">terms</span>, <span class="va">tab</span><span class="op">$</span><span class="va">term</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.3f [%.3f, %.3f]"</span>, <span class="va">tab</span><span class="op">$</span><span class="va">estimate</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, <span class="va">tab</span><span class="op">$</span><span class="va">ci_lower</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>,</span>
-<span>          <span class="va">tab</span><span class="op">$</span><span class="va">ci_upper</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">)</span></span>
+<span>  <span class="fu">check_fields</span><span class="op">(</span><span class="va">tab</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"estimate"</span>, <span class="st">"ci_lower"</span>, <span class="st">"ci_upper"</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">i</span> <span class="op">&lt;-</span> <span class="fu">term_rows</span><span class="op">(</span><span class="va">tab</span>, <span class="va">terms</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span></span>
+<span>    <span class="st">"%.3f [%.3f, %.3f]"</span>, <span class="va">tab</span><span class="op">[[</span><span class="st">"estimate"</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, <span class="va">tab</span><span class="op">[[</span><span class="st">"ci_lower"</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>,</span>
+<span>    <span class="va">tab</span><span class="op">[[</span><span class="st">"ci_upper"</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="va">i</span><span class="op">]</span></span>
+<span>  <span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="va">means</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"nu_spatial_"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">6</span><span class="op">)</span></span>
 <span><span class="co"># all_pupils is NA for the two tests no Pasteur pupil took.</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>test <span class="op">=</span> <span class="va">spatial</span>, all_pupils <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colMeans</a></span><span class="op">(</span><span class="va">holzinger_swineford</span><span class="op">[</span><span class="va">spatial</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>           fiml <span class="op">=</span> <span class="fu">est_ci</span><span class="op">(</span><span class="va">tab_sp</span>, <span class="va">means</span><span class="op">)</span>, listwise <span class="op">=</span> <span class="fu">est_ci</span><span class="op">(</span><span class="va">tab_lw</span>, <span class="va">means</span><span class="op">)</span>,</span>
-<span>           row.names <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  test <span class="op">=</span> <span class="va">spatial</span>, all_pupils <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colMeans</a></span><span class="op">(</span><span class="va">holzinger_swineford</span><span class="op">[</span><span class="va">spatial</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>  fiml <span class="op">=</span> <span class="fu">est_ci</span><span class="op">(</span><span class="va">tab_sp</span>, <span class="va">means</span><span class="op">)</span>, listwise <span class="op">=</span> <span class="fu">est_ci</span><span class="op">(</span><span class="va">tab_lw</span>, <span class="va">means</span><span class="op">)</span>,</span>
+<span>  row.names <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
 <span><span class="co">#&gt;                     test all_pupils                    fiml                listwise</span></span>
 <span><span class="co">#&gt; 1   t1_visual_perception   29.61462 29.615 [28.825, 30.405] 29.579 [28.458, 30.701]</span></span>
 <span><span class="co">#&gt; 2               t2_cubes   24.35216 24.352 [23.821, 24.883] 24.800 [24.079, 25.521]</span></span>
@@ -462,8 +499,10 @@ uses everything the data hold under it.</p>
 <p>The measurement properties of the scale, with their 95% confidence
 intervals:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/fa_confirmatory.html">fa_confirmatory</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">holzinger_swineford</span>, factors <span class="op">=</span> <span class="va">spatial_factor</span>,</span>
-<span>      missing <span class="op">=</span> <span class="st">"fiml"</span>, output <span class="op">=</span> <span class="st">"measurement"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/fa_confirmatory.html">fa_confirmatory</a></span><span class="op">(</span></span>
+<span>  data <span class="op">=</span> <span class="va">holzinger_swineford</span>, factors <span class="op">=</span> <span class="va">spatial_factor</span>,</span>
+<span>  missing <span class="op">=</span> <span class="st">"fiml"</span>, output <span class="op">=</span> <span class="st">"measurement"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
 <p>Measurement structure, per factor:</p>
 <p>spatial: congeneric (no equality constraints)</p>
 <table class="table">
@@ -522,8 +561,10 @@ intervals:</p>
 </table>
 <p>Confidence level: 95%</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/fa_confirmatory.html">fa_confirmatory</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">holzinger_swineford</span>, factors <span class="op">=</span> <span class="va">spatial_factor</span>,</span>
-<span>      missing <span class="op">=</span> <span class="st">"listwise"</span>, output <span class="op">=</span> <span class="st">"measurement"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/fa_confirmatory.html">fa_confirmatory</a></span><span class="op">(</span></span>
+<span>  data <span class="op">=</span> <span class="va">holzinger_swineford</span>, factors <span class="op">=</span> <span class="va">spatial_factor</span>,</span>
+<span>  missing <span class="op">=</span> <span class="st">"listwise"</span>, output <span class="op">=</span> <span class="st">"measurement"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
 <p>Measurement structure, per factor:</p>
 <p>spatial: congeneric (no equality constraints)</p>
 <table class="table">
@@ -605,26 +646,37 @@ nine tests and, by construction, not MCAR.</p>
 <code class="sourceCode R"><span><span class="va">three</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  visual <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"t1_visual_perception"</span>, <span class="st">"t2_cubes"</span>, <span class="st">"t4_lozenges"</span><span class="op">)</span>,</span>
 <span>  verbal <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"t6_paragraph_comprehension"</span>, <span class="st">"t7_sentence"</span>, <span class="st">"t9_word_meaning"</span><span class="op">)</span>,</span>
-<span>  speed  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"t10_addition"</span>, <span class="st">"t12_counting_groups_of_dots"</span>,</span>
-<span>             <span class="st">"t13_straight_and_curved_capitals"</span><span class="op">)</span><span class="op">)</span></span>
+<span>  speed <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>    <span class="st">"t10_addition"</span>, <span class="st">"t12_counting_groups_of_dots"</span>,</span>
+<span>    <span class="st">"t13_straight_and_curved_capitals"</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">)</span></span>
 <span><span class="va">nine</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">three</span>, use.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">113</span><span class="op">)</span></span>
 <span><span class="va">mar</span> <span class="op">&lt;-</span> <span class="va">holzinger_swineford</span><span class="op">[</span><span class="va">nine</span><span class="op">]</span></span>
 <span><span class="va">z_sentence</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/scale.html" class="external-link">scale</a></span><span class="op">(</span><span class="va">mar</span><span class="op">$</span><span class="va">t7_sentence</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">p_missing</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.7</span> <span class="op">-</span> <span class="fl">1.5</span> <span class="op">*</span> <span class="va">z_sentence</span><span class="op">)</span></span>
+<span><span class="va">p_missing</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.7</span> <span class="op">-</span> <span class="fl">1.5</span><span class="op">*</span><span class="va">z_sentence</span><span class="op">)</span></span>
 <span><span class="va">mar</span><span class="op">$</span><span class="va">t6_paragraph_comprehension</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">mar</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="va">p_missing</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span>
 <span></span>
-<span><span class="va">complete</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fa_confirmatory.html">fa_confirmatory</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">holzinger_swineford</span>, factors <span class="op">=</span> <span class="va">three</span>,</span>
-<span>                  missing <span class="op">=</span> <span class="st">"fiml"</span><span class="op">)</span></span>
-<span><span class="va">listwise</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fa_confirmatory.html">fa_confirmatory</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">mar</span>, factors <span class="op">=</span> <span class="va">three</span>, missing <span class="op">=</span> <span class="st">"listwise"</span>,</span>
-<span>                            meanstructure <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="va">fiml</span>     <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fa_confirmatory.html">fa_confirmatory</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">mar</span>, factors <span class="op">=</span> <span class="va">three</span>, missing <span class="op">=</span> <span class="st">"fiml"</span><span class="op">)</span></span>
+<span><span class="va">complete</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fa_confirmatory.html">fa_confirmatory</a></span><span class="op">(</span></span>
+<span>  data <span class="op">=</span> <span class="va">holzinger_swineford</span>, factors <span class="op">=</span> <span class="va">three</span>,</span>
+<span>  missing <span class="op">=</span> <span class="st">"fiml"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">listwise</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fa_confirmatory.html">fa_confirmatory</a></span><span class="op">(</span></span>
+<span>  data <span class="op">=</span> <span class="va">mar</span>, factors <span class="op">=</span> <span class="va">three</span>, missing <span class="op">=</span> <span class="st">"listwise"</span>,</span>
+<span>  meanstructure <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">fiml</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fa_confirmatory.html">fa_confirmatory</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">mar</span>, factors <span class="op">=</span> <span class="va">three</span>, missing <span class="op">=</span> <span class="st">"fiml"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">rows</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"nu_verbal_1"</span>, <span class="st">"lambda_verbal_1"</span>, <span class="st">"phi_visual_verbal"</span>,</span>
-<span>          <span class="st">"phi_verbal_speed"</span>, <span class="st">"omega_verbal"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>term <span class="op">=</span> <span class="va">rows</span>, complete <span class="op">=</span> <span class="fu">est_ci</span><span class="op">(</span><span class="va">complete</span>, <span class="va">rows</span><span class="op">)</span>,</span>
-<span>           listwise <span class="op">=</span> <span class="fu">est_ci</span><span class="op">(</span><span class="va">listwise</span>, <span class="va">rows</span><span class="op">)</span>, fiml <span class="op">=</span> <span class="fu">est_ci</span><span class="op">(</span><span class="va">fiml</span>, <span class="va">rows</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">rows</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  <span class="st">"nu_verbal_1"</span>, <span class="st">"lambda_verbal_1"</span>, <span class="st">"phi_visual_verbal"</span>,</span>
+<span>  <span class="st">"phi_verbal_speed"</span>, <span class="st">"omega_verbal"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  term <span class="op">=</span> <span class="va">rows</span>, complete <span class="op">=</span> <span class="fu">est_ci</span><span class="op">(</span><span class="va">complete</span>, <span class="va">rows</span><span class="op">)</span>,</span>
+<span>  listwise <span class="op">=</span> <span class="fu">est_ci</span><span class="op">(</span><span class="va">listwise</span>, <span class="va">rows</span><span class="op">)</span>, fiml <span class="op">=</span> <span class="fu">est_ci</span><span class="op">(</span><span class="va">fiml</span>, <span class="va">rows</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
 <span><span class="co">#&gt;                term             complete              listwise                 fiml</span></span>
 <span><span class="co">#&gt; 1       nu_verbal_1 9.183 [8.789, 9.577] 9.974 [9.503, 10.444] 9.216 [8.773, 9.659]</span></span>
 <span><span class="co">#&gt; 2   lambda_verbal_1 2.969 [2.636, 3.302]  2.743 [2.339, 3.148] 2.815 [2.401, 3.228]</span></span>
@@ -671,11 +723,16 @@ in the model.</p>
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">113</span><span class="op">)</span></span>
 <span><span class="va">aux_data</span> <span class="op">&lt;-</span> <span class="va">holzinger_swineford</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">nine</span>, <span class="st">"t8_word_classification"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">z_word</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/scale.html" class="external-link">scale</a></span><span class="op">(</span><span class="va">aux_data</span><span class="op">$</span><span class="va">t8_word_classification</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">aux_data</span><span class="op">$</span><span class="va">t7_sentence</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">aux_data</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.7</span> <span class="op">-</span> <span class="fl">1.5</span> <span class="op">*</span> <span class="va">z_word</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span>
+<span><span class="va">aux_data</span><span class="op">$</span><span class="va">t7_sentence</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">aux_data</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.7</span> <span class="op">-</span> <span class="fl">1.5</span><span class="op">*</span><span class="va">z_word</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span>
 <span></span>
-<span><span class="va">no_aux</span>   <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fa_confirmatory.html">fa_confirmatory</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">aux_data</span><span class="op">[</span><span class="va">nine</span><span class="op">]</span>, factors <span class="op">=</span> <span class="va">three</span>, missing <span class="op">=</span> <span class="st">"fiml"</span><span class="op">)</span></span>
-<span><span class="va">with_aux</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fa_confirmatory.html">fa_confirmatory</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">aux_data</span>, factors <span class="op">=</span> <span class="va">three</span>, missing <span class="op">=</span> <span class="st">"fiml"</span>,</span>
-<span>                  aux <span class="op">=</span> <span class="st">"t8_word_classification"</span><span class="op">)</span></span>
+<span><span class="va">no_aux</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fa_confirmatory.html">fa_confirmatory</a></span><span class="op">(</span></span>
+<span>  data <span class="op">=</span> <span class="va">aux_data</span><span class="op">[</span><span class="va">nine</span><span class="op">]</span>, factors <span class="op">=</span> <span class="va">three</span>,</span>
+<span>  missing <span class="op">=</span> <span class="st">"fiml"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">with_aux</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fa_confirmatory.html">fa_confirmatory</a></span><span class="op">(</span></span>
+<span>  data <span class="op">=</span> <span class="va">aux_data</span>, factors <span class="op">=</span> <span class="va">three</span>, missing <span class="op">=</span> <span class="st">"fiml"</span>,</span>
+<span>  aux <span class="op">=</span> <span class="st">"t8_word_classification"</span></span>
+<span><span class="op">)</span></span>
 <span><span class="co">#&gt; lavaan NOTE:  </span></span>
 <span><span class="co">#&gt;    auxiliary (aux) variable(s) added to the model as saturated correlates </span></span>
 <span><span class="co">#&gt;    (estimated with FIML and hidden from the output): t8_word_classification</span></span>
@@ -684,8 +741,10 @@ in the model.</p>
 <span><span class="co">#&gt;    positive definite; use lavInspect(fit, "theta") to investigate.</span></span>
 <span></span>
 <span><span class="va">rows</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"nu_verbal_2"</span>, <span class="st">"lambda_verbal_2"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>term <span class="op">=</span> <span class="va">rows</span>, complete <span class="op">=</span> <span class="fu">est_ci</span><span class="op">(</span><span class="va">complete</span>, <span class="va">rows</span><span class="op">)</span>,</span>
-<span>           fiml <span class="op">=</span> <span class="fu">est_ci</span><span class="op">(</span><span class="va">no_aux</span>, <span class="va">rows</span><span class="op">)</span>, fiml_aux <span class="op">=</span> <span class="fu">est_ci</span><span class="op">(</span><span class="va">with_aux</span>, <span class="va">rows</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  term <span class="op">=</span> <span class="va">rows</span>, complete <span class="op">=</span> <span class="fu">est_ci</span><span class="op">(</span><span class="va">complete</span>, <span class="va">rows</span><span class="op">)</span>,</span>
+<span>  fiml <span class="op">=</span> <span class="fu">est_ci</span><span class="op">(</span><span class="va">no_aux</span>, <span class="va">rows</span><span class="op">)</span>, fiml_aux <span class="op">=</span> <span class="fu">est_ci</span><span class="op">(</span><span class="va">with_aux</span>, <span class="va">rows</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
 <span><span class="co">#&gt;              term                complete                    fiml</span></span>
 <span><span class="co">#&gt; 1     nu_verbal_2 17.362 [16.780, 17.944] 17.875 [17.273, 18.478]</span></span>
 <span><span class="co">#&gt; 2 lambda_verbal_2    4.406 [3.916, 4.897]    3.927 [3.396, 4.459]</span></span>
@@ -746,22 +805,26 @@ opt-in; 400 replications, the fewest a 95 percent interval is reported
 from (see <code><a href="../reference/dmar_bootstrap.html">?dmar_bootstrap</a></code>), keep the vignette quick, and
 the default is 1000.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fmi</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fraction_missing_information.html">fraction_missing_information</a></span><span class="op">(</span><span class="va">fit_sp</span>, ci_method <span class="op">=</span> <span class="st">"percentile"</span>,</span>
-<span>                                    B <span class="op">=</span> <span class="fl">400</span>, seed <span class="op">=</span> <span class="fl">113</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">fmi</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fraction_missing_information.html">fraction_missing_information</a></span><span class="op">(</span><span class="va">fit_sp</span>,</span>
+<span>  ci_method <span class="op">=</span> <span class="st">"percentile"</span>,</span>
+<span>  B <span class="op">=</span> <span class="fl">400</span>, seed <span class="op">=</span> <span class="fl">113</span></span>
+<span><span class="op">)</span></span>
 <span><span class="va">fmi</span><span class="op">[</span><span class="va">fmi</span><span class="op">$</span><span class="va">op</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"=~"</span>, <span class="st">":="</span><span class="op">)</span>, <span class="op">]</span></span></code></pre></div>
 <table class="table">
 <colgroup>
-<col width="24%">
-<col width="4%">
+<col width="20%">
+<col width="3%">
+<col width="8%">
+<col width="8%">
 <col width="9%">
-<col width="9%">
-<col width="11%">
 <col width="2%">
-<col width="8%">
+<col width="7%">
+<col width="5%">
+<col width="5%">
+<col width="7%">
+<col width="7%">
 <col width="6%">
 <col width="6%">
-<col width="8%">
-<col width="8%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">term</th>
@@ -775,6 +838,8 @@ the default is 1000.</p>
 <th align="left">estimate</th>
 <th align="left">se_observed</th>
 <th align="left">se_complete</th>
+<th align="left">conf_level</th>
+<th align="left">ci_method</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
@@ -789,6 +854,8 @@ the default is 1000.</p>
 <td align="left">4.827</td>
 <td align="left">0.430</td>
 <td align="left">0.405</td>
+<td align="left">0.950</td>
+<td align="left">percentile</td>
 </tr>
 <tr class="even">
 <td align="left">spatial =~ t2_cubes</td>
@@ -802,6 +869,8 @@ the default is 1000.</p>
 <td align="left">2.174</td>
 <td align="left">0.302</td>
 <td align="left">0.292</td>
+<td align="left">0.950</td>
+<td align="left">percentile</td>
 </tr>
 <tr class="odd">
 <td align="left">spatial =~ t3_paper_form_board</td>
@@ -815,6 +884,8 @@ the default is 1000.</p>
 <td align="left">1.475</td>
 <td align="left">0.179</td>
 <td align="left">0.172</td>
+<td align="left">0.950</td>
+<td align="left">percentile</td>
 </tr>
 <tr class="even">
 <td align="left">spatial =~ t4_lozenges</td>
@@ -828,6 +899,8 @@ the default is 1000.</p>
 <td align="left">5.859</td>
 <td align="left">0.563</td>
 <td align="left">0.530</td>
+<td align="left">0.950</td>
+<td align="left">percentile</td>
 </tr>
 <tr class="odd">
 <td align="left">spatial =~ t25_paper_form_board_r</td>
@@ -841,6 +914,8 @@ the default is 1000.</p>
 <td align="left">1.764</td>
 <td align="left">0.267</td>
 <td align="left">0.186</td>
+<td align="left">0.950</td>
+<td align="left">percentile</td>
 </tr>
 <tr class="even">
 <td align="left">spatial =~ t26_flags</td>
@@ -854,6 +929,8 @@ the default is 1000.</p>
 <td align="left">5.313</td>
 <td align="left">0.707</td>
 <td align="left">0.497</td>
+<td align="left">0.950</td>
+<td align="left">percentile</td>
 </tr>
 <tr class="odd">
 <td align="left">loading_sum_spatial</td>
@@ -867,6 +944,8 @@ the default is 1000.</p>
 <td align="left">21.412</td>
 <td align="left">1.291</td>
 <td align="left">1.166</td>
+<td align="left">0.950</td>
+<td align="left">percentile</td>
 </tr>
 <tr class="even">
 <td align="left">error_sum_spatial</td>
@@ -880,6 +959,8 @@ the default is 1000.</p>
 <td align="left">144.144</td>
 <td align="left">7.733</td>
 <td align="left">6.244</td>
+<td align="left">0.950</td>
+<td align="left">percentile</td>
 </tr>
 <tr class="odd">
 <td align="left">omega_spatial</td>
@@ -893,6 +974,8 @@ the default is 1000.</p>
 <td align="left">0.761</td>
 <td align="left">0.026</td>
 <td align="left">0.022</td>
+<td align="left">0.950</td>
+<td align="left">percentile</td>
 </tr>
 <tr class="even">
 <td align="left">ave_spatial</td>
@@ -906,6 +989,8 @@ the default is 1000.</p>
 <td align="left">0.352</td>
 <td align="left">0.029</td>
 <td align="left">0.026</td>
+<td align="left">0.950</td>
+<td align="left">percentile</td>
 </tr>
 <tr class="odd">
 <td align="left">H_spatial</td>
@@ -919,6 +1004,8 @@ the default is 1000.</p>
 <td align="left">0.775</td>
 <td align="left">0.023</td>
 <td align="left">0.020</td>
+<td align="left">0.950</td>
+<td align="left">percentile</td>
 </tr>
 </tbody>
 </table>
@@ -998,12 +1085,18 @@ which the other two can be.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fmi_s</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fraction_missing_information.html">fraction_missing_information</a></span><span class="op">(</span><span class="va">fit_sp</span>, information <span class="op">=</span> <span class="st">"structured"</span><span class="op">)</span></span>
 <span><span class="va">fmi_h</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fraction_missing_information.html">fraction_missing_information</a></span><span class="op">(</span><span class="va">fit_sp</span>, information <span class="op">=</span> <span class="st">"hessian"</span><span class="op">)</span></span>
-<span><span class="va">show</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/formatc.html" class="external-link">formatC</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">5e-4</span>, <span class="fl">0</span>, <span class="va">x</span><span class="op">)</span>, format <span class="op">=</span> <span class="st">"f"</span>,</span>
-<span>                            digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="va">show</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/formatc.html" class="external-link">formatC</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">5e-4</span>, <span class="fl">0</span>, <span class="va">x</span><span class="op">)</span>,</span>
+<span>    format <span class="op">=</span> <span class="st">"f"</span>,</span>
+<span>    digits <span class="op">=</span> <span class="fl">3</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">}</span></span>
 <span><span class="va">keep</span> <span class="op">&lt;-</span> <span class="va">fmi</span><span class="op">$</span><span class="va">op</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"=~"</span>, <span class="st">"~1"</span>, <span class="st">":="</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>term <span class="op">=</span> <span class="va">fmi</span><span class="op">$</span><span class="va">term</span><span class="op">[</span><span class="va">keep</span><span class="op">]</span>, unstructured <span class="op">=</span> <span class="fu">show</span><span class="op">(</span><span class="va">fmi</span><span class="op">$</span><span class="va">fmi</span><span class="op">[</span><span class="va">keep</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>           structured <span class="op">=</span> <span class="fu">show</span><span class="op">(</span><span class="va">fmi_s</span><span class="op">$</span><span class="va">fmi</span><span class="op">[</span><span class="va">keep</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>           hessian <span class="op">=</span> <span class="fu">show</span><span class="op">(</span><span class="va">fmi_h</span><span class="op">$</span><span class="va">fmi</span><span class="op">[</span><span class="va">keep</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  term <span class="op">=</span> <span class="va">fmi</span><span class="op">$</span><span class="va">term</span><span class="op">[</span><span class="va">keep</span><span class="op">]</span>, unstructured <span class="op">=</span> <span class="fu">show</span><span class="op">(</span><span class="va">fmi</span><span class="op">$</span><span class="va">fmi</span><span class="op">[</span><span class="va">keep</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>  structured <span class="op">=</span> <span class="fu">show</span><span class="op">(</span><span class="va">fmi_s</span><span class="op">$</span><span class="va">fmi</span><span class="op">[</span><span class="va">keep</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>  hessian <span class="op">=</span> <span class="fu">show</span><span class="op">(</span><span class="va">fmi_h</span><span class="op">$</span><span class="va">fmi</span><span class="op">[</span><span class="va">keep</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
 <span><span class="co">#&gt;                                 term unstructured structured hessian</span></span>
 <span><span class="co">#&gt; 1    spatial =~ t1_visual_perception        0.113      0.111   0.128</span></span>
 <span><span class="co">#&gt; 2                spatial =~ t2_cubes        0.063      0.070   0.073</span></span>
@@ -1060,8 +1153,10 @@ EM algorithm converges to, which are consistent under MAR given the
 variables included (Schafer &amp; Graham, 2002). Here the six spatial
 tests are joined by five verbal tests, all given at both schools.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">verbal</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"t5_general_information"</span>, <span class="st">"t6_paragraph_comprehension"</span>,</span>
-<span>            <span class="st">"t7_sentence"</span>, <span class="st">"t8_word_classification"</span>, <span class="st">"t9_word_meaning"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">verbal</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  <span class="st">"t5_general_information"</span>, <span class="st">"t6_paragraph_comprehension"</span>,</span>
+<span>  <span class="st">"t7_sentence"</span>, <span class="st">"t8_word_classification"</span>, <span class="st">"t9_word_meaning"</span></span>
+<span><span class="op">)</span></span>
 <span><span class="va">eleven</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">spatial</span>, <span class="va">verbal</span><span class="op">)</span></span>
 <span><span class="va">em</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cov_fiml.html">cov_fiml</a></span><span class="op">(</span><span class="va">holzinger_swineford</span><span class="op">[</span><span class="va">eleven</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>N <span class="op">=</span> <span class="va">em</span><span class="op">$</span><span class="va">N</span>, N_complete <span class="op">=</span> <span class="va">em</span><span class="op">$</span><span class="va">N_complete</span>, patterns <span class="op">=</span> <span class="va">em</span><span class="op">$</span><span class="va">patterns</span><span class="op">)</span></span>
@@ -1079,30 +1174,39 @@ by two-stage estimation (<code>missing = "two.stage"</code>, the subject
 of a later section), which fits the model to the same EM moments and
 corrects the standard errors, and by FIML.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">efa_em</span> <span class="op">&lt;-</span> <span class="fu">lavaan</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lavaan/man/efa.html" class="external-link">efa</a></span><span class="op">(</span>sample.cov <span class="op">=</span> <span class="va">em</span><span class="op">$</span><span class="va">S</span>, sample.nobs <span class="op">=</span> <span class="va">em</span><span class="op">$</span><span class="va">N</span>,</span>
-<span>                      sample.cov.rescale <span class="op">=</span> <span class="cn">FALSE</span>, nfactors <span class="op">=</span> <span class="fl">2</span>,</span>
-<span>                      rotation <span class="op">=</span> <span class="st">"oblimin"</span>, output <span class="op">=</span> <span class="st">"lavaan"</span><span class="op">)</span></span>
-<span><span class="va">efa_ts</span> <span class="op">&lt;-</span> <span class="fu">lavaan</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lavaan/man/efa.html" class="external-link">efa</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">holzinger_swineford</span><span class="op">[</span><span class="va">eleven</span><span class="op">]</span>, nfactors <span class="op">=</span> <span class="fl">2</span>,</span>
-<span>                      rotation <span class="op">=</span> <span class="st">"oblimin"</span>, missing <span class="op">=</span> <span class="st">"two.stage"</span>,</span>
-<span>                      output <span class="op">=</span> <span class="st">"lavaan"</span><span class="op">)</span></span>
-<span><span class="va">efa_fiml</span> <span class="op">&lt;-</span> <span class="fu">lavaan</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lavaan/man/efa.html" class="external-link">efa</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">holzinger_swineford</span><span class="op">[</span><span class="va">eleven</span><span class="op">]</span>, nfactors <span class="op">=</span> <span class="fl">2</span>,</span>
-<span>                        rotation <span class="op">=</span> <span class="st">"oblimin"</span>, missing <span class="op">=</span> <span class="st">"ml"</span>,</span>
-<span>                        output <span class="op">=</span> <span class="st">"lavaan"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">efa_em</span> <span class="op">&lt;-</span> <span class="fu">lavaan</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lavaan/man/efa.html" class="external-link">efa</a></span><span class="op">(</span></span>
+<span>  sample.cov <span class="op">=</span> <span class="va">em</span><span class="op">$</span><span class="va">S</span>, sample.nobs <span class="op">=</span> <span class="va">em</span><span class="op">$</span><span class="va">N</span>,</span>
+<span>  sample.cov.rescale <span class="op">=</span> <span class="cn">FALSE</span>, nfactors <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>  rotation <span class="op">=</span> <span class="st">"oblimin"</span>, output <span class="op">=</span> <span class="st">"lavaan"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">efa_ts</span> <span class="op">&lt;-</span> <span class="fu">lavaan</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lavaan/man/efa.html" class="external-link">efa</a></span><span class="op">(</span></span>
+<span>  data <span class="op">=</span> <span class="va">holzinger_swineford</span><span class="op">[</span><span class="va">eleven</span><span class="op">]</span>, nfactors <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>  rotation <span class="op">=</span> <span class="st">"oblimin"</span>, missing <span class="op">=</span> <span class="st">"two.stage"</span>,</span>
+<span>  output <span class="op">=</span> <span class="st">"lavaan"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">efa_fiml</span> <span class="op">&lt;-</span> <span class="fu">lavaan</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lavaan/man/efa.html" class="external-link">efa</a></span><span class="op">(</span></span>
+<span>  data <span class="op">=</span> <span class="va">holzinger_swineford</span><span class="op">[</span><span class="va">eleven</span><span class="op">]</span>, nfactors <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>  rotation <span class="op">=</span> <span class="st">"oblimin"</span>, missing <span class="op">=</span> <span class="st">"ml"</span>,</span>
+<span>  output <span class="op">=</span> <span class="st">"lavaan"</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># The spatial tests' loadings on the factor that lozenges defines.</span></span>
 <span><span class="va">pick</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">s</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">load</span> <span class="op">&lt;-</span> <span class="va">s</span><span class="op">[</span><span class="va">s</span><span class="op">$</span><span class="va">op</span> <span class="op">==</span> <span class="st">"=~"</span>, <span class="op">]</span></span>
-<span>  <span class="va">f</span> <span class="op">&lt;-</span> <span class="va">load</span><span class="op">$</span><span class="va">lhs</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">load</span><span class="op">$</span><span class="va">est.std</span><span class="op">)</span> <span class="op">*</span></span>
-<span>                          <span class="op">(</span><span class="va">load</span><span class="op">$</span><span class="va">rhs</span> <span class="op">==</span> <span class="st">"t4_lozenges"</span><span class="op">)</span><span class="op">)</span><span class="op">]</span></span>
-<span>  <span class="va">load</span><span class="op">[</span><span class="va">load</span><span class="op">$</span><span class="va">lhs</span> <span class="op">==</span> <span class="va">f</span> <span class="op">&amp;</span> <span class="va">load</span><span class="op">$</span><span class="va">rhs</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">spatial</span>, <span class="op">]</span></span>
+<span>  <span class="fu">check_fields</span><span class="op">(</span><span class="va">s</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"op"</span>, <span class="st">"lhs"</span>, <span class="st">"rhs"</span>, <span class="st">"est.std"</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">load</span> <span class="op">&lt;-</span> <span class="va">s</span><span class="op">[</span><span class="va">s</span><span class="op">[[</span><span class="st">"op"</span><span class="op">]</span><span class="op">]</span> <span class="op">==</span> <span class="st">"=~"</span>, <span class="op">]</span></span>
+<span>  <span class="va">anchor</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">load</span><span class="op">[[</span><span class="st">"est.std"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">*</span><span class="op">(</span><span class="va">load</span><span class="op">[[</span><span class="st">"rhs"</span><span class="op">]</span><span class="op">]</span> <span class="op">==</span> <span class="st">"t4_lozenges"</span><span class="op">)</span></span>
+<span>  <span class="va">f</span> <span class="op">&lt;-</span> <span class="va">load</span><span class="op">[[</span><span class="st">"lhs"</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="va">anchor</span><span class="op">)</span><span class="op">]</span></span>
+<span>  <span class="va">load</span><span class="op">[</span><span class="va">load</span><span class="op">[[</span><span class="st">"lhs"</span><span class="op">]</span><span class="op">]</span> <span class="op">==</span> <span class="va">f</span> <span class="op">&amp;</span> <span class="va">load</span><span class="op">[[</span><span class="st">"rhs"</span><span class="op">]</span><span class="op">]</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">spatial</span>, <span class="op">]</span></span>
 <span><span class="op">}</span></span>
-<span><span class="va">a</span>   <span class="op">&lt;-</span> <span class="fu">pick</span><span class="op">(</span><span class="fu">lavaan</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lavaan/man/standardizedSolution.html" class="external-link">standardizedSolution</a></span><span class="op">(</span><span class="va">efa_em</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu">pick</span><span class="op">(</span><span class="fu">lavaan</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lavaan/man/standardizedSolution.html" class="external-link">standardizedSolution</a></span><span class="op">(</span><span class="va">efa_em</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">two</span> <span class="op">&lt;-</span> <span class="fu">pick</span><span class="op">(</span><span class="fu">lavaan</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lavaan/man/standardizedSolution.html" class="external-link">standardizedSolution</a></span><span class="op">(</span><span class="va">efa_ts</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">b</span>   <span class="op">&lt;-</span> <span class="fu">pick</span><span class="op">(</span><span class="fu">lavaan</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lavaan/man/standardizedSolution.html" class="external-link">standardizedSolution</a></span><span class="op">(</span><span class="va">efa_fiml</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>test <span class="op">=</span> <span class="va">a</span><span class="op">$</span><span class="va">rhs</span>, loading_em <span class="op">=</span> <span class="va">a</span><span class="op">$</span><span class="va">est.std</span>, se_em <span class="op">=</span> <span class="va">a</span><span class="op">$</span><span class="va">se</span>,</span>
-<span>                 loading_two_stage <span class="op">=</span> <span class="va">two</span><span class="op">$</span><span class="va">est.std</span>, se_two_stage <span class="op">=</span> <span class="va">two</span><span class="op">$</span><span class="va">se</span>,</span>
-<span>                 loading_fiml <span class="op">=</span> <span class="va">b</span><span class="op">$</span><span class="va">est.std</span>, se_fiml <span class="op">=</span> <span class="va">b</span><span class="op">$</span><span class="va">se</span>,</span>
-<span>                 row.names <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span>, digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu">pick</span><span class="op">(</span><span class="fu">lavaan</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lavaan/man/standardizedSolution.html" class="external-link">standardizedSolution</a></span><span class="op">(</span><span class="va">efa_fiml</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  test <span class="op">=</span> <span class="va">a</span><span class="op">$</span><span class="va">rhs</span>, loading_em <span class="op">=</span> <span class="va">a</span><span class="op">$</span><span class="va">est.std</span>, se_em <span class="op">=</span> <span class="va">a</span><span class="op">$</span><span class="va">se</span>,</span>
+<span>  loading_two_stage <span class="op">=</span> <span class="va">two</span><span class="op">$</span><span class="va">est.std</span>, se_two_stage <span class="op">=</span> <span class="va">two</span><span class="op">$</span><span class="va">se</span>,</span>
+<span>  loading_fiml <span class="op">=</span> <span class="va">b</span><span class="op">$</span><span class="va">est.std</span>, se_fiml <span class="op">=</span> <span class="va">b</span><span class="op">$</span><span class="va">se</span>,</span>
+<span>  row.names <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span>, digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="co">#&gt;                     test loading_em  se_em loading_two_stage se_two_stage</span></span>
 <span><span class="co">#&gt; 1   t1_visual_perception      0.659 0.0506             0.659       0.0593</span></span>
 <span><span class="co">#&gt; 2               t2_cubes      0.459 0.0622             0.459       0.0681</span></span>
@@ -1211,18 +1315,26 @@ test, which only the Grant-White pupils in the pilot took.
 to each coefficient.</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">113</span><span class="op">)</span></span>
-<span><span class="va">pilot</span> <span class="op">&lt;-</span> <span class="va">holzinger_swineford</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample.int</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">holzinger_swineford</span><span class="op">)</span>, <span class="fl">50</span><span class="op">)</span>,</span>
-<span>                             <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"t1_visual_perception"</span>, <span class="st">"t4_lozenges"</span>,</span>
-<span>                               <span class="st">"t26_flags"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">pilot</span> <span class="op">&lt;-</span> <span class="va">holzinger_swineford</span><span class="op">[</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample.int</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">holzinger_swineford</span><span class="op">)</span>, <span class="fl">50</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>    <span class="st">"t1_visual_perception"</span>, <span class="st">"t4_lozenges"</span>,</span>
+<span>    <span class="st">"t26_flags"</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colSums</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">pilot</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; t1_visual_perception          t4_lozenges            t26_flags </span></span>
 <span><span class="co">#&gt;                    0                    0                   28</span></span>
 <span></span>
-<span><span class="va">fit_z</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mlmr.html">mlmr</a></span><span class="op">(</span><span class="va">t1_visual_perception</span> <span class="op">~</span> <span class="va">t4_lozenges</span> <span class="op">+</span> <span class="va">t26_flags</span>, data <span class="op">=</span> <span class="va">pilot</span>,</span>
-<span>              ci_method <span class="op">=</span> <span class="st">"wald"</span>, effect_sizes <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="va">fit_t</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mlmr.html">mlmr</a></span><span class="op">(</span><span class="va">t1_visual_perception</span> <span class="op">~</span> <span class="va">t4_lozenges</span> <span class="op">+</span> <span class="va">t26_flags</span>, data <span class="op">=</span> <span class="va">pilot</span>,</span>
-<span>              ci_method <span class="op">=</span> <span class="st">"wald"</span>, effect_sizes <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>              wald_df <span class="op">=</span> <span class="st">"missing_information"</span><span class="op">)</span></span>
+<span><span class="va">fit_z</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mlmr.html">mlmr</a></span><span class="op">(</span><span class="va">t1_visual_perception</span> <span class="op">~</span> <span class="va">t4_lozenges</span> <span class="op">+</span> <span class="va">t26_flags</span>,</span>
+<span>  data <span class="op">=</span> <span class="va">pilot</span>,</span>
+<span>  ci_method <span class="op">=</span> <span class="st">"wald"</span>, effect_sizes <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">fit_t</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mlmr.html">mlmr</a></span><span class="op">(</span><span class="va">t1_visual_perception</span> <span class="op">~</span> <span class="va">t4_lozenges</span> <span class="op">+</span> <span class="va">t26_flags</span>,</span>
+<span>  data <span class="op">=</span> <span class="va">pilot</span>,</span>
+<span>  ci_method <span class="op">=</span> <span class="st">"wald"</span>, effect_sizes <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  wald_df <span class="op">=</span> <span class="st">"missing_information"</span></span>
+<span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit_t</span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Call:</span></span>
@@ -1438,15 +1550,21 @@ impute; <code><a href="../reference/df_barnard_rubin.html">df_barnard_rubin()</a
 produced. Here mice imputes the flags test by the normal linear model
 (<code>method = "norm"</code>), the model FIML assumes, 20 times.</p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">imp</span> <span class="op">&lt;-</span> <span class="fu">mice</span><span class="fu">::</span><span class="fu"><a href="https://amices.org/mice/reference/mice.html" class="external-link">mice</a></span><span class="op">(</span><span class="va">pilot</span>, m <span class="op">=</span> <span class="fl">20</span>, method <span class="op">=</span> <span class="st">"norm"</span>, seed <span class="op">=</span> <span class="fl">113</span>,</span>
-<span>                  printFlag <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="va">fits</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fl">20</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">j</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">imp</span> <span class="op">&lt;-</span> <span class="fu">mice</span><span class="fu">::</span><span class="fu"><a href="https://amices.org/mice/reference/mice.html" class="external-link">mice</a></span><span class="op">(</span><span class="va">pilot</span>,</span>
+<span>  m <span class="op">=</span> <span class="fl">20</span>, method <span class="op">=</span> <span class="st">"norm"</span>, seed <span class="op">=</span> <span class="fl">113</span>,</span>
+<span>  printFlag <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">fits</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fl">20</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">j</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">t1_visual_perception</span> <span class="op">~</span> <span class="va">t4_lozenges</span> <span class="op">+</span> <span class="va">t26_flags</span>,</span>
-<span>     data <span class="op">=</span> <span class="fu">mice</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/complete.html" class="external-link">complete</a></span><span class="op">(</span><span class="va">imp</span>, <span class="va">j</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">est</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">fits</span>, <span class="va">coef</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">u</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">fits</span>, <span class="kw">function</span><span class="op">(</span><span class="va">f</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov</a></span><span class="op">(</span><span class="va">f</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">br</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/df_barnard_rubin.html">df_barnard_rubin</a></span><span class="op">(</span>between <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="va">est</span>, <span class="fl">2</span>, <span class="va">var</span><span class="op">)</span>, within <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colMeans</a></span><span class="op">(</span><span class="va">u</span><span class="op">)</span>,</span>
-<span>                        m <span class="op">=</span> <span class="fl">20</span>, df_complete <span class="op">=</span> <span class="fl">50</span> <span class="op">-</span> <span class="fl">3</span><span class="op">)</span></span>
+<span>    data <span class="op">=</span> <span class="fu">mice</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/complete.html" class="external-link">complete</a></span><span class="op">(</span><span class="va">imp</span>, <span class="va">j</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span>
+<span><span class="va">est</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">fits</span>, <span class="va">coef</span>, FUN.VALUE <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">3L</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">u</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">fits</span>, <span class="kw">function</span><span class="op">(</span><span class="va">f</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov</a></span><span class="op">(</span><span class="va">f</span><span class="op">)</span><span class="op">)</span>, FUN.VALUE <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">3L</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">br</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/df_barnard_rubin.html">df_barnard_rubin</a></span><span class="op">(</span></span>
+<span>  between <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="va">est</span>, <span class="fl">2</span>, <span class="va">var</span><span class="op">)</span>, within <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colMeans</a></span><span class="op">(</span><span class="va">u</span><span class="op">)</span>,</span>
+<span>  m <span class="op">=</span> <span class="fl">20</span>, df_complete <span class="op">=</span> <span class="fl">50</span> <span class="op">-</span> <span class="fl">3</span></span>
+<span><span class="op">)</span></span>
 <span><span class="va">br</span></span></code></pre></div>
 <table class="table">
 <colgroup>
@@ -1514,12 +1632,18 @@ below at 3</p>
 <code class="sourceCode R"><span></span>
 <span><span class="va">pooled</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colMeans</a></span><span class="op">(</span><span class="va">est</span><span class="op">)</span></span>
 <span><span class="va">crit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/TDist.html" class="external-link">qt</a></span><span class="op">(</span><span class="fl">0.975</span>, <span class="va">br</span><span class="op">$</span><span class="va">df</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>term <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">pooled</span><span class="op">)</span>,</span>
-<span>           mi <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.3f [%.3f, %.3f]"</span>, <span class="va">pooled</span>,</span>
-<span>                        <span class="va">pooled</span> <span class="op">-</span> <span class="va">crit</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">br</span><span class="op">$</span><span class="va">total_variance</span><span class="op">)</span>,</span>
-<span>                        <span class="va">pooled</span> <span class="op">+</span> <span class="va">crit</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">br</span><span class="op">$</span><span class="va">total_variance</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>           fiml <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.3f [%.3f, %.3f]"</span>, <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit_t</span><span class="op">)</span>, <span class="va">fit_t</span><span class="op">$</span><span class="va">ci</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span>,</span>
-<span>                          <span class="va">fit_t</span><span class="op">$</span><span class="va">ci</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  term <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">pooled</span><span class="op">)</span>,</span>
+<span>  mi <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span></span>
+<span>    <span class="st">"%.3f [%.3f, %.3f]"</span>, <span class="va">pooled</span>,</span>
+<span>    <span class="va">pooled</span> <span class="op">-</span> <span class="va">crit</span><span class="op">*</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">br</span><span class="op">$</span><span class="va">total_variance</span><span class="op">)</span>,</span>
+<span>    <span class="va">pooled</span> <span class="op">+</span> <span class="va">crit</span><span class="op">*</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">br</span><span class="op">$</span><span class="va">total_variance</span><span class="op">)</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  fiml <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span></span>
+<span>    <span class="st">"%.3f [%.3f, %.3f]"</span>, <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit_t</span><span class="op">)</span>, <span class="va">fit_t</span><span class="op">$</span><span class="va">ci</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span>,</span>
+<span>    <span class="va">fit_t</span><span class="op">$</span><span class="va">ci</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">)</span></span>
 <span><span class="co">#&gt;          term                     mi                   fiml</span></span>
 <span><span class="co">#&gt; 1 (Intercept) 18.948 [2.215, 35.680] 16.800 [2.823, 30.777]</span></span>
 <span><span class="co">#&gt; 2 t4_lozenges  0.232 [-0.295, 0.758]  0.144 [-0.269, 0.557]</span></span>
@@ -1562,8 +1686,10 @@ statistic of Savalei and Bentler (2009), which is asymptotically chi
 square and in their simulations outperformed the FIML likelihood ratio
 statistic.</p>
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/fa_confirmatory.html">fa_confirmatory</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">holzinger_swineford</span>, factors <span class="op">=</span> <span class="va">spatial_factor</span>,</span>
-<span>      missing <span class="op">=</span> <span class="st">"two_stage"</span>, output <span class="op">=</span> <span class="st">"measurement"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/fa_confirmatory.html">fa_confirmatory</a></span><span class="op">(</span></span>
+<span>  data <span class="op">=</span> <span class="va">holzinger_swineford</span>, factors <span class="op">=</span> <span class="va">spatial_factor</span>,</span>
+<span>  missing <span class="op">=</span> <span class="st">"two_stage"</span>, output <span class="op">=</span> <span class="st">"measurement"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
 <p>Measurement structure, per factor:</p>
 <p>spatial: congeneric (no equality constraints)</p>
 <table class="table">
@@ -1645,11 +1771,13 @@ usual FIML indices are reported on request, and the usual two-stage ones
 are refused, since the naive statistic they rest on is not chi square
 distributed:</p>
 <div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit_ts</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fa_confirmatory.html">fa_confirmatory</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">holzinger_swineford</span>, factors <span class="op">=</span> <span class="va">spatial_factor</span>,</span>
-<span>                missing <span class="op">=</span> <span class="st">"two_stage"</span>, output <span class="op">=</span> <span class="st">"fit"</span><span class="op">)</span></span>
-<span><span class="va">fm_fiml</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sem_fit_measures.html">sem_fit_measures</a></span><span class="op">(</span><span class="va">fit_sp</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">fit_ts</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fa_confirmatory.html">fa_confirmatory</a></span><span class="op">(</span></span>
+<span>  data <span class="op">=</span> <span class="va">holzinger_swineford</span>, factors <span class="op">=</span> <span class="va">spatial_factor</span>,</span>
+<span>  missing <span class="op">=</span> <span class="st">"two_stage"</span>, output <span class="op">=</span> <span class="st">"fit"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">fm_fiml</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sem_fit_measures.html">sem_fit_measures</a></span><span class="op">(</span><span class="va">fit_sp</span><span class="op">)</span></span>
 <span><span class="va">fm_naive</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sem_fit_measures.html">sem_fit_measures</a></span><span class="op">(</span><span class="va">fit_sp</span>, version <span class="op">=</span> <span class="st">"standard"</span><span class="op">)</span></span>
-<span><span class="va">fm_ts</span>    <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sem_fit_measures.html">sem_fit_measures</a></span><span class="op">(</span><span class="va">fit_ts</span><span class="op">)</span></span>
+<span><span class="va">fm_ts</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sem_fit_measures.html">sem_fit_measures</a></span><span class="op">(</span><span class="va">fit_ts</span><span class="op">)</span></span>
 <span><span class="va">fm_ts</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">
@@ -1766,16 +1894,22 @@ likelihood forms T with N)</p>
 <div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
 <span><span class="va">fit_row</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">fm</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">vv</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">t</span><span class="op">)</span> <span class="va">fm</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">t</span>, <span class="va">fm</span><span class="op">$</span><span class="va">term</span><span class="op">)</span><span class="op">]</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>chi_square <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.2f"</span>, <span class="fu">vv</span><span class="op">(</span><span class="st">"chi_square"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  <span class="va">vv</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">t</span><span class="op">)</span> <span class="fu">term_values</span><span class="op">(</span><span class="va">fm</span>, <span class="va">t</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>    chi_square <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.2f"</span>, <span class="fu">vv</span><span class="op">(</span><span class="st">"chi_square"</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    p <span class="op">=</span> <span class="fu"><a href="../reference/format_p.html">format_p</a></span><span class="op">(</span><span class="fu">vv</span><span class="op">(</span><span class="st">"p_chi_square"</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    rmsea_90 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.3f [%.3f, %.3f]"</span>, <span class="fu">vv</span><span class="op">(</span><span class="st">"rmsea"</span><span class="op">)</span>,</span>
-<span>                       <span class="fu">vv</span><span class="op">(</span><span class="st">"rmsea_ci_lower"</span><span class="op">)</span>, <span class="fu">vv</span><span class="op">(</span><span class="st">"rmsea_ci_upper"</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    cfi <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.3f"</span>, <span class="fu">vv</span><span class="op">(</span><span class="st">"cfi"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>    rmsea_90 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span></span>
+<span>      <span class="st">"%.3f [%.3f, %.3f]"</span>, <span class="fu">vv</span><span class="op">(</span><span class="st">"rmsea"</span><span class="op">)</span>,</span>
+<span>      <span class="fu">vv</span><span class="op">(</span><span class="st">"rmsea_ci_lower"</span><span class="op">)</span>, <span class="fu">vv</span><span class="op">(</span><span class="st">"rmsea_ci_upper"</span><span class="op">)</span></span>
+<span>    <span class="op">)</span>,</span>
+<span>    cfi <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.3f"</span>, <span class="fu">vv</span><span class="op">(</span><span class="st">"cfi"</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
 <span><span class="op">}</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/noquote.html" class="external-link">noquote</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span>fiml_usual <span class="op">=</span> <span class="fu">fit_row</span><span class="op">(</span><span class="va">fm_naive</span><span class="op">)</span>,</span>
-<span>              fiml_corrected <span class="op">=</span> <span class="fu">fit_row</span><span class="op">(</span><span class="va">fm_fiml</span><span class="op">)</span>,</span>
-<span>              two_stage <span class="op">=</span> <span class="fu">fit_row</span><span class="op">(</span><span class="va">fm_ts</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/noquote.html" class="external-link">noquote</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span>
+<span>  fiml_usual <span class="op">=</span> <span class="fu">fit_row</span><span class="op">(</span><span class="va">fm_naive</span><span class="op">)</span>,</span>
+<span>  fiml_corrected <span class="op">=</span> <span class="fu">fit_row</span><span class="op">(</span><span class="va">fm_fiml</span><span class="op">)</span>,</span>
+<span>  two_stage <span class="op">=</span> <span class="fu">fit_row</span><span class="op">(</span><span class="va">fm_ts</span><span class="op">)</span></span>
+<span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;                chi_square p      rmsea_90             cfi  </span></span>
 <span><span class="co">#&gt; fiml_usual     11.98      0.2143 0.033 [0.000, 0.077] 0.988</span></span>
 <span><span class="co">#&gt; fiml_corrected 11.98      0.2143 0.066 [0.000, 0.123] 0.968</span></span>
@@ -1817,47 +1951,58 @@ Pornprasertmanit, 2016); its interval is a bootstrap, here with 400
 replications, the fewest a 95 percent percentile interval is reported
 from, where a reported analysis deserves the default 10000.</p>
 <div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">om_fiml</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reliability_omega.html">reliability_omega</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">holzinger_swineford</span><span class="op">[</span><span class="va">spatial</span><span class="op">]</span>,</span>
-<span>                             missing <span class="op">=</span> <span class="st">"fiml"</span>, ci_method <span class="op">=</span> <span class="st">"percentile"</span>,</span>
-<span>                             B <span class="op">=</span> <span class="fl">400</span>, seed <span class="op">=</span> <span class="fl">113</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">om_fiml</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reliability_omega.html">reliability_omega</a></span><span class="op">(</span></span>
+<span>  data <span class="op">=</span> <span class="va">holzinger_swineford</span><span class="op">[</span><span class="va">spatial</span><span class="op">]</span>,</span>
+<span>  missing <span class="op">=</span> <span class="st">"fiml"</span>, ci_method <span class="op">=</span> <span class="st">"percentile"</span>,</span>
+<span>  B <span class="op">=</span> <span class="fl">400</span>, seed <span class="op">=</span> <span class="fl">113</span></span>
+<span><span class="op">)</span></span>
 <span><span class="va">om_fiml</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">
 <th align="left">term</th>
 <th align="left">value</th>
+<th align="left">ci_method</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
 <td align="left">estimate</td>
 <td align="left">0.753</td>
+<td align="left">percentile</td>
 </tr>
 <tr class="even">
 <td align="left">se</td>
 <td align="left">0.031</td>
+<td align="left">percentile</td>
 </tr>
 <tr class="odd">
 <td align="left">ci_lower</td>
 <td align="left">0.688</td>
+<td align="left">percentile</td>
 </tr>
 <tr class="even">
 <td align="left">ci_upper</td>
 <td align="left">0.814</td>
+<td align="left">percentile</td>
 </tr>
 <tr class="odd">
 <td align="left">conf_level</td>
 <td align="left">0.950</td>
+<td align="left">percentile</td>
 </tr>
 <tr class="even">
 <td align="left">N</td>
 <td align="left">301</td>
+<td align="left">percentile</td>
 </tr>
 <tr class="odd">
 <td align="left">N_complete</td>
 <td align="left">145</td>
+<td align="left">percentile</td>
 </tr>
 <tr class="even">
 <td align="left">n_items</td>
 <td align="left">6</td>
+<td align="left">percentile</td>
 </tr>
 </tbody>
 </table>
@@ -1866,49 +2011,62 @@ from, where a reported analysis deserves the default 10000.</p>
 (t3_paper_form_board with t25_paper_form_board_r)</p>
 <p>Bootstrap: 400 replications attempted, 400 returned a value</p>
 <div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">om_lw</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reliability_omega.html">reliability_omega</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">holzinger_swineford</span><span class="op">[</span><span class="va">spatial</span><span class="op">]</span>,</span>
-<span>                           missing <span class="op">=</span> <span class="st">"listwise"</span>, ci_method <span class="op">=</span> <span class="st">"percentile"</span>,</span>
-<span>                           B <span class="op">=</span> <span class="fl">400</span>, seed <span class="op">=</span> <span class="fl">113</span><span class="op">)</span></span>
-<span><span class="va">al_fiml</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reliability_alpha.html">reliability_alpha</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">holzinger_swineford</span><span class="op">[</span><span class="va">spatial</span><span class="op">]</span>,</span>
-<span>                             missing <span class="op">=</span> <span class="st">"fiml"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">om_lw</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reliability_omega.html">reliability_omega</a></span><span class="op">(</span></span>
+<span>  data <span class="op">=</span> <span class="va">holzinger_swineford</span><span class="op">[</span><span class="va">spatial</span><span class="op">]</span>,</span>
+<span>  missing <span class="op">=</span> <span class="st">"listwise"</span>, ci_method <span class="op">=</span> <span class="st">"percentile"</span>,</span>
+<span>  B <span class="op">=</span> <span class="fl">400</span>, seed <span class="op">=</span> <span class="fl">113</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">al_fiml</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reliability_alpha.html">reliability_alpha</a></span><span class="op">(</span></span>
+<span>  data <span class="op">=</span> <span class="va">holzinger_swineford</span><span class="op">[</span><span class="va">spatial</span><span class="op">]</span>,</span>
+<span>  missing <span class="op">=</span> <span class="st">"fiml"</span></span>
+<span><span class="op">)</span></span>
 <span><span class="va">al_fiml</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">
 <th align="left">term</th>
 <th align="left">value</th>
+<th align="left">ci_method</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
 <td align="left">estimate</td>
 <td align="left">0.725</td>
+<td align="left">ml</td>
 </tr>
 <tr class="even">
 <td align="left">se</td>
 <td align="left">0.023</td>
+<td align="left">ml</td>
 </tr>
 <tr class="odd">
 <td align="left">ci_lower</td>
 <td align="left">0.679</td>
+<td align="left">ml</td>
 </tr>
 <tr class="even">
 <td align="left">ci_upper</td>
 <td align="left">0.771</td>
+<td align="left">ml</td>
 </tr>
 <tr class="odd">
 <td align="left">conf_level</td>
 <td align="left">0.950</td>
+<td align="left">ml</td>
 </tr>
 <tr class="even">
 <td align="left">N</td>
 <td align="left">301</td>
+<td align="left">ml</td>
 </tr>
 <tr class="odd">
 <td align="left">N_complete</td>
 <td align="left">145</td>
+<td align="left">ml</td>
 </tr>
 <tr class="even">
 <td align="left">n_items</td>
 <td align="left">6</td>
+<td align="left">ml</td>
 </tr>
 </tbody>
 </table>
@@ -1949,50 +2107,63 @@ would record it.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/findInterval.html" class="external-link">findInterval</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">cuts</span>, left.open <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">+</span> <span class="fl">1L</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">oc_lw</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reliability_omega_categorical.html">reliability_omega_categorical</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">cat4</span>,</span>
-<span>                                       ci_method <span class="op">=</span> <span class="st">"percentile"</span>,</span>
-<span>                                       B <span class="op">=</span> <span class="fl">400</span>, seed <span class="op">=</span> <span class="fl">113</span><span class="op">)</span></span>
-<span><span class="va">oc_pw</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reliability_omega_categorical.html">reliability_omega_categorical</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">cat4</span>, missing <span class="op">=</span> <span class="st">"pairwise"</span>,</span>
-<span>                                       ci_method <span class="op">=</span> <span class="st">"percentile"</span>,</span>
-<span>                                       B <span class="op">=</span> <span class="fl">400</span>, seed <span class="op">=</span> <span class="fl">113</span><span class="op">)</span></span>
+<span><span class="va">oc_lw</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reliability_omega_categorical.html">reliability_omega_categorical</a></span><span class="op">(</span></span>
+<span>  data <span class="op">=</span> <span class="va">cat4</span>,</span>
+<span>  ci_method <span class="op">=</span> <span class="st">"percentile"</span>,</span>
+<span>  B <span class="op">=</span> <span class="fl">400</span>, seed <span class="op">=</span> <span class="fl">113</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">oc_pw</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reliability_omega_categorical.html">reliability_omega_categorical</a></span><span class="op">(</span></span>
+<span>  data <span class="op">=</span> <span class="va">cat4</span>, missing <span class="op">=</span> <span class="st">"pairwise"</span>,</span>
+<span>  ci_method <span class="op">=</span> <span class="st">"percentile"</span>,</span>
+<span>  B <span class="op">=</span> <span class="fl">400</span>, seed <span class="op">=</span> <span class="fl">113</span></span>
+<span><span class="op">)</span></span>
 <span><span class="va">oc_pw</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">
 <th align="left">term</th>
 <th align="left">value</th>
+<th align="left">ci_method</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
 <td align="left">estimate</td>
 <td align="left">0.708</td>
+<td align="left">percentile</td>
 </tr>
 <tr class="even">
 <td align="left">se</td>
 <td align="left">0.035</td>
+<td align="left">percentile</td>
 </tr>
 <tr class="odd">
 <td align="left">ci_lower</td>
 <td align="left">0.633</td>
+<td align="left">percentile</td>
 </tr>
 <tr class="even">
 <td align="left">ci_upper</td>
 <td align="left">0.774</td>
+<td align="left">percentile</td>
 </tr>
 <tr class="odd">
 <td align="left">conf_level</td>
 <td align="left">0.950</td>
+<td align="left">percentile</td>
 </tr>
 <tr class="even">
 <td align="left">N</td>
 <td align="left">301</td>
+<td align="left">percentile</td>
 </tr>
 <tr class="odd">
 <td align="left">N_complete</td>
 <td align="left">145</td>
+<td align="left">percentile</td>
 </tr>
 <tr class="even">
 <td align="left">n_items</td>
 <td align="left">6</td>
+<td align="left">percentile</td>
 </tr>
 </tbody>
 </table>
@@ -2011,65 +2182,76 @@ missing = “mi” is the remedy when values are missing at random</p>
 <span><span class="co"># is 1000.</span></span>
 <span><span class="co"># ncpus = 2 spreads the replications over two processes, and a seed gives</span></span>
 <span><span class="co"># the same result whatever ncpus is.</span></span>
-<span><span class="va">oc_mi</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reliability_omega_categorical.html">reliability_omega_categorical</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">cat4</span>, missing <span class="op">=</span> <span class="st">"mi"</span>,</span>
-<span>                                       ci_method <span class="op">=</span> <span class="st">"percentile"</span>,</span>
-<span>                                       B <span class="op">=</span> <span class="fl">400</span>, seed <span class="op">=</span> <span class="fl">113</span>, ncpus <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="va">oc_mi</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reliability_omega_categorical.html">reliability_omega_categorical</a></span><span class="op">(</span></span>
+<span>  data <span class="op">=</span> <span class="va">cat4</span>, missing <span class="op">=</span> <span class="st">"mi"</span>,</span>
+<span>  ci_method <span class="op">=</span> <span class="st">"percentile"</span>,</span>
+<span>  B <span class="op">=</span> <span class="fl">400</span>, seed <span class="op">=</span> <span class="fl">113</span>, ncpus <span class="op">=</span> <span class="fl">2</span></span>
+<span><span class="op">)</span></span>
 <span><span class="va">oc_mi</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">
 <th align="left">term</th>
 <th align="left">value</th>
+<th align="left">ci_method</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
 <td align="left">estimate</td>
-<td align="left">0.715</td>
+<td align="left">0.716</td>
+<td align="left">percentile (bootstrap then impute)</td>
 </tr>
 <tr class="even">
 <td align="left">se</td>
-<td align="left">0.035</td>
+<td align="left">0.032</td>
+<td align="left">percentile (bootstrap then impute)</td>
 </tr>
 <tr class="odd">
 <td align="left">ci_lower</td>
-<td align="left">0.640</td>
+<td align="left">0.657</td>
+<td align="left">percentile (bootstrap then impute)</td>
 </tr>
 <tr class="even">
 <td align="left">ci_upper</td>
-<td align="left">0.783</td>
+<td align="left">0.776</td>
+<td align="left">percentile (bootstrap then impute)</td>
 </tr>
 <tr class="odd">
 <td align="left">conf_level</td>
 <td align="left">0.950</td>
+<td align="left">percentile (bootstrap then impute)</td>
 </tr>
 <tr class="even">
 <td align="left">N</td>
 <td align="left">301</td>
+<td align="left">percentile (bootstrap then impute)</td>
 </tr>
 <tr class="odd">
 <td align="left">N_complete</td>
 <td align="left">145</td>
+<td align="left">percentile (bootstrap then impute)</td>
 </tr>
 <tr class="even">
 <td align="left">n_items</td>
 <td align="left">6</td>
+<td align="left">percentile (bootstrap then impute)</td>
 </tr>
 </tbody>
 </table>
 <p>Denominator: variance of the summed categories from the unrestricted
 polychoric correlations (Kelley &amp; Pornprasertmanit, 2016)</p>
-<p>Largest residual correlation under the single-factor model: -0.156
+<p>Largest residual correlation under the single-factor model: -0.150
 (t25_paper_form_board_r with t26_flags)</p>
 <p>Bootstrap: 400 replications attempted, 400 returned a value</p>
 <p>Missing data: multiple imputation by predictive mean matching (mice),
 assuming values missing at random given the items; interval by bootstrap
 then impute (Schomaker &amp; Heumann, 2018)</p>
-<p>Imputations: 20 of the observed data (von Hippel’s rule asks for 18,
+<p>Imputations: 25 of the observed data (von Hippel’s rule asks for 25,
 the floor is 20); 20 in each bootstrap replication; fraction of missing
-information 0.25 (95% upper limit 0.28); imputation noise widens the
-interval by about 0.613%</p>
+information 0.30 (95% upper limit 0.34); imputation noise widens the
+interval by about 0.737%</p>
 <p>Listwise deletion gives 0.725 [0.641, 0.799] from the 145 Grant-White
 pupils, pairwise deletion 0.708 [0.633, 0.774], and multiple imputation
-0.715 [0.640, 0.783] from all 301. Pairwise deletion estimates the
+0.716 [0.657, 0.776] from all 301. Pairwise deletion estimates the
 thresholds of the two new tests and their correlations with the old ones
 from the Grant-White pupils, and the other correlations from both
 schools, which mixes two populations unless the values are MCAR, and the
@@ -2208,15 +2390,19 @@ of the scores as they are, the omega estimated above.</p>
 <span><span class="va">psi</span> <span class="op">&lt;-</span> <span class="va">tab_sp</span><span class="op">$</span><span class="va">estimate</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"psi_spatial_"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">6</span><span class="op">)</span>, <span class="va">tab_sp</span><span class="op">$</span><span class="va">term</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">fmi_omega</span> <span class="op">&lt;-</span> <span class="va">fmi</span><span class="op">[</span><span class="va">fmi</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"omega_spatial"</span>, <span class="op">]</span></span>
 <span></span>
-<span><span class="va">plan_complete</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ss_aipe_reliability.html">ss_aipe_reliability</a></span><span class="op">(</span>model <span class="op">=</span> <span class="st">"Congeneric"</span>,</span>
-<span>                                     type <span class="op">=</span> <span class="st">"Factor Analytic"</span>, width <span class="op">=</span> <span class="fl">0.10</span>,</span>
-<span>                                     n_items <span class="op">=</span> <span class="fl">6</span>, true_factor_loading <span class="op">=</span> <span class="va">lambda</span>,</span>
-<span>                                     true_residual_var <span class="op">=</span> <span class="va">psi</span><span class="op">)</span></span>
-<span><span class="va">plan_missing</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ss_aipe_reliability.html">ss_aipe_reliability</a></span><span class="op">(</span>model <span class="op">=</span> <span class="st">"Congeneric"</span>,</span>
-<span>                                    type <span class="op">=</span> <span class="st">"Factor Analytic"</span>, width <span class="op">=</span> <span class="fl">0.10</span>,</span>
-<span>                                    n_items <span class="op">=</span> <span class="fl">6</span>, true_factor_loading <span class="op">=</span> <span class="va">lambda</span>,</span>
-<span>                                    true_residual_var <span class="op">=</span> <span class="va">psi</span>,</span>
-<span>                                    fmi <span class="op">=</span> <span class="va">fmi_omega</span><span class="op">$</span><span class="va">fmi_ci_upper</span><span class="op">)</span></span>
+<span><span class="va">plan_complete</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ss_aipe_reliability.html">ss_aipe_reliability</a></span><span class="op">(</span></span>
+<span>  model <span class="op">=</span> <span class="st">"Congeneric"</span>,</span>
+<span>  type <span class="op">=</span> <span class="st">"Factor Analytic"</span>, width <span class="op">=</span> <span class="fl">0.10</span>,</span>
+<span>  n_items <span class="op">=</span> <span class="fl">6</span>, true_factor_loading <span class="op">=</span> <span class="va">lambda</span>,</span>
+<span>  true_residual_var <span class="op">=</span> <span class="va">psi</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">plan_missing</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ss_aipe_reliability.html">ss_aipe_reliability</a></span><span class="op">(</span></span>
+<span>  model <span class="op">=</span> <span class="st">"Congeneric"</span>,</span>
+<span>  type <span class="op">=</span> <span class="st">"Factor Analytic"</span>, width <span class="op">=</span> <span class="fl">0.10</span>,</span>
+<span>  n_items <span class="op">=</span> <span class="fl">6</span>, true_factor_loading <span class="op">=</span> <span class="va">lambda</span>,</span>
+<span>  true_residual_var <span class="op">=</span> <span class="va">psi</span>,</span>
+<span>  fmi <span class="op">=</span> <span class="va">fmi_omega</span><span class="op">$</span><span class="va">fmi_ci_upper</span></span>
+<span><span class="op">)</span></span>
 <span><span class="va">plan_missing</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">
@@ -2258,7 +2444,8 @@ replications keep the vignette quick where a reported check deserves
 <span><span class="va">check</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ss_aipe_reliability_sensitivity.html">ss_aipe_reliability_sensitivity</a></span><span class="op">(</span></span>
 <span>  true_reliability <span class="op">=</span> <span class="va">omega_hat</span>, supposed_reliability <span class="op">=</span> <span class="va">omega_hat</span>,</span>
 <span>  n_items <span class="op">=</span> <span class="fl">6</span>, width <span class="op">=</span> <span class="fl">0.10</span>, estimator <span class="op">=</span> <span class="st">"omega"</span>,</span>
-<span>  fmi <span class="op">=</span> <span class="va">fmi_omega</span><span class="op">$</span><span class="va">fmi_ci_upper</span>, missing_prop <span class="op">=</span> <span class="fl">0.35</span>, G <span class="op">=</span> <span class="fl">100</span><span class="op">)</span></span>
+<span>  fmi <span class="op">=</span> <span class="va">fmi_omega</span><span class="op">$</span><span class="va">fmi_ci_upper</span>, missing_prop <span class="op">=</span> <span class="fl">0.35</span>, G <span class="op">=</span> <span class="fl">100</span></span>
+<span><span class="op">)</span></span>
 <span><span class="va">check</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">
@@ -2477,7 +2664,7 @@ missing data. <em>Sociological Methodology, 30</em>, 165–200.</p>
 <p>Zhang, X., &amp; Savalei, V. (2023). New computations for RMSEA and
 CFI following FIML and TS estimation with missing data.
 <em>Psychological Methods, 28</em>(2), 263–283. <a href="https://doi.org/10.1037/met0000445" class="external-link uri">https://doi.org/10.1037/met0000445</a></p>
-<!-- precomputed by tools/precompute_vignettes.R from missing_data.Rmd.orig, md5 e7abea9bd74a0b49075e46756fae6062. Edit the .Rmd.orig and re-knit; do not edit this file. -->
+<!-- precomputed by tools/precompute_vignettes.R from missing_data.Rmd.orig, md5 85ad4c85cd874cc4270c6ea3ac6fdfe7. Edit the .Rmd.orig and re-knit; do not edit this file. -->
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

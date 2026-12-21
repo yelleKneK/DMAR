@@ -35,7 +35,7 @@ labeled units give alone, which is the point of the design."><meta property="og:
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -120,7 +120,8 @@ size of the pool.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence level (default <code>0.95</code>).</p></dd>
+<dd><p>Nominal confidence level (default <code>0.95</code>).
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-method">method<a class="anchor" aria-label="anchor" href="#arg-method"></a></dt>
@@ -143,7 +144,7 @@ clusters among the labeled units (see Details).</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A <code>data.frame</code> (class <code>dmar_tbl</code>), its <code>method</code>
+    <p>A <code>data.frame</code> (class <code><a href="dmar_tbl.html">dmar_tbl</a></code>), its <code>method</code>
   attribute naming the method, with rows</p>
 <dl><dt>mean_Y</dt>
 <dd><p>the estimate of \(\mu_Y\), the population mean of the
@@ -186,7 +187,10 @@ clusters among the labeled units (see Details).</p></dd>
 <dd><p>the numbers of labeled units and of units in
     the pool, \(n\) and \(M\).</p></dd>
 
-</dl></div>
+
+</dl><p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
+    </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p><strong>The estimand.</strong> The interval is for \(\mu_Y\), the mean of the
@@ -226,7 +230,8 @@ difference of the labeled units. That estimate is unbiased for any
 proxy, but it uses the proxy efficiently only when the proxy is on the
 target's scale with a slope near one, while the regression estimator
 learns the weight from the data; the <code>proxy_weight</code> row reports
-\(\lambda\), the weight each method applied. <code>method = "prediction_powered"</code> reports
+\(\lambda\), the weight each method applied. <code>method =
+"prediction_powered"</code> reports
 the interval with standard error
 \(\{s_{Y - X}^2/n + s_{X,N}^2/N\}^{1/2}\) and the <em>t</em>
 distribution on \(n - 1\) degrees of freedom; Angelopoulos et al.
@@ -267,6 +272,12 @@ unit only when its proxy (and cluster) is present; the others are set
 aside, which leaves the design intact when values are missing completely
 at random. The <code>n_labeled</code> and <code>n_pool</code> rows count the units
 used.</p>
+<p>For a perfectly linear proxy on the labeled observations, this
+  fixed-sample regression estimate can still have uncertainty from the
+  proxy mean in the pool. That interval uses the observed zero residual
+  variance. The sequential rule requires positive observed residual
+  variation for a stopping decision because additional labels may reveal
+  discrepancies. See <code><a href="ss_seq_two_phase.html">ss_seq_two_phase</a></code>.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -300,11 +311,13 @@ used.</p>
 <span class="r-in"><span><span class="co"># respondents of a survey; a structured interview (the target) is given</span></span></span>
 <span class="r-in"><span><span class="co"># to a random 150 of them.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">113</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">screen</span>    <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">2000</span>, mean <span class="op">=</span> <span class="fl">50</span>, sd <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">interview</span> <span class="op">&lt;-</span> <span class="fl">20</span> <span class="op">+</span> <span class="fl">0.6</span> <span class="op">*</span> <span class="va">screen</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">2000</span>, sd <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">labeled</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fl">2000</span>, <span class="fl">150</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">ci_two_phase</span><span class="op">(</span>y <span class="op">=</span> <span class="va">interview</span><span class="op">[</span><span class="va">labeled</span><span class="op">]</span>, x <span class="op">=</span> <span class="va">screen</span><span class="op">[</span><span class="va">labeled</span><span class="op">]</span>,</span></span>
-<span class="r-in"><span>             x_unlabeled <span class="op">=</span> <span class="va">screen</span><span class="op">[</span><span class="op">-</span><span class="va">labeled</span><span class="op">]</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">screen</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">2000</span>, mean <span class="op">=</span> <span class="fl">50</span>, sd <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">interview</span> <span class="op">&lt;-</span> <span class="fl">20</span> <span class="op">+</span> <span class="fl">0.6</span><span class="op">*</span><span class="va">screen</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">2000</span>, sd <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">labeled</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fl">2000</span>, <span class="fl">150</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ci_two_phase</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  y <span class="op">=</span> <span class="va">interview</span><span class="op">[</span><span class="va">labeled</span><span class="op">]</span>, x <span class="op">=</span> <span class="va">screen</span><span class="op">[</span><span class="va">labeled</span><span class="op">]</span>,</span></span>
+<span class="r-in"><span>  x_unlabeled <span class="op">=</span> <span class="va">screen</span><span class="op">[</span><span class="op">-</span><span class="va">labeled</span><span class="op">]</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                 value </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  mean_Y               51.045</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  se                   0.405 </span>
@@ -325,9 +338,11 @@ used.</p>
 <span class="r-in"><span><span class="co"># about 0.6 points per screener point. The prediction-powered estimate</span></span></span>
 <span class="r-in"><span><span class="co"># gives the screener a weight of 1 regardless, so it stays unbiased but</span></span></span>
 <span class="r-in"><span><span class="co"># its interval is wider than the regression estimator's.</span></span></span>
-<span class="r-in"><span><span class="fu">ci_two_phase</span><span class="op">(</span>y <span class="op">=</span> <span class="va">interview</span><span class="op">[</span><span class="va">labeled</span><span class="op">]</span>, x <span class="op">=</span> <span class="va">screen</span><span class="op">[</span><span class="va">labeled</span><span class="op">]</span>,</span></span>
-<span class="r-in"><span>             x_unlabeled <span class="op">=</span> <span class="va">screen</span><span class="op">[</span><span class="op">-</span><span class="va">labeled</span><span class="op">]</span>,</span></span>
-<span class="r-in"><span>             method <span class="op">=</span> <span class="st">"prediction_powered"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ci_two_phase</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  y <span class="op">=</span> <span class="va">interview</span><span class="op">[</span><span class="va">labeled</span><span class="op">]</span>, x <span class="op">=</span> <span class="va">screen</span><span class="op">[</span><span class="va">labeled</span><span class="op">]</span>,</span></span>
+<span class="r-in"><span>  x_unlabeled <span class="op">=</span> <span class="va">screen</span><span class="op">[</span><span class="op">-</span><span class="va">labeled</span><span class="op">]</span>,</span></span>
+<span class="r-in"><span>  method <span class="op">=</span> <span class="st">"prediction_powered"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                 value </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  mean_Y               50.387</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  se                   0.552 </span>

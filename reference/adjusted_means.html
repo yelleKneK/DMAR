@@ -31,7 +31,7 @@ model's residual degrees of freedom."><meta property="og:image" content="https:/
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -86,7 +86,8 @@ model's residual degrees of freedom.</p>
 <span>  <span class="va">model</span>,</span>
 <span>  by <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  weights <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"equal"</span>, <span class="st">"proportional"</span><span class="op">)</span>,</span>
-<span>  conf_level <span class="op">=</span> <span class="fl">0.95</span></span>
+<span>  conf_level <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  target_proportions <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -116,8 +117,17 @@ combination by its observed frequency.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>The confidence level for the intervals (default
-<code>0.95</code>).</p></dd>
+<dd><p>Nominal confidence level for the intervals (default
+<code>0.95</code>).
+A numeric level must be greater than 0 and less than 1.</p></dd>
+
+
+<dt id="arg-target-proportions">target_proportions<a class="anchor" aria-label="anchor" href="#arg-target-proportions"></a></dt>
+<dd><p>Optional data frame giving one row for each
+combination of the factors averaged over, named factor columns, and
+a numeric <code>proportion</code> column summing to one. The same target
+distribution applies for every combination in <code>by</code>. Supply
+this table alone or choose the existing equal or proportional weights.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -131,6 +141,8 @@ The residual degrees of freedom of the intervals are attached as the
 <code>df_residual</code> attribute and, when <code>by</code> is supplied, the
 weighting as the <code>weights</code> attribute. The stored values keep full
 precision; only the display rounds (see <code><a href="dmar_tbl.html">dmar_tbl</a></code>).</p>
+<p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -208,6 +220,7 @@ comparisons.</p>
 <code><a href="compare_cov_structures.html">compare_cov_structures()</a></code>,
 <code><a href="contrast_test.html">contrast_test()</a></code>,
 <code><a href="correlations_test.html">correlations_test()</a></code>,
+<code><a href="dunn_test.html">dunn_test()</a></code>,
 <code><a href="equivalence_proportion_paired.html">equivalence_proportion_paired()</a></code>,
 <code><a href="equivalence_r.html">equivalence_r()</a></code>,
 <code><a href="equivalence_rmsea.html">equivalence_rmsea()</a></code>,
@@ -237,7 +250,7 @@ comparisons.</p>
 <span class="r-in"><span><span class="co">#    factor is created in the data, not inside the formula.</span></span></span>
 <span class="r-in"><span><span class="va">pyg</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">pygmalion</span>, <span class="va">grade</span> <span class="op">&lt;=</span> <span class="fl">3</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">pyg</span><span class="op">$</span><span class="va">grade</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">pyg</span><span class="op">$</span><span class="va">grade</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">iq_8</span> <span class="op">~</span> <span class="va">treatment</span> <span class="op">*</span> <span class="va">grade</span>, data <span class="op">=</span> <span class="va">pyg</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">iq_8</span> <span class="op">~</span> <span class="va">treatment</span><span class="op">*</span><span class="va">grade</span>, data <span class="op">=</span> <span class="va">pyg</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">adjusted_means</span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  treatment grade estimate se    ci_lower ci_upper</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  Control   1     102.378  2.560 97.320   107.435 </span>

@@ -30,8 +30,13 @@ convert_or_d(or)
 
 ## Value
 
-A `data.frame` (class `dmar_tbl`) with a single row: term `odds_ratio`
-(for `convert_d_or`) or `smd` (for `convert_or_d`) and its `value`.
+A `data.frame` (class
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with a single row: term `odds_ratio` (for `convert_d_or`) or `smd` (for
+`convert_or_d`) and its `value`.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## References
 

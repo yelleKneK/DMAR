@@ -51,6 +51,11 @@ A 1-row `data.frame` with columns `term` and `value`. The `term` value
 is `"cv"` and `value` is either the sample coefficient (default) or the
 nearly unbiased estimate (when `unbiased = TRUE`).
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
 
 The sample coefficient of variation \\k = s / M\\ is the form usually
@@ -155,7 +160,7 @@ cv(mean = 100, sd = 15, N = 50, unbiased = TRUE)
 #>  cv   0.151
 
 # 3. The same at N = 10, where the multiplier is larger.
-cv(cv = .15, N = 10, unbiased = TRUE)
+cv(cv = 0.15, N = 10, unbiased = TRUE)
 #>  term value
 #>  cv   0.154
 ```

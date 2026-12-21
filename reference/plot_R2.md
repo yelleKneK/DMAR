@@ -38,7 +38,8 @@ plot_R2(
 
 - conf_level:
 
-  Confidence level for the confidence interval (default `0.95`).
+  Nominal confidence level for the interval (default `0.95`). A numeric
+  level must be greater than 0 and less than 1.
 
 - show_ci:
 
@@ -64,7 +65,7 @@ plot_R2(
 
   Character string naming the color palette used for the “Explained”
   portion of the bar when `colors` is `NULL`. Defaults to `"okabe_ito"`,
-  base R's colorblind-safe Okabe-Ito palette; `"tableau"` is also
+  base R's colorblind-safe Okabe–Ito palette; `"tableau"` is also
   available.
 
 - colors:
@@ -130,8 +131,10 @@ plot_R2(R2 = 0.25, N = 100, p = 5)
 # With fixed predictors and a 90% confidence interval. The interval
 # beneath the bar is now the fixed predictor interval from ci_R2, and
 # its label reads 90% rather than 95%.
-plot_R2(R2 = 0.35, N = 200, p = 3, conf_level = 0.90,
-        random_predictors = FALSE)
+plot_R2(
+  R2 = 0.35, N = 200, p = 3, conf_level = 0.90,
+  random_predictors = FALSE
+)
 
 
 # Without the interval or the sample size annotation, the bar stands

@@ -1,12 +1,12 @@
 # AIPE Sample Size Planning for an Equivalence Test on the Pearson Correlation
 
 Computes the minimum sample size needed so that the equivalence CI (the
-100(1 - 2\\\alpha\\)% CI on the Pearson correlation \\\rho\\) has
-expected full width \\\le \omega\\ (Kelley, 2007; Lakens, 2017), where
-\\\rho\\ is `true_cor`, \\\omega\\ is `width`, and \\\alpha\\ is
-`alpha_level`. With the standard \\\alpha = 0.05\\ TOST level, the
-equivalence CI is the 90% CI. The interval is the Fisher's \\Z\\
-construction that
+CI on the Pearson correlation \\\rho\\ at confidence level `conf_level`)
+has expected full width \\\le \omega\\ (Kelley, 2007; Lakens, 2017),
+where \\\rho\\ is `true_cor` and \\\omega\\ is `width`. The interval
+decides the two one-sided tests at level \\\alpha\\ = (1 - `conf_level`)
+/ 2, so the default 90% CI is the interval of tests at .05. The interval
+is the Fisher's \\Z\\ construction that
 [`equivalence_r`](https://yelleknek.github.io/DMAR/reference/equivalence_r.md)
 and
 [`ci_r`](https://yelleknek.github.io/DMAR/reference/ci_correlation.md)
@@ -18,7 +18,7 @@ use, so the plan and the analysis invert the same interval.
 ss_aipe_equivalence_r(
   true_cor = 0,
   width,
-  alpha_level = 0.05,
+  conf_level = 0.9,
   assurance = NULL,
   seed = NULL
 )
@@ -43,10 +43,13 @@ ss_aipe_equivalence_r(
   CI of width 0.20). Must be in \\(0, 2)\\, the width of the correlation
   scale itself.
 
-- alpha_level:
+- conf_level:
 
-  One-sided TOST significance level \\\alpha\\. The CI used in planning
-  is at confidence level \\1 - 2\alpha\\. Default `0.05` (90% CI).
+  Confidence level of the interval planned for, a single number strictly
+  between 0 and 1. The interval decides the two one-sided tests at level
+  \\\alpha\\ = (1 - `conf_level`) / 2, which is `alpha_level` in
+  [`equivalence_r`](https://yelleknek.github.io/DMAR/reference/equivalence_r.md).
+  Default `0.90`, the interval of tests at .05.
 
 - assurance:
 
@@ -66,7 +69,13 @@ ss_aipe_equivalence_r(
 
 A 4-row `data.frame` with columns `term` and `value`: the recommended
 sample size `necessary_N`, the target `width`, the planning value
-`true_cor`, and the resulting `expected_width` at the chosen *N*.
+`true_cor`, and the resulting `expected_width` at the chosen *N*. The
+`conf_level` attribute records the confidence level of the interval.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -142,6 +151,7 @@ Other AIPE sample size planning:
 [`ss_aipe_composite_sem()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_composite_sem.md),
 [`ss_aipe_crossed()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_crossed.md),
 [`ss_aipe_crossed_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_crossed_sensitivity.md),
+[`ss_aipe_cv_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_cv_sensitivity.md),
 [`ss_aipe_equivalence_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_r_sensitivity.md),
 [`ss_aipe_equivalence_smd()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_smd.md),
 [`ss_aipe_equivalence_smd_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_smd_sensitivity.md),
@@ -160,6 +170,7 @@ Other AIPE sample size planning:
 [`ss_aipe_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_r.md),
 [`ss_aipe_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_r_sensitivity.md),
 [`ss_aipe_reliability_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_reliability_sensitivity.md),
+[`ss_aipe_rmsea_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_rmsea_sensitivity.md),
 [`ss_aipe_semipartial_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_semipartial_r.md),
 [`ss_aipe_semipartial_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_semipartial_r_sensitivity.md),
 [`ss_aipe_two_phase()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_two_phase.md),
@@ -181,6 +192,8 @@ ss_aipe_equivalence_r(true_cor = 0, width = 0.20)
 #>  width          0.200
 #>  true_cor       0    
 #>  expected_width 0.200
+#> 
+#> Confidence level: 90%
 
 # 2. The same width assuming a true correlation of 0.30 requires
 #    fewer participants, since the interval narrows away from zero:
@@ -190,14 +203,20 @@ ss_aipe_equivalence_r(true_cor = 0.30, width = 0.20)
 #>  width          0.200
 #>  true_cor       0.300
 #>  expected_width 0.200
+#> 
+#> Confidence level: 90%
 
 # 3. With 80% assurance (the assurance path is Monte Carlo, so give a
 #    seed for a reproducible result):
-ss_aipe_equivalence_r(true_cor = 0.30, width = 0.20, assurance = 0.80,
-                      seed = 113)
+ss_aipe_equivalence_r(
+  true_cor = 0.30, width = 0.20, assurance = 0.80,
+  seed = 113
+)
 #>  term           value
 #>  necessary_N    240  
 #>  width          0.200
 #>  true_cor       0.300
 #>  expected_width 0.194
+#> 
+#> Confidence level: 90%
 ```

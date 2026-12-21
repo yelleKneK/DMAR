@@ -19,7 +19,7 @@ var_icc."><meta property="og:image" content="https://yelleknek.github.io/DMAR/lo
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -84,7 +84,8 @@ target level explicitly.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence level. Default <code>0.95</code>.</p></dd>
+<dd><p>Nominal confidence level. Default <code>0.95</code>.
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -94,6 +95,8 @@ target level explicitly.</p></dd>
   the implied total variance, the Bonett (2002) CI lower/upper
   limits, and the cluster-level effective sample size used in the
   CI.</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -106,14 +109,18 @@ contribution; the denominator is the total variance summed across
 all variance components.</p>
 <p><strong>Bonett (2002) CI.</strong> The CI is built on the Fisher-style
 \(L\)-transformation
-$$L \;=\; \tfrac{1}{2} \log\left(\frac{1 + (k - 1) \rho}{1 - \rho}\right),$$
+$$L \;=\; \tfrac{1}{2} \log\left(\frac{1 + (k - 1) \rho}{1 -
+\rho}\right),$$
 with variance \(k / (2 (k - 1) (n - 2))\), where \(k\) is the
 average cluster size and \(n\) is the number of clusters. Back-
 transformation keeps the bounds in \([0, 1]\).</p>
 <p><strong>Limitations.</strong> The Bonett CI is built on a balanced /
 approximately balanced approximation; for severely unbalanced
 designs the profile likelihood CI from <code>confint(fit, ...)</code> is
-preferable.</p>
+preferable. For a balanced one-way design,
+<code><a href="variance_components_mls.html">variance_components_mls</a></code> gives the same ICC from the ANOVA
+mean squares with a different interval, its modified large-sample
+interval; the two intervals rest on different approximations.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -163,9 +170,10 @@ preferable.</p>
 <span class="r-in"><span><span class="co"># with a wide interval: 20 clusters is not many, and the interval is what</span></span></span>
 <span class="r-in"><span><span class="co"># keeps that fact visible.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">113</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">n_grp</span> <span class="op">&lt;-</span> <span class="fl">20</span>; <span class="va">n_per</span> <span class="op">&lt;-</span> <span class="fl">6</span></span></span>
+<span class="r-in"><span><span class="va">n_grp</span> <span class="op">&lt;-</span> <span class="fl">20</span></span></span>
+<span class="r-in"><span><span class="va">n_per</span> <span class="op">&lt;-</span> <span class="fl">6</span></span></span>
 <span class="r-in"><span><span class="va">grp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="va">n_grp</span>, each <span class="op">=</span> <span class="va">n_per</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">y</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n_grp</span> <span class="op">*</span> <span class="va">n_per</span>, <span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n_grp</span>, <span class="fl">0</span>, <span class="fl">0.7</span><span class="op">)</span>, each <span class="op">=</span> <span class="va">n_per</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n_grp</span><span class="op">*</span><span class="va">n_per</span>, <span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n_grp</span>, <span class="fl">0</span>, <span class="fl">0.7</span><span class="op">)</span>, each <span class="op">=</span> <span class="va">n_per</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span><span class="va">y</span>, <span class="va">grp</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">lme4</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lmer</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="fl">1</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">grp</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">d</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">icc_lmer</span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>

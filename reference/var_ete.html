@@ -27,7 +27,7 @@ contributed there by Li Li."><meta property="og:image" content="https://yellekne
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -143,11 +143,13 @@ standard deviation, or <code>"fixed"</code> at <code>fixed_value</code>.</p></dd
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A <code>data.frame</code> (class <code>dmar_tbl</code>) with one row,
+    <p>A <code>data.frame</code> (class <code><a href="dmar_tbl.html">dmar_tbl</a></code>) with one row,
   <code>term = "var_ete"</code>, whose <code>value</code> is the variance of
   the estimated treatment effect at the chosen covariate value. The
   <code>type</code> and <code>covariate_value</code> choices are recorded as
   attributes of the same names.</p>
+<p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -215,9 +217,12 @@ known mean itself, as in the paper's worked example, sets
 <p>Other variance utilities:
 <code><a href="var_alpha.html">var_alpha()</a></code>,
 <code><a href="var_cv.html">var_cv()</a></code>,
+<code><a href="var_icc.html">var_icc()</a></code>,
 <code><a href="var_indirect_effect.html">var_indirect_effect()</a></code>,
 <code><a href="var_omega_squared.html">var_omega_squared()</a></code>,
+<code><a href="var_partial_r.html">var_partial_r()</a></code>,
 <code><a href="var_r.html">var_r()</a></code>,
+<code><a href="var_semipartial_r.html">var_semipartial_r()</a></code>,
 <code><a href="var_smd.html">var_smd()</a></code>,
 <code><a href="var_smd_trimmed.html">var_smd_trimmed()</a></code></p></div>
     </div>
@@ -232,14 +237,16 @@ known mean itself, as in the paper's worked example, sets
 <span class="r-in"><span><span class="co"># effect of the "Bloomer" expectation at the covariate grand mean,</span></span></span>
 <span class="r-in"><span><span class="co"># with heterogeneous pre-IQ slopes.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">pygmalion</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">iq_8</span> <span class="op">~</span> <span class="va">iq_pre</span> <span class="op">*</span> <span class="va">treatment</span>, data <span class="op">=</span> <span class="va">pygmalion</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">s2</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="va">fit</span><span class="op">$</span><span class="va">df.residual</span></span></span>
-<span class="r-in"><span><span class="fu">var_ete</span><span class="op">(</span>error_variance <span class="op">=</span> <span class="va">s2</span>, var_Z <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">var</a></span><span class="op">(</span><span class="va">pygmalion</span><span class="op">$</span><span class="va">iq_pre</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>        n_1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">pygmalion</span><span class="op">$</span><span class="va">treatment</span> <span class="op">==</span> <span class="st">"Bloomer"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>        n_2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">pygmalion</span><span class="op">$</span><span class="va">treatment</span> <span class="op">==</span> <span class="st">"Control"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>        reg_coef_1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">[</span><span class="st">"iq_pre"</span><span class="op">]</span> <span class="op">+</span></span></span>
-<span class="r-in"><span>          <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">[</span><span class="st">"iq_pre:treatmentBloomer"</span><span class="op">]</span>,</span></span>
-<span class="r-in"><span>        reg_coef_2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">[</span><span class="st">"iq_pre"</span><span class="op">]</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">iq_8</span> <span class="op">~</span> <span class="va">iq_pre</span><span class="op">*</span><span class="va">treatment</span>, data <span class="op">=</span> <span class="va">pygmalion</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">s2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">/</span><span class="va">fit</span><span class="op">$</span><span class="va">df.residual</span></span></span>
+<span class="r-in"><span><span class="fu">var_ete</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  error_variance <span class="op">=</span> <span class="va">s2</span>, var_Z <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">var</a></span><span class="op">(</span><span class="va">pygmalion</span><span class="op">$</span><span class="va">iq_pre</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  n_1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">pygmalion</span><span class="op">$</span><span class="va">treatment</span> <span class="op">==</span> <span class="st">"Bloomer"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  n_2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">pygmalion</span><span class="op">$</span><span class="va">treatment</span> <span class="op">==</span> <span class="st">"Control"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  reg_coef_1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">[</span><span class="st">"iq_pre"</span><span class="op">]</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">[</span><span class="st">"iq_pre:treatmentBloomer"</span><span class="op">]</span>,</span></span>
+<span class="r-in"><span>  reg_coef_2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">[</span><span class="st">"iq_pre"</span><span class="op">]</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term    value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  var_ete 3.518</span>
 <span class="r-in"><span></span></span>

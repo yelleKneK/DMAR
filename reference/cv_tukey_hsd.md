@@ -29,7 +29,9 @@ cv_tukey_hsd(alpha_level, df, n_groups, verbose = TRUE)
 
 - verbose:
 
-  Provides extra information about areas under the curve.
+  Logical. The default, `TRUE`, returns and prints the tail
+  probabilities alongside the values. Use `FALSE` to omit those
+  probabilities from the returned table.
 
 ## Value
 
@@ -38,7 +40,16 @@ row per critical value, following the format used by
 [`cv_t`](https://yelleknek.github.io/DMAR/reference/cv_t.md) and
 [`cv_z`](https://yelleknek.github.io/DMAR/reference/cv_z.md)).
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
+
+Studentized-range quantiles obtained by numerical integration require
+both tail areas to exceed `1e-13`, the mass truncated by the quadrature.
+The ordinary two-group range has a closed form and needs no such cutoff.
 
 The Tukey HSD test compares all pairs of group means using the
 Studentized range distribution. Because the Studentized range is the
@@ -186,31 +197,31 @@ Ken Kelley <kkelley@nd.edu>
 # Kelley (2027, Chapter 5): every pair of k = 3 group means is compared,
 # with 27 error degrees of freedom, holding the family-wise error rate at
 # .05.
-cv_tukey_hsd(alpha_level = .05, df = 27, n_groups = 3)
+cv_tukey_hsd(alpha_level = 0.05, df = 27, n_groups = 3)
 #>  term     value area_less area_greater
 #>  upper_cv 2.479 0.950     0.050       
 
 # Using DMAR's test_market data (6 marketing panels, N = 24).
 fit <- aov(brand_movement ~ panel, data = test_market)
 cv_tukey_hsd(
-  alpha_level  = .05,
-  df     = df.residual(fit),
+  alpha_level = 0.05,
+  df = df.residual(fit),
   n_groups = nlevels(test_market$panel)
 )
 #>  term     value area_less area_greater
 #>  upper_cv 3.178 0.950     0.050       
 
 # A more stringent alpha with a simple (non-verbose) result.
-cv_tukey_hsd(alpha_level = .01, df = 27, n_groups = 3, verbose = FALSE)
+cv_tukey_hsd(alpha_level = 0.01, df = 27, n_groups = 3, verbose = FALSE)
 #>  term     value
 #>  upper_cv 3.178
 
 # With 20 groups and only 2 error degrees of freedom the critical value
 # comes from the exact distribution, 26.830. Base R's qtukey() is not
 # accurate this far out; its value would give 31.485:
-cv_tukey_hsd(alpha_level = .01, df = 2, n_groups = 20)
+cv_tukey_hsd(alpha_level = 0.01, df = 2, n_groups = 20)
 #>  term     value  area_less area_greater
 #>  upper_cv 26.830 0.990     0.010       
-qtukey(.99, nmeans = 20, df = 2) / sqrt(2)
+qtukey(0.99, nmeans = 20, df = 2)/sqrt(2)
 #> [1] 31.48482
 ```

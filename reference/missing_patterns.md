@@ -32,16 +32,21 @@ missing_patterns(data, items = NULL)
 
 ## Value
 
-A `data.frame` (class `dmar_tbl`) with one row per distinct pattern and
-the same columns whatever the number of items: `pattern` (the string of
-1s and 0s), `missing_items` (the names of the items the pattern leaves
-missing, separated by commas; `""` for the complete pattern), `n` (the
-number of cases), `proportion` (of all rows of `data`), `n_observed`,
-and `n_missing` (the numbers of items observed and missing in the
-pattern). The attributes are `matrix` (the logical pattern matrix,
-`TRUE` for observed, one row per pattern in the order of the table, the
-layout of `lavaan::lavInspect(fit, "patterns")`), `N` (the rows of
-`data`), `N_complete`, `N_all_missing`, `n_patterns`, and `items`.
+A `data.frame` (class
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with one row per distinct pattern and the same columns whatever the
+number of items: `pattern` (the string of 1s and 0s), `missing_items`
+(the names of the items the pattern leaves missing, separated by commas;
+`""` for the complete pattern), `n` (the number of cases), `proportion`
+(of all rows of `data`), `n_observed`, and `n_missing` (the numbers of
+items observed and missing in the pattern). The attributes are `matrix`
+(the logical pattern matrix, `TRUE` for observed, one row per pattern in
+the order of the table, the layout of
+`lavaan::lavInspect(fit, "patterns")`), `N` (the rows of `data`),
+`N_complete`, `N_all_missing`, `n_patterns`, and `items`.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -70,7 +75,9 @@ Other missing data:
 [`df_barnard_rubin()`](https://yelleknek.github.io/DMAR/reference/df_barnard_rubin.md),
 [`df_missing()`](https://yelleknek.github.io/DMAR/reference/df_missing.md),
 [`fraction_missing_information()`](https://yelleknek.github.io/DMAR/reference/fraction_missing_information.md),
-[`missing_coverage()`](https://yelleknek.github.io/DMAR/reference/missing_coverage.md)
+[`missing_coverage()`](https://yelleknek.github.io/DMAR/reference/missing_coverage.md),
+[`mlmr()`](https://yelleknek.github.io/DMAR/reference/mlmr.md),
+[`mlmr_mv()`](https://yelleknek.github.io/DMAR/reference/mlmr_mv.md)
 
 ## Author
 
@@ -83,8 +90,10 @@ Ken Kelley <kkelley@nd.edu>
 # patterns, the 145 Grant-White pupils with every test and the 156
 # Pasteur pupils, who were not given the revised paper form board
 # (t25) or the flags test (t26).
-spatial <- c("t1_visual_perception", "t2_cubes", "t3_paper_form_board",
-             "t4_lozenges", "t25_paper_form_board_r", "t26_flags")
+spatial <- c(
+  "t1_visual_perception", "t2_cubes", "t3_paper_form_board",
+  "t4_lozenges", "t25_paper_form_board_r", "t26_flags"
+)
 missing_patterns(holzinger_swineford, items = spatial)
 #>  pattern missing_items                     n   proportion n_observed n_missing
 #>  111100  t25_paper_form_board_r, t26_flags 156 0.518      4          2        
@@ -93,8 +102,8 @@ missing_patterns(holzinger_swineford, items = spatial)
 # Values missing completely at random on two more tests add patterns.
 set.seed(113)
 d <- holzinger_swineford[spatial]
-d$t1_visual_perception[runif(nrow(d)) < .10] <- NA
-d$t2_cubes[runif(nrow(d)) < .10] <- NA
+d$t1_visual_perception[runif(nrow(d)) < 0.10] <- NA
+d$t2_cubes[runif(nrow(d)) < 0.10] <- NA
 pat <- missing_patterns(d)
 pat
 #>  pattern missing_items                                           n   proportion

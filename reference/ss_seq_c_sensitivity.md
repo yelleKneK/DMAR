@@ -23,8 +23,8 @@ ss_seq_c_sensitivity(
   true_means = NULL,
   alpha_level = 0.05,
   quantile = c("t", "normal"),
-  m0 = 10,
-  G = 1000,
+  m0 = 10L,
+  G = 1000L,
   seed = NULL
 )
 ```
@@ -67,7 +67,7 @@ ss_seq_c_sensitivity(
 
 - G:
 
-  Number of Monte Carlo replications. Default `1000`.
+  The number of data sets generated for the run. The default is 1000.
 
 - seed:
 
@@ -84,6 +84,11 @@ interval covered the true contrast), `se_coverage` (its simulation
 standard error), and the input echoes `half_width`, `true_contrast` (the
 population contrast implied by `c_weights` and `true_means`), `true_sd`,
 `alpha_level`, and `m0`.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -142,7 +147,7 @@ read with `attr(x, "simulation")`:
 
 - `width_target_mc_ci`:
 
-  the exact binomial (Clopper-Pearson) limits for that proportion, at
+  the exact binomial (Clopper–Pearson) limits for that proportion, at
   the confidence level of the table. They describe the error of the
   simulation, which shrinks as `G` grows, and nothing else.
 
@@ -191,8 +196,10 @@ Ken Kelley <kkelley@nd.edu>
 # the t-quantile rule stops near the oracle with near-nominal
 # coverage. (G kept small here for speed; use G = 2000 or more in
 # earnest.)
-ss_seq_c_sensitivity(c_weights = c(1, -1), half_width = 2.5,
-                     true_sd = 15.67, G = 200, seed = 113)
+ss_seq_c_sensitivity(
+  c_weights = c(1, -1), half_width = 2.5,
+  true_sd = 15.67, G = 200, seed = 113
+)
 #>  term                value  
 #>  n_star              425.180
 #>  mean_N              428.160

@@ -40,8 +40,8 @@ ci_snr(
 
 - conf_level:
 
-  Confidence interval coverage (i.e., 1 - Type I error rate), default is
-  .95
+  Nominal confidence level (default `0.95`). A numeric level must be
+  greater than 0 and less than 1.
 
 - alpha_lower:
 
@@ -49,9 +49,9 @@ ci_snr(
 
 - alpha_upper:
 
-  Type I error for the upper confidence limit. The table records the
-  coverage, `1 - alpha_lower - alpha_upper`, as its level and, when the
-  two tail areas differ, the areas themselves, which the line beneath
+  Type I error for the upper confidence limit. The table records
+  `1 - alpha_lower - alpha_upper` as the nominal level. When the two
+  tail areas differ, it also records both areas, which the line beneath
   the printed table,
   [`results_sentence`](https://yelleknek.github.io/DMAR/reference/dmar_output_helpers.md),
   and the `alpha_lower` and `alpha_upper` columns of `tidy()` state;
@@ -63,9 +63,16 @@ ci_snr(
 
 ## Value
 
-A 2-row `data.frame` with columns `term` and `value`. The `term` values
+The `estimate` attribute gives the sample plug-in value \\df_1 F/N\\. It
+uses the same division by N that transforms the noncentrality limits. A
+2-row `data.frame` with columns `term` and `value`. The `term` values
 are `"ci_lower"` and `"ci_upper"`, giving the lower and upper confidence
 limits on the signal-to-noise ratio.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -154,7 +161,8 @@ Ken Kelley <kkelley@nd.edu>
 ## F value of 11.2213 on 4 and 50 degrees of freedom, which Venables (1975),
 ## Fleishman (1980), and Steiger (2004) used in turn. Steiger describes it
 ## as five groups of 11 and reports F as 11.221, the value used here.
-## The exact confidence interval for the signal-to-noise ratio of that example:
+## The exact confidence interval for the signal-to-noise ratio of that
+## example:
 
 ci_snr(F_value = 11.221, df_1 = 4, df_2 = 50, N = 55)
 #>  term     value
@@ -163,14 +171,17 @@ ci_snr(F_value = 11.221, df_1 = 4, df_2 = 50, N = 55)
 #> 
 #> Confidence level: 95%
 
-ci_snr(F_value = 11.221, df_1 = 4, df_2 = 50, N = 55, conf_level = .90)
+ci_snr(F_value = 11.221, df_1 = 4, df_2 = 50, N = 55, conf_level = 0.90)
 #>  term     value
 #>  ci_lower 0.352
 #>  ci_upper 1.301
 #> 
 #> Confidence level: 90%
 
-ci_snr(F_value = 11.221, df_1 = 4, df_2 = 50, N = 55, alpha_lower = .02, alpha_upper = .03)
+ci_snr(
+  F_value = 11.221, df_1 = 4, df_2 = 50, N = 55, alpha_lower = 0.02,
+  alpha_upper = 0.03
+)
 #>  term     value
 #>  ci_lower 0.276
 #>  ci_upper 1.392

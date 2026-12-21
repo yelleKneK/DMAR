@@ -18,7 +18,7 @@ plot_trajectories_fitted(
   ids = NULL,
   n_random = NULL,
   pct_random = NULL,
-  n_grid = 100,
+  n_grid = 100L,
   show_points = TRUE,
   point_size = 1.5,
   linewidth = 0.6,
@@ -71,7 +71,7 @@ plot_trajectories_fitted(
 
   Character string naming the color palette; the fitted curve is drawn
   in the palette's primary color. Defaults to `"okabe_ito"`, base R's
-  colorblind-safe Okabe-Ito palette; `"tableau"` is also available.
+  colorblind-safe Okabe–Ito palette; `"tableau"` is also available.
 
 - show_quality:
 
@@ -135,6 +135,7 @@ Other plotting:
 [`power_equivalence_md_plot()`](https://yelleknek.github.io/DMAR/reference/power_equivalence_md_plot.md)
 
 Other within-subjects analysis:
+[`analysis_of_change()`](https://yelleknek.github.io/DMAR/reference/analysis_of_change.md),
 [`anova_within()`](https://yelleknek.github.io/DMAR/reference/anova_within.md),
 [`anova_within_two_way()`](https://yelleknek.github.io/DMAR/reference/anova_within_two_way.md),
 [`epsilon_corrections()`](https://yelleknek.github.io/DMAR/reference/epsilon_corrections.md),
@@ -151,12 +152,14 @@ Ken Kelley <kkelley@nd.edu>
 # nlme: linear growth in tooth distance over age for the 27 Orthodont
 # children. Four of the children are paneled here so the figure is
 # quick to draw; drop n_random to get a panel for every child.
-fm_nlme <- nlme::lme(distance ~ age, random = ~ age | Subject,
-                     data = nlme::Orthodont)
+fm_nlme <- nlme::lme(distance ~ age,
+  random = ~ age | Subject,
+  data = nlme::Orthodont
+)
 p <- plot_trajectories_fitted(fm_nlme, n_random = 4, seed = 113)
 p
 
-attr(p, "quality_of_fit")  # per-subject R^2 and RMSE
+attr(p, "quality_of_fit") # per-subject R^2 and RMSE
 #>   Subject r_squared      rmse
 #> 1     M03 0.7377049 1.0072738
 #> 2     F02 0.9481481 0.5232407
@@ -167,7 +170,8 @@ attr(p, "quality_of_fit")  # per-subject R^2 and RMSE
 # identifier, and the time variable are read from the model. Six of
 # the eighteen sleepstudy subjects are paneled here.
 fm_lme4 <- lme4::lmer(Reaction ~ Days + (Days | Subject),
-                      data = lme4::sleepstudy)
+  data = lme4::sleepstudy
+)
 plot_trajectories_fitted(fm_lme4, n_random = 6, seed = 113)
 
 ```

@@ -81,7 +81,8 @@ glance(x, ...)
 
 - conf_level:
 
-  Confidence level for the per-case intervals; defaults to 0.95.
+  Nominal confidence level for the per-case intervals; defaults to 0.95.
+  A numeric level must be greater than 0 and less than 1.
 
 - x:
 
@@ -153,6 +154,9 @@ aside), `ngroups`, and `lavaan_version`. `tidy()` returns the table as a
 plain data frame; `glance()` returns one row with the numbers of rows,
 rows scored, factors, groups, and patterns, the two methods, the
 estimator, the missing data treatment, `scored_from`, and `conf_level`.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -410,15 +414,15 @@ factor whose likelihood rises without bound: as that factor moves out,
 the shared items' probabilities tend to 1 whatever this factor's value,
 so its maximum is that of the case's other items, which lavaan's
 optimizer reaches within its tolerance (within 1.2e-4 of a direct
-maximization of the likelihood for the factor of a cross-loading item in
-the tests, and within 1.1% of the standard error in a bifactor model of
-12 items). When lavaan's default optimizer stops on its iteration limit
-and returns no score for the case, the score comes from lavaan's
-`nlminb` optimizer. A higher order factor, which has no items of its
-own, has no ML score at all: the likelihood of the responses depends on
-the factors it measures, not on it, and lavaan's value is the center of
-the small ridge its optimizer adds. Its EBM score, which the factor's
-place in the model informs, is kept.
+maximization of the likelihood for the factor of a cross-loading item,
+and within 1.1% of the standard error in a bifactor model of 12 items).
+When lavaan's default optimizer stops on its iteration limit and returns
+no score for the case, the score comes from lavaan's `nlminb` optimizer.
+A higher order factor, which has no items of its own, has no ML score at
+all: the likelihood of the responses depends on the factors it measures,
+not on it, and lavaan's value is the center of the small ridge its
+optimizer adds. Its EBM score, which the factor's place in the model
+informs, is kept.
 
 **Ordered Items Need lavaan 0.7-3.** The probability of an ordered
 response compares each threshold with the mean of the item's latent
@@ -451,19 +455,20 @@ with the item residuals, so whatever it shares with the factor is
 carried as residual covariance, and a score that conditions on it
 subtracts true score variance. When such variables are present the
 scores are computed from the indicators alone, with the fit's estimates,
-the `scored_from` attribute is `"indicators"`, and a message says so. A
-higher order factor, which has no items of its own, then has no Bartlett
-score, nor, when the data have missing values, in the scores computed
-here for a two-stage fit or one by pairwise deletion
-(`missing = "pairwise"` or `"available.cases"`), nor in a fit in which
-lavaan gives an observed variable a row of zeros among the loadings (see
-*Observed Variables in Regressions*): lavaan forms that score through
-the loadings of the factors it measures, a construction not repeated
-here, and the reason column says so; its regression score is computed as
-for any other factor. A covariate that predicts a factor (`f ~ x`) is
-different: the scores condition on it as the model specifies (as on any
-observed variable that enters a regression of the model), and Curran,
-Cole, Bauer, Hussong, and Gottfredson (2016) found that including such
+the `scored_from` attribute is `"indicators"`, and the printed
+`analysis_notes` name the omitted auxiliaries. A higher order factor,
+which has no items of its own, then has no Bartlett score, nor, when the
+data have missing values, in the scores computed here for a two-stage
+fit or one by pairwise deletion (`missing = "pairwise"` or
+`"available.cases"`), nor in a fit in which lavaan gives an observed
+variable a row of zeros among the loadings (see *Observed Variables in
+Regressions*): lavaan forms that score through the loadings of the
+factors it measures, a construction not repeated here, and the reason
+column says so; its regression score is computed as for any other
+factor. A covariate that predicts a factor (`f ~ x`) is different: the
+scores condition on it as the model specifies (as on any observed
+variable that enters a regression of the model), and Curran, Cole,
+Bauer, Hussong, and Gottfredson (2016) found that including such
 covariates in the scoring model improved score quality in nearly every
 condition of their simulation.
 
@@ -590,16 +595,21 @@ variable's value out, so it is the posterior mode given the items and
 covariates alone; written as a predictor of the factor (`f ~ x`), a
 variable regressed on nothing is an exogenous covariate, which the EBM
 score conditions on. A fit with ordered items and exogenous covariates
-that is not conditional on them (`conditional.x = FALSE`), which
-`lavPredict()` cannot score, is refused as well. The EBM and ML scores
-of lavaan also take each case's likelihood as the product of its
-observed variables' probabilities given the factors, so they leave
-residual covariances among those variables out; a fit with one is scored
-with a warning, since its scores are those of the model without it (with
-a residual correlation of -0.12 between two of the four tests, the ML
-scores of the 160 response patterns differed from the scores that
-maximize the model's own likelihood by up to 0.11, 15% of their standard
-error, and by 0.03 at the median).
+that is not conditional on them (`conditional.x = FALSE`) is refused as
+well.
+
+Before version 0.7-4, the EBM and ML scores of lavaan take each case's
+likelihood as the product of its observed variables' probabilities given
+the factors, which leaves residual covariances among those variables
+out. A fit with one is then scored with a warning, since its scores are
+those of the model without it (with a residual correlation of -0.12
+between two of the four tests, the ML scores of the 160 response
+patterns differed from the scores that maximize the model's own
+likelihood by up to 0.11, 15% of their standard error, and by 0.03 at
+the median). From version 0.7-4 on, the scores take residual covariances
+into account, and the warning is given only when the residual covariance
+matrix of the variables involved is not positive definite, for which
+lavaan still leaves them out.
 
 An improper solution is scored with a warning: one with a negative
 residual variance (a Heywood case, also of an observed variable
@@ -718,23 +728,30 @@ Other multivariate and latent variable methods:
 [`common_method_marker()`](https://yelleknek.github.io/DMAR/reference/common_method_marker.md),
 [`common_method_single_factor()`](https://yelleknek.github.io/DMAR/reference/common_method_single_factor.md),
 [`compare_sem()`](https://yelleknek.github.io/DMAR/reference/compare_sem.md),
+[`cov_sem()`](https://yelleknek.github.io/DMAR/reference/cov_sem.md),
 [`dmacs()`](https://yelleknek.github.io/DMAR/reference/dmacs.md),
 [`ecvi()`](https://yelleknek.github.io/DMAR/reference/ecvi.md),
 [`equivalence_rmsea()`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md),
 [`fa_bifactor()`](https://yelleknek.github.io/DMAR/reference/fa_bifactor.md),
+[`fa_compare_loadings()`](https://yelleknek.github.io/DMAR/reference/fa_compare_loadings.md),
 [`fa_confirmatory()`](https://yelleknek.github.io/DMAR/reference/fa_confirmatory.md),
+[`fa_exploratory()`](https://yelleknek.github.io/DMAR/reference/fa_exploratory.md),
 [`fa_second_order()`](https://yelleknek.github.io/DMAR/reference/fa_second_order.md),
 [`factor_congruence()`](https://yelleknek.github.io/DMAR/reference/factor_congruence.md),
+[`factor_count()`](https://yelleknek.github.io/DMAR/reference/factor_count.md),
 [`htmt()`](https://yelleknek.github.io/DMAR/reference/htmt.md),
 [`irt_grm()`](https://yelleknek.github.io/DMAR/reference/irt_grm.md),
 [`irt_information()`](https://yelleknek.github.io/DMAR/reference/irt_information.md),
 [`measurement_alignment()`](https://yelleknek.github.io/DMAR/reference/measurement_alignment.md),
 [`measurement_invariance()`](https://yelleknek.github.io/DMAR/reference/measurement_invariance.md),
+[`parallel_analysis()`](https://yelleknek.github.io/DMAR/reference/parallel_analysis.md),
 [`procrustes_phi()`](https://yelleknek.github.io/DMAR/reference/procrustes_phi.md),
 [`sem_exact_fit_bootstrap()`](https://yelleknek.github.io/DMAR/reference/sem_exact_fit_bootstrap.md),
+[`sem_fiml_information()`](https://yelleknek.github.io/DMAR/reference/sem_fiml_information.md),
 [`sem_fit_measures()`](https://yelleknek.github.io/DMAR/reference/sem_fit_measures.md),
 [`sem_information_criteria()`](https://yelleknek.github.io/DMAR/reference/sem_information_criteria.md),
 [`sem_residual_fit()`](https://yelleknek.github.io/DMAR/reference/sem_residual_fit.md),
+[`sem_sam()`](https://yelleknek.github.io/DMAR/reference/sem_sam.md),
 [`simple_structure()`](https://yelleknek.github.io/DMAR/reference/simple_structure.md)
 
 ## Author
@@ -755,8 +772,10 @@ model <- "
              t4_lozenges + t25_paper_form_board_r + t26_flags
   verbal  =~ t5_general_information + t6_paragraph_comprehension +
              t7_sentence + t8_word_classification + t9_word_meaning"
-fit <- lavaan::cfa(model, data = holzinger_swineford, std.lv = TRUE,
-                   missing = "ml")
+fit <- lavaan::cfa(model,
+  data = holzinger_swineford, std.lv = TRUE,
+  missing = "ml"
+)
 fs <- factor_scores(fit, data = holzinger_swineford)
 fs
 #> Factor scores: regression and Bartlett scores, 2 factors (spatial, verbal), 301 rows
@@ -790,26 +809,30 @@ fs
 
 # One pupil from each school: the spatial scores of the Pasteur pupil
 # rest on four tests and have the wider intervals.
-fs[fs$row %in% c(1, 157),
-   c("row", "factor", ".derived_regression",
-     ".derived_regression_ci_lower", ".derived_regression_ci_upper",
-     ".derived_bartlett", ".derived_bartlett_ci_lower",
-     ".derived_bartlett_ci_upper", "items_observed", "items")]
-#>  row factor  .derived_regression .derived_regression_ci_lower
-#>  1   spatial -0.992              -2.026                      
-#>  157 spatial -1.292              -2.193                      
-#>  1   verbal  -0.166              -0.723                      
-#>  157 verbal  -0.198              -0.755                      
-#>  .derived_regression_ci_upper .derived_bartlett .derived_bartlett_ci_lower
-#>  0.041                        -1.488            -2.766                    
-#>  -0.391                       -1.729            -2.778                    
-#>  0.392                        -0.132            -0.718                    
-#>  0.358                        -0.153            -0.739                    
-#>  .derived_bartlett_ci_upper items_observed items
-#>  -0.210                     4              6    
-#>  -0.680                     6              6    
-#>  0.453                      5              5    
-#>  0.433                      5              5    
+as.data.frame(fs)[
+  fs$row %in% c(1, 157),
+  c(
+    "row", "factor", ".derived_regression",
+    ".derived_regression_ci_lower", ".derived_regression_ci_upper",
+    ".derived_bartlett", ".derived_bartlett_ci_lower",
+    ".derived_bartlett_ci_upper", "items_observed", "items"
+  )
+]
+#>     row  factor .derived_regression .derived_regression_ci_lower
+#> 1     1 spatial          -0.9924726                   -2.0260436
+#> 157 157 spatial          -1.2917188                   -2.1926129
+#> 302   1  verbal          -0.1657024                   -0.7229488
+#> 458 157  verbal          -0.1984544                   -0.7551887
+#>     .derived_regression_ci_upper .derived_bartlett .derived_bartlett_ci_lower
+#> 1                      0.0410985        -1.4876546                 -2.7656422
+#> 157                   -0.3908246        -1.7290596                 -2.7783249
+#> 302                    0.3915440        -0.1324186                 -0.7182112
+#> 458                    0.3582799        -0.1531800                 -0.7389727
+#>     .derived_bartlett_ci_upper items_observed items
+#> 1                   -0.2096670              4     6
+#> 157                 -0.6797942              6     6
+#> 302                  0.4533741              5     5
+#> 458                  0.4326127              5     5
 
 # Determinacy and standard errors for each missing data pattern.
 attr(fs, "patterns")
@@ -843,19 +866,25 @@ length(spatial_bartlett) == nrow(holzinger_swineford)
 # standard errors treat the scores as error free and are not valid.
 fit_v <- lavaan::cfa("verbal =~ t5_general_information +
   t6_paragraph_comprehension + t7_sentence + t8_word_classification +
-  t9_word_meaning", data = holzinger_swineford, std.lv = TRUE,
-  missing = "ml")
+  t9_word_meaning",
+  data = holzinger_swineford, std.lv = TRUE,
+  missing = "ml"
+)
 fit_s <- lavaan::cfa("spatial =~ t1_visual_perception + t2_cubes +
   t3_paper_form_board + t4_lozenges + t25_paper_form_board_r +
-  t26_flags", data = holzinger_swineford, std.lv = TRUE,
-  missing = "ml")
+  t26_flags",
+  data = holzinger_swineford, std.lv = TRUE,
+  missing = "ml"
+)
 fs_v <- factor_scores(fit_v)
 fs_s <- factor_scores(fit_s)
-c(revised = unname(coef(lm(fs_s$.derived_bartlett ~
-                              fs_v$.derived_regression))[2]),
+c(
+  revised = unname(coef(lm(fs_s$.derived_bartlett ~
+    fs_v$.derived_regression))[2]),
   regression_both = unname(coef(lm(fs_s$.derived_regression ~
-                                      fs_v$.derived_regression))[2]),
-  latent = lavaan::lavInspect(fit, "cor.lv")["spatial", "verbal"])
+    fs_v$.derived_regression))[2]),
+  latent = lavaan::lavInspect(fit, "cor.lv")["spatial", "verbal"]
+)
 #>         revised regression_both          latent 
 #>       0.4336799       0.3212779       0.4621871 
 
@@ -889,13 +918,13 @@ head(generics::tidy(fs))
 #> 4              4     6       2              0.8496532            0.8376594
 #> 5              4     6       2              0.8496532            0.8376594
 #> 6              4     6       2              0.8496532            0.8376594
-#>   reason
-#> 1       
-#> 2       
-#> 3       
-#> 4       
-#> 5       
-#> 6       
+#>   reason conf_level                        result_id
+#> 1              0.95 0d22c2ec7a4942551744b5723d48e761
+#> 2              0.95 0d22c2ec7a4942551744b5723d48e761
+#> 3              0.95 0d22c2ec7a4942551744b5723d48e761
+#> 4              0.95 0d22c2ec7a4942551744b5723d48e761
+#> 5              0.95 0d22c2ec7a4942551744b5723d48e761
+#> 6              0.95 0d22c2ec7a4942551744b5723d48e761
 generics::glance(fs)
 #>   n_rows n_scored n_factors n_groups n_patterns method_regression
 #> 1    301      301         2        1          2        regression

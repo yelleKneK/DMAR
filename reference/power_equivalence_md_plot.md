@@ -149,11 +149,11 @@ Ken Kelley <kkelley@nd.edu>
 # difference. The seven sample sizes are the ones behind Figure 3 of
 # Phillips, 1990, so the figure reproduces that one; every curve
 # evaluates the power integral at 201 true differences.
-n      <- c(9, 12, 18, 24, 30, 40, 60)
+n <- c(9, 12, 18, 24, 30, 40, 60)
 df_err <- c(7, 10, 16, 22, 28, 38, 58)
 fig <- power_equivalence_md_plot(
-  alpha_level = .05, logscale = FALSE,
-  lower_bound = -.2, upper_bound = .2, true_sd = .20,
+  alpha_level = 0.05, logscale = FALSE,
+  lower_bound = -0.2, upper_bound = 0.2, true_sd = 0.20,
   n_per_treatment = n, df_error = df_err,
   subtitle = "Phillips Figure 3"
 )
@@ -175,11 +175,11 @@ power_grid[which.min(abs(power_grid[, "true_effect"])), ]
 # Figure 1c of Diletti et al., 1991, is the same idea on the log scale,
 # where the equivalence limits are the 0.80 to 1.25 ratio bounds used
 # in bioequivalence work, given as ratios.
-n_d      <- c(8, 12, 18, 24, 30, 40, 60)
+n_d <- c(8, 12, 18, 24, 30, 40, 60)
 df_err_d <- c(6, 10, 16, 22, 28, 38, 58)
 power_equivalence_md_plot(
-  alpha_level = .05, logscale = TRUE,
-  lower_bound = .8, upper_bound = 1.25, true_sd = .20,
+  alpha_level = 0.05, logscale = TRUE,
+  lower_bound = 0.8, upper_bound = 1.25, true_sd = 0.20,
   n_per_treatment = n_d, df_error = df_err_d,
   subtitle = "Diletti, Figure 1c"
 )

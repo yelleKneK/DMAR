@@ -39,6 +39,9 @@ A `data.frame` with one row per pairwise comparison and columns
 [`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
 display layer.
 
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
+
 ## Details
 
 **Which Dunn.** Olive Jean Dunn published two different multiple
@@ -133,6 +136,35 @@ for a distribution free effect size with a confidence interval, and
 [`p.adjust`](https://rdrr.io/r/stats/p.adjust.html) for the `method`
 choices.
 
+Other hypothesis tests:
+[`adjusted_means()`](https://yelleknek.github.io/DMAR/reference/adjusted_means.md),
+[`ancova()`](https://yelleknek.github.io/DMAR/reference/ancova.md),
+[`anova_within()`](https://yelleknek.github.io/DMAR/reference/anova_within.md),
+[`ci_dunnett()`](https://yelleknek.github.io/DMAR/reference/ci_dunnett.md),
+[`ci_dunnett_t3()`](https://yelleknek.github.io/DMAR/reference/ci_dunnett_t3.md),
+[`ci_games_howell()`](https://yelleknek.github.io/DMAR/reference/ci_games_howell.md),
+[`ci_scheffe()`](https://yelleknek.github.io/DMAR/reference/ci_scheffe.md),
+[`ci_tukey_kramer()`](https://yelleknek.github.io/DMAR/reference/ci_tukey_kramer.md),
+[`compare_cov_structures()`](https://yelleknek.github.io/DMAR/reference/compare_cov_structures.md),
+[`contrast_test()`](https://yelleknek.github.io/DMAR/reference/contrast_test.md),
+[`correlations_test()`](https://yelleknek.github.io/DMAR/reference/correlations_test.md),
+[`equivalence_proportion_paired()`](https://yelleknek.github.io/DMAR/reference/equivalence_proportion_paired.md),
+[`equivalence_r()`](https://yelleknek.github.io/DMAR/reference/equivalence_r.md),
+[`equivalence_rmsea()`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md),
+[`equivalence_smd()`](https://yelleknek.github.io/DMAR/reference/equivalence_smd.md),
+[`factorial_anova()`](https://yelleknek.github.io/DMAR/reference/factorial_anova.md),
+[`manova_split_plot()`](https://yelleknek.github.io/DMAR/reference/manova_split_plot.md),
+[`mauchly_test()`](https://yelleknek.github.io/DMAR/reference/mauchly_test.md),
+[`mixed_anova()`](https://yelleknek.github.io/DMAR/reference/mixed_anova.md),
+[`obrien_test()`](https://yelleknek.github.io/DMAR/reference/obrien_test.md),
+[`pairwise_within()`](https://yelleknek.github.io/DMAR/reference/pairwise_within.md),
+[`randomization_test()`](https://yelleknek.github.io/DMAR/reference/randomization_test.md),
+[`randomization_test_paired()`](https://yelleknek.github.io/DMAR/reference/randomization_test_paired.md),
+[`regions_of_significance()`](https://yelleknek.github.io/DMAR/reference/regions_of_significance.md),
+[`simple_effects_AB()`](https://yelleknek.github.io/DMAR/reference/simple_effects_AB.md),
+[`summary_t_test()`](https://yelleknek.github.io/DMAR/reference/summary_t_test.md),
+[`welch_t()`](https://yelleknek.github.io/DMAR/reference/welch_t.md)
+
 ## Author
 
 Ken Kelley <kkelley@nd.edu>
@@ -166,7 +198,8 @@ dunn_test(drinks_trial$drinks_per_week, drinks_trial$treatment)
 
 # Without a multiplicity adjustment (rarely what you want).
 dunn_test(drinks_trial$drinks_per_week, drinks_trial$treatment,
-          method = "none")
+  method = "none"
+)
 #>  contrast                    mean_rank_difference se    z_statistic p_value
 #>  CRA - Standard              -13.040              5.987 -2.178      0.0294 
 #>  CRA + Disulfiram - Standard -16.217              7.000 -2.317      0.0205 

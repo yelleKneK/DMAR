@@ -27,15 +27,21 @@ ss_aipe_rmsea(true_rmsea, df, width, conf_level = 0.9)
 
 - conf_level:
 
-  Desired confidence level of the planned interval. The default, 0.90,
+  Nominal confidence level of the planned interval. The default, 0.90,
   plans the conventional interval for the RMSEA, the one
   [`ci_rmsea`](https://yelleknek.github.io/DMAR/reference/ci_rmsea.md)
-  forms by default (see Details).
+  forms by default (see Details). A numeric level must be greater than 0
+  and less than 1.
 
 ## Value
 
 Returns the necessary total sample size in order to achieve the desired
 degree of accuracy (i.e., the sufficiently narrow confidence interval).
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -86,20 +92,14 @@ Ken Kelley <kkelley@nd.edu>
 
 ``` r
 # The expected width of the 90 percent interval, the default, is .05.
-ss_aipe_rmsea(true_rmsea = .035, df = 50, width = .05)
-#> Note: The lower confidence limit of the noncentrality parameter is at its lower bound, so the lower RMSEA limit is set to 0 based on RMSEA's definition.
-#> Note: The lower confidence limit of the noncentrality parameter is at its lower bound, so the lower RMSEA limit is set to 0 based on RMSEA's definition.
-#> Note: The lower confidence limit of the noncentrality parameter is at its lower bound, so the lower RMSEA limit is set to 0 based on RMSEA's definition.
+ss_aipe_rmsea(true_rmsea = 0.035, df = 50, width = 0.05)
 #>  term        value
 #>  necessary_N 294  
 #> 
 #> Confidence level: 90%
 
 # The same width for a 95 percent interval needs a larger sample.
-ss_aipe_rmsea(true_rmsea = .035, df = 50, width = .05, conf_level = .95)
-#> Note: The lower confidence limit of the noncentrality parameter is at its lower bound, so the lower RMSEA limit is set to 0 based on RMSEA's definition.
-#> Note: The lower confidence limit of the noncentrality parameter is at its lower bound, so the lower RMSEA limit is set to 0 based on RMSEA's definition.
-#> Note: The lower confidence limit of the noncentrality parameter is at its lower bound, so the lower RMSEA limit is set to 0 based on RMSEA's definition.
+ss_aipe_rmsea(true_rmsea = 0.035, df = 50, width = 0.05, conf_level = 0.95)
 #>  term        value
 #>  necessary_N 361  
 #> 

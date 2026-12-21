@@ -26,10 +26,10 @@ ss_aipe_reg_coef_sensitivity(
   noncentral = FALSE,
   conf_level = 0.95,
   assurance = NULL,
-  G = 1000,
-  print_iter = TRUE,
+  G = 1000L,
+  progress = TRUE,
   filename = NULL,
-  assurance_method = c("analytic", "simulation"),
+  method = "analytic",
   seed = NULL
 )
 ```
@@ -80,20 +80,17 @@ ss_aipe_reg_coef_sensitivity(
 
 - noncentral:
 
-  Specify with a `TRUE` or `FALSE` statement whether or not the
-  noncentral approach to sample size planning should be used. The
-  noncentral plan is for a standardized coefficient, so when the sample
-  size is planned from the supposed values, `noncentral = TRUE` needs
-  supposed variances of 1 for *Y* and the targeted predictor, where the
-  two scales coincide; otherwise the call is refused (with a condition
-  of class `dmar_argument_invalid`), and
+  Whether to evaluate the noncentral interval for the raw coefficient.
+  The default, `FALSE`, uses a central interval and can select the
+  sample size. For a noncentral interval, supply `specified_N` to
+  evaluate the raw coefficient, or use
   [`ss_aipe_src_sensitivity`](https://yelleknek.github.io/DMAR/reference/ss_aipe_src_sensitivity.md)
-  is the function for the standardized coefficient.
+  to plan and evaluate the coefficient standardized within each sample.
 
 - conf_level:
 
-  Desired level of confidence for the computed interval (i.e., 1 - the
-  Type I error rate)
+  Nominal confidence level (default `0.95`) for the computed interval. A
+  numeric level must be greater than 0 and less than 1.
 
 - assurance:
 
@@ -102,10 +99,9 @@ ss_aipe_reg_coef_sensitivity(
 
 - G:
 
-  The number of generations (i.e., replications) of the simulation
-  within the function
+  The number of data sets generated for the run.
 
-- print_iter:
+- progress:
 
   Specify with a `TRUE`/`FALSE` statement if the iteration number should
   be printed as the simulation within the function runs
@@ -120,23 +116,13 @@ ss_aipe_reg_coef_sensitivity(
   writes nothing, and a throwaway run that wants the file should point
   it at `tempfile(fileext = ".csv")`.
 
-- assurance_method:
+- method:
 
-  Passed to
-  [`ss_aipe_reg_coef`](https://yelleknek.github.io/DMAR/reference/ss_aipe_reg_coef.md)
-  when the sample size is planned from the supposed values with
-  `assurance`. `"analytic"` (the default) plans, for the central
-  interval, the smallest sample size at which the exact probability of
-  an interval no wider than `width` is at least `assurance`, and, for
-  the noncentral interval, the approximation that MBESS uses, which does
-  not compute that probability. `"simulation"`, offered with
-  `noncentral = TRUE` only, plans the smallest sample size at which a
-  simulated estimate of the probability (made by the planner from its
-  default `G` of 20000 samples with the random number stream that `seed`
-  sets) is at least `assurance`; with `noncentral = FALSE` it is refused
-  with a condition of class `dmar_argument_invalid`, as
-  [`ss_aipe_reg_coef`](https://yelleknek.github.io/DMAR/reference/ss_aipe_reg_coef.md)
-  refuses it. Not used with `specified_N` or without `assurance`.
+  Computation used to select the sample size from the supposed design,
+  `"analytic"` (default) or `"simulation"`. The `planning_method`
+  attribute records the method when N is selected. Omit this argument
+  with `specified_N`, which supplies the size directly. The sensitivity
+  assessment itself always simulates studies.
 
 - seed:
 
@@ -166,6 +152,11 @@ the supplied covariance structures), `width`, `conf_level`, and
 proportion and Type I error rows are proportions on the 0 to 1 scale,
 not percentages, so `total_type_I_error` is the sum of `pct_ci_miss_low`
 and `pct_ci_miss_high`.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -243,7 +234,7 @@ read with `attr(x, "simulation")`:
 
 - `width_target_mc_ci`:
 
-  the exact binomial (Clopper-Pearson) limits for that proportion, at
+  the exact binomial (Clopper–Pearson) limits for that proportion, at
   the confidence level of the table. They describe the error of the
   simulation, which shrinks as `G` grows, and nothing else.
 
@@ -294,7 +285,7 @@ ss_aipe_reg_coef_sensitivity(
   true_var_Y = 1, true_cov_YX = cov_YX, true_cov_XX = cov_XX,
   supposed_var_Y = 1, supposed_cov_YX = cov_YX, supposed_cov_XX = cov_XX,
   which_predictor = 1, width = 0.20, conf_level = 0.95,
-  G = 100, print_iter = FALSE
+  G = 100, progress = FALSE
 )
 #>  term                value
 #>  mean_reg_coef_j     0.348
@@ -331,7 +322,7 @@ ss_aipe_reg_coef_sensitivity(
 ss_aipe_reg_coef_sensitivity(
   true_var_Y = 4, true_cov_YX = c(0.8, 0.6), true_cov_XX = cov_XX,
   specified_N = 200, which_predictor = 1, width = 0.55,
-  G = 100, print_iter = FALSE, seed = 113
+  G = 100, progress = FALSE, seed = 113
 )
 #>  term                value
 #>  mean_reg_coef_j     0.691
@@ -361,7 +352,7 @@ ss_aipe_reg_coef_sensitivity(
 ss_aipe_src_sensitivity(
   true_var_Y = 4, true_cov_YX = c(0.8, 0.6), true_cov_XX = cov_XX,
   specified_N = 200, which_predictor = 1, width = 0.28,
-  G = 100, print_iter = FALSE, seed = 113
+  G = 100, progress = FALSE, seed = 113
 )
 #>  term                    value
 #>  mean_std_reg_coef_j     0.346

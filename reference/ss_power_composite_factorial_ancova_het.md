@@ -130,6 +130,11 @@ flag for a program to test without parsing row names, and
 sets of names, so a relabeled table still summarizes to its per-cell
 size and its composite power.
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
 
 Kept separate from
@@ -292,10 +297,13 @@ Ken Kelley <kkelley@nd.edu>
 # factor 1 by covariate slope heterogeneity.
 ss_power_composite_factorial_ancova_het(
   factor_levels = c(2, 2),
-  effects = list(list(type = "mean",      factors = 1,  true_f = 0.25),
-                 list(type = "covariate",               true_f = 0.40),
-                 list(type = "slope",      factors = 1,  true_f = 0.20)),
-  desired_power = 0.80)
+  effects = list(
+    list(type = "mean", factors = 1, true_f = 0.25),
+    list(type = "covariate", true_f = 0.40),
+    list(type = "slope", factors = 1, true_f = 0.20)
+  ),
+  desired_power = 0.80
+)
 #>  term                        value 
 #>  necessary_n_per_cell        55    
 #>  total_N                     220   
@@ -320,17 +328,24 @@ ss_power_composite_factorial_ancova_het(
 # The same design from population values: cell means, a covariate-outcome
 # correlation per cell (they differ across factor 1, so the slopes do), and a
 # common within-cell SD. plot() then draws the per-cell regression lines.
-cell_means <- matrix(c(10, 12,
-                       11, 13), nrow = 2, byrow = TRUE)
-cell_rho   <- matrix(c(0.55, 0.55,
-                       0.15, 0.20), nrow = 2, byrow = TRUE)
+cell_means <- matrix(c(
+  10, 12,
+  11, 13
+), nrow = 2, byrow = TRUE)
+cell_rho <- matrix(c(
+  0.55, 0.55,
+  0.15, 0.20
+), nrow = 2, byrow = TRUE)
 fit <- ss_power_composite_factorial_ancova_het(
   factor_levels = c(2, 2), true_means = cell_means, true_cor = cell_rho,
   true_sd = 4, true_sd_X = 2,
-  effects = list(list(type = "mean",      factors = 1),
-                 list(type = "covariate"),
-                 list(type = "slope",      factors = 1)),
-  specified_n_per_cell = 40)
+  effects = list(
+    list(type = "mean", factors = 1),
+    list(type = "covariate"),
+    list(type = "slope", factors = 1)
+  ),
+  specified_n_per_cell = 40
+)
 #> Warning: The cell correlations differ in absolute value, so the cells' residual variances differ and the shared-error composite power is an approximation whose error grows with the spread of the correlations. The powers are reported as approximate_* rows, and a planned sample size as approximate_n_per_cell, because neither is exact; confirm a final design by simulation.
 fit
 #>  term                        value 
@@ -359,9 +374,12 @@ plot(fit)
 ss_power_composite_factorial_ancova_het(
   factor_levels = 2,
   true_means = c(-0.25, 0.25), true_cor = c(0.1, 0.5), true_sd = 1,
-  effects = list(list(type = "mean", factors = 1),
-                 list(type = "slope", factors = 1)),
-  specified_n_per_cell = 100)
+  effects = list(
+    list(type = "mean", factors = 1),
+    list(type = "slope", factors = 1)
+  ),
+  specified_n_per_cell = 100
+)
 #> Warning: The cell correlations differ in absolute value, so the cells' residual variances differ and the shared-error composite power is an approximation whose error grows with the spread of the correlations. The powers are reported as approximate_* rows, and a planned sample size as approximate_n_per_cell, because neither is exact; confirm a final design by simulation.
 #>  term                        value 
 #>  specified_n_per_cell        100   

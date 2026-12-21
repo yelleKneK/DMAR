@@ -34,18 +34,35 @@ ci_crossed(ratings, conf_level = 0.95)
 
 - conf_level:
 
-  Confidence level of the interval (default `0.95`).
+  Nominal confidence level of the interval (default `0.95`). A numeric
+  level must be greater than 0 and less than 1.
 
 ## Value
 
-A `data.frame` (class `dmar_tbl`) with rows `ci_lower`, `grand_mean`,
-and `ci_upper` (the estimate between its limits), `se` (the estimated
-standard error of the grand mean), `df` (its Satterthwaite degrees of
-freedom), the estimated variance components `var_unit`, `var_rater`, and
-`var_residual` (the first two truncated at zero), and the counts
-`n_units` and `n_raters`.
+A `data.frame` (class
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with rows `ci_lower`, `grand_mean`, and `ci_upper` (the estimate between
+its limits), `se` (the estimated standard error of the grand mean), `df`
+(its Satterthwaite degrees of freedom), the estimated variance
+components `var_unit`, `var_rater`, and `var_residual` (the first two
+truncated at zero), and the counts `n_units` and `n_raters`. The last
+four rows give the raw ANOVA mean squares `ms_unit`, `ms_rater`, and
+`ms_residual`, and the interval's `half_width` computed from its
+critical value and standard error.
+
+A dimensional result outside the floating-point range raises
+`dmar_numeric_range`. Rescale the ratings to express it.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
+
+The interval uses a Satterthwaite approximation for the degrees of
+freedom of the estimated variance of the grand mean. Its coverage can
+depart from the nominal level when few units or raters supply the
+corresponding variance component, or when the component is frequently
+estimated at the zero boundary.
 
 **Model.** The score of unit \\u\\ by rater \\r\\ is \\y\_{ur} = \mu +
 a_u + b_r + e\_{ur}\\, with independent unit effects, rater effects, and
@@ -128,26 +145,34 @@ Ken Kelley <kkelley@nd.edu>
 ``` r
 # Shrout and Fleiss (1979, Table 2): four judges each rated the same
 # six targets.
-ratings <- matrix(c( 9, 2, 5, 8,
-                     6, 1, 3, 2,
-                     8, 4, 6, 8,
-                     7, 1, 2, 6,
-                    10, 5, 6, 9,
-                     6, 2, 4, 7),
-                  nrow = 6, byrow = TRUE)
+ratings <- matrix(
+  c(
+    9, 2, 5, 8,
+    6, 1, 3, 2,
+    8, 4, 6, 8,
+    7, 1, 2, 6,
+    10, 5, 6, 9,
+    6, 2, 4, 7
+  ),
+  nrow = 6, byrow = TRUE
+)
 fit <- ci_crossed(ratings)
 fit
-#>  term         value
-#>  ci_lower     1.827
-#>  grand_mean   5.292
-#>  ci_upper     8.756
-#>  se           1.334
-#>  df           4.837
-#>  var_unit     2.556
-#>  var_rater    5.244
-#>  var_residual 1.019
-#>  n_units      6    
-#>  n_raters     4    
+#>  term         value 
+#>  ci_lower     1.827 
+#>  grand_mean   5.292 
+#>  ci_upper     8.756 
+#>  se           1.334 
+#>  df           4.837 
+#>  var_unit     2.556 
+#>  var_rater    5.244 
+#>  var_residual 1.019 
+#>  n_units      6     
+#>  n_raters     4     
+#>  ms_unit      11.242
+#>  ms_rater     32.486
+#>  ms_residual  1.019 
+#>  half_width   3.464 
 #> 
 #> Confidence level: 95%
 
@@ -163,8 +188,10 @@ t.test(rowMeans(ratings))$conf.int
 # The variance components are planning values for a larger study, here
 # one whose 95% interval for the mean is no wider than 2 points.
 v <- setNames(fit$value, fit$term)
-ss_aipe_crossed(true_var_unit = v[["var_unit"]], true_var_rater = v[["var_rater"]],
-                true_var_residual = v[["var_residual"]], width = 2)
+ss_aipe_crossed(
+  true_var_unit = v[["var_unit"]], true_var_rater = v[["var_rater"]],
+  true_var_residual = v[["var_residual"]], width = 2
+)
 #>  term               value 
 #>  necessary_n_units  22    
 #>  necessary_n_raters 40    

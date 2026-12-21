@@ -1,4 +1,4 @@
-# Print a Model Summary With DMAR *p*-value Formatting
+# Print a Model Summary With Formatted *p* Values
 
 Pretty-print a model summary (the output of `summary.lm`, `summary.glm`,
 or `summary` on an lme4 or lmerTest fit) with *p*-values formatted at a
@@ -54,6 +54,12 @@ indexed (for example as `coef(summary(fit))[, "Pr(>|t|)"]`).
 [`format_p`](https://yelleknek.github.io/DMAR/reference/format_p.md),
 [`print_anova`](https://yelleknek.github.io/DMAR/reference/print_anova.md).
 
+Other reporting utilities:
+[`dmar_metadata()`](https://yelleknek.github.io/DMAR/reference/dmar_metadata.md),
+[`format_p()`](https://yelleknek.github.io/DMAR/reference/format_p.md),
+[`now()`](https://yelleknek.github.io/DMAR/reference/now.md),
+[`print_anova()`](https://yelleknek.github.io/DMAR/reference/print_anova.md)
+
 ## Author
 
 Ken Kelley
@@ -89,7 +95,7 @@ print_summary(fit_lmer)
 
 # Underlying numeric p-values are untouched:
 sm <- summary(fit_lm)
-sm$coefficients[, "Pr(>|t|)"]   # full-precision doubles
+sm$coefficients[, "Pr(>|t|)"] # full-precision doubles
 #>   (Intercept)          Time         Diet2         Diet3         Diet4 
 #>  1.218886e-03 1.803038e-165  8.556049e-05  5.628378e-18  6.391748e-13 
 ```

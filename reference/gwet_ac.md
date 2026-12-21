@@ -1,13 +1,14 @@
 # Gwet's AC1 and AC2 Chance-Corrected Agreement Coefficients
 
 Computes Gwet's AC1 (nominal data; Gwet, 2008) and AC2 (ordinal data
-with user-supplied weights; Gwet, 2014) chance-corrected agreement
-coefficients for two or more raters. When one category is rare or very
-common, Cohen's \\\kappa\\ can be near zero even though the raters agree
-on almost every unit (the kappa paradox; Feinstein & Cicchetti, 1990).
-The chance-agreement term of AC1 and AC2 shrinks rather than grows as
-the prevalence becomes extreme, so the two coefficients stay near the
-observed agreement in that case (see Details).
+with user-supplied weights; Gwet, 2014, Section 4.6) chance-corrected
+agreement coefficients for two or more raters. When one category is rare
+or very common, Cohen's \\\kappa\\ can be near zero even though the
+raters agree on almost every unit (the kappa paradox; Feinstein &
+Cicchetti, 1990). The chance-agreement term of AC1 and AC2 shrinks
+rather than grows as the prevalence becomes extreme, so the two
+coefficients stay near the observed agreement in that case (see
+Details).
 
 ## Usage
 
@@ -24,7 +25,13 @@ gwet_ac(
 - ratings:
 
   A units \\\times\\ raters matrix or `data.frame`. Rows = units;
-  columns = raters. `NA` entries are allowed.
+  columns = raters. `NA` entries are allowed. For linear or quadratic
+  weights, supply numeric category scores, or a data frame of ordered
+  factors with the same levels in the same order for every rater. Each
+  ordered level is scored by its position, starting at 1. Only observed
+  categories contribute to the weight matrix. An unobserved intermediate
+  level still affects the distance between scores on either side of it.
+  For unweighted agreement, category labels may be supplied directly.
 
 - weights:
 
@@ -34,7 +41,8 @@ gwet_ac(
 
 - conf_level:
 
-  Confidence level. Default `0.95`.
+  Nominal confidence level. Default `0.95`. A numeric level must be
+  greater than 0 and less than 1.
 
 ## Value
 
@@ -42,6 +50,11 @@ A `data.frame` with rows for the point estimate
 \\\widehat{\mathrm{AC}}\\, the standard error, the CI lower and upper
 limits, the percent agreement \\p_a\\, and the chance-agreement term
 \\p_e\\.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -82,8 +95,8 @@ in the presence of high agreement. *British Journal of Mathematical and
 Statistical Psychology, 61*(1), 29–48.
 [doi:10.1348/000711006X126600](https://doi.org/10.1348/000711006X126600)
 
-Gwet, K. L. (2014). *Handbook of inter-rater reliability* (4th ed.).
-Advanced Analytics, LLC.
+Gwet, K. L. (2014). *Handbook of inter-rater reliability* (4th ed.,
+Section 4.6, pp. 121–126). Advanced Analytics, LLC.
 
 ## See also
 

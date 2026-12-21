@@ -15,10 +15,10 @@ ss_aipe_sc_sensitivity(
   specified_n_per_group = NULL,
   assurance = NULL,
   conf_level = 0.95,
-  G = 10000,
-  print_iter = TRUE,
+  G = 10000L,
+  progress = TRUE,
   filename = NULL,
-  assurance_method = "analytic",
+  method = "analytic",
   seed = NULL
 )
 ```
@@ -65,14 +65,16 @@ ss_aipe_sc_sensitivity(
 
 - conf_level:
 
-  the desired confidence interval coverage, (i.e., 1 - Type I error
-  rate)
+  Nominal confidence level (default `0.95`). A numeric level must be
+  greater than 0 and less than 1.
 
 - G:
 
-  number of generations (i.e., replications) of the simulation
+  Number of data sets for the sensitivity analysis. With simulated
+  planning, a separate set of `G` draws first selects the sample size,
+  with a minimum of 100 for that step.
 
-- print_iter:
+- progress:
 
   to print the current value of the iterations
 
@@ -86,19 +88,15 @@ ss_aipe_sc_sensitivity(
   created otherwise, an existing file at that path is appended to, and a
   throwaway run should point it at `tempfile(fileext = ".csv")`
 
-- assurance_method:
+- method:
 
-  passed to
-  [`ss_aipe_sc`](https://yelleknek.github.io/DMAR/reference/ss_aipe_sc.md)
-  when the sample size is planned from `supposed_std_contrast` with
-  `assurance`. Only `"analytic"` (the default) is offered: the plan is
-  the smallest sample size per group, at or above the plan without
-  `assurance`, at which the exact probability of an interval no wider
-  than `width` is at least `assurance`. `"simulation"` is refused with a
-  condition of class `dmar_argument_invalid`, as it is by
-  [`ss_aipe_sc`](https://yelleknek.github.io/DMAR/reference/ss_aipe_sc.md),
-  since that probability is exact, whether or not `assurance` or
-  `specified_n_per_group` is given.
+  Planning calculation passed to
+  [`ss_aipe_sc`](https://yelleknek.github.io/DMAR/reference/ss_aipe_sc.md):
+  `"analytic"` (the default) or `"simulation"`. Omit this argument with
+  `specified_n_per_group`, which bypasses planning. The sensitivity
+  analysis always simulates new data at the chosen size. When the size
+  is planned, `planning_method` records the choice as an attribute of
+  the result.
 
 - seed:
 
@@ -126,6 +124,11 @@ when `specified_n_per_group` was supplied instead), `width`,
 `conf_level`, and `assurance` (present only when an assurance was
 supplied). The proportion and Type I error rows are proportions on the 0
 to 1 scale, not percentages.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -175,7 +178,7 @@ read with `attr(x, "simulation")`:
 
 - `width_target_mc_ci`:
 
-  the exact binomial (Clopper-Pearson) limits for that proportion, at
+  the exact binomial (Clopper–Pearson) limits for that proportion, at
   the confidence level of the table. They describe the error of the
   simulation, which shrinks as `G` grows, and nothing else.
 
@@ -238,14 +241,15 @@ Ken Kelley <kkelley@nd.edu>
 
 ``` r
 # Sensitivity analysis for a standardized three-group ANOVA contrast
-# (-1, 0, 1) with a standardized contrast of 0.5 and target full width 0.40. G is kept small
+# (-1, 0, 1) with a standardized contrast of 0.5 and target full width 0.40.
+# G is kept small
 # here so the example runs quickly; raise it for a stable sweep.
 set.seed(113)
 ss_aipe_sc_sensitivity(
   true_std_contrast = 0.5, supposed_std_contrast = 0.5,
   c_weights = c(-1, 0, 1),
   width = 0.40,
-  conf_level = 0.95, G = 50, print_iter = FALSE
+  conf_level = 0.95, G = 50, progress = FALSE
 )
 #>  term                  value
 #>  mean_std_contrast     0.495

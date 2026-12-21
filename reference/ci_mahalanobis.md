@@ -67,9 +67,10 @@ ci_mahalanobis(
 
 - conf_level:
 
-  Confidence coverage for a symmetric interval (default `0.95`). Set it
-  to `NULL` to specify the tails directly through `alpha_lower` and
-  `alpha_upper`.
+  Nominal confidence level for a symmetric interval (default `0.95`).
+  Set it to `NULL` to specify the tails directly through `alpha_lower`
+  and `alpha_upper`. A numeric level must be greater than 0 and less
+  than 1.
 
 - alpha_lower, alpha_upper:
 
@@ -78,10 +79,9 @@ ci_mahalanobis(
   interval with coverage `1 - alpha_lower - alpha_upper`); supplying
   either alongside a non-`NULL` `conf_level` is an error, as in
   [`ci_nc_F`](https://yelleknek.github.io/DMAR/reference/ci_nc_F.md), to
-  which they are passed. The table records the coverage,
-  `1 - alpha_lower - alpha_upper`, as its level and, when the two tail
-  areas differ, the areas themselves, which the line beneath the printed
-  table,
+  which they are passed. The table records the nominal level,
+  `1 - alpha_lower - alpha_upper`, and, when the two tail areas differ,
+  the areas themselves, which the line beneath the printed table,
   [`results_sentence`](https://yelleknek.github.io/DMAR/reference/dmar_output_helpers.md),
   and the `alpha_lower` and `alpha_upper` columns of `tidy()` state;
   with a tail area of 0 the interval is a one-sided confidence bound.
@@ -104,6 +104,11 @@ A one-row `data.frame` with columns `sample_type` (`"one-sample"` or
 `ci_lower` and `ci_upper` (the confidence limits on the population
 squared distance \\\Delta^2\\), `F_value`, `df_1`, `df_2`, `n_1`, `n_2`
 (`NA` in one-sample mode), and `p`.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -215,12 +220,16 @@ Ken Kelley <kkelley@nd.edu>
 ``` r
 # Two-sample distance between the two schools of the holzinger_swineford
 #     data on a four-test cognitive battery.
-battery <- c("t1_visual_perception", "t2_cubes", "t4_lozenges",
-             "t6_paragraph_comprehension")
+battery <- c(
+  "t1_visual_perception", "t2_cubes", "t4_lozenges",
+  "t6_paragraph_comprehension"
+)
 g1 <- as.matrix(holzinger_swineford[
-  holzinger_swineford$school == "Grant-White", battery])
+  holzinger_swineford$school == "Grant-White", battery
+])
 g2 <- as.matrix(holzinger_swineford[
-  holzinger_swineford$school == "Pasteur", battery])
+  holzinger_swineford$school == "Pasteur", battery
+])
 ci_mahalanobis(group_1 = g1, group_2 = g2)
 #>  sample_type D2    ci_lower ci_upper F_value df_1 df_2 n_1 n_2 p
 #>  two-sample  0.608 0.259    0.975    11.314  4    296  145 156 4

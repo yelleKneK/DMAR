@@ -27,7 +27,7 @@ summary rows report by how much."><meta property="og:image" content="https://yel
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -83,8 +83,8 @@ summary rows report by how much.</p>
 <span>  specified_N <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  conf_level <span class="op">=</span> <span class="fl">0.95</span>,</span>
 <span>  assurance <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  G <span class="op">=</span> <span class="fl">1000</span>,</span>
-<span>  print_iter <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  G <span class="op">=</span> <span class="fl">1000L</span>,</span>
+<span>  progress <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  filename <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  seed <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -115,7 +115,10 @@ both.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence level (default <code>0.95</code>). A level above .999999998, whose tail areas are below 1e-9, is refused (see "Small tail areas" in <code><a href="ci_nc_t.html">ci_nc_t</a></code>).</p></dd>
+<dd><p>Nominal confidence level (default <code>0.95</code>). A level
+above .999999998, whose tail areas are below 1e-9, is refused (see "Small
+tail areas" in <code><a href="ci_nc_t.html">ci_nc_t</a></code>).
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-assurance">assurance<a class="anchor" aria-label="anchor" href="#arg-assurance"></a></dt>
@@ -124,10 +127,11 @@ both.</p></dd>
 
 
 <dt id="arg-g">G<a class="anchor" aria-label="anchor" href="#arg-g"></a></dt>
-<dd><p>Number of Monte Carlo replications (default 1000).</p></dd>
+<dd><p>The number of data sets generated for the run. The default is
+1000.</p></dd>
 
 
-<dt id="arg-print-iter">print_iter<a class="anchor" aria-label="anchor" href="#arg-print-iter"></a></dt>
+<dt id="arg-progress">progress<a class="anchor" aria-label="anchor" href="#arg-progress"></a></dt>
 <dd><p>Logical. Print iteration index per replication.</p></dd>
 
 
@@ -154,8 +158,11 @@ number state is restored when the function returns.</p></dd>
     <p>A <code>data.frame</code> with rows for the realized correlation,
   the interval width, the proportion of intervals at or below
   <code>width</code>, tail-specific and overall non-coverage of
-  <code>true_cor</code>, and the input echoes, including <code>assurance</code> (present only when an
+  <code>true_cor</code>, and the input echoes, including <code>assurance</code> (present
+  only when an
   assurance was supplied).</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="the-record-of-the-simulation">The record of the simulation<a class="anchor" aria-label="anchor" href="#the-record-of-the-simulation"></a></h2>
@@ -194,7 +201,7 @@ a list read with <code>attr(x, "simulation")</code>:</p><dl><dt><code>attempted<
 
   <dt><code>width_target_mc_ci</code></dt>
 <dd><p>the exact binomial
-    (Clopper-Pearson) limits for that proportion, at the confidence
+    (Clopper–Pearson) limits for that proportion, at the confidence
     level of the table. They describe the error of the simulation, which
     shrinks as <code>G</code> grows, and nothing else.</p></dd>
 
@@ -232,6 +239,7 @@ so <code>failed</code> is to be reported beside them.</p>
 <code><a href="ss_aipe_composite_sem.html">ss_aipe_composite_sem()</a></code>,
 <code><a href="ss_aipe_crossed.html">ss_aipe_crossed()</a></code>,
 <code><a href="ss_aipe_crossed_sensitivity.html">ss_aipe_crossed_sensitivity()</a></code>,
+<code><a href="ss_aipe_cv_sensitivity.html">ss_aipe_cv_sensitivity()</a></code>,
 <code><a href="ss_aipe_equivalence_r.html">ss_aipe_equivalence_r()</a></code>,
 <code><a href="ss_aipe_equivalence_r_sensitivity.html">ss_aipe_equivalence_r_sensitivity()</a></code>,
 <code><a href="ss_aipe_equivalence_smd.html">ss_aipe_equivalence_smd()</a></code>,
@@ -250,6 +258,7 @@ so <code>failed</code> is to be reported beside them.</p>
 <code><a href="ss_aipe_pcm_sensitivity.html">ss_aipe_pcm_sensitivity()</a></code>,
 <code><a href="ss_aipe_r.html">ss_aipe_r()</a></code>,
 <code><a href="ss_aipe_reliability_sensitivity.html">ss_aipe_reliability_sensitivity()</a></code>,
+<code><a href="ss_aipe_rmsea_sensitivity.html">ss_aipe_rmsea_sensitivity()</a></code>,
 <code><a href="ss_aipe_semipartial_r.html">ss_aipe_semipartial_r()</a></code>,
 <code><a href="ss_aipe_semipartial_r_sensitivity.html">ss_aipe_semipartial_r_sensitivity()</a></code>,
 <code><a href="ss_aipe_two_phase.html">ss_aipe_two_phase()</a></code>,
@@ -267,7 +276,7 @@ so <code>failed</code> is to be reported beside them.</p>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">113</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">ss_aipe_r_sensitivity</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  true_cor <span class="op">=</span> <span class="fl">0.30</span>, supposed_cor <span class="op">=</span> <span class="fl">0.30</span>, width <span class="op">=</span> <span class="fl">0.40</span>,</span></span>
-<span class="r-in"><span>  G <span class="op">=</span> <span class="fl">50</span>, print_iter <span class="op">=</span> <span class="cn">FALSE</span></span></span>
+<span class="r-in"><span>  G <span class="op">=</span> <span class="fl">50</span>, progress <span class="op">=</span> <span class="cn">FALSE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term               value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  mean_r             0.289</span>

@@ -11,7 +11,13 @@ design the three types coincide and the choice is immaterial.
 ## Usage
 
 ``` r
-factorial_anova(formula, data, ss_type = 3L, conf_level = 0.95)
+factorial_anova(
+  formula,
+  data,
+  ss_type = 3L,
+  conf_level = 0.95,
+  observed = NULL
+)
 ```
 
 ## Arguments
@@ -21,7 +27,10 @@ factorial_anova(formula, data, ss_type = 3L, conf_level = 0.95)
   A two-sided [`formula`](https://rdrr.io/r/stats/formula.html) naming
   the numeric response and the crossed factors, for example `y ~ A * B`
   or `y ~ A * B * C`. Predictors are coerced to factors. Write the full
-  crossing you want tested; `A * B` expands to `A + B + A:B`.
+  crossing you want tested; `A * B` expands to `A + B + A:B`. Keep the
+  intercept so the factor tests compare levels. With cell means coded
+  through `0 + A`, removing the whole first factor can instead test its
+  means against zero.
 
 - data:
 
@@ -35,8 +44,19 @@ factorial_anova(formula, data, ss_type = 3L, conf_level = 0.95)
 
 - conf_level:
 
-  Confidence level for the effect size confidence intervals. Default
-  `0.95`.
+  Nominal confidence level for the effect size confidence intervals.
+  Default `0.95`. A numeric level must be greater than 0 and less than
+  1.
+
+- observed:
+
+  Optional character vector of measured factors. Supply their effect
+  labels to add generalized eta squared, or `character(0)` for an
+  experiment with all factors manipulated. The default `NULL` omits this
+  additional column. As in
+  [`eta_squared_generalized`](https://yelleknek.github.io/DMAR/reference/eta_squared_generalized.md),
+  a measured factor includes every interaction containing it. Specifying
+  an interaction label alone includes that term.
 
 ## Value
 
@@ -48,10 +68,15 @@ and its *p*-value (`p_value`), and partial \\\eta^2\\ and partial
 (`eta_squared_partial`, `eta_squared_partial_ci_lower`,
 `eta_squared_partial_ci_upper`, and the same three columns for
 `omega_squared_partial`). The chosen sum-of-squares type is recorded on
-the object (`attr(x, "ss_type")`) and printed beneath the table. The
+the object (`attr(x, "ss_type")`) and printed beneath the table. If
+requested, `eta_squared_generalized` gives the generalized point
+estimate and the `observed` attribute records the declaration. The
 residual row carries only `SS` and `df`. Stored values keep full
 precision; the display rounds (see
 [`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)).
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -113,6 +138,14 @@ same population quantity, partial \\\omega^2\\ correcting the upward
 bias of partial \\\eta^2\\, so the two estimators differ but share the
 interval.
 
+Generalized eta squared divides the focal sum of squares by its sum with
+residual SS and all other measured-source SS. Each effect appears once
+in that denominator. The function uses the selected SS type throughout.
+Adjusted SS in an unbalanced design generally do not partition total SS.
+Partial-effect intervals apply to partial effects. See
+[`ci_eta_squared_generalized`](https://yelleknek.github.io/DMAR/reference/ci_eta_squared_generalized.md)
+for interval methods and their design assumptions.
+
 **Estimability.** All cells must be filled. If a factor combination is
 empty the design is rank deficient and the factorial effects are not all
 estimable; the function stops with a message rather than return a value
@@ -162,6 +195,7 @@ Other hypothesis tests:
 [`compare_cov_structures()`](https://yelleknek.github.io/DMAR/reference/compare_cov_structures.md),
 [`contrast_test()`](https://yelleknek.github.io/DMAR/reference/contrast_test.md),
 [`correlations_test()`](https://yelleknek.github.io/DMAR/reference/correlations_test.md),
+[`dunn_test()`](https://yelleknek.github.io/DMAR/reference/dunn_test.md),
 [`equivalence_proportion_paired()`](https://yelleknek.github.io/DMAR/reference/equivalence_proportion_paired.md),
 [`equivalence_r()`](https://yelleknek.github.io/DMAR/reference/equivalence_r.md),
 [`equivalence_rmsea()`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md),
@@ -191,7 +225,7 @@ Ken Kelley <kkelley@nd.edu>
 # in the lower grades. The cell sizes are unequal, so the Types differ.
 pyg <- pygmalion
 pyg$grade_band <- factor(ifelse(pyg$grade <= 2, "lower", "upper"))
-factorial_anova(iq_gain ~ treatment * grade_band, data = pyg)
+factorial_anova(iq_gain ~ treatment*grade_band, data = pyg)
 #>  effect               SS        df  F_value p_value eta_squared_partial
 #>  treatment            1505.059  1   8.244   0.0044  0.026              
 #>  grade_band           1829.890  1   10.023  0.0017  0.032              
@@ -216,12 +250,40 @@ factorial_anova(iq_gain ~ treatment * grade_band, data = pyg)
 #> Sum of squares: Type III
 #> 
 #> Confidence level: 95%
+# Grade is measured. Include grade and its interaction in the generalized
+# denominator for the treatment effect.
+factorial_anova(iq_gain ~ treatment*grade_band, data = pyg,
+                observed = "grade_band")
+#>  effect               SS        df  F_value p_value eta_squared_partial
+#>  treatment            1505.059  1   8.244   0.0044  0.026              
+#>  grade_band           1829.890  1   10.023  0.0017  0.032              
+#>  treatment:grade_band 1115.315  1   6.109   0.0140  0.020              
+#>  Residuals            55867.220 306 <NA>    <NA>    <NA>               
+#>  eta_squared_partial_ci_lower eta_squared_partial_ci_upper
+#>  0.003                        0.070                       
+#>  0.005                        0.079                       
+#>  0.001                        0.060                       
+#>  <NA>                         <NA>                        
+#>  omega_squared_partial omega_squared_partial_ci_lower
+#>  0.023                 0.003                         
+#>  0.028                 0.005                         
+#>  0.016                 0.001                         
+#>  <NA>                  <NA>                          
+#>  omega_squared_partial_ci_upper eta_squared_generalized
+#>  0.070                          0.025                  
+#>  0.079                          0.031                  
+#>  0.060                          0.019                  
+#>  <NA>                           <NA>                   
+#> 
+#> Sum of squares: Type III
+#> 
+#> Confidence level: 95%
 
 # The same design under Type II (adjusts each main effect for the other
 # main effect, but not for the interaction). Here the main effect F
 # statistics drop, and a warning reports that the affected noncentral F
 # lower limits are clamped to 0.
-factorial_anova(iq_gain ~ treatment * grade_band, data = pyg, ss_type = 2)
+factorial_anova(iq_gain ~ treatment*grade_band, data = pyg, ss_type = 2)
 #> Warning: The noncentral F lower-limit clamp in ci_nc_F() fired for 4 of the effect size confidence intervals; the affected lower limits were clamped to 0. See ?ci_nc_F for the meaning of the clamp.
 #>  effect               SS        df  F_value p_value eta_squared_partial
 #>  treatment            798.257   1   4.372   0.0374  0.014              

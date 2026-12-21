@@ -21,9 +21,10 @@ mr_cv(
   epsilon,
   sampling_cost,
   pilot = FALSE,
-  m0 = 4,
+  m0 = 4L,
   gamma = 0.49,
-  verbose = FALSE
+  verbose = TRUE,
+  output = c("table", "numeric")
 )
 ```
 
@@ -78,13 +79,21 @@ mr_cv(
 
 - verbose:
 
-  If `TRUE`, rows with the quantities behind the stopping rule are added
-  to the table; defaults to `FALSE`.
+  Logical. The default, `TRUE`, returns and prints all applicable rows.
+  Use `FALSE` to return only risk, sample size and the observed
+  coefficient of variation when evaluating the stopping rule. A
+  pilot-size request returns only the required pilot size.
+
+- output:
+
+  `"table"` returns the fitted table. With `"numeric"`, return its named
+  numbers and decision attributes directly, without constructing the
+  fitted table.
 
 ## Value
 
-A `dmar_tbl` with columns `term` and `value`. With `pilot = FALSE` the
-rows are
+A [`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+with columns `term` and `value`. With `pilot = FALSE` the rows are
 
 - risk:
 
@@ -99,23 +108,34 @@ rows are
 
   The current coefficient of variation.
 
-With `verbose = TRUE` the rows `v2_n`, `mu_3_n` and `mu_4_n` (the
-unbiased estimates of the third and fourth central moments it is built
-from), and `criterion` follow. The row `v2_n` always holds the estimate
-\\V_n^2\\ itself, also when \\n^{-3}\\ was used in its place and when
-the estimate is zero or negative. The attribute `is_satisfied` is `TRUE`
-when the stopping rule is satisfied, so that sampling can stop; the
-attribute `criterion` holds \\(A / c)(\max(V_n^2, n^{-3}) +
-n^{-2\gamma})\\, the value that \\N^2\\ is compared with; and the
-attribute `variance_unusable` is `TRUE` when the estimate is zero,
-negative, or not finite. In that case `is_satisfied` is `FALSE`, and the
-row `risk`, the row `criterion`, and the attribute `criterion` are `NA`.
-The decision is printed under the table: whether the stopping rule is
-met, the two numbers compared, and whether to stop or to collect another
+By default, the rows `v2_n`, `mu_3_n` and `mu_4_n` (the unbiased
+estimates of the third and fourth central moments it is built from), and
+`criterion` follow. The row `v2_n` always holds the estimate \\V_n^2\\
+itself, also when \\n^{-3}\\ was used in its place and when the estimate
+is zero or negative. The attribute `is_satisfied` is `TRUE` when the
+stopping rule is satisfied, so that sampling can stop; the attribute
+`criterion` holds \\(A / c)(\max(V_n^2, n^{-3}) + n^{-2\gamma})\\, the
+value that \\N^2\\ is compared with; and the attribute
+`variance_unusable` is `TRUE` when the estimate is zero, negative, or
+not finite. In that case `is_satisfied` is `FALSE`, and the row `risk`,
+the row `criterion`, and the attribute `criterion` are `NA`. The
+decision is printed under the table: whether the stopping rule is met,
+the two numbers compared, and whether to stop or to collect another
 observation. With `pilot = TRUE` the single row is `pilot_N`, the pilot
 sample size.
 
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
+
 ## Details
+
+At extreme score scales the calculation uses a common power of two. The
+coefficient, its raw asymptotic variance, the risk and the decision are
+unit-free with respect to the scores. A requested dimensional moment
+outside the floating-point range raises `dmar_numeric_range`. Use
+`verbose = FALSE` for the decision alone and
+[`cv_asymptotic_variance`](https://yelleknek.github.io/DMAR/reference/cv_asymptotic_variance.md)
+for the raw variance.
 
 The value of `epsilon` is context specific; the smaller the value the
 closer the estimated value will tend to be to the population value.
@@ -272,7 +292,9 @@ used here: the criterion is 1261.332 and \\N^2\\ is 1225.
 Bao, Y. (n.d.). Erratum: “Finite sample moments of the coefficient of
 variation” \[Econometric Theory 25(1) (2009) 291–297\]. Department of
 Economics, Purdue University. Retrieved November 15, 2026, from
-<https://web.ics.purdue.edu/~ybao/Research/erratum_BaoET.pdf>
+<https://web.ics.purdue.edu/~ybao/Research/erratum_BaoET.pdf> (archived
+June 5, 2024, at
+<https://web.archive.org/web/20240605084350/https://web.ics.purdue.edu/~ybao/Research/erratum_BaoET.pdf>).
 
 Bao, Y. (2009). Finite-sample moments of the coefficient of variation.
 *Econometric Theory, 25*(1), 291–297.
@@ -324,18 +346,28 @@ Ken Kelley <kkelley@nd.edu>
 mr_cv(pilot = TRUE, A = 400000, sampling_cost = 75)
 #>  term    value
 #>  pilot_N 18   
-mr_cv(pilot = TRUE, structural_cost = 1000, epsilon = .05, sampling_cost = 75)
+mr_cv(
+  pilot = TRUE, structural_cost = 1000, epsilon = 0.05, sampling_cost =
+    75
+)
 #>  term    value
 #>  pilot_N 18   
 
 # The 18 pilot observations of the article. The line under the table
 # gives the decision.
-books <- c(36, 53, 19, 11, 10, 24, 14, 65, 18, 48, 25, 35, 13, 18, 3, 41, 5, 3)
+books <- c(
+  36, 53, 19, 11, 10, 24, 14, 65, 18, 48, 25, 35, 13, 18, 3, 41, 5,
+  3
+)
 mr_cv(data = books, A = 400000, sampling_cost = 75)
-#>  term value   
-#>  risk 5354.513
-#>  N    18      
-#>  cv   0.739   
+#>  term      value     
+#>  risk      5354.513  
+#>  N         18        
+#>  cv        0.739     
+#>  v2_n      0.180     
+#>  mu_3_n    4866.154  
+#>  mu_4_n    274957.698
+#>  criterion 1275.012  
 #> 
 #> Stopping rule: not met (N^2 = 324 is below the criterion, 1275.012); collect another observation.
 
@@ -344,8 +376,11 @@ mr_cv(data = books, A = 400000, sampling_cost = 75)
 # the variance estimate used here the rule is not yet met there (see the
 # part of Details on Equation 22). The extra rows show what the decision
 # rests on.
-books <- c(books, 44, 26, 13, 39, 2, 3, 26, 22, 8, 15, 12, 22, 5, 21, 23, 40, 18)
-mr_cv(data = books, A = 400000, sampling_cost = 75, verbose = TRUE)
+books <- c(
+  books, 44, 26, 13, 39, 2, 3, 26, 22, 8, 15, 12, 22, 5, 21, 23, 40,
+  18
+)
+mr_cv(data = books, A = 400000, sampling_cost = 75)
 #>  term      value     
 #>  risk      4977.259  
 #>  N         35        
@@ -370,10 +405,14 @@ repeat {
   n <- n + 1
 }
 check
-#>  term value  
-#>  risk 194.843
-#>  N    103    
-#>  cv   0.506  
+#>  term      value    
+#>  risk      194.843  
+#>  N         103      
+#>  cv        0.506    
+#>  v2_n      0.095    
+#>  mu_3_n    749.278  
+#>  mu_4_n    29519.937
+#>  criterion 10525.008
 #> 
 #> Stopping rule: met (N^2 = 10609 is at least the criterion, 10525.008); sampling can stop.
 ```

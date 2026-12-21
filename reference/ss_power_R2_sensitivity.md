@@ -27,8 +27,8 @@ ss_power_R2_sensitivity(
   generate_random_predictors = TRUE,
   true_cor_YX = 0.3,
   true_cor_XX = 0.3,
-  G = 10000,
-  print_iter = TRUE,
+  G = 10000L,
+  progress = TRUE,
   filename = NULL,
   seed = NULL
 )
@@ -75,19 +75,24 @@ ss_power_R2_sensitivity(
 
 - true_cor_YX:
 
-  Correlation between the dependent variable (*Y*) and each of the *X*
-  variables
+  Finite nonzero starting covariance of the outcome with each predictor.
+  The outcome variance is scaled to attain `true_R2`. With \\c\\ equal
+  to this starting covariance and \\r\\ equal to `true_cor_XX`, the
+  resulting correlation of the outcome with each predictor is
+  \\\mathrm{sign}(c)\sqrt{\rho^2\[1+(p-1)r\]/p}\\, where \\\rho^2\\ is
+  `true_R2`.
 
 - true_cor_XX:
 
-  Correlation among the *X* variables (off-diagonal of the predictor
-  correlation matrix)
+  Common correlation between distinct predictors. For \\p\>1\\ it lies
+  strictly between \\-1/(p-1)\\ and 1. A single predictor has no
+  off-diagonal correlations.
 
 - G:
 
-  Number of Monte Carlo replications
+  The number of data sets generated for the run.
 
-- print_iter:
+- progress:
 
   Whether to print the iteration number during the simulation
 
@@ -125,6 +130,11 @@ planned sample size beside the empirical and analytic power, and
 [`glance`](https://generics.r-lib.org/reference/glance.html) adds the
 simulated \\R^2\\ and \\F\\ distribution beside the echoed inputs.
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
 
 When `supposed_R2` equals `true_R2`, the function performs a straight
@@ -133,9 +143,17 @@ Pass `specified_N` to evaluate realized power at a specified sample
 size; in that case `supposed_R2` must not be supplied. The crossing of
 `random_predictors` (used in planning) with `generate_random_predictors`
 (used in the simulation) lets the user inspect the consequences of
-planning under one regression model but realizing the other. See
-Gatsonis and Sampson (1989) for the comparison of fixed and random
-predictor power for the omnibus test.
+planning under one regression model but realizing the other. With
+`random_predictors = TRUE` the plan uses the exact distribution of the
+sample \\R^2\\ (Gurland, 1968), as
+[`ss_power_R2`](https://yelleknek.github.io/DMAR/reference/ss_power_R2.md)
+does. See Gatsonis and Sampson (1989) for the comparison of fixed and
+random predictor power for the omnibus test.
+
+When `generate_random_predictors = FALSE`, the centered predictor
+cross-product divided by \\N\\ equals the specified predictor
+covariance. The fixed design then has noncentrality \\N \rho^2/(1 -
+\rho^2)\\ at the supplied population squared multiple correlation.
 
 ## The record of the simulation
 
@@ -175,7 +193,7 @@ read with `attr(x, "simulation")`:
 
 - `width_target_mc_ci`:
 
-  the exact binomial (Clopper-Pearson) limits for that proportion, at
+  the exact binomial (Clopper–Pearson) limits for that proportion, at
   the confidence level of the table. They describe the error of the
   simulation, which shrinks as `G` grows, and nothing else.
 
@@ -194,14 +212,15 @@ sciences* (2nd ed.). Hillsdale, NJ: Lawrence Erlbaum.
 Gatsonis, C., & Sampson, A. R. (1989). Multiple correlation: Exact power
 and sample size calculations. *Psychological Bulletin, 106*(3), 516–524.
 
+Gurland, J. (1968). A relatively simple form of the distribution of the
+multiple correlation coefficient. *Journal of the Royal Statistical
+Society, Series B, 30*(2), 276–283.
+[doi:10.1111/j.2517-6161.1968.tb00726.x](https://doi.org/10.1111/j.2517-6161.1968.tb00726.x)
+
 Kelley, K., & Maxwell, S. E. (2008). Sample size planning with
 applications to multiple regression: Power and accuracy for omnibus and
 targeted effects. In P. Alasuutari, L. Bickman, & J. Brannen (Eds.),
 *The Sage handbook of social research methods* (pp. 166–192). Sage.
-
-Lee, Y. S. (1971). Some results on the sampling distribution of the
-multiple correlation coefficient. *Journal of the Royal Statistical
-Society, Series B, 33*(1), 117–130.
 
 Maxwell, S. E., Delaney, H. D., & Kelley, K. (2027). *Designing
 experiments and analyzing data: A model comparison perspective* (4th
@@ -262,11 +281,13 @@ set.seed(113)
 # Realized power when planning under the fixed-predictor model but the
 # data are actually generated with random predictors. G = 200 keeps the
 # example quick; a reported analysis deserves the default G of 10000.
-ss_power_R2_sensitivity(true_R2 = 0.30, supposed_R2 = 0.30,
-                        desired_power = 0.80, p = 5,
-                        random_predictors = FALSE,
-                        generate_random_predictors = TRUE,
-                        G = 200, print_iter = FALSE)
+ss_power_R2_sensitivity(
+  true_R2 = 0.30, supposed_R2 = 0.30,
+  desired_power = 0.80, p = 5,
+  random_predictors = FALSE,
+  generate_random_predictors = TRUE,
+  G = 200, progress = FALSE
+)
 #>  term            value
 #>  total_N         36   
 #>  empirical_power 0.795

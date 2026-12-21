@@ -22,7 +22,7 @@ ss_aipe_crd_n_clusters_fixed_width(
   true_icc = NULL,
   true_R2_between = 0,
   true_R2_within = 0,
-  n_covariates = 0,
+  n_covariates = 0L,
   assurance = NULL,
   conf_level = 0.95,
   cluster_cost = NULL,
@@ -40,7 +40,7 @@ ss_aipe_crd_n_individuals_fixed_width(
   true_icc = NULL,
   true_R2_between = 0,
   true_R2_within = 0,
-  n_covariates = 0,
+  n_covariates = 0L,
   assurance = NULL,
   conf_level = 0.95,
   cluster_cost = NULL,
@@ -60,7 +60,7 @@ ss_aipe_crd_n_clusters_fixed_budget(
   true_icc = NULL,
   true_R2_between = 0,
   true_R2_within = 0,
-  n_covariates = 0,
+  n_covariates = 0L,
   assurance = NULL,
   conf_level = 0.95,
   diff_size = NULL
@@ -78,7 +78,7 @@ ss_aipe_crd_n_individuals_fixed_budget(
   true_icc = NULL,
   true_R2_between = 0,
   true_R2_within = 0,
-  n_covariates = 0,
+  n_covariates = 0L,
   assurance = NULL,
   conf_level = 0.95,
   diff_size = NULL
@@ -95,7 +95,7 @@ ss_aipe_crd_both_fixed_budget(
   true_icc = NULL,
   true_R2_between = 0,
   true_R2_within = 0,
-  n_covariates = 0,
+  n_covariates = 0L,
   assurance = NULL,
   conf_level = 0.95,
   diff_size = NULL
@@ -112,7 +112,7 @@ ss_aipe_crd_both_fixed_width(
   true_icc = NULL,
   true_R2_between = 0,
   true_R2_within = 0,
-  n_covariates = 0,
+  n_covariates = 0L,
   assurance = NULL,
   conf_level = 0.95,
   diff_size = NULL
@@ -192,7 +192,8 @@ ss_aipe_crd_both_fixed_width(
 
 - conf_level:
 
-  The desired level of confidence for the confidence interval
+  Nominal confidence level (default `0.95`) for the interval. A numeric
+  level must be greater than 0 and less than 1.
 
 - cluster_cost:
 
@@ -276,6 +277,11 @@ planned size as `estimate` (the number of clusters where it was solved
 for, otherwise the cluster size) and the desired width as `width`, which
 is `NA` for a plan made from a budget; `glance()` carries
 `expected_width` or `assured_width` as a column of that name.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -433,8 +439,10 @@ Ken Kelley <kkelley@nd.edu>
 
 ``` r
 # Examples for each function
-ss_aipe_crd_n_clusters_fixed_width(width = 0.3, cluster_size = 30,
-  pr_treat = 0.5, true_var_between = 0.25, true_var_within = 0.75)
+ss_aipe_crd_n_clusters_fixed_width(
+  width = 0.3, cluster_size = 30,
+  pr_treat = 0.5, true_var_between = 0.25, true_var_within = 0.75
+)
 #>  term                 value
 #>  necessary_n_clusters 191  
 #>  width                0.300
@@ -442,8 +450,10 @@ ss_aipe_crd_n_clusters_fixed_width(width = 0.3, cluster_size = 30,
 #> 
 #> Confidence level: 95%
 
-ss_aipe_crd_n_individuals_fixed_width(width = 0.3, n_clusters = 250,
-  pr_treat = 0.5, true_var_between = 0.25, true_var_within = 0.75)
+ss_aipe_crd_n_individuals_fixed_width(
+  width = 0.3, n_clusters = 250,
+  pr_treat = 0.5, true_var_between = 0.25, true_var_within = 0.75
+)
 #>  term                   value
 #>  necessary_cluster_size 7    
 #>  width                  0.300
@@ -451,17 +461,22 @@ ss_aipe_crd_n_individuals_fixed_width(width = 0.3, n_clusters = 250,
 #> 
 #> Confidence level: 95%
 
-ss_aipe_crd_n_clusters_fixed_budget(budget = 10000, cluster_size = 20,
-  cluster_cost = 20, individual_cost = 1)
+ss_aipe_crd_n_clusters_fixed_budget(
+  budget = 10000, cluster_size = 20,
+  cluster_cost = 20, individual_cost = 1
+)
 #>  term                 value
 #>  necessary_n_clusters 250  
 #>  budget               10000
 #> 
 #> Confidence level: 95%
 
-ss_aipe_crd_n_individuals_fixed_budget(budget = 10000, n_clusters = 30,
+ss_aipe_crd_n_individuals_fixed_budget(
+  budget = 10000, n_clusters = 30,
   cluster_cost = 20, individual_cost = 1,
-  pr_treat = 0.5, true_var_between = 0.05, true_var_within = 0.95, assurance = 0.8)
+  pr_treat = 0.5, true_var_between = 0.05, true_var_within = 0.95,
+  assurance = 0.8
+)
 #>  term                   value
 #>  necessary_cluster_size 313  
 #>  assured_width          0.380
@@ -470,8 +485,10 @@ ss_aipe_crd_n_individuals_fixed_budget(budget = 10000, n_clusters = 30,
 #> 
 #> Confidence level: 95%
 
-ss_aipe_crd_both_fixed_budget(budget = 10000, cluster_cost = 30, individual_cost = 1,
-  pr_treat = 0.5, true_var_between = 0.25, true_var_within = 0.75)
+ss_aipe_crd_both_fixed_budget(
+  budget = 10000, cluster_cost = 30, individual_cost = 1,
+  pr_treat = 0.5, true_var_between = 0.25, true_var_within = 0.75
+)
 #>  term                   value
 #>  necessary_n_clusters   250  
 #>  necessary_cluster_size 10   
@@ -480,8 +497,10 @@ ss_aipe_crd_both_fixed_budget(budget = 10000, cluster_cost = 30, individual_cost
 #> 
 #> Confidence level: 95%
 
-ss_aipe_crd_both_fixed_width(width = 0.3, cluster_cost = 0, individual_cost = 1,
-  pr_treat = 0.5, true_var_between = 0.25, true_var_within = 0.75)
+ss_aipe_crd_both_fixed_width(
+  width = 0.3, cluster_cost = 0, individual_cost = 1,
+  pr_treat = 0.5, true_var_between = 0.25, true_var_within = 0.75
+)
 #>  term                   value
 #>  necessary_n_clusters   430  
 #>  necessary_cluster_size 2    
@@ -493,37 +512,31 @@ ss_aipe_crd_both_fixed_width(width = 0.3, cluster_cost = 0, individual_cost = 1,
 
 # Examples for different cluster size
 set.seed(113)
-ss_aipe_crd_n_clusters_fixed_width(width = 0.3, cluster_size = 30,
+ss_aipe_crd_n_clusters_fixed_width(
+  width = 0.3, cluster_size = 30,
   pr_treat = 0.5, true_var_between = 0.25, true_var_within = 0.75,
-  diff_size = c(-2, 1, 0, 2, -1, 3, -3, 0, 0))
-#>   cluster_size freq
-#> 1           27   21
-#> 2           28   22
-#> 3           29   21
-#> 4           30   63
-#> 5           31   22
-#> 6           32   21
-#> 7           33   21
+  diff_size = c(-2, 1, 0, 2, -1, 3, -3, 0, 0)
+)
 #>  term                 value
 #>  necessary_n_clusters 191  
 #>  width                0.300
 #>  expected_width       0.299
 #> 
+#> Cluster sizes (number of clusters): 27 (21), 28 (22), 29 (21), 30 (63), 31 (22), 32 (21), 33 (21).
+#> 
 #> Confidence level: 95%
 
 # Examples for different number of clusters
-ss_aipe_crd_n_individuals_fixed_width(width = 0.3, n_clusters = 250,
+ss_aipe_crd_n_individuals_fixed_width(
+  width = 0.3, n_clusters = 250,
   pr_treat = 0.5, true_var_between = 0.25, true_var_within = 0.75,
-  diff_size = c(0.6, 1.2, 0.8, 1.4, 1, 1, 1.1, 0.9))
-#>   cluster_size freq
-#> 1            4   32
-#> 2            6   62
-#> 3            7   62
-#> 4            8   63
-#> 5           10   31
+  diff_size = c(0.6, 1.2, 0.8, 1.4, 1, 1, 1.1, 0.9)
+)
 #>  term           value
 #>  width          0.300
 #>  expected_width 0.300
+#> 
+#> Cluster sizes (number of clusters): 4 (32), 6 (62), 7 (62), 8 (63), 10 (31).
 #> 
 #> Confidence level: 95%
 ```

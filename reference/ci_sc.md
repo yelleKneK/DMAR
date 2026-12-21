@@ -50,7 +50,9 @@ ci_sc(
 
   Sample sizes *per group* or sample sizes for the level of the
   particular factor (if length 1 it is assumed that the sample size *per
-  group* or for the level of the particular factor are are equal)
+  group* or for the level of the particular factor are are equal) Write
+  the full name. The abbreviation `n =` can also match `ncp`, so R
+  rejects an ambiguous call before computation.
 
 - N:
 
@@ -68,9 +70,9 @@ ci_sc(
 
 - conf_level:
 
-  Desired level of confidence for the computed interval (i.e., 1 - the
-  Type I error rate). A level above .999999998, whose tail areas are
-  below 1e-9, is refused
+  Nominal confidence level (default `0.95`) for the computed interval. A
+  level above .999999998, whose tail areas are below 1e-9, is refused. A
+  numeric level must be greater than 0 and less than 1.
 
 - alpha_lower:
 
@@ -79,9 +81,9 @@ ci_sc(
 - alpha_upper:
 
   The Type I error rate for the upper confidence interval limit. The
-  table records the coverage, `1 - alpha_lower - alpha_upper`, as its
-  level and, when the two tail areas differ, the areas themselves, which
-  the line beneath the printed table,
+  table records `1 - alpha_lower - alpha_upper` as the nominal level.
+  When the two tail areas differ, it also records both areas, which the
+  line beneath the printed table,
   [`results_sentence`](https://yelleknek.github.io/DMAR/reference/dmar_output_helpers.md),
   and the `alpha_lower` and `alpha_upper` columns of `tidy()` state;
   with a tail area of 0 the interval is a one-sided confidence bound. A
@@ -104,6 +106,19 @@ A 3-row `data.frame` with columns `term` and `value`. The `term` values
 are `"ci_lower"` (the lower confidence limit on the standardized
 contrast), `"std_contrast"` (the standardized contrast), and
 `"ci_upper"` (the upper limit).
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
+## Details
+
+The interval is for a prespecified contrast in units of the common
+within-group standard deviation. With independent normal errors and a
+common variance, the observed contrast divided by its estimated standard
+error has the noncentral *t* distribution. Inverting that distribution
+and rescaling its limits gives exact coverage under this model.
 
 ## Note
 
@@ -181,14 +196,23 @@ Ken Kelley <kkelley@nd.edu>
 ## Examples
 
 ``` r
-# Here is a four group example. Suppose that the means of groups 1--4 are 2, 4, 9,
-# and 13, respectively. Further, let the error variance be .64 and thus the standard
-# deviation would be .80 (note we use the standard deviation in the function, not the
-# variance). The standardized contrast of interest here is the average of groups 1 and 4
+# Here is a four group example. Suppose that the means of groups 1--4 are 2,
+# 4, 9,
+# and 13, respectively. Further, let the error variance be .64 and thus the
+# standard
+# deviation would be .80 (note we use the standard deviation in the function,
+# not the
+# variance). The standardized contrast of interest here is the average of
+# groups 1 and 4
 # versus the average of groups 2 and 3.
 
-ci_sc(means = c(2, 4, 9, 13), s_anova = .80, c_weights = c(.5, -.5, -.5, .5),
-      n_per_group = c(3, 3, 3, 3), N = 12, conf_level = .95)
+ci_sc(
+  means = c(2, 4, 9, 13), s_anova = 0.80, c_weights = c(
+    0.5, -0.5, -0.5,
+    0.5
+  ),
+  n_per_group = c(3, 3, 3, 3), N = 12, conf_level = 0.95
+)
 #>  term         value 
 #>  ci_lower     -0.062
 #>  std_contrast 1.250 
@@ -197,8 +221,10 @@ ci_sc(means = c(2, 4, 9, 13), s_anova = .80, c_weights = c(.5, -.5, -.5, .5),
 #> Confidence level: 95%
 
 # Here is an example with two groups.
-ci_sc(means = c(1.6, 0), s_anova = .80, c_weights = c(1, -1),
-      n_per_group = c(10, 10), N = 20, conf_level = .95)
+ci_sc(
+  means = c(1.6, 0), s_anova = 0.80, c_weights = c(1, -1),
+  n_per_group = c(10, 10), N = 20, conf_level = 0.95
+)
 #>  term         value
 #>  ci_lower     0.892
 #>  std_contrast 2.000

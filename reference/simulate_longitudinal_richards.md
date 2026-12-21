@@ -224,11 +224,14 @@ panel <- simulate_longitudinal_richards(
     c(alpha = 80, beta = 6, gamma = 0.9, delta = 0.25, zeta = 10),
     c(alpha = 80, beta = 6, gamma = 0.9, delta = 1.00, zeta = 10),
     c(alpha = 80, beta = 6, gamma = 0.9, delta = 3.00, zeta = 10),
-    c(alpha = 80, beta = 6, gamma = 0.9, delta = 8.00, zeta = 10)),
+    c(alpha = 80, beta = 6, gamma = 0.9, delta = 8.00, zeta = 10)
+  ),
   error_variance = 0
 )
-plot_trajectories(panel, id = "id", time = "time",
-                  outcome = "true_score", group = "population")
+plot_trajectories(panel,
+  id = "id", time = "time",
+  outcome = "true_score", group = "population"
+)
 
 
 # Individual differences in a single parameter: only the shape
@@ -238,12 +241,16 @@ plot_trajectories(panel, id = "id", time = "time",
 set.seed(113)
 d_delta <- simulate_longitudinal_richards(
   n_per_group = 25, target_times = seq(0, 12, by = 0.5),
-  fixed_parameters = c(alpha = 80, beta = 6, gamma = 0.9,
-                       delta = 1, zeta = 10),
+  fixed_parameters = c(
+    alpha = 80, beta = 6, gamma = 0.9,
+    delta = 1, zeta = 10
+  ),
   random_variances = c(delta = 0.04), error_variance = 0
 )
-plot_trajectories(d_delta, id = "id", time = "time",
-                  outcome = "true_score")
+plot_trajectories(d_delta,
+  id = "id", time = "time",
+  outcome = "true_score"
+)
 
 
 # Individual differences in every parameter, plus level-one error:
@@ -252,10 +259,14 @@ plot_trajectories(d_delta, id = "id", time = "time",
 set.seed(113)
 d <- simulate_longitudinal_richards(
   n_per_group = 30, target_times = 0:12,
-  fixed_parameters = c(alpha = 80, beta = 6, gamma = 0.9,
-                       delta = 3, zeta = 10),
-  random_variances = c(alpha = 36, beta = 1, gamma = 0.01,
-                       delta = 0.04, zeta = 9),
+  fixed_parameters = c(
+    alpha = 80, beta = 6, gamma = 0.9,
+    delta = 3, zeta = 10
+  ),
+  random_variances = c(
+    alpha = 36, beta = 1, gamma = 0.01,
+    delta = 0.04, zeta = 9
+  ),
   error_variance = 16
 )
 plot_trajectories(d, id = "id", time = "time", outcome = "y")
@@ -265,13 +276,17 @@ plot_trajectories(d, id = "id", time = "time", outcome = "y")
 # no error, the two simulators return identical true scores.
 d_r <- simulate_longitudinal_richards(
   n_per_group = 1, target_times = 0:5,
-  fixed_parameters = c(alpha = 80, beta = 3, gamma = 1,
-                       delta = 1, zeta = 10),
-  error_variance = 0)
+  fixed_parameters = c(
+    alpha = 80, beta = 3, gamma = 1,
+    delta = 1, zeta = 10
+  ),
+  error_variance = 0
+)
 d_l <- simulate_longitudinal_logistic(
   n_per_group = 1, target_times = 0:5,
   fixed_parameters = c(alpha = 80, beta = 3, gamma = 1, zeta = 10),
-  error_variance = 0)
+  error_variance = 0
+)
 all.equal(d_r$true_score, d_l$true_score)
 #> [1] TRUE
 ```

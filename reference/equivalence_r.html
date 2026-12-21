@@ -23,7 +23,7 @@ equivalence region."><meta property="og:image" content="https://yelleknek.github
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -102,7 +102,9 @@ from raw data.</p></dd>
 scale, both positive. The equivalence region is
 \([-\rho_L, +\rho_U]\), where \(\rho_L\) is <code>cor_lower</code> and
 \(\rho_U\) is <code>cor_upper</code>. If only <code>cor_upper</code> is
-supplied, the bounds are symmetric.</p></dd>
+supplied, the bounds are symmetric.
+Supplying only the lower distance requests noninferiority. The
+upper-margin and equivalence entries are then missing.</p></dd>
 
 
 <dt id="arg-alpha-level">alpha_level<a class="anchor" aria-label="anchor" href="#arg-alpha-level"></a></dt>
@@ -120,6 +122,8 @@ supplied, the bounds are symmetric.</p></dd>
   <code>p_sentence</code> attribute, so that <code><a href="dmar_output_helpers.html">results_sentence</a></code>
   pairs the interval with the test of equivalence rather than with
   <code>p_lower</code>, the first <em>p</em>-value row.</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -167,6 +171,7 @@ bounds must be set <em>before</em> data collection.</p>
 <code><a href="compare_cov_structures.html">compare_cov_structures()</a></code>,
 <code><a href="contrast_test.html">contrast_test()</a></code>,
 <code><a href="correlations_test.html">correlations_test()</a></code>,
+<code><a href="dunn_test.html">dunn_test()</a></code>,
 <code><a href="equivalence_proportion_paired.html">equivalence_proportion_paired()</a></code>,
 <code><a href="equivalence_rmsea.html">equivalence_rmsea()</a></code>,
 <code><a href="equivalence_smd.html">equivalence_smd()</a></code>,
@@ -221,7 +226,8 @@ bounds must be set <em>before</em> data collection.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># 2. From raw data:</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">113</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">150</span><span class="op">)</span>; <span class="va">y</span> <span class="op">&lt;-</span> <span class="fl">0.04</span> <span class="op">*</span> <span class="va">x</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">150</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">150</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fl">0.04</span><span class="op">*</span><span class="va">x</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">150</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">equivalence_r</span><span class="op">(</span>x <span class="op">=</span> <span class="va">x</span>, y <span class="op">=</span> <span class="va">y</span>, cor_upper <span class="op">=</span> <span class="fl">0.15</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term         value </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  r            -0.033</span>

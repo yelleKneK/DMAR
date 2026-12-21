@@ -27,7 +27,7 @@ declared when both null hypotheses are rejected at level
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -114,7 +114,9 @@ scale. Both must be positive; the equivalence region is
 \([-\delta_L, +\delta_U]\), with <code>smd_lower</code> as
 \(\delta_L\) and <code>smd_upper</code> as \(\delta_U\). If only
 <code>smd_upper</code> is supplied, the bounds are symmetric:
-\([-\delta_U, +\delta_U]\).</p></dd>
+\([-\delta_U, +\delta_U]\).
+Supplying only the lower distance requests noninferiority. The
+upper-margin and equivalence entries are then missing.</p></dd>
 
 
 <dt id="arg-alpha-level">alpha_level<a class="anchor" aria-label="anchor" href="#arg-alpha-level"></a></dt>
@@ -139,6 +141,8 @@ equivalence bounds.</p></dd>
   <code><a href="dmar_output_helpers.html">results_sentence</a></code> pairs the interval with the test of
   equivalence rather than with <code>p_lower</code>, the first
   <em>p</em>-value row.</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -154,7 +158,8 @@ equivalence; it only means we cannot reject \(\delta = 0\). TOST
 inverts the testing logic so that "no meaningful effect" is the
 alternative, not the null.</p>
 <p><strong>Choosing \(\delta_L\) and \(\delta_U\).</strong> The equivalence
-bounds (<code>smd_lower</code> and <code>smd_upper</code>) must be set <em>before</em> data collection, based on what
+bounds (<code>smd_lower</code> and <code>smd_upper</code>) must be set <em>before</em> data
+collection, based on what
 constitutes the smallest effect size of practical interest (Lakens,
 Scheel, &amp; Isager, 2018). Common choices in the literature are 0.2 or
 0.3, but the bound should reflect domain-specific meaningfulness.</p>
@@ -226,6 +231,7 @@ same code.</p>
 <code><a href="compare_cov_structures.html">compare_cov_structures()</a></code>,
 <code><a href="contrast_test.html">contrast_test()</a></code>,
 <code><a href="correlations_test.html">correlations_test()</a></code>,
+<code><a href="dunn_test.html">dunn_test()</a></code>,
 <code><a href="equivalence_proportion_paired.html">equivalence_proportion_paired()</a></code>,
 <code><a href="equivalence_r.html">equivalence_r()</a></code>,
 <code><a href="equivalence_rmsea.html">equivalence_rmsea()</a></code>,
@@ -262,7 +268,8 @@ same code.</p>
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># 1. Two groups, raw data, symmetric equivalence bounds of 0.4:</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">113</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">50</span>, <span class="fl">100</span>, <span class="fl">15</span><span class="op">)</span>; <span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">50</span>, <span class="fl">101</span>, <span class="fl">15</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">50</span>, <span class="fl">100</span>, <span class="fl">15</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">50</span>, <span class="fl">101</span>, <span class="fl">15</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">equivalence_smd</span><span class="op">(</span>x <span class="op">=</span> <span class="va">x</span>, y <span class="op">=</span> <span class="va">y</span>, smd_upper <span class="op">=</span> <span class="fl">0.4</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term       value </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  smd        0.230 </span>
@@ -299,8 +306,10 @@ same code.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 90%</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># 3. Asymmetric bounds (acceptable -0.2 to +0.5):</span></span></span>
-<span class="r-in"><span><span class="fu">equivalence_smd</span><span class="op">(</span>smd <span class="op">=</span> <span class="fl">0.10</span>, n_1 <span class="op">=</span> <span class="fl">80</span>, n_2 <span class="op">=</span> <span class="fl">80</span>,</span></span>
-<span class="r-in"><span>         smd_lower <span class="op">=</span> <span class="fl">0.2</span>, smd_upper <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">equivalence_smd</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  smd <span class="op">=</span> <span class="fl">0.10</span>, n_1 <span class="op">=</span> <span class="fl">80</span>, n_2 <span class="op">=</span> <span class="fl">80</span>,</span></span>
+<span class="r-in"><span>  smd_lower <span class="op">=</span> <span class="fl">0.2</span>, smd_upper <span class="op">=</span> <span class="fl">0.5</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term       value </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  smd        0.100 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  t_lower    1.896 </span>

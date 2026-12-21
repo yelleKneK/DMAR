@@ -21,7 +21,7 @@ zero (the FIML analog of the lm omnibus F-test)."><meta property="og:image" cont
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -76,7 +76,7 @@ zero (the FIML analog of the <code>lm</code> omnibus <em>F</em>-test).</p>
 
 
 <dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
-<dd><p>An object of class <code>"mlmr"</code>.</p></dd>
+<dd><p>A regression fit returned by <code><a href="mlmr.html">mlmr</a></code>.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -94,9 +94,11 @@ zero (the FIML analog of the <code>lm</code> omnibus <em>F</em>-test).</p>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="mlmr.html">mlmr</a></span><span class="op">(</span><span class="va">t6_paragraph_comprehension</span> <span class="op">~</span> <span class="va">t5_general_information</span> <span class="op">+</span></span></span>
-<span class="r-in"><span>              <span class="va">t9_word_meaning</span>,</span></span>
-<span class="r-in"><span>            data <span class="op">=</span> <span class="va">holzinger_swineford</span>, ci_method <span class="op">=</span> <span class="st">"wald"</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="mlmr.html">mlmr</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="va">t6_paragraph_comprehension</span> <span class="op">~</span> <span class="va">t5_general_information</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>    <span class="va">t9_word_meaning</span>,</span></span>
+<span class="r-in"><span>  data <span class="op">=</span> <span class="va">holzinger_swineford</span>, ci_method <span class="op">=</span> <span class="st">"wald"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">generics</span><span class="fu">::</span><span class="fu"><a href="https://generics.r-lib.org/reference/glance.html" class="external-link">glance</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          R2    adj_R2    sigma       f2 statistic      p_value df   logLik</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1 0.5372996 0.5341942 2.371619 1.161226  231.9733 4.242586e-51  9 -2791.77</span>

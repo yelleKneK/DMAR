@@ -16,7 +16,7 @@ variables partialed out explain none of the outcome, and warns.
 ## Usage
 
 ``` r
-var_semipartial_r(r_sp, N, p = 2, R2_full = NULL, under_null = TRUE)
+var_semipartial_r(r_sp, N, p = 2L, R2_full = NULL, under_null = TRUE)
 ```
 
 ## Arguments
@@ -80,6 +80,11 @@ A one-row `data.frame` with columns `term` (either `"var_semipartial_r"`
 or `"var_semipartial_r_under_null"`) and `value` (the requested
 variance).
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
 
 **Background.** The squared semipartial \\r^2\_{Y(X \cdot Z)}\\ equals
@@ -111,16 +116,17 @@ when \\\rho\_{sp}^2 \> 1/2\\. Because the variance depends on \\P_r^2\\,
 no function of \\r\_{sp}\\ alone stabilizes it, and Fisher's *Z*
 transformation does not apply to a semipartial correlation as it does to
 a partial correlation. The expression is the first-order variance of
-Aloe and Becker (2012, Equation 4), which they obtain from Alf and Graf
-(1999), with \\N - p\\ in place of their \\n\\: their numerator, \\P^4 -
-2 P^2 + P\_{(f)}^2 + 1 - P\_{(f)}^4\\ with \\P\_{(f)}^2\\ the squared
-multiple correlation of the model without \\X\\, equals the expression
-above with \\P_r^2 = P\_{(f)}^2\\. The result follows from the delta
-method variance of the difference between two nested squared multiple
-correlations (Model A of Olkin & Finn, 1995, for one variable partialed
-out; Alf & Graf, 1999, for any number), because \\r\_{sp}^2\\ is that
-difference and so \\\mathrm{Var}(\hat r\_{sp}) \approx
-\mathrm{Var}(\widehat{\Delta R^2}) / (4 \rho\_{sp}^2)\\.
+Aloe and Becker (2012, Equation 4, p. 284), which they obtain from Alf
+and Graf (1999), with \\N - p\\ in place of their \\n\\: their
+numerator, \\P^4 - 2 P^2 + P\_{(f)}^2 + 1 - P\_{(f)}^4\\ with
+\\P\_{(f)}^2\\ the squared multiple correlation of the model without
+\\X\\, equals the expression above with \\P_r^2 = P\_{(f)}^2\\. The
+result follows from the delta method variance of the difference between
+two nested squared multiple correlations (Model A of Olkin & Finn, 1995,
+for one variable partialed out; Alf & Graf, 1999, for any number),
+because \\r\_{sp}^2\\ is that difference and so \\\mathrm{Var}(\hat
+r\_{sp}) \approx \mathrm{Var}(\widehat{\Delta R^2}) / (4
+\rho\_{sp}^2)\\.
 
 The function evaluates the expression at `r_sp` and `R2_full` and
 divides by \\N - p\\. The number of variables partialed out does not
@@ -193,7 +199,7 @@ for an interval about a nonzero \\r\_{sp}\\.
 With `under_null = TRUE` the value is \\(1 - R^2\_{full})/(N - p - 1)\\,
 which equals \\r\_{sp}^2/t^2\\ for the *t* statistic of the predictor's
 coefficient, by the identity \\r\_{sp} = t\sqrt{(1 - R^2\_{full})/(N -
-p - 1)}\\ (Aloe & Becker, 2012, Equation 2).
+p - 1)}\\ (Aloe & Becker, 2012, Equation 2, p. 280).
 
 ## References
 
@@ -233,6 +239,18 @@ Bulletin, 118*(1), 155–164.
 [`ss_aipe_semipartial_r`](https://yelleknek.github.io/DMAR/reference/ss_aipe_semipartial_r.md),
 [`ss_power_R2_change`](https://yelleknek.github.io/DMAR/reference/ss_power_R2_change.md)
 
+Other variance utilities:
+[`var_alpha()`](https://yelleknek.github.io/DMAR/reference/var_alpha.md),
+[`var_cv()`](https://yelleknek.github.io/DMAR/reference/var_cv.md),
+[`var_ete()`](https://yelleknek.github.io/DMAR/reference/var_ete.md),
+[`var_icc()`](https://yelleknek.github.io/DMAR/reference/var_icc.md),
+[`var_indirect_effect()`](https://yelleknek.github.io/DMAR/reference/var_indirect_effect.md),
+[`var_omega_squared()`](https://yelleknek.github.io/DMAR/reference/var_omega_squared.md),
+[`var_partial_r()`](https://yelleknek.github.io/DMAR/reference/var_partial_r.md),
+[`var_r()`](https://yelleknek.github.io/DMAR/reference/var_r.md),
+[`var_smd()`](https://yelleknek.github.io/DMAR/reference/var_smd.md),
+[`var_smd_trimmed()`](https://yelleknek.github.io/DMAR/reference/var_smd_trimmed.md)
+
 ## Author
 
 Ken Kelley <kkelley@nd.edu>
@@ -243,8 +261,10 @@ Ken Kelley <kkelley@nd.edu>
 # First-order variance of a semipartial r = .25 with N = 100, three
 #     variables partialed out of X (p = 4 predictors in the full model),
 #     and a full-model R^2 of .42.
-var_semipartial_r(r_sp = 0.25, N = 100, p = 4, R2_full = 0.42,
-                  under_null = FALSE)
+var_semipartial_r(
+  r_sp = 0.25, N = 100, p = 4, R2_full = 0.42,
+  under_null = FALSE
+)
 #>  term              value
 #>  var_semipartial_r 0.006
 
@@ -265,7 +285,8 @@ rounded <- withCallingHandlers(
   dmar_semipartial_r_rounded = function(w) {
     noted$message <- conditionMessage(w)
     invokeRestart("muffleWarning")
-  })
+  }
+)
 rounded
 #>  term                         value
 #>  var_semipartial_r_under_null 0.008

@@ -4,11 +4,12 @@ Takes a planning value of the population coefficient of variation and a
 desired confidence interval width, and returns the smallest sample size
 at which the interval of
 [`ci_cv`](https://yelleknek.github.io/DMAR/reference/ci_cv.md) is
-expected to be that narrow (Kelley, 2007). With `assurance` it returns
-the sample size of the published procedure of that article, at which the
-realized two-sided interval is that narrow with about the stated
-probability. The interval and the plan assume a normal population (see
-Details).
+expected to be that narrow (Kelley, 2007). By default, with `assurance`
+it returns the sample size of the published procedure of that article,
+at which the realized two-sided interval is that narrow with about the
+stated probability. With `assurance_method = "exact"` the plan uses the
+sampling probability of the requested width directly. The interval and
+the plan assume a normal population (see Details).
 
 The population coefficient of variation may be given directly as
 `true_cv` or through `true_mean` and `true_sd`, in which case `true_cv`
@@ -25,7 +26,8 @@ ss_aipe_cv(
   true_mean = NULL,
   true_sd = NULL,
   alpha_lower = NULL,
-  alpha_upper = NULL
+  alpha_upper = NULL,
+  assurance_method = c("kelley_2007", "exact")
 )
 ```
 
@@ -45,10 +47,10 @@ ss_aipe_cv(
 
 - conf_level:
 
-  Confidence interval coverage; 1-Type I error rate. A level above
-  .999999998, whose tail areas are below 1e-9, is refused (see "Small
-  tail areas" in
-  [`ci_nc_t`](https://yelleknek.github.io/DMAR/reference/ci_nc_t.md))
+  Nominal confidence level (default `0.95`). A level above .999999998,
+  whose tail areas are below 1e-9, is refused (see "Small tail areas" in
+  [`ci_nc_t`](https://yelleknek.github.io/DMAR/reference/ci_nc_t.md)). A
+  numeric level must be greater than 0 and less than 1.
 
 - assurance:
 
@@ -62,9 +64,9 @@ ss_aipe_cv(
   points below the request and the sample size can be one smaller than
   without `assurance`; see Details for the procedure and the numbers.
   Any other value is refused with a condition of class
-  `dmar_assurance_invalid`. `assurance` cannot be given with
-  `alpha_lower = 0`, a one-sided upper confidence bound (see **Edge
-  cases**).
+  `dmar_assurance_invalid`. With the published method, `assurance`
+  cannot be given with `alpha_lower = 0`, a one-sided upper confidence
+  bound (see **Edge cases**).
 
 - true_mean:
 
@@ -88,10 +90,23 @@ ss_aipe_cv(
   1e-9 is refused, as in
   [`ci_cv`](https://yelleknek.github.io/DMAR/reference/ci_cv.md)
 
+- assurance_method:
+
+  With assurance, use the published Kelley (2007) procedure (default) or
+  the exact normal-sampling width probability. The latter also supports
+  a one-sided upper confidence bound.
+
 ## Value
 
 A `data.frame` with the columns `term` and `value` and one row,
-`necessary_N`, the planned sample size, with or without `assurance`.
+`necessary_N`, the planned sample size. With exact assurance,
+`attr(result, "assurance_details")` gives the requested and attained
+probabilities and the probability for one fewer observation.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -129,7 +144,30 @@ the smallest \\N\\ with an expected width no larger than `width` in 47
 and one smaller in 15; where it was one smaller the expected width
 exceeded `width` by at most 0.7 percent.
 
-**The assurance step.** With `assurance` the function runs the
+**Exact assurance.** Independent normal observations with positive
+population mean give a noncentral t statistic, sample mean divided by
+its standard error, with N minus one degrees of freedom and
+noncentrality \\\sqrt{N}/\kappa\\. Across all generated samples a
+success requires a positive sample mean and a finite interval no wider
+than the target. Thus nonpositive means and infinite upper limits count
+as failures. On its positive finite range the interval width increases
+with the sample coefficient of variation. The width at the lower (one
+minus assurance) quantile of the statistic identifies whether a
+candidate size succeeds. For an upper bound alone, directly test against
+the noncentral t quantile under a population coefficient equal to the
+requested width. The returned `assurance_details` attribute records the
+achieved probability and that for one fewer observation when available.
+Both use the unconditional denominator.
+
+**Search.** Every size from 4 through 16 is eligible. For equal-tail
+intervals with confidence .80 to .99 and population CV .05 to 5 the
+width was checked to fall with N across a grid of confidence levels,
+coefficients and sample sizes. The search brackets and bisects after 16
+in this range. For exact assurance this fast path covers requests from
+.50 to .99. Other designs use a sequential integer search. The largest
+sample size examined is 100,004.
+
+**The published assurance step.** With `assurance` the function runs the
 computation that produced the tables of Kelley (2007). At the
 expected-width sample size \\N_0\\ it finds \\\kappa\_\gamma\\, the
 value that the sample coefficient exceeds with probability
@@ -213,36 +251,36 @@ lognormal one. For a normal population that probability, computed from
 the noncentral *t* distribution, is .53, .84, and 1.00.
 
 **Edge cases.** When `width` is already met at \\N = 4\\ the function
-returns 4. A `width` that no sample size reaches within 100,000 steps of
-the search stops with an error. With `alpha_upper = 0` the interval is a
-one-sided lower confidence bound whose upper limit is infinite at every
-sample size, so no plan exists, and the call is refused at once with a
+returns 4. A `width` that no sample size reaches by sample size 100,004
+stops with an error. With `alpha_upper = 0` the interval is a one-sided
+lower confidence bound whose upper limit is infinite at every sample
+size, so no plan exists, and the call is refused at once with a
 condition of class `dmar_argument_invalid`. With `alpha_lower = 0`, an
 upper bound, the lower limit is 0 and the width is the bound itself,
 which comes down toward the coefficient of variation as \\N\\ grows, so
 a `width` larger than `true_cv` can be planned without `assurance`. With
-`assurance` the call is refused, with class `dmar_argument_invalid`: the
-assurance step was written for a two-sided interval and does not give
-the requested probability for a bound. For a coefficient of variation of
-.2, a width of .25, `conf_level = NULL`, `alpha_lower = 0`, and
-`alpha_upper = .05`, where the plan without `assurance` is 37, the step
-gives 33, 91, and 219 for an assurance of .50, .80, and .90. The
-probability that the bound is no larger than the width is .470, .878,
-and .998 at those sizes, and the smallest sample sizes at which it
-reaches the request are 36, 74, and 98. With `alpha_upper` below .5 the
-bound at the value of Equation 3 stays above `true_cv` at every sample
-size the search can reach: over `true_cv` from .001 to 5 and \\N\\ from
-4 to 100,004 the smallest bound was 1.000006 times `true_cv`. (The value
-of Equation 3 is itself below `true_cv` when `true_cv` is below
-\\\sqrt{N(N - 3)} / (2(N - 1))\\, which is .33 at \\N = 4\\, .46 at \\N
-= 10\\, and .49 at \\N = 20\\, and approaches .5.) A `width` at or below
-`true_cv` is therefore never reached, and the call is refused at once,
-also with class `dmar_argument_invalid`. With a large coefficient of
-variation the first sample sizes of the search can be so small that the
-upper limit of the interval is infinite (at 99 percent confidence and a
-coefficient of .45, \\N = 4\\ is one). An infinite interval is never
-narrow enough, so the search goes on, and the interval at the returned
-sample size is finite.
+the published assurance method the call is refused, with class
+`dmar_argument_invalid`: the assurance step was written for a two-sided
+interval and does not give the requested probability for a bound. For a
+coefficient of variation of .2, a width of .25, `conf_level = NULL`,
+`alpha_lower = 0`, and `alpha_upper = .05`, where the plan without
+`assurance` is 37, the step gives 33, 91, and 219 for an assurance of
+.50, .80, and .90. The probability that the bound is no larger than the
+width is .470, .878, and .998 at those sizes, and the smallest sample
+sizes at which it reaches the request are 36, 74, and 98. With
+`alpha_upper` below .5 the bound at the value of Equation 3 stays above
+`true_cv` at every sample size the search can reach: over `true_cv` from
+.001 to 5 and \\N\\ from 4 to 100,004 the smallest bound was 1.000006
+times `true_cv`. (The value of Equation 3 is itself below `true_cv` when
+`true_cv` is below \\\sqrt{N(N - 3)} / (2(N - 1))\\, which is .33 at \\N
+= 4\\, .46 at \\N = 10\\, and .49 at \\N = 20\\, and approaches .5.) For
+the published procedure a `width` at or below `true_cv` is therefore
+never reached, and the call is refused at once, also with class
+`dmar_argument_invalid`. With a large coefficient of variation the first
+sample sizes of the search can be so small that the upper limit of the
+interval is infinite (at 99 percent confidence and a coefficient of .45,
+\\N = 4\\ is one). An infinite interval is never narrow enough, so the
+search goes on, and the interval at the returned sample size is finite.
 
 **Comparison with MBESS.** MBESS 3.4.0 and later evaluate the width at
 `true_cv` multiplied by \\(1 + 1/(4N))\\, the nearly unbiased estimate
@@ -252,6 +290,9 @@ approximation to the noncentral *t* beyond a noncentrality of 37.62.
 Their sample sizes are one larger than the tables in Kelley (2007) in
 many conditions, and up to three larger with `assurance`; for the worked
 example they are 100 and 142, where this function gives 101 and 142.
+
+The `planning_inputs` attribute records the population CV, width, tail
+areas and assurance specification. `glance()` exposes them.
 
 ## References
 
@@ -293,25 +334,29 @@ Ken Kelley <kkelley@nd.edu>
 ## Examples
 
 ``` r
-# Suppose one wishes to have a confidence interval with an expected width of .10
-# for a 99% confidence interval when the population coefficient of variation is .10.
-ss_aipe_cv(true_cv = .1, width = .1, conf_level = .99)
+# Suppose one wishes to have a confidence interval with an expected width of
+# .10
+# for a 99% confidence interval when the population coefficient of variation
+# is .10.
+ss_aipe_cv(true_cv = 0.1, width = 0.1, conf_level = 0.99)
 #>  term        value
 #>  necessary_N 20   
 #> 
 #> Confidence level: 99%
 
 # The same planning problem parameterized by the population mean and standard
-# deviation: true_mean = 10 and true_sd = 1 imply the same coefficient of variation, .10.
-ss_aipe_cv(true_mean = 10, true_sd = 1, width = .1, conf_level = .99)
+# deviation: true_mean = 10 and true_sd = 1 imply the same coefficient of
+# variation, .10.
+ss_aipe_cv(true_mean = 10, true_sd = 1, width = 0.1, conf_level = 0.99)
 #>  term        value
 #>  necessary_N 20   
 #> 
 #> Confidence level: 99%
 
-# Ensuring that the confidence interval will be sufficiently narrow with a 99%
+# Ensuring that the confidence interval will be sufficiently narrow with a
+# 99%
 # certainty for the situation above.
-ss_aipe_cv(true_cv = .1, width = .1, conf_level = .99, assurance = .99)
+ss_aipe_cv(true_cv = 0.1, width = 0.1, conf_level = 0.99, assurance = 0.99)
 #>  term        value
 #>  necessary_N 32   
 #> 

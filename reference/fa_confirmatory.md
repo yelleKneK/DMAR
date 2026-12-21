@@ -137,7 +137,7 @@ cfa_k(
   likelihood estimates with the test statistic corrected for
   nonnormality, the scaled statistic of Satorra and Bentler, 1994, in
   the form Yuan and Bentler, 2000, gave it for incomplete data; its
-  matching Huber-White sandwich standard errors are used when `se` is
+  matching Huber–White sandwich standard errors are used when `se` is
   omitted), `"WLS"` (the asymptotic distribution free estimator of
   Browne, 1984; raw data and a large sample required), `"WLSMV"`
   (diagonally weighted least squares with mean- and variance-adjusted
@@ -162,10 +162,10 @@ cfa_k(
   covariance matrix has no incomplete cases. With `ordered` items,
   `"ml"`/`"fiml"` and the two-stage options are not available; use
   `"pairwise"` or `"listwise"`. FIML needs a maximum likelihood
-  estimator of continuous items with normal theory or Huber-White
+  estimator of continuous items with normal theory or Huber–White
   standard errors. When the default meets ordered items, a least squares
   estimator (`"WLS"`, `"WLSMV"`, `"GLS"`), `se = "robust.sem"`, or a
-  Satorra-Bentler kind of test passed through `...`, the items are
+  Satorra–Bentler kind of test passed through `...`, the items are
   fitted as they stand if no item value is missing (listwise deletion
   then deletes nothing), and otherwise the call stops and names the
   option to choose, rather than deleting cases unasked. With complete
@@ -178,20 +178,26 @@ cfa_k(
 
 - ordered:
 
-  Ordered categorical items: `NULL` (none, the default), `TRUE` (every
-  item), or a character vector of item names. Requires raw data. Each
-  factor must be all ordered or all continuous. Declaring ordered items
-  switches the estimator to `"WLSMV"` (with a message, unless a
-  categorical estimator was requested), fits thresholds in place of
-  intercepts, and reports each ordered factor's omega on the categorical
-  sum score metric (categorical omega with the unrestricted polychoric
-  denominator); see *Details*.
+  Ordered categorical items: `NULL` (use the ordered-factor columns of
+  `data`, the default), `TRUE` (every item), or a character vector of
+  item names. Ordered-factor columns among the model's items are always
+  included. Requires raw data. Each factor must be all ordered or all
+  continuous. Declaring ordered items switches the estimator to
+  `"WLSMV"` unless a categorical estimator was requested. The output
+  records a switch. The fit uses thresholds and reports each ordered
+  factor's omega on the categorical sum score metric (categorical omega
+  with the unrestricted polychoric denominator); see *Details*. Every
+  threshold is estimated. Each ordered item's latent response variance
+  is fixed at one to identify its scale, using the theta
+  parameterization with the residual variance constrained to one minus
+  its squared loading. In a model with both ordered and continuous
+  factors, the continuous item intercepts are estimated.
 
 - se:
 
   Standard error method passed to lavaan. The default, `NULL`, follows
   the estimator: model-based `"standard"` errors for ML, GLS and WLS;
-  Huber-White sandwich `"robust.huber.white"` errors for MLR; and
+  Huber–White sandwich `"robust.huber.white"` errors for MLR; and
   `"robust.sem"` errors for WLSMV. Explicit compatible choices are
   retained. The ML and MLR point estimates use the same likelihood;
   their standard errors and tests use different reference assumptions.
@@ -202,15 +208,17 @@ cfa_k(
   standard-error request silently changes the missing-data treatment.
   `"none"` requests point estimates only. Under two-stage estimation the
   matching corrected two-stage errors are used; `se` must be `NULL`,
-  `"standard"`, or `"none"`. MLR and Huber-White errors require raw
+  `"standard"`, or `"none"`. MLR and Huber–White errors require raw
   data. Robust SEM errors from covariance input require ML and a
   matching `NACOV` in `...`.
 
 - conf_level:
 
-  Confidence level for the parameter confidence intervals, including the
-  delta method intervals for omega, AVE, and *H*. Defaults to 0.95. It
-  does not reach the RMSEA interval, whose level is `rmsea_conf_level`.
+  Nominal confidence level for the parameter confidence intervals,
+  including the delta method intervals for omega, AVE, and *H*. Defaults
+  to 0.95. It does not reach the RMSEA interval, whose level is
+  `rmsea_conf_level`. A numeric level must be greater than 0 and less
+  than 1.
 
 - output:
 
@@ -283,14 +291,14 @@ cfa_k(
   loading), and either needs standard errors other than `"none"` and
   `"bootstrap"`; the keyword also needs the fits its calibration covers,
   maximum likelihood (`estimator = "ML"` or `"MLR"`) of continuous items
-  by FIML or with complete data, with normal theory or Huber-White
+  by FIML or with complete data, with normal theory or Huber–White
   standard errors. Anything else is an error that says why. It follows
   `...`, so it must be named in full. See *Details*.
 
 - rmsea_conf_level:
 
-  Confidence level of the RMSEA interval of the fit rows, which the
-  `rmsea_ci_level` row records. Defaults to 0.90, the conventional
+  Nominal confidence level of the RMSEA interval of the fit rows, which
+  the `rmsea_ci_level` row records. Defaults to 0.90, the conventional
   level, whose limits decide the tests of close and not close fit at .05
   (see
   [`sem_fit_measures`](https://yelleknek.github.io/DMAR/reference/sem_fit_measures.md));
@@ -301,32 +309,47 @@ cfa_k(
 
 ## Value
 
+The `analysis_notes` attribute records changes of estimator, score
+metric, or the sample size used in two-stage estimation when they apply.
+DMAR prints these notes with its tables. For a native lavaan fit,
+summary, or standardized solution, a warning of class
+`dmar_result_qualified` reports the notes together. Its `native_output`
+field identifies the requested representation. When its sole
+qualification describes auxiliary-only cases retained by the two-stage
+fit, `auxiliary_case_counts` records the numbers read, observed on a
+model variable, and observed only on an auxiliary. Retrieve them later
+with `attr(x, "analysis_notes")`.
+
 For `output = "verbose"` (default) and `output = "measurement"`, a
 `data.frame` (classes `dmar_fa_confirmatory`, `dmar_cfa_k`, and
-`dmar_tbl`) with columns `syntax`, `term`, `estimate`, `se`,
-`test_statistic`, `p_value`, `ci_lower`, `ci_upper`. The `"model"`
-attribute is a named character vector giving, per factor, the implied
-classical structure; the printed header displays it. For
-`output = "verbose"` the `"test"` attribute names the statistic in the
-`chi_square` row: `"standard"`, `"scaled"` (a robust or categorical
-estimator), or, under the two-stage options, the two-stage residual
-based or scaled statistic; a two-stage fit also carries the
-`"two_stage"` attribute, a list with the method, the lines printed under
-the table, and, in `rows`, the cases the first stage read and lavaan's
-count of them when an auxiliary variable was named, and the `"fit_rows"`
-attribute holds the lines that name the version of the indices after
-FIML estimation and the SRMR of a model with a mean structure (`NULL`
-when there are none). The tables of `"verbose"` and `"measurement"` also
-carry the `"wald_df"` attribute, the degrees of freedom of the *t*
-reference of their intervals and *p*-values (`Inf` for the normal one);
-under `wald_df = "missing_information"` it holds the degrees of freedom
-of each loading in the table, named by term (the other rows keep the
-normal reference), the `"wald_df_table"` attribute is the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with columns `syntax`, `term`, `estimate`, `se`, `test_statistic`,
+`p_value`, `ci_lower`, `ci_upper`. The `"model"` attribute is a named
+character vector giving, per factor, the implied classical structure;
+the printed header displays it. For `output = "verbose"` the `"test"`
+attribute names the statistic in the `chi_square` row: `"standard"`,
+`"scaled"` (a robust or categorical estimator), or, under the two-stage
+options, the two-stage residual based or scaled statistic; a two-stage
+fit also carries the `"two_stage"` attribute, a list with the method,
+the lines printed under the table, and, in `rows`, the cases the first
+stage read and lavaan's count of them when an auxiliary variable was
+named, and the `"fit_rows"` attribute holds the lines that name the
+version of the indices after FIML estimation and the SRMR of a model
+with a mean structure (`NULL` when there are none). The tables of
+`"verbose"` and `"measurement"` also carry the `"wald_df"` attribute,
+the degrees of freedom of the *t* reference of their intervals and
+*p*-values (`Inf` for the normal one); under
+`wald_df = "missing_information"` it holds the degrees of freedom of
+each loading in the table, named by term (the other rows keep the normal
+reference), the `"wald_df_table"` attribute is the
 [`df_missing`](https://yelleknek.github.io/DMAR/reference/df_missing.md)
 table they came from, and `"wald_df_rows"` names what they are. For
 `output = "summary"`, the lavaan summary object; for `"standardized"`,
 the standardized solution, with the same `"wald_df"` attribute; for
 `"fit"`, the lavaan fit object.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -340,7 +363,7 @@ with the total variance built from the unrestricted polychoric
 correlations (Kelley & Pornprasertmanit, 2016, Eq. 18), the default
 denominator of
 [`reliability_omega_categorical`](https://yelleknek.github.io/DMAR/reference/reliability_omega_categorical.md);
-the substitution is announced in a message and recorded in the
+the output records the substitution in its printed notes and its
 `omega_metric` attribute, and the delta method interval columns are `NA`
 for those rows because the delta method interval describes the latent
 response metric. When the data do not determine a polychoric correlation
@@ -578,8 +601,8 @@ table, and in the lavaan fit of `output = "fit"`, counts them: lavaan's
 them as used, and
 [`lavTestLRT`](https://rdrr.io/pkg/lavaan/man/lavTestLRT.html) warns
 that a difference test between it and a fit lavaan made of the same data
-on its own sample size is invalid. A message says how many such cases
-there are, and a line under the table names the sample size. When the
+on its own sample size is invalid. The result records how many such
+cases there are, and the printed table names the sample size. When the
 fit cannot be computed again, a warning says what rests on lavaan's
 sample size instead. On six Holzinger and Swineford tests with the whole
 block missing for 77 of 301 pupils, at random given general information
@@ -624,7 +647,7 @@ normality, where `"robust_two_stage"` gives TS V2 itself. On nine
 Holzinger and Swineford tests with 90 scores on each of two deleted at
 random, the two RMSEAs are .0869 and .0859. Zhang and Savalei define
 only the RMSEA and the CFI; the `tli` and `nnfi` rows apply the same
-correction to the Tucker-Lewis index, and the RMSEA interval inverts the
+correction to the Tucker–Lewis index, and the RMSEA interval inverts the
 scaled statistic *T*/*c* and rescales its limits by *c*, both of them
 lavaan's extensions. Indices from a FIML fit are never paired with
 two-stage estimates. The `AIC` and `BIC` rows are the two-stage
@@ -719,17 +742,16 @@ rule and the rows it applied to.
 The rule, and \\k = 1\\ rather than \\k\\ equal to the number of items
 or von Hippel's complete data rule (his Eq. 32) on \\N - 1\\ or \\N\\
 less the number of items, come from a calibration study of these
-intervals under full information maximum likelihood (in the package's
-source repository, `methodology/missing_data`). It simulated one factor
-models as this function writes them (loadings from .8 to .5, the factor
-variance fixed at 1), with six items at *N* = 30, 50, 100, and 200 and
-with 12 items at *N* = 50 and 100, normal data fit by ML with normal
-theory standard errors and nonnormal data (the factor and the errors
-drawn from a standardized chi square on 4 degrees of freedom, skewness
-1.41 and excess kurtosis 3) fit by MLR with Huber-White standard errors,
-with no missing values or with 15 or 30 percent of the values of half
-the items missing completely at random or at random, in 2000
-replications of each of 60 cells; a repetition of von Hippel's own
+intervals under full information maximum likelihood. It simulated one
+factor models as this function writes them (loadings from .8 to .5, the
+factor variance fixed at 1), with six items at *N* = 30, 50, 100, and
+200 and with 12 items at *N* = 50 and 100, normal data fit by ML with
+normal theory standard errors and nonnormal data (the factor and the
+errors drawn from a standardized chi square on 4 degrees of freedom,
+skewness 1.41 and excess kurtosis 3) fit by MLR with Huber–White
+standard errors, with no missing values or with 15 or 30 percent of the
+values of half the items missing completely at random or at random, in
+2000 replications of each of 60 cells; a repetition of von Hippel's own
 design reproduced the coverage he published to within .012. Under a
 decision rule fixed before the run (mean absolute distance of the
 coverage from .95, over the cells with \\N \le 100\\ and missing values,
@@ -772,7 +794,7 @@ which has no loading, with the standardized solution, with an estimator
 other than ML and MLR or ordered items, with pairwise deletion or
 two-stage estimation (for which no fraction of missing information is
 computed), and with standard errors other than the normal theory and
-Huber-White ones (`se = "standard"` and `"robust.huber.white"`;
+Huber–White ones (`se = "standard"` and `"robust.huber.white"`;
 `"robust.sem"` only under listwise deletion, or from a covariance matrix
 with the asymptotic covariance matrix of its moments passed to lavaan as
 `NACOV` through `...`, without which lavaan refuses it, since lavaan
@@ -780,7 +802,7 @@ computes that sandwich from raw data or a supplied `NACOV`, and under
 FIML falls back to listwise deletion, so that `missing = "fiml"` would
 not be honored). More generally, it is an error wherever lavaan replaces
 the FIML fit that `missing = "fiml"` asks for with a fit to the complete
-cases, which it also does for a test statistic of the Satorra-Bentler
+cases, which it also does for a test statistic of the Satorra–Bentler
 kind passed through `...` (`test = "satorra.bentler"`,
 `"mean.var.adjusted"`, `"scaled.shifted"`, and their corrected forms),
 whether or not a value is missing: `estimator = "MLR"`, whose scaled
@@ -823,7 +845,7 @@ as
 [`sem_fit_measures`](https://yelleknek.github.io/DMAR/reference/sem_fit_measures.md)
 computes them: Savalei (2018) shows that the robust RMSEA and CFI do not
 depend on which corrected statistic accompanies them, so they equal
-those of the Satorra-Bentler statistic of the same fit. Where lavaan did
+those of the Satorra–Bentler statistic of the same fit. Where lavaan did
 not compute the robust indices of a maximum likelihood fit of continuous
 items with complete data, the rows hold the standard indices, which
 estimate the population values of the ML indices with the small sample
@@ -832,20 +854,25 @@ which put the scaled statistic into the standard formulas and estimate
 population values that change with the kurtosis of the data (Savalei,
 2018); after FIML or two-stage estimation, and for ordered items or a
 least squares estimator, they hold its scaled indices, or else its
-standard ones. A model with no degrees of freedom (one factor of three
-items, say) fits exactly in every version: its `cfi` is 1, the model
-term \\T - c \cdot df\\ of every version being zero, and its `tli`,
-`nnfi`, and `rmsea`, which divide by the degrees of freedom and are 0/0,
-take lavaan's conventions for a model that fits exactly, 1 and 0,
-whatever the version, and no line under the table names a version for
-them, under FIML and after two-stage estimation as well (the `srmr` line
-and the two-stage lines on the test, the criteria, and the cases are
-kept). A model with no degrees of freedom whose statistic is not zero
-does not fit exactly, as when an inequality bound binds (lavaan's count
-of the degrees of freedom leaves it out): its `cfi` is formed from its
-statistic in the version its CFI alone decides, and its `tli`, `nnfi`,
-`rmsea`, and RMSEA limits, which divide by the degrees of freedom, are
-undefined and `NA`, as
+standard ones. For ordered items the robust versions are the corrected
+indices of Savalei (2021), which rest on the polychoric correlations.
+From version 0.7-4 on, lavaan leaves them `NA` for a model that
+estimates the items' residual variances, as the one fitted here does,
+and they are then computed here from the same formulas; they stay `NA`
+in lavaan's own display (`output = "summary"`). A model with no degrees
+of freedom (one factor of three items, say) fits exactly in every
+version: its `cfi` is 1, the model term \\T - c \cdot df\\ of every
+version being zero, and its `tli`, `nnfi`, and `rmsea`, which divide by
+the degrees of freedom and are 0/0, take lavaan's conventions for a
+model that fits exactly, 1 and 0, whatever the version, and no line
+under the table names a version for them, under FIML and after two-stage
+estimation as well (the `srmr` line and the two-stage lines on the test,
+the criteria, and the cases are kept). A model with no degrees of
+freedom whose statistic is not zero does not fit exactly, as when an
+inequality bound binds (lavaan's count of the degrees of freedom leaves
+it out): its `cfi` is formed from its statistic in the version its CFI
+alone decides, and its `tli`, `nnfi`, `rmsea`, and RMSEA limits, which
+divide by the degrees of freedom, are undefined and `NA`, as
 [`sem_fit_measures`](https://yelleknek.github.io/DMAR/reference/sem_fit_measures.md)
 reports them, with a line under the table that says so. One factor of
 three variables correlated .8, .8, and .5, with `bounds = "pos.var"`
@@ -864,7 +891,7 @@ row change with the amount of missing data. lavaan uses their version 6,
 which assumes normality, and their version 3, which does not, with
 `estimator = "MLR"`. Zhang and Savalei define only the RMSEA and the
 CFI; the TLI, the NNFI, and the RMSEA interval are lavaan's extension of
-the same correction. lavaan cannot combine FIML with the Satorra-Bentler
+the same correction. lavaan cannot combine FIML with the Satorra–Bentler
 or the mean and variance adjusted statistic (`test = "satorra.bentler"`
 or `"mean.var.adjusted"` passed through `...`); an explicit FIML request
 with one of them stops rather than returning a fit to the complete
@@ -1000,6 +1027,11 @@ mean-and-variance corrected test statistic with nonnormal data in SEM.
 *Multivariate Behavioral Research, 53*(3), 419–429.
 [doi:10.1080/00273171.2018.1455142](https://doi.org/10.1080/00273171.2018.1455142)
 
+Savalei, V. (2021). Improving fit indices in structural equation
+modeling with categorical data. *Multivariate Behavioral Research,
+56*(3), 390–407.
+[doi:10.1080/00273171.2020.1717922](https://doi.org/10.1080/00273171.2020.1717922)
+
 Savalei, V., & Bentler, P. M. (2009). A two-stage approach to missing
 data: Theory and application to auxiliary variables. *Structural
 Equation Modeling, 16*, 477–497.
@@ -1056,23 +1088,30 @@ Other multivariate and latent variable methods:
 [`common_method_marker()`](https://yelleknek.github.io/DMAR/reference/common_method_marker.md),
 [`common_method_single_factor()`](https://yelleknek.github.io/DMAR/reference/common_method_single_factor.md),
 [`compare_sem()`](https://yelleknek.github.io/DMAR/reference/compare_sem.md),
+[`cov_sem()`](https://yelleknek.github.io/DMAR/reference/cov_sem.md),
 [`dmacs()`](https://yelleknek.github.io/DMAR/reference/dmacs.md),
 [`ecvi()`](https://yelleknek.github.io/DMAR/reference/ecvi.md),
 [`equivalence_rmsea()`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md),
 [`fa_bifactor()`](https://yelleknek.github.io/DMAR/reference/fa_bifactor.md),
+[`fa_compare_loadings()`](https://yelleknek.github.io/DMAR/reference/fa_compare_loadings.md),
+[`fa_exploratory()`](https://yelleknek.github.io/DMAR/reference/fa_exploratory.md),
 [`fa_second_order()`](https://yelleknek.github.io/DMAR/reference/fa_second_order.md),
 [`factor_congruence()`](https://yelleknek.github.io/DMAR/reference/factor_congruence.md),
+[`factor_count()`](https://yelleknek.github.io/DMAR/reference/factor_count.md),
 [`factor_scores()`](https://yelleknek.github.io/DMAR/reference/factor_scores.md),
 [`htmt()`](https://yelleknek.github.io/DMAR/reference/htmt.md),
 [`irt_grm()`](https://yelleknek.github.io/DMAR/reference/irt_grm.md),
 [`irt_information()`](https://yelleknek.github.io/DMAR/reference/irt_information.md),
 [`measurement_alignment()`](https://yelleknek.github.io/DMAR/reference/measurement_alignment.md),
 [`measurement_invariance()`](https://yelleknek.github.io/DMAR/reference/measurement_invariance.md),
+[`parallel_analysis()`](https://yelleknek.github.io/DMAR/reference/parallel_analysis.md),
 [`procrustes_phi()`](https://yelleknek.github.io/DMAR/reference/procrustes_phi.md),
 [`sem_exact_fit_bootstrap()`](https://yelleknek.github.io/DMAR/reference/sem_exact_fit_bootstrap.md),
+[`sem_fiml_information()`](https://yelleknek.github.io/DMAR/reference/sem_fiml_information.md),
 [`sem_fit_measures()`](https://yelleknek.github.io/DMAR/reference/sem_fit_measures.md),
 [`sem_information_criteria()`](https://yelleknek.github.io/DMAR/reference/sem_information_criteria.md),
 [`sem_residual_fit()`](https://yelleknek.github.io/DMAR/reference/sem_residual_fit.md),
+[`sem_sam()`](https://yelleknek.github.io/DMAR/reference/sem_sam.md),
 [`simple_structure()`](https://yelleknek.github.io/DMAR/reference/simple_structure.md)
 
 ## Author
@@ -1084,10 +1123,15 @@ Ken Kelley <kkelley@nd.edu>
 ``` r
 data(holzinger_swineford)
 hs_factors <- list(
-  verbal    = c("t6_paragraph_comprehension", "t7_sentence",
-                "t9_word_meaning"),
-  deduction = c("t20_deduction", "t22_problem_reasoning",
-                "t23_series_completion"))
+  verbal = c(
+    "t6_paragraph_comprehension", "t7_sentence",
+    "t9_word_meaning"
+  ),
+  deduction = c(
+    "t20_deduction", "t22_problem_reasoning",
+    "t23_series_completion"
+  )
+)
 
 # Congeneric measurement model for both factors (the default:
 # nothing is constrained, and the header names the structure).
@@ -1201,7 +1245,8 @@ fa_confirmatory(holzinger_swineford, hs_factors)
 # essentially tau-equivalent, and the header names each factor's
 # structure separately.
 fa_confirmatory(holzinger_swineford, hs_factors,
-      equal_loading = c(verbal = TRUE, deduction = FALSE))
+  equal_loading = c(verbal = TRUE, deduction = FALSE)
+)
 #> Measurement structure, per factor:
 #>   verbal: essentially tau-equivalent (equal loadings)
 #>   deduction: congeneric (no equality constraints)
@@ -1336,8 +1381,10 @@ fa_confirmatory(holzinger_swineford, hs_factors, output = "measurement")
 # equal error variances as well make them parallel, the structure
 # the header names here. The mean structure is added because
 # equal_intercept asks about it, so the nu terms join the table.
-fa_confirmatory(holzinger_swineford, hs_factors, equal_loading = TRUE,
-      equal_intercept = TRUE, equal_error = TRUE)
+fa_confirmatory(holzinger_swineford, hs_factors,
+  equal_loading = TRUE,
+  equal_intercept = TRUE, equal_error = TRUE
+)
 #> Measurement structure, per factor:
 #>   verbal: parallel (equal loadings, intercepts, and error variances)
 #>   deduction: parallel (equal loadings, intercepts, and error variances)
@@ -1447,19 +1494,21 @@ fa_confirmatory(holzinger_swineford, hs_factors, equal_loading = TRUE,
 set.seed(113)
 n <- 200
 eta_a <- rnorm(n)
-eta_b <- 0.5 * eta_a + sqrt(1 - 0.5^2) * rnorm(n)
+eta_b <- 0.5*eta_a + sqrt(1 - 0.5^2)*rnorm(n)
 lambda <- c(0.6, 0.7, 0.8)
 lat <- cbind(outer(eta_a, lambda), outer(eta_b, lambda)) +
-  matrix(rnorm(n * 6), n, 6) %*% diag(sqrt(1 - c(lambda, lambda)^2))
-likert <- as.data.frame(apply(lat, 2, function(x)
-  as.integer(cut(x, breaks = c(-Inf, -1, 0, 1, Inf)))))
+  matrix(rnorm(n*6), n, 6) %*% diag(sqrt(1 - c(lambda, lambda)^2))
+likert <- as.data.frame(apply(lat, 2, function(x) {
+  as.integer(cut(x, breaks = c(-Inf, -1, 0, 1, Inf)))
+}))
 names(likert) <- paste0("item_", 1:6)
 fa_confirmatory(likert,
-      list(scale_a = paste0("item_", 1:3),
-           scale_b = paste0("item_", 4:6)),
-      ordered = TRUE, output = "measurement")
-#> Ordered items declared: switching to estimator = "WLSMV" with robust standard errors.
-#> omega_scale_a, omega_scale_b reported on the categorical sum score metric (categorical omega; Green & Yang, 2009; Kelley & Pornprasertmanit, 2016).
+  list(
+    scale_a = paste0("item_", 1:3),
+    scale_b = paste0("item_", 4:6)
+  ),
+  ordered = TRUE, output = "measurement"
+)
 #> Measurement structure, per factor:
 #>   scale_a: congeneric (no equality constraints)
 #>   scale_b: congeneric (no equality constraints)
@@ -1482,6 +1531,9 @@ fa_confirmatory(likert,
 #>  0.496    0.652   
 #>  0.735    0.913   
 #>  <NA>     <NA>    
+#> 
+#> Ordered items declared: switching to estimator = "WLSMV" with robust standard errors.
+#> omega_scale_a, omega_scale_b reported on the categorical sum score metric (categorical omega; Green & Yang, 2009; Kelley & Pornprasertmanit, 2016).
 #> 
 #> Confidence level: 95%
 
@@ -1607,9 +1659,10 @@ fa_confirmatory(hs_incomplete, hs_factors, missing = "two_stage")
 # Does the equal-loadings description hold? Two fits that differ only
 # in a descriptor are nested, so output = "fit" hands them straight to
 # lavaan's likelihood ratio test.
-fit_free  <- fa_confirmatory(holzinger_swineford, hs_factors, output = "fit")
+fit_free <- fa_confirmatory(holzinger_swineford, hs_factors, output = "fit")
 fit_equal <- fa_confirmatory(holzinger_swineford, hs_factors,
-                   equal_loading = TRUE, output = "fit")
+  equal_loading = TRUE, output = "fit"
+)
 lavaan::lavTestLRT(fit_free, fit_equal)
 #> 
 #> Chi-Squared Difference Test

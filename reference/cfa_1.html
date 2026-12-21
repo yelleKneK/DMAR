@@ -5,7 +5,8 @@ is the one factor special case of fa_confirmatory: the function
 is a convenience wrapper that only requires the data (and, when the
 data hold more than the items, a vector of item names), builds the
 one factor specification, and forwards everything else to
-fa_confirmatory(). The factor is named f1, so the rows of the
+fa_confirmatory(). By default the factor is named f1, so the
+rows of the
 returned table are lambda_f1_1, lambda_f1_2, ...,
 psi_f1_1, ..., and omega_f1, exactly as a one factor
 fa_confirmatory() call would report them (the syntax column
@@ -15,7 +16,8 @@ is the one factor special case of fa_confirmatory: the function
 is a convenience wrapper that only requires the data (and, when the
 data hold more than the items, a vector of item names), builds the
 one factor specification, and forwards everything else to
-fa_confirmatory(). The factor is named f1, so the rows of the
+fa_confirmatory(). By default the factor is named f1, so the
+rows of the
 returned table are lambda_f1_1, lambda_f1_2, ...,
 psi_f1_1, ..., and omega_f1, exactly as a one factor
 fa_confirmatory() call would report them (the syntax column
@@ -27,7 +29,7 @@ names the item behind each number)."><meta property="og:image" content="https://
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -67,7 +69,8 @@ is the one factor special case of <code><a href="fa_confirmatory.html">fa_confir
 is a convenience wrapper that only requires the data (and, when the
 data hold more than the items, a vector of item names), builds the
 one factor specification, and forwards everything else to
-<code><a href="fa_confirmatory.html">fa_confirmatory()</a></code>. The factor is named <code>f1</code>, so the rows of the
+<code><a href="fa_confirmatory.html">fa_confirmatory()</a></code>. By default the factor is named <code>f1</code>, so the
+rows of the
 returned table are <code>lambda_f1_1</code>, <code>lambda_f1_2</code>, ...,
 <code>psi_f1_1</code>, ..., and <code>omega_f1</code>, exactly as a one factor
 <code><a href="fa_confirmatory.html">fa_confirmatory()</a></code> call would report them (the <code>syntax</code> column
@@ -90,7 +93,8 @@ names the item behind each number).</p>
 <span>  output <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"verbose"</span>, <span class="st">"measurement"</span>, <span class="st">"summary"</span>, <span class="st">"standardized"</span>, <span class="st">"fit"</span><span class="op">)</span>,</span>
 <span>  <span class="va">...</span>,</span>
 <span>  wald_df <span class="op">=</span> <span class="cn">Inf</span>,</span>
-<span>  rmsea_conf_level <span class="op">=</span> <span class="fl">0.9</span></span>
+<span>  rmsea_conf_level <span class="op">=</span> <span class="fl">0.9</span>,</span>
+<span>  factor_name <span class="op">=</span> <span class="st">"f1"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -108,7 +112,8 @@ the names <code>y1</code>, <code>y2</code>, ... Supply exactly one of
 <dt id="arg-items">items<a class="anchor" aria-label="anchor" href="#arg-items"></a></dt>
 <dd><p>Character vector naming the items of the factor (three
 or more; two are accepted with <code>equal_loading = TRUE</code>, the
-just identified tau-equivalent case). The default <code>NULL</code> uses every column of <code>data</code>
+just identified tau-equivalent case). The default <code>NULL</code> uses every
+column of <code>data</code>
 (or of <code>S</code>), so a data set that holds only the items needs no
 <code>items</code> at all. An item that is not a column of <code>data</code> or
 an item of <code>S</code> is refused with an error of class
@@ -145,14 +150,16 @@ factor to a single value. Defaults to <code>FALSE</code>.</p></dd>
 one of <code>"ML"</code> (default; maximum likelihood, fully efficient
 under multivariate normality), <code>"MLR"</code> (robust maximum
 likelihood, raw data required: maximum likelihood estimates with the
-test statistic corrected for nonnormality, the scaled statistic of Satorra and
+test statistic corrected for nonnormality, the scaled statistic of Satorra
+and
 Bentler, 1994, in the form Yuan and Bentler, 2000, gave it for
-incomplete data; its matching Huber-White sandwich standard errors
+incomplete data; its matching Huber–White sandwich standard errors
 are used when <code>se</code> is omitted), <code>"WLS"</code> (the
 asymptotic distribution free estimator of
 Browne, 1984; raw data and a large sample required),
 <code>"WLSMV"</code> (diagonally weighted least squares with mean- and
-variance-adjusted test statistic; Muthén, 1984; Muthén, du Toit, &amp;
+variance-adjusted test statistic; Muthén, 1984;
+Muthén, du Toit, &amp;
 Spisic, 1997; the standard choice for ordered categorical items,
 and what <code>ordered</code> switches to), or <code>"GLS"</code>
 (generalized least squares; Browne, 1974). With a robust estimator
@@ -177,9 +184,9 @@ covariance matrix has no incomplete cases. With <code>ordered</code>
 items, <code>"ml"</code>/<code>"fiml"</code> and the two-stage options are not
 available; use <code>"pairwise"</code> or <code>"listwise"</code>. FIML needs a
 maximum likelihood estimator of continuous items with normal theory
-or Huber-White standard errors. When the default meets ordered items,
+or Huber–White standard errors. When the default meets ordered items,
 a least squares estimator (<code>"WLS"</code>, <code>"WLSMV"</code>,
-<code>"GLS"</code>), <code>se = "robust.sem"</code>, or a Satorra-Bentler kind
+<code>"GLS"</code>), <code>se = "robust.sem"</code>, or a Satorra–Bentler kind
 of test passed through <code>...</code>, the items are fitted as they
 stand if no item value is missing (listwise deletion then deletes
 nothing), and otherwise the call stops and names the option to
@@ -195,7 +202,7 @@ expected information.</p></dd>
 <dt id="arg-se">se<a class="anchor" aria-label="anchor" href="#arg-se"></a></dt>
 <dd><p>Standard error method passed to <span class="pkg">lavaan</span>. The default,
 <code>NULL</code>, follows the estimator: model-based <code>"standard"</code>
-errors for ML, GLS and WLS; Huber-White sandwich
+errors for ML, GLS and WLS; Huber–White sandwich
 <code>"robust.huber.white"</code> errors for MLR; and
 <code>"robust.sem"</code> errors for WLSMV. Explicit compatible choices
 are retained. The ML and MLR point estimates use the same likelihood;
@@ -208,15 +215,16 @@ No standard-error request silently changes the missing-data treatment.
 <code>"none"</code> requests point estimates only. Under two-stage
 estimation the matching corrected two-stage errors are used;
 <code>se</code> must be <code>NULL</code>, <code>"standard"</code>, or <code>"none"</code>.
-MLR and Huber-White errors require raw data. Robust SEM errors from
+MLR and Huber–White errors require raw data. Robust SEM errors from
 covariance input require ML and a matching <code>NACOV</code> in <code>...</code>.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence level for the parameter confidence
+<dd><p>Nominal confidence level for the parameter confidence
 intervals, including the delta method intervals for omega, AVE, and
-<em>H</em>. Defaults to 0.95. It does not reach the RMSEA interval,
-whose level is <code>rmsea_conf_level</code>.</p></dd>
+<em>H</em>. Defaults to 0.95. It does not reach the RMSEA interval, whose
+level is <code>rmsea_conf_level</code>.
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-output">output<a class="anchor" aria-label="anchor" href="#arg-output"></a></dt>
@@ -283,17 +291,18 @@ information \(\gamma_j\) (\(N - 1\) with complete data), with
 every other row left on the normal reference. A number applies to
 the tables of <code>output = "verbose"</code>, <code>"measurement"</code>, and
 <code>"standardized"</code>, the keyword to that of <code>"verbose"</code> only
-(the <code>"measurement"</code> table has no loading), and either needs standard errors other
+(the <code>"measurement"</code> table has no loading), and either needs standard
+errors other
 than <code>"none"</code> and <code>"bootstrap"</code>; the keyword also needs
 the fits its calibration covers, maximum likelihood (<code>estimator
 = "ML"</code> or <code>"MLR"</code>) of continuous items by FIML or with complete
-data, with normal theory or Huber-White standard errors. Anything
+data, with normal theory or Huber–White standard errors. Anything
 else is an error that says why. It follows <code>...</code>, so it must
 be named in full. See <em>Details</em>.</p></dd>
 
 
 <dt id="arg-rmsea-conf-level">rmsea_conf_level<a class="anchor" aria-label="anchor" href="#arg-rmsea-conf-level"></a></dt>
-<dd><p>Confidence level of the RMSEA interval of the
+<dd><p>Nominal confidence level of the RMSEA interval of the
 fit rows, which the <code>rmsea_ci_level</code> row records. Defaults to
 0.90, the conventional level, whose limits decide the tests of close
 and not close fit at .05 (see <code><a href="sem_fit_measures.html">sem_fit_measures</a></code>);
@@ -303,15 +312,22 @@ It sets the level in the table DMAR returns and in its
 summary, which shows lavaan's 90 percent interval whatever this
 argument is.</p></dd>
 
+
+<dt id="arg-factor-name">factor_name<a class="anchor" aria-label="anchor" href="#arg-factor-name"></a></dt>
+<dd><p>Name of the factor. Defaults to <code>"f1"</code>.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>The value of the corresponding <code><a href="fa_confirmatory.html">fa_confirmatory</a></code> call: a
-  <code>data.frame</code> (classes <code>dmar_fa_confirmatory</code>, <code>dmar_tbl</code>) with
+  <code>data.frame</code> (classes <code>dmar_fa_confirmatory</code>,
+  <code><a href="dmar_tbl.html">dmar_tbl</a></code>) with
   one row per parameter (<code>estimate</code>, <code>se</code>, <code>test_statistic</code>,
   <code>p_value</code>, <code>ci_lower</code>, <code>ci_upper</code>) followed by the
   fit rows, or the alternative shapes selected by <code>output</code>
   (see <code><a href="fa_confirmatory.html">?fa_confirmatory</a></code>).</p>
+<p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -359,7 +375,8 @@ here) or a different model are the choices.</p>
 <p>Muthén, B. (1984). A general structural equation model with
   dichotomous, ordered categorical, and continuous latent variable
   indicators. <em>Psychometrika, 49</em>(1), 115–132.</p>
-<p>Muthén, B., du Toit, S. H. C., &amp; Spisic, D. (1997). <em>Robust
+<p>Muthén, B., du Toit, S. H. C., &amp; Spisic, D. (1997).
+<em>Robust
   inference using weighted least squares and quadratic estimating
   equations in latent variable modeling with categorical and continuous
   outcomes</em>. Unpublished technical report.</p>
@@ -396,24 +413,31 @@ here) or a different model are the choices.</p>
 <code><a href="common_method_marker.html">common_method_marker()</a></code>,
 <code><a href="common_method_single_factor.html">common_method_single_factor()</a></code>,
 <code><a href="compare_sem.html">compare_sem()</a></code>,
+<code><a href="cov_sem.html">cov_sem()</a></code>,
 <code><a href="dmacs.html">dmacs()</a></code>,
 <code><a href="ecvi.html">ecvi()</a></code>,
 <code><a href="equivalence_rmsea.html">equivalence_rmsea()</a></code>,
 <code><a href="fa_bifactor.html">fa_bifactor()</a></code>,
+<code><a href="fa_compare_loadings.html">fa_compare_loadings()</a></code>,
 <code><a href="fa_confirmatory.html">fa_confirmatory()</a></code>,
+<code><a href="fa_exploratory.html">fa_exploratory()</a></code>,
 <code><a href="fa_second_order.html">fa_second_order()</a></code>,
 <code><a href="factor_congruence.html">factor_congruence()</a></code>,
+<code><a href="factor_count.html">factor_count()</a></code>,
 <code><a href="factor_scores.html">factor_scores()</a></code>,
 <code><a href="htmt.html">htmt()</a></code>,
 <code><a href="irt_grm.html">irt_grm()</a></code>,
 <code><a href="irt_information.html">irt_information()</a></code>,
 <code><a href="measurement_alignment.html">measurement_alignment()</a></code>,
 <code><a href="measurement_invariance.html">measurement_invariance()</a></code>,
+<code><a href="parallel_analysis.html">parallel_analysis()</a></code>,
 <code><a href="procrustes_phi.html">procrustes_phi()</a></code>,
 <code><a href="sem_exact_fit_bootstrap.html">sem_exact_fit_bootstrap()</a></code>,
+<code><a href="sem_fiml_information.html">sem_fiml_information()</a></code>,
 <code><a href="sem_fit_measures.html">sem_fit_measures()</a></code>,
 <code><a href="sem_information_criteria.html">sem_information_criteria()</a></code>,
 <code><a href="sem_residual_fit.html">sem_residual_fit()</a></code>,
+<code><a href="sem_sam.html">sem_sam()</a></code>,
 <code><a href="simple_structure.html">simple_structure()</a></code></p></div>
     </div>
     <div class="section level2">
@@ -426,7 +450,10 @@ here) or a different model are the choices.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">113</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">200</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">loadings</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">0.6</span>, <span class="fl">0.65</span>, <span class="fl">0.7</span>, <span class="fl">0.8</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">X</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">loadings</span>, <span class="kw">function</span><span class="op">(</span><span class="va">l</span><span class="op">)</span> <span class="va">l</span> <span class="op">*</span> <span class="va">f</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">200</span>, sd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">l</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">X</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="va">loadings</span>, <span class="kw">function</span><span class="op">(</span><span class="va">l</span><span class="op">)</span> <span class="va">l</span><span class="op">*</span><span class="va">f</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">200</span>, sd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">l</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">200L</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">X</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"y"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># All columns are items, so the data are all that is needed.</span></span></span>

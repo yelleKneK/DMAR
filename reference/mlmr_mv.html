@@ -23,7 +23,7 @@ mlmr fit."><meta property="og:image" content="https://yelleknek.github.io/DMAR/l
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -86,7 +86,8 @@ supports the same family of S3 methods as a univariate
 <span>  effect_sizes <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  enforce_es_bounds <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  <span class="va">...</span>,</span>
-<span>  wald_df <span class="op">=</span> <span class="cn">Inf</span></span>
+<span>  wald_df <span class="op">=</span> <span class="cn">Inf</span>,</span>
+<span>  point_estimates_only <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -120,7 +121,7 @@ or <code>"boot"</code>. The same trade-offs apply as in
 <code><a href="mlmr.html">mlmr</a></code>; with <em>J</em> outcomes and <em>K</em>
 predictors, profile likelihood requires \(O(JK)\) constrained
 refits. <code>"boot"</code> resamples the rows of <code>data</code>
-<code>B</code> times (or draws Bollen-Stine model-based resamples),
+<code>B</code> times (or draws Bollen–Stine model-based resamples),
 refits on each, drops resamples whose refit does not converge, and
 reports each coefficient's percentile interval, the empirical
 quantiles of its resampled estimates; as in <code><a href="mlmr.html">mlmr</a></code>,
@@ -131,8 +132,8 @@ its default.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Desired level of confidence. Defaults to
-<code>0.95</code>.</p></dd>
+<dd><p>Nominal confidence level. Defaults to <code>0.95</code>.
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-b">B<a class="anchor" aria-label="anchor" href="#arg-b"></a></dt>
@@ -142,7 +143,9 @@ refits the model for every outcome. The fewest accepted is 400 at the
 default <code>conf_level</code> (200 at 0.90, and 2000 at 0.99, which the
 default does not meet); a smaller <code>B</code> is refused before anything
 is computed (class <code>dmar_count_invalid</code>). See <em>Bootstrap
-replications</em> under <em>Details</em> and <code><a href="dmar_bootstrap.html">dmar_bootstrap</a></code>.</p></dd>
+replications</em> under <em>Details</em> and <code><a href="dmar_bootstrap.html">dmar_bootstrap</a></code>.
+A count supplied for another interval method or a point-only fit
+gives a <code>dmar_argument_invalid</code> error.</p></dd>
 
 
 <dt id="arg-boot-type">boot_type<a class="anchor" aria-label="anchor" href="#arg-boot-type"></a></dt>
@@ -166,7 +169,9 @@ and the caller's generator state is restored on exit.</p></dd>
 <dt id="arg-se">se<a class="anchor" aria-label="anchor" href="#arg-se"></a></dt>
 <dd><p>Character or <code>NULL</code>; defaults to <code>NULL</code>,
 meaning "choose automatically from <code>estimator</code>" (same
-logic as <code><a href="mlmr.html">mlmr</a></code>).</p></dd>
+logic as <code><a href="mlmr.html">mlmr</a></code>). <code>"none"</code> is refused, as in
+<code><a href="mlmr.html">mlmr</a></code>; the estimates without standard errors are what
+<code>point_estimates_only = TRUE</code> gives.</p></dd>
 
 
 <dt id="arg-fixed-x">fixed_x<a class="anchor" aria-label="anchor" href="#arg-fixed-x"></a></dt>
@@ -226,11 +231,23 @@ values missing, <span class="pkg">lavaan</span> fit the complete cases in place 
 FIML fit asked for, as in <code><a href="mlmr.html">mlmr</a></code>. It follows
 <code>...</code>, so it must be named in full.</p></dd>
 
+
+<dt id="arg-point-estimates-only">point_estimates_only<a class="anchor" aria-label="anchor" href="#arg-point-estimates-only"></a></dt>
+<dd><p><code>FALSE</code> (default) for the full
+analysis; <code>TRUE</code> for the same estimates without their standard
+errors, tests, and intervals, which are then not computed, as in
+<code><a href="mlmr.html">mlmr</a></code>. It follows <code>...</code>, so it must be named in
+full.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>An object of class <code>"mlmr_mv"</code>, a list with
-  components similar to a univariate <code><a href="mlmr.html">mlmr</a></code> fit but
+    <p>A regression fit of class <code>"dmar_mlmr_mv"</code> that inherits
+  from <code>"mlmr_mv"</code>. The <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> method
+  returns a <code>"dmar_summary_mlmr_mv"</code> object that inherits
+  from <code>"summary.mlmr_mv"</code>. Models saved with the earlier
+  class continue to dispatch to the same methods.
+  The list has components like a univariate <code><a href="mlmr.html">mlmr</a></code> fit,
   extended for multiple outcomes:</p><dl><dt><code>call</code>, <code>formula</code>, <code>terms</code>,
       <code>model</code>, <code>xlevels</code></dt>
 <dd><p>As in <code>mlmr</code>.</p></dd>
@@ -256,9 +273,8 @@ FIML fit asked for, as in <code><a href="mlmr.html">mlmr</a></code>. It follows
       row per (outcome, term) combination; columns include
       <code>outcome</code>, <code>term</code>, <code>estimate</code>, <code>se</code>,
       <code>test_statistic</code>, <code>p_value</code>, <code>ci_lower</code>,
-      <code>ci_upper</code>, <code>std_estimate</code>, carrying the confidence
-      level in its <code>conf_level</code> attribute, so that
-      <code><a href="dmar_output_helpers.html">results_sentence</a></code> on a row reports it.</p></dd>
+      <code>ci_upper</code>, and <code>std_estimate</code>. Each row records its
+      fitted <code>conf_level</code>, <code>ci_method</code>, and <code>result_id</code>.</p></dd>
 
     <dt><code>vcov</code></dt>
 <dd><p>The variance-covariance matrix of the
@@ -295,7 +311,8 @@ FIML fit asked for, as in <code><a href="mlmr.html">mlmr</a></code>. It follows
       rows = observations and columns = outcomes; <code>NA</code> in
       rows where any predictor is missing.</p></dd>
 
-    <dt><code>logLik</code>, <code>N</code>, <code>N_complete</code></dt>
+    <dt><code>logLik</code>, <code>N</code>, <code>N_complete</code>,
+      <code>ci_method</code>, <code>point_estimates_only</code></dt>
 <dd><p>As in
       <code>mlmr</code>.</p></dd>
 
@@ -351,7 +368,7 @@ price is <code>B</code> refits of a model that already carries <em>J</em>
 outcomes, so a bootstrap interval is a deliberate request rather
 than a default. Bootstrap results vary from run to run; supply
 <code>boot_seed</code> for reproducibility. The mechanics, including the
-Bollen-Stine variant, are given in the <code>ci_method</code> argument
+Bollen–Stine variant, are given in the <code>ci_method</code> argument
 description and in <code><a href="mlmr.html">mlmr</a></code>.</p>
 <p><strong>Bootstrap replications.</strong> Each coefficient's limits are quantiles
 of its <code>B</code> resampled estimates, so the interval is run only when
@@ -395,6 +412,13 @@ k\}\) from its own fraction of missing information \(\gamma\), with
 slopes and the intercept), so the coefficients of a fully observed
 outcome keep nearly \(N - k\) degrees of freedom while those of an
 outcome observed for few cases get fewer.</p>
+<p><strong>Standard errors that cannot be computed, and point estimates
+only.</strong> As in <code><a href="mlmr.html">mlmr</a></code>: a model for which <span class="pkg">lavaan</span> cannot
+compute standard errors is refused with an error of class
+<code>dmar_computation_failed</code> that gives the likely cause and the
+remedy, and <code>point_estimates_only = TRUE</code> returns the estimates
+with every standard error, test, interval, and <code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code> entry
+<code>NA</code>.</p>
 <p><strong>Caveats.</strong> Same as <code><a href="mlmr.html">mlmr</a></code>: the function
 assumes that, conditional on the predictors, the joint
 distribution of the outcomes is multivariate normal with constant
@@ -402,6 +426,26 @@ covariance, and that missingness is at most MAR. Factor
 predictors and interactions are expanded through
 <code><a href="https://rdrr.io/r/stats/model.matrix.html" class="external-link">model.matrix</a></code> once and reused for every
 outcome.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="coverage-when-bootstrap-resamples-fail">Coverage When Bootstrap Resamples Fail<a class="anchor" aria-label="anchor" href="#coverage-when-bootstrap-resamples-fail"></a></h2>
+
+
+<p>Percentile limits use the empirical distribution of the retained estimates.
+A bootstrap standard error uses their spread, and a BCa interval adjusts
+the percentile positions. Each calculation uses only the methods offered
+for the statistic. When all resamples yield an estimate, all contribute.
+When a failed fit or undefined estimate is dropped, the calculation
+describes the resampling distribution conditional on obtaining a usable
+estimate. If failures occur preferentially for small or large estimates,
+increasing the number requested can reduce Monte Carlo error while leaving
+that selection in place. The nominal confidence level alone gives no
+coverage guarantee for the unconditional target in this case.</p>
+<p>For a method that drops failed resamples, more than half of the requested
+replications lost for an estimate withholds its interval. At exactly half,
+this rule permits an interval. Other requirements of the selected method
+can still withhold or change it, as described on its help page. Inspect the
+returned counts and warnings along with the limits.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -422,7 +466,15 @@ outcome.</p>
     <div class="dont-index"><p><code><a href="mlmr.html">mlmr</a></code> for the univariate sibling;
   <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></code> (and the <code>"mlm"</code> object class) for
   the OLS multivariate analog; <code><a href="https://rdrr.io/pkg/lavaan/man/sem.html" class="external-link">sem</a></code> for the
-  underlying engine.</p></div>
+  underlying engine.</p>
+<p>Other missing data:
+<code><a href="cov_fiml.html">cov_fiml()</a></code>,
+<code><a href="df_barnard_rubin.html">df_barnard_rubin()</a></code>,
+<code><a href="df_missing.html">df_missing()</a></code>,
+<code><a href="fraction_missing_information.html">fraction_missing_information()</a></code>,
+<code><a href="missing_coverage.html">missing_coverage()</a></code>,
+<code><a href="missing_patterns.html">missing_patterns()</a></code>,
+<code><a href="mlmr.html">mlmr()</a></code></p></div>
     </div>
     <div class="section level2">
     <h2 id="author">Author<a class="anchor" aria-label="anchor" href="#author"></a></h2>
@@ -439,11 +491,13 @@ outcome.</p>
 <span class="r-in"><span><span class="co"># back on the fit rather than in summary(), one row per outcome and</span></span></span>
 <span class="r-in"><span><span class="co"># predictor, giving the semi-partial R^2 and Cohen's f^2, and they</span></span></span>
 <span class="r-in"><span><span class="co"># are what fills the standardized coefficients in coef_table.</span></span></span>
-<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">mlmr_mv</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">t6_paragraph_comprehension</span>, <span class="va">t9_word_meaning</span><span class="op">)</span> <span class="op">~</span></span></span>
-<span class="r-in"><span>                 <span class="va">t5_general_information</span> <span class="op">+</span> <span class="va">t7_sentence</span>,</span></span>
-<span class="r-in"><span>               data <span class="op">=</span> <span class="va">holzinger_swineford</span>,</span></span>
-<span class="r-in"><span>               ci_method <span class="op">=</span> <span class="st">"wald"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span>              <span class="co"># matrix: rows = predictors, cols = outcomes</span></span></span>
+<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">mlmr_mv</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">t6_paragraph_comprehension</span>, <span class="va">t9_word_meaning</span><span class="op">)</span> <span class="op">~</span></span></span>
+<span class="r-in"><span>    <span class="va">t5_general_information</span> <span class="op">+</span> <span class="va">t7_sentence</span>,</span></span>
+<span class="r-in"><span>  data <span class="op">=</span> <span class="va">holzinger_swineford</span>,</span></span>
+<span class="r-in"><span>  ci_method <span class="op">=</span> <span class="st">"wald"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span> <span class="co"># matrix: rows = predictors, cols = outcomes</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                        t6_paragraph_comprehension t9_word_meaning</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept)                           -0.25416032      -6.3377552</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> t5_general_information                 0.07653333       0.2844663</span>
@@ -484,19 +538,19 @@ outcome.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> t9_word_meaning                                3.0942         22.2112</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Log likelihood: -3552   AIC: 7132   BIC: 7184</span>
-<span class="r-in"><span><span class="va">fit</span><span class="op">$</span><span class="va">R2</span>                 <span class="co"># per-outcome R^2</span></span></span>
+<span class="r-in"><span><span class="va">fit</span><span class="op">$</span><span class="va">R2</span> <span class="co"># per-outcome R^2</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> t6_paragraph_comprehension            t9_word_meaning </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                  0.5734131                  0.6211091 </span>
-<span class="r-in"><span><span class="va">fit</span><span class="op">$</span><span class="va">residual_cov</span>       <span class="co"># residual covariance among outcomes</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                  0.5734130                  0.6211091 </span>
+<span class="r-in"><span><span class="va">fit</span><span class="op">$</span><span class="va">residual_cov</span> <span class="co"># residual covariance among outcomes</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                            t6_paragraph_comprehension t9_word_meaning</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> t6_paragraph_comprehension                   5.185583        3.094177</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> t9_word_meaning                              3.094177       22.211178</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> t9_word_meaning                              3.094177       22.211177</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">effect_sizes</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                     outcome                   term        sr2        f2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  t6_paragraph_comprehension t5_general_information 0.03587460 0.0840968</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  t6_paragraph_comprehension            t7_sentence 0.14153107 0.3317754</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>             t9_word_meaning t5_general_information 0.10277307 0.2712471</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>             t9_word_meaning            t7_sentence 0.07456057 0.1967864</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                     outcome                   term        sr2         f2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  t6_paragraph_comprehension t5_general_information 0.03587458 0.08409676</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  t6_paragraph_comprehension            t7_sentence 0.14153115 0.33177561</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             t9_word_meaning t5_general_information 0.10277302 0.27124699</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             t9_word_meaning            t7_sentence 0.07456058 0.19678641</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># The interval menu is profile, Wald, and bootstrap. The default,</span></span></span>
 <span class="r-in"><span><span class="co"># ci_method = "profile", inverts the likelihood ratio test one</span></span></span>
@@ -515,11 +569,13 @@ outcome.</p>
 <span class="r-in"><span><span class="co"># run to run. The effect sizes cost one constrained refit per outcome</span></span></span>
 <span class="r-in"><span><span class="co"># and predictor, so this fit and the ones after it leave them off.</span></span></span>
 <span class="r-in"><span><span class="va">old</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>dmar.bootstrap_exploratory <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">fit_boot</span> <span class="op">&lt;-</span> <span class="fu">mlmr_mv</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">t6_paragraph_comprehension</span>, <span class="va">t9_word_meaning</span><span class="op">)</span> <span class="op">~</span></span></span>
-<span class="r-in"><span>                      <span class="va">t5_general_information</span> <span class="op">+</span> <span class="va">t7_sentence</span>,</span></span>
-<span class="r-in"><span>                    data <span class="op">=</span> <span class="va">holzinger_swineford</span>,</span></span>
-<span class="r-in"><span>                    ci_method <span class="op">=</span> <span class="st">"boot"</span>, B <span class="op">=</span> <span class="fl">10</span>, boot_seed <span class="op">=</span> <span class="fl">113</span>,</span></span>
-<span class="r-in"><span>                    effect_sizes <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fit_boot</span> <span class="op">&lt;-</span> <span class="fu">mlmr_mv</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">t6_paragraph_comprehension</span>, <span class="va">t9_word_meaning</span><span class="op">)</span> <span class="op">~</span></span></span>
+<span class="r-in"><span>    <span class="va">t5_general_information</span> <span class="op">+</span> <span class="va">t7_sentence</span>,</span></span>
+<span class="r-in"><span>  data <span class="op">=</span> <span class="va">holzinger_swineford</span>,</span></span>
+<span class="r-in"><span>  ci_method <span class="op">=</span> <span class="st">"boot"</span>, B <span class="op">=</span> <span class="fl">10</span>, boot_seed <span class="op">=</span> <span class="fl">113</span>,</span></span>
+<span class="r-in"><span>  effect_sizes <span class="op">=</span> <span class="cn">FALSE</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>mlmr_mv(): B = 10 is below the 400 replications a 95% interval is reported from (10 beyond each limit). The limits are shown because options(dmar.bootstrap_exploratory = TRUE) is set. With 10 replications each limit rests on about 0.3 of them and will move from seed to seed; use the result to explore or to demonstrate, and report an interval only from B of at least 400. B, B_used, and B_required are recorded in the result.</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span><span class="va">old</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint</a></span><span class="op">(</span><span class="va">fit_boot</span><span class="op">)</span></span></span>
@@ -540,24 +596,34 @@ outcome.</p>
 <span class="r-in"><span><span class="co"># the two sample sizes, and that the coefficients of the complete</span></span></span>
 <span class="r-in"><span><span class="co"># outcome differ between the fits: listwise deletion drops 156 of</span></span></span>
 <span class="r-in"><span><span class="co"># its observed rows along with the missing t26_flags values.</span></span></span>
-<span class="r-in"><span><span class="va">fit_fiml</span> <span class="op">&lt;-</span> <span class="fu">mlmr_mv</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">t6_paragraph_comprehension</span>,</span></span>
-<span class="r-in"><span>                          <span class="va">t26_flags</span><span class="op">)</span> <span class="op">~</span></span></span>
-<span class="r-in"><span>                      <span class="va">t7_sentence</span> <span class="op">+</span> <span class="va">t9_word_meaning</span>,</span></span>
-<span class="r-in"><span>                    data <span class="op">=</span> <span class="va">holzinger_swineford</span>,</span></span>
-<span class="r-in"><span>                    ci_method <span class="op">=</span> <span class="st">"wald"</span>, effect_sizes <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">fit_lwd</span>  <span class="op">&lt;-</span> <span class="fu">mlmr_mv</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">t6_paragraph_comprehension</span>,</span></span>
-<span class="r-in"><span>                          <span class="va">t26_flags</span><span class="op">)</span> <span class="op">~</span></span></span>
-<span class="r-in"><span>                      <span class="va">t7_sentence</span> <span class="op">+</span> <span class="va">t9_word_meaning</span>,</span></span>
-<span class="r-in"><span>                    data <span class="op">=</span> <span class="va">holzinger_swineford</span>,</span></span>
-<span class="r-in"><span>                    missing <span class="op">=</span> <span class="st">"listwise"</span>, ci_method <span class="op">=</span> <span class="st">"wald"</span>,</span></span>
-<span class="r-in"><span>                    effect_sizes <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fit_fiml</span> <span class="op">&lt;-</span> <span class="fu">mlmr_mv</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="va">t6_paragraph_comprehension</span>,</span></span>
+<span class="r-in"><span>    <span class="va">t26_flags</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span> <span class="op">~</span></span></span>
+<span class="r-in"><span>    <span class="va">t7_sentence</span> <span class="op">+</span> <span class="va">t9_word_meaning</span>,</span></span>
+<span class="r-in"><span>  data <span class="op">=</span> <span class="va">holzinger_swineford</span>,</span></span>
+<span class="r-in"><span>  ci_method <span class="op">=</span> <span class="st">"wald"</span>, effect_sizes <span class="op">=</span> <span class="cn">FALSE</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fit_lwd</span> <span class="op">&lt;-</span> <span class="fu">mlmr_mv</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="va">t6_paragraph_comprehension</span>,</span></span>
+<span class="r-in"><span>    <span class="va">t26_flags</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span> <span class="op">~</span></span></span>
+<span class="r-in"><span>    <span class="va">t7_sentence</span> <span class="op">+</span> <span class="va">t9_word_meaning</span>,</span></span>
+<span class="r-in"><span>  data <span class="op">=</span> <span class="va">holzinger_swineford</span>,</span></span>
+<span class="r-in"><span>  missing <span class="op">=</span> <span class="st">"listwise"</span>, ci_method <span class="op">=</span> <span class="st">"wald"</span>,</span></span>
+<span class="r-in"><span>  effect_sizes <span class="op">=</span> <span class="cn">FALSE</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>N_fiml <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/nobs.html" class="external-link">nobs</a></span><span class="op">(</span><span class="va">fit_fiml</span><span class="op">)</span>, N_listwise <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/nobs.html" class="external-link">nobs</a></span><span class="op">(</span><span class="va">fit_lwd</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     N_fiml N_listwise </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        301        145 </span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>FIML <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit_fiml</span><span class="op">)</span><span class="op">[</span>, <span class="st">"t6_paragraph_comprehension"</span><span class="op">]</span>,</span></span>
-<span class="r-in"><span>      listwise <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit_lwd</span><span class="op">)</span><span class="op">[</span>, <span class="st">"t6_paragraph_comprehension"</span><span class="op">]</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  FIML <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit_fiml</span><span class="op">)</span><span class="op">[</span>, <span class="st">"t6_paragraph_comprehension"</span><span class="op">]</span>,</span></span>
+<span class="r-in"><span>  listwise <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit_lwd</span><span class="op">)</span><span class="op">[</span>, <span class="st">"t6_paragraph_comprehension"</span><span class="op">]</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                      FIML  listwise</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept)     1.1169741 0.9709397</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept)     1.1169740 0.9709397</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> t7_sentence     0.3174143 0.3134578</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> t9_word_meaning 0.1669888 0.1777868</span>
 <span class="r-in"><span></span></span>
@@ -567,13 +633,17 @@ outcome.</p>
 <span class="r-in"><span><span class="co"># coefficients of the complete outcome are unchanged to working</span></span></span>
 <span class="r-in"><span><span class="co"># precision, while those of t26_flags move, since the auxiliary</span></span></span>
 <span class="r-in"><span><span class="co"># carries information about the rows where t26_flags is missing.</span></span></span>
-<span class="r-in"><span><span class="va">fit_aux</span> <span class="op">&lt;-</span> <span class="fu">mlmr_mv</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">t6_paragraph_comprehension</span>,</span></span>
-<span class="r-in"><span>                         <span class="va">t26_flags</span><span class="op">)</span> <span class="op">~</span></span></span>
-<span class="r-in"><span>                     <span class="va">t7_sentence</span> <span class="op">+</span> <span class="va">t9_word_meaning</span>,</span></span>
-<span class="r-in"><span>                   data <span class="op">=</span> <span class="va">holzinger_swineford</span>,</span></span>
-<span class="r-in"><span>                   ci_method <span class="op">=</span> <span class="st">"wald"</span>,</span></span>
-<span class="r-in"><span>                   auxiliary <span class="op">=</span> <span class="st">"t13_straight_and_curved_capitals"</span>,</span></span>
-<span class="r-in"><span>                   effect_sizes <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fit_aux</span> <span class="op">&lt;-</span> <span class="fu">mlmr_mv</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="va">t6_paragraph_comprehension</span>,</span></span>
+<span class="r-in"><span>    <span class="va">t26_flags</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span> <span class="op">~</span></span></span>
+<span class="r-in"><span>    <span class="va">t7_sentence</span> <span class="op">+</span> <span class="va">t9_word_meaning</span>,</span></span>
+<span class="r-in"><span>  data <span class="op">=</span> <span class="va">holzinger_swineford</span>,</span></span>
+<span class="r-in"><span>  ci_method <span class="op">=</span> <span class="st">"wald"</span>,</span></span>
+<span class="r-in"><span>  auxiliary <span class="op">=</span> <span class="st">"t13_straight_and_curved_capitals"</span>,</span></span>
+<span class="r-in"><span>  effect_sizes <span class="op">=</span> <span class="cn">FALSE</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit_aux</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                 t6_paragraph_comprehension  t26_flags</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept)                      1.1169741 27.0919099</span>

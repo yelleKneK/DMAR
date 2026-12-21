@@ -107,6 +107,11 @@ takes as `N`, as `necessary_n_per_group` is the value it takes as
 it in broom convention; `tidy()` reports the planned size (per group, or
 the number of units) and the power in the same columns for both designs.
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
 
 **Design.** Planning for independent groups assumes equal allocation
@@ -214,26 +219,32 @@ Ken Kelley <kkelley@nd.edu>
 # 1. Two-group equivalence with bounds of 5 raw-scale points and an
 #    anticipated error SD of 15.67: n per group for 90% power at
 #    true equivalence.
-ss_power_equivalence_c(c_weights = c(1, -1), true_sd = 15.67,
-                       contrast_upper = 5, desired_power = 0.90)
+ss_power_equivalence_c(
+  c_weights = c(1, -1), true_sd = 15.67,
+  contrast_upper = 5, desired_power = 0.90
+)
 #>  term                  value
 #>  necessary_n_per_group 214  
 #>  total_N               428  
 #>  actual_power          0.901
 
 # 2. Noninferiority is cheaper than equivalence at the same bound.
-ss_power_equivalence_c(c_weights = c(1, -1), true_sd = 15.67,
-                       contrast_upper = 5, desired_power = 0.90,
-                       side = "noninferiority")
+ss_power_equivalence_c(
+  c_weights = c(1, -1), true_sd = 15.67,
+  contrast_upper = 5, desired_power = 0.90,
+  side = "noninferiority"
+)
 #>  term                  value
 #>  necessary_n_per_group 169  
 #>  total_N               338  
 #>  actual_power          0.900
 
 # 3. A true contrast off center raises the requirement.
-ss_power_equivalence_c(c_weights = c(1, -1), true_sd = 15.67,
-                       contrast_upper = 5, true_contrast = 2,
-                       desired_power = 0.90)
+ss_power_equivalence_c(
+  c_weights = c(1, -1), true_sd = 15.67,
+  contrast_upper = 5, true_contrast = 2,
+  desired_power = 0.90
+)
 #>  term                  value
 #>  necessary_n_per_group 468  
 #>  total_N               936  
@@ -243,9 +254,11 @@ ss_power_equivalence_c(c_weights = c(1, -1), true_sd = 15.67,
 #    anticipated SD of 1 and a margin of 0.5. Each unit is measured
 #    under both conditions, so the answer is the number of units,
 #    necessary_N.
-ss_power_equivalence_c(true_sd = 1, contrast_lower = 0.5,
-                       desired_power = 0.90, side = "noninferiority",
-                       design = "paired")
+ss_power_equivalence_c(
+  true_sd = 1, contrast_lower = 0.5,
+  desired_power = 0.90, side = "noninferiority",
+  design = "paired"
+)
 #>  term         value
 #>  necessary_N  36   
 #>  actual_power 0.903

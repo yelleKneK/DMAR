@@ -43,7 +43,7 @@ marketing, and information systems."><meta property="og:image" content="https://
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -72,7 +72,7 @@ marketing, and information systems."><meta property="og:image" content="https://
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.svg" class="logo" alt=""><h1>Design, Measurement, and Analysis in R</h1>
-      <small class="dont-index">Source: <a href="https://github.com/yelleKneK/DMAR/blob/main/R/DMAR.R" class="external-link"><code>R/DMAR.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/yelleKneK/DMAR/blob/main/R/DMAR-package.R" class="external-link"><code>R/DMAR-package.R</code></a></small>
       <div class="d-none name"><code>DMAR-package.Rd</code></div>
     </div>
 
@@ -132,6 +132,7 @@ uses (<code>ci_bifactor_indices</code> appears in two).</p><dl><dt>Effect sizes<
     <code><a href="cohen_f.html">cohen_f</a></code>,
     <code><a href="cohen_h.html">cohen_h</a></code>, <code><a href="cles.html">cles</a></code>,
     <code><a href="cliff_delta.html">cliff_delta</a></code>, <code><a href="vargha_delaney_A.html">vargha_delaney_A</a></code>,
+    <code><a href="auc_by_cluster.html">auc_by_cluster</a></code>, <code><a href="auc_difference.html">auc_difference</a></code>,
     <code><a href="proportion_of_superiority.html">proportion_of_superiority</a></code>,
     <code><a href="probability_of_superiority_paired.html">probability_of_superiority_paired</a></code>,
     <code><a href="nnt_from_smd.html">nnt_from_smd</a></code>, <code><a href="responder_analysis.html">responder_analysis</a></code>,
@@ -140,7 +141,14 @@ uses (<code>ci_bifactor_indices</code> appears in two).</p><dl><dt>Effect sizes<
     <code><a href="expected_r.html">expected_r</a></code>, <code><a href="expected_R2.html">expected_R2</a></code>,
     <code><a href="expected_smd.html">expected_smd</a></code>, <code><a href="unbiased_R2.html">unbiased_R2</a></code>,
     <code><a href="sd_unbiased.html">sd_unbiased</a></code>, <code><a href="descriptives.html">descriptives</a></code>,
-    <code><a href="skewness.html">skewness</a></code>, <code><a href="kurtosis.html">kurtosis</a></code>.</p></dd>
+    <code><a href="descriptives_grouped.html">descriptives_grouped</a></code>, <code><a href="score_scales.html">score_scales</a></code>,
+    <code><a href="skewness.html">skewness</a></code>, <code><a href="kurtosis.html">kurtosis</a></code>,
+    <code><a href="auc_pooled.html">auc_pooled</a></code>, <code><a href="phi.html">cramers_V</a></code>,
+    <code><a href="goodman_kruskal_gamma.html">goodman_kruskal_gamma</a></code>,
+    <code><a href="nnt_from_risk_difference.html">nnt_from_risk_difference</a></code>, <code><a href="risk_difference.html">odds_ratio</a></code>,
+    <code><a href="phi.html">phi</a></code>, <code><a href="risk_difference.html">risk_difference</a></code>,
+    <code><a href="risk_difference.html">risk_ratio</a></code>, <code><a href="goodman_kruskal_gamma.html">somers_d</a></code>,
+    <code><a href="cles_r.html">cles_r</a></code>.</p></dd>
 
   <dt>Confidence intervals</dt>
 <dd><p><code><a href="ci_bifactor_indices.html">ci_bifactor_indices</a></code>,
@@ -161,7 +169,8 @@ uses (<code>ci_bifactor_indices</code> appears in two).</p><dl><dt>Effect sizes<
     <code><a href="ci_scheffe.html">ci_scheffe</a></code>, <code><a href="ci_sm.html">ci_sm</a></code>,
     <code><a href="ci_smd.html">ci_smd</a></code>, <code><a href="ci_smd_c.html">ci_smd_c</a></code>, <code><a href="ci_snr.html">ci_snr</a></code>,
     <code><a href="ci_src.html">ci_src</a></code>, <code><a href="ci_srsnr.html">ci_srsnr</a></code>,
-    <code><a href="ci_tukey_kramer.html">ci_tukey_kramer</a></code>, <code><a href="ci_two_phase.html">ci_two_phase</a></code>.</p></dd>
+    <code><a href="ci_tukey_kramer.html">ci_tukey_kramer</a></code>, <code><a href="ci_two_phase.html">ci_two_phase</a></code>,
+    <code><a href="ci_ete.html">ci_ete</a></code>, <code><a href="yuen_t.html">ci_trimmed_mean</a></code>.</p></dd>
 
   <dt>Sample size planning, accuracy in parameter estimation
     (AIPE)</dt>
@@ -213,6 +222,7 @@ uses (<code>ci_bifactor_indices</code> appears in two).</p><dl><dt>Effect sizes<
     <code><a href="ss_aipe_sc_ancova.html">ss_aipe_sc_ancova</a></code>,
     <code><a href="ss_aipe_sc_ancova_sensitivity.html">ss_aipe_sc_ancova_sensitivity</a></code>,
     <code><a href="ss_aipe_sc_sensitivity.html">ss_aipe_sc_sensitivity</a></code>,
+    <code><a href="ss_sem_R2.html">ss_aipe_sem_R2</a></code>, <code><a href="ss_sem_R2_sensitivity.html">ss_sem_R2_sensitivity</a></code>,
     <code><a href="ss_aipe_sem_path.html">ss_aipe_sem_path</a></code>,
     <code><a href="ss_aipe_sem_path_sensitivity.html">ss_aipe_sem_path_sensitivity</a></code>,
     <code><a href="ss_aipe_semipartial_r.html">ss_aipe_semipartial_r</a></code>,
@@ -222,11 +232,13 @@ uses (<code>ci_bifactor_indices</code> appears in two).</p><dl><dt>Effect sizes<
     <code><a href="ss_aipe_src.html">ss_aipe_src</a></code>, <code><a href="ss_aipe_src_sensitivity.html">ss_aipe_src_sensitivity</a></code>,
     <code><a href="ss_aipe_two_phase.html">ss_aipe_two_phase</a></code>,
     <code><a href="ss_aipe_two_phase_cost.html">ss_aipe_two_phase_cost</a></code>,
-    <code><a href="ss_aipe_two_phase_sensitivity.html">ss_aipe_two_phase_sensitivity</a></code>.</p></dd>
+    <code><a href="ss_aipe_two_phase_sensitivity.html">ss_aipe_two_phase_sensitivity</a></code>,
+    <code><a href="ss_aipe_prop_diff.html">ss_aipe_prop_diff</a></code>, <code><a href="ss_aipe_srmr.html">ss_aipe_srmr</a></code>,
+    <code><a href="ss_aipe_srmr_sensitivity.html">ss_aipe_srmr_sensitivity</a></code>.</p></dd>
 
   <dt>Sample size planning, power</dt>
 <dd><p><code><a href="ss_power_c.html">ss_power_c</a></code>,
-    <code><a href="ss_power_c_ancova.html">ss_power_c_ancova</a></code>,
+    <code><a href="ss_power_c_ancova.html">ss_power_c_ancova</a></code>, <code><a href="ss_sem_R2.html">ss_power_sem_R2</a></code>,
     <code><a href="ss_power_composite_ancova.html">ss_power_composite_ancova</a></code>,
     <code><a href="ss_power_composite_ancova_2group.html">ss_power_composite_ancova_2group</a></code>,
     <code><a href="ss_power_composite_anova.html">ss_power_composite_anova</a></code>,
@@ -253,7 +265,12 @@ uses (<code>ci_bifactor_indices</code> appears in two).</p><dl><dt>Effect sizes<
     <code><a href="power_equivalence_md.html">power_equivalence_md</a></code>,
     <code><a href="power_equivalence_md_plot.html">power_equivalence_md_plot</a></code>,
     <code><a href="power_density_equivalence_md.html">power_density_equivalence_md</a></code>,
-    <code><a href="power_fisher_exact.html">power_fisher_exact</a></code>.</p></dd>
+    <code><a href="power_fisher_exact.html">power_fisher_exact</a></code>,
+    <code><a href="ss_power_measurement.html">ss_power_alpha</a></code>, <code><a href="ss_power_cliff_delta.html">ss_power_cliff_delta</a></code>,
+    <code><a href="ss_power_cramers_V.html">ss_power_cramers_V</a></code>, <code><a href="ss_power_measurement.html">ss_power_cv</a></code>,
+    <code><a href="ss_aipe_prop_diff.html">ss_power_equivalence_prop</a></code>, <code><a href="ss_power_measurement.html">ss_power_icc</a></code>,
+    <code><a href="ss_power_measurement.html">ss_power_omega_squared</a></code>,
+    <code><a href="ss_power_pairwise_family.html">ss_power_pairwise_family</a></code>, <code><a href="ss_power_prop.html">ss_power_prop</a></code>.</p></dd>
 
   <dt>Design analysis and design
     utilities</dt>
@@ -266,13 +283,19 @@ uses (<code>ci_bifactor_indices</code> appears in two).</p><dl><dt>Effect sizes<
 <dd><p><code><a href="mr_smd.html">mr_smd</a></code>,
     <code><a href="mr_cv.html">mr_cv</a></code>, <code><a href="ss_seq_c.html">ss_seq_c</a></code>,
     <code><a href="ss_seq_c_sensitivity.html">ss_seq_c_sensitivity</a></code>,
-    <code><a href="ss_seq_two_phase.html">ss_seq_two_phase</a></code>.</p></dd>
+    <code><a href="ss_seq_two_phase.html">ss_seq_two_phase</a></code>,
+    <code><a href="cv_asymptotic_variance.html">cv_asymptotic_variance</a></code>,
+    <code><a href="unbiased_central_moments.html">unbiased_central_moments</a></code>.</p></dd>
 
   <dt>Equivalence testing</dt>
 <dd><p><code><a href="equivalence_smd.html">equivalence_smd</a></code>,
     <code><a href="equivalence_r.html">equivalence_r</a></code>, <code><a href="equivalence_c.html">equivalence_c</a></code>,
     <code><a href="equivalence_proportion_paired.html">equivalence_proportion_paired</a></code>,
-    <code><a href="equivalence_rmsea.html">equivalence_rmsea</a></code>.</p></dd>
+    <code><a href="equivalence_rmsea.html">equivalence_rmsea</a></code>,
+    <code><a href="equivalence_margins.html">equivalence_margins</a></code>,
+    <code><a href="equivalence_proportion.html">equivalence_proportion</a></code>,
+    <code><a href="equivalence_sem_fit_tsize.html">equivalence_sem_fit_tsize</a></code>,
+    <code><a href="equivalence_bifactor_domain.html">equivalence_bifactor_domain</a></code>.</p></dd>
 
   <dt>Reliability and agreement</dt>
 <dd><p><code><a href="reliability.html">reliability</a></code>,
@@ -285,7 +308,12 @@ uses (<code>ci_bifactor_indices</code> appears in two).</p><dl><dt>Effect sizes<
     <code><a href="fleiss_kappa.html">fleiss_kappa</a></code>, <code><a href="krippendorff_alpha.html">krippendorff_alpha</a></code>,
     <code><a href="gwet_ac.html">gwet_ac</a></code>, <code><a href="lin_ccc.html">lin_ccc</a></code>,
     <code><a href="limits_of_agreement.html">limits_of_agreement</a></code>, <code><a href="limits_of_agreement.html">loa</a></code>,
-    <code><a href="content_validity_index.html">content_validity_index</a></code>.</p></dd>
+    <code><a href="content_validity_index.html">content_validity_index</a></code>,
+    <code><a href="substantive_validity.html">substantive_validity</a></code>,
+    <code><a href="generalizability_study.html">generalizability_study</a></code>, <code><a href="kendall_w.html">kendall_w</a></code>,
+    <code><a href="reliability_alpha_stratified.html">reliability_alpha_stratified</a></code>,
+    <code><a href="reliability_lambda6.html">reliability_lambda6</a></code>,
+    <code><a href="reliability_split_half.html">reliability_split_half</a></code>.</p></dd>
 
   <dt>ANOVA, ANCOVA, and contrasts</dt>
 <dd><p><code><a href="ancova.html">ancova</a></code>,
@@ -295,14 +323,19 @@ uses (<code>ci_bifactor_indices</code> appears in two).</p><dl><dt>Effect sizes<
     <code><a href="simple_effects_AB.html">simple_effects_AB</a></code>, <code><a href="contrast_test.html">contrast_test</a></code>,
     <code><a href="contrast_adjusted.html">contrast_adjusted</a></code>, <code><a href="adjusted_means.html">adjusted_means</a></code>,
     <code><a href="dunn_test.html">dunn_test</a></code>, <code><a href="obrien_test.html">obrien_test</a></code>,
+    <code><a href="levene_test.html">levene_test</a></code>,
     <code><a href="mauchly_test.html">mauchly_test</a></code>, <code><a href="epsilon_corrections.html">epsilon_corrections</a></code>,
     <code><a href="welch_t.html">welch_t</a></code>, <code><a href="summary_t_test.html">summary_t_test</a></code>,
-    <code><a href="correlations_test.html">correlations_test</a></code>, <code><a href="randomization_test.html">randomization_test</a></code>,
-    <code><a href="randomization_test_paired.html">randomization_test_paired</a></code>.</p></dd>
+    <code><a href="correlations_test.html">correlations_test</a></code>, <code><a href="canonical_correlation.html">canonical_correlation</a></code>,
+    <code><a href="canonical_correlation.html">set_correlation</a></code>, <code><a href="randomization_test.html">randomization_test</a></code>,
+    <code><a href="randomization_test_paired.html">randomization_test_paired</a></code>,
+    <code><a href="contrast_family.html">contrast_family</a></code>, <code><a href="dmar_emmeans.html">dmar_emmeans</a></code>,
+    <code><a href="relative_importance.html">relative_importance</a></code>, <code><a href="yuen_t.html">yuen_t</a></code>.</p></dd>
 
   <dt>Meta-analysis and evidence
     synthesis</dt>
 <dd><p><code><a href="meta_contrast.html">meta_contrast</a></code>, <code><a href="meta_es.html">meta_es</a></code>,
+    <code><a href="meta_ratio.html">meta_ratio</a></code>,
     <code><a href="meta_r.html">meta_r</a></code>, <code><a href="meta_smd.html">meta_smd</a></code>,
     <code><a href="combine_p.html">combine_p</a></code>.</p></dd>
 
@@ -315,7 +348,8 @@ uses (<code>ci_bifactor_indices</code> appears in two).</p><dl><dt>Effect sizes<
     <code><a href="mediation_mbco.html">mediation_mbco</a></code>.</p></dd>
 
   <dt>Longitudinal change</dt>
-<dd><p><code><a href="analysis_of_change.html">analysis_of_change</a></code>.</p></dd>
+<dd><p><code><a href="average_rate_of_change.html">average_rate_of_change</a></code>,
+  <code><a href="analysis_of_change.html">analysis_of_change</a></code>.</p></dd>
 
   <dt>Maximum likelihood regression (FIML)</dt>
 <dd><p><code><a href="mlmr.html">mlmr</a></code>,
@@ -330,6 +364,7 @@ uses (<code>ci_bifactor_indices</code> appears in two).</p><dl><dt>Effect sizes<
   <dt>Multivariate and latent variable methods</dt>
 <dd><p><code><a href="cfa_1.html">cfa_1</a></code>,
     <code><a href="cfa_2.html">cfa_2</a></code>, <code><a href="fa_confirmatory.html">fa_confirmatory</a></code>,
+    <code><a href="fa_compare_loadings.html">fa_compare_loadings</a></code>,
     <code><a href="fa_confirmatory.html">cfa_k</a></code>, <code><a href="fa_bifactor.html">fa_bifactor</a></code>,
     <code><a href="fa_second_order.html">fa_second_order</a></code>, <code><a href="fa_exploratory.html">fa_exploratory</a></code>,
     <code><a href="fa_exploratory.html">efa_k</a></code>, <code><a href="factor_count.html">factor_count</a></code>,
@@ -347,10 +382,28 @@ uses (<code>ci_bifactor_indices</code> appears in two).</p><dl><dt>Effect sizes<
     <code><a href="sem_fit_measures.html">sem_fit_measures</a></code>,
     <code><a href="sem_exact_fit_bootstrap.html">sem_exact_fit_bootstrap</a></code>,
     <code><a href="sem_residual_fit.html">sem_residual_fit</a></code>,
-    <code><a href="sem_information_criteria.html">sem_information_criteria</a></code>, <code><a href="compare_sem.html">compare_sem</a></code>,
+    <code><a href="sem_information_criteria.html">sem_information_criteria</a></code>,
+    <code><a href="sem_fiml_information.html">sem_fiml_information</a></code>,
+    <code><a href="compare_sem.html">compare_sem</a></code>,
     <code><a href="ecvi.html">ecvi</a></code>, <code><a href="simple_structure.html">simple_structure</a></code>,
     <code><a href="measurement_alignment.html">measurement_alignment</a></code>, <code><a href="dmacs.html">dmacs</a></code>,
-    <code><a href="irt_grm.html">irt_grm</a></code>, <code><a href="irt_information.html">irt_information</a></code>.</p></dd>
+    <code><a href="irt_grm.html">irt_grm</a></code>, <code><a href="irt_information.html">irt_information</a></code>,
+    <code><a href="compare_factor_structures.html">compare_factor_structures</a></code>,
+    <code><a href="fa_compare_correlations.html">fa_compare_correlations</a></code>,
+    <code><a href="factor_suitability.html">factor_suitability</a></code>, <code><a href="item_correlations.html">item_correlations</a></code>,
+    <code><a href="item_diagnostics.html">item_diagnostics</a></code>, <code><a href="reduced_eigenvalues.html">reduced_eigenvalues</a></code>,
+    <code><a href="sem_between_construct_test.html">sem_between_construct_test</a></code>,
+    <code><a href="sem_fit_difference_ci.html">sem_fit_difference_ci</a></code>, <code><a href="sem_fit_multilevel.html">sem_fit_multilevel</a></code>,
+    <code><a href="sem_h1_eligibility.html">sem_h1_eligibility</a></code>, <code><a href="sem_loading_drift.html">sem_loading_drift</a></code>,
+    <code><a href="sem_local_fit.html">sem_local_fit</a></code>, <code><a href="sem_sam_correlations.html">sem_sam_correlations</a></code>,
+    <code><a href="sem_selection_stability.html">sem_selection_stability</a></code>,
+    <code><a href="ss_factor_count_recovery.html">ss_factor_count_recovery</a></code>,
+    <code><a href="invariance_cfi.html">invariance_cfi</a></code>, <code><a href="sem_fit_growth_ci.html">sem_fit_growth_ci</a></code>,
+    <code><a href="sem_fit_ordinal.html">sem_fit_ordinal</a></code>, <code><a href="sem_sam_standardized.html">sem_sam_standardized</a></code>,
+    <code><a href="sem_fit_small_sample.html">sem_fit_small_sample</a></code>,
+    <code><a href="sem_fit_missing.html">sem_fit_missing</a></code>,
+    <code><a href="sem_fit_bootstrap_ci.html">sem_fit_bootstrap_ci</a></code>, <code><a href="sem_fit_structural.html">sem_fit_structural</a></code>,
+    <code><a href="ci_sem_R2.html">ci_sem_R2</a></code>.</p></dd>
 
   <dt>Critical values</dt>
 <dd><p><code><a href="cv_bonferroni_f.html">cv_bonferroni_f</a></code>,
@@ -373,10 +426,12 @@ uses (<code>ci_bifactor_indices</code> appears in two).</p><dl><dt>Effect sizes<
     <code><a href="convert_z_normal.html">convert_z_normal</a></code>, <code><a href="convert_Z_r.html">convert_Z_r</a></code>.</p></dd>
 
   <dt>Variance utilities</dt>
-<dd><p><code><a href="var_alpha.html">var_alpha</a></code>,
+<dd><p><code><a href="delta_method.html">delta_method</a></code>,
+  <code><a href="var_alpha.html">var_alpha</a></code>,
     <code><a href="var_cv.html">var_cv</a></code>, <code><a href="var_ete.html">var_ete</a></code>, <code><a href="var_icc.html">var_icc</a></code>,
     <code><a href="var_indirect_effect.html">var_indirect_effect</a></code>, <code><a href="var_omega_squared.html">var_omega_squared</a></code>,
     <code><a href="var_partial_r.html">var_partial_r</a></code>, <code><a href="var_r.html">var_r</a></code>,
+    <code><a href="var_r_empirical.html">var_r_empirical</a></code>,
     <code><a href="var_R2.html">var_R2</a></code>, <code><a href="var_semipartial_r.html">var_semipartial_r</a></code>,
     <code><a href="var_smd.html">var_smd</a></code>, <code><a href="var_smd_trimmed.html">var_smd_trimmed</a></code>.</p></dd>
 
@@ -384,7 +439,8 @@ uses (<code>ci_bifactor_indices</code> appears in two).</p><dl><dt>Effect sizes<
 <dd><p><code><a href="moments_nc_chisq.html">moments_nc_chisq</a></code>,
     <code><a href="moments_nc_F.html">moments_nc_F</a></code>, <code><a href="moments_nc_t.html">moments_nc_t</a></code>,
     <code><a href="ci_nc_t.html">ci_nc_t</a></code>, <code><a href="ci_nc_F.html">ci_nc_F</a></code>,
-    <code><a href="ci_nc_chisq.html">ci_nc_chisq</a></code>.</p></dd>
+    <code><a href="ci_nc_chisq.html">ci_nc_chisq</a></code>,
+    <code><a href="density_nc_t.html">density_nc_t</a></code>.</p></dd>
 
   <dt>Data simulation</dt>
 <dd><p><code><a href="simulate_ancova_data.html">simulate_ancova_data</a></code>,
@@ -405,7 +461,8 @@ uses (<code>ci_bifactor_indices</code> appears in two).</p><dl><dt>Effect sizes<
     <code><a href="plot_randomization_test.html">plot_randomization_test</a></code>,
     <code><a href="plot_regions_of_significance.html">plot_regions_of_significance</a></code>, <code><a href="plot_smd.html">plot_smd</a></code>,
     <code><a href="plot_trajectories.html">plot_trajectories</a></code>,
-    <code><a href="plot_trajectories_fitted.html">plot_trajectories_fitted</a></code>.</p></dd>
+    <code><a href="plot_trajectories_fitted.html">plot_trajectories_fitted</a></code>,
+    <code><a href="plot_bayes_t.html">plot_bayes_t</a></code>, <code><a href="plot_sem_fit_design.html">plot_sem_fit_design</a></code>.</p></dd>
 
   <dt>Display helpers</dt>
 <dd><p><code><a href="dmar_tbl.html">dmar_tbl</a></code>,

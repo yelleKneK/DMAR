@@ -41,7 +41,7 @@ plot_randomization_test(object, bins = 40L, palette = "okabe_ito")
 - palette:
 
   Character; the color palette. Defaults to `"okabe_ito"`, base R's
-  colorblind-safe Okabe-Ito palette; `"tableau"` is also available.
+  colorblind-safe Okabe–Ito palette; `"tableau"` is also available.
 
 ## Value
 
@@ -94,7 +94,7 @@ Ken Kelley
 
 ``` r
 treatment <- c(80, 84, 79, 88, 83)
-control   <- c(72, 75, 68, 81, 74)
+control <- c(72, 75, 68, 81, 74)
 rt <- randomization_test(group_1 = treatment, group_2 = control)
 plot_randomization_test(rt)
 

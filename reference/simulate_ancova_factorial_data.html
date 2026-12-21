@@ -19,7 +19,7 @@ equal or unequal."><meta property="og:image" content="https://yelleknek.github.i
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -66,10 +66,10 @@ equal or unequal.</p>
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">simulate_ancova_factorial_data</span><span class="op">(</span></span>
 <span>  <span class="va">a</span>,</span>
-<span>  b <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>  c <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>  d <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>  n_covariates <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  b <span class="op">=</span> <span class="fl">1L</span>,</span>
+<span>  c <span class="op">=</span> <span class="fl">1L</span>,</span>
+<span>  d <span class="op">=</span> <span class="fl">1L</span>,</span>
+<span>  n_covariates <span class="op">=</span> <span class="fl">1L</span>,</span>
 <span>  <span class="va">true_mean_Y</span>,</span>
 <span>  <span class="va">true_mean_X</span>,</span>
 <span>  <span class="va">true_sd_Y</span>,</span>
@@ -91,15 +91,18 @@ equal or unequal.</p>
 
 
 <dt id="arg-b">b<a class="anchor" aria-label="anchor" href="#arg-b"></a></dt>
-<dd><p>Number of levels of the second factor (default <code>1</code>; use <code>1</code> if absent).</p></dd>
+<dd><p>Number of levels of the second factor (default <code>1</code>; use
+<code>1</code> if absent).</p></dd>
 
 
 <dt id="arg-c">c<a class="anchor" aria-label="anchor" href="#arg-c"></a></dt>
-<dd><p>Number of levels of the third factor (default <code>1</code>; use <code>1</code> if absent).</p></dd>
+<dd><p>Number of levels of the third factor (default <code>1</code>; use <code>1</code>
+if absent).</p></dd>
 
 
 <dt id="arg-d">d<a class="anchor" aria-label="anchor" href="#arg-d"></a></dt>
-<dd><p>Number of levels of the fourth factor (default <code>1</code>; use <code>1</code> if absent).
+<dd><p>Number of levels of the fourth factor (default <code>1</code>; use
+<code>1</code> if absent).
 So <code>a = 3, b = 2, c = 1, d = 1</code> specifies a 3 \(\times\) 2 design.</p></dd>
 
 
@@ -156,9 +159,10 @@ sample sizes (in the same row order as <code>true_mean_Y</code>).</p></dd>
 <dt id="arg-randomized">randomized<a class="anchor" aria-label="anchor" href="#arg-randomized"></a></dt>
 <dd><p>Logical. <code>TRUE</code> (the default) for a randomized
 design, each cell is sampled from the same population covariate
-distribution, so <code>true_mean_X</code> must be constant across cells. <code>FALSE</code>
-for non-randomized / preexisting-groups designs in which the cells'
-population covariate means may differ.</p></dd>
+distribution, so <code>true_mean_X</code> must be constant across cells.
+<code>FALSE</code>
+for non-randomized / preexisting-groups designs in which the
+cells' population covariate means may differ.</p></dd>
 
 
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
@@ -234,16 +238,16 @@ matches.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># 1. 2 x 2 randomized design, single covariate.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">113</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">design_2x2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/expand.grid.html" class="external-link">expand.grid</a></span><span class="op">(</span>A <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">)</span>, B <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">design_2x2</span><span class="op">$</span><span class="va">true_mean_Y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">50</span>, <span class="fl">60</span>, <span class="fl">55</span>, <span class="fl">65</span><span class="op">)</span>   <span class="co"># cell means in expand.grid order</span></span></span>
+<span class="r-in"><span><span class="va">design_2x2</span><span class="op">$</span><span class="va">true_mean_Y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">50</span>, <span class="fl">60</span>, <span class="fl">55</span>, <span class="fl">65</span><span class="op">)</span> <span class="co"># cell means in expand.grid order</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">d1</span> <span class="op">&lt;-</span> <span class="fu">simulate_ancova_factorial_data</span><span class="op">(</span></span></span>
-<span class="r-in"><span>  a            <span class="op">=</span> <span class="fl">2</span>, b <span class="op">=</span> <span class="fl">2</span>,</span></span>
-<span class="r-in"><span>  true_mean_Y  <span class="op">=</span> <span class="va">design_2x2</span><span class="op">$</span><span class="va">true_mean_Y</span>,</span></span>
-<span class="r-in"><span>  true_mean_X  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fl">10</span>, nrow <span class="op">=</span> <span class="fl">4</span>, ncol <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,  <span class="co"># constant covariate mean</span></span></span>
-<span class="r-in"><span>  true_sd_Y      <span class="op">=</span> <span class="fl">8</span>,</span></span>
-<span class="r-in"><span>  true_sd_X      <span class="op">=</span> <span class="fl">3</span>,</span></span>
-<span class="r-in"><span>  true_cor_YX  <span class="op">=</span> <span class="fl">0.40</span>,</span></span>
-<span class="r-in"><span>  n_per_cell   <span class="op">=</span> <span class="fl">30</span></span></span>
+<span class="r-in"><span>  a <span class="op">=</span> <span class="fl">2</span>, b <span class="op">=</span> <span class="fl">2</span>,</span></span>
+<span class="r-in"><span>  true_mean_Y <span class="op">=</span> <span class="va">design_2x2</span><span class="op">$</span><span class="va">true_mean_Y</span>,</span></span>
+<span class="r-in"><span>  true_mean_X <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fl">10</span>, nrow <span class="op">=</span> <span class="fl">4</span>, ncol <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>, <span class="co"># constant covariate mean</span></span></span>
+<span class="r-in"><span>  true_sd_Y <span class="op">=</span> <span class="fl">8</span>,</span></span>
+<span class="r-in"><span>  true_sd_X <span class="op">=</span> <span class="fl">3</span>,</span></span>
+<span class="r-in"><span>  true_cor_YX <span class="op">=</span> <span class="fl">0.40</span>,</span></span>
+<span class="r-in"><span>  n_per_cell <span class="op">=</span> <span class="fl">30</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">A</span> <span class="op">+</span> <span class="va">B</span>, data <span class="op">=</span> <span class="va">d1</span>, FUN <span class="op">=</span> <span class="va">mean</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   A B        y</span>
@@ -254,23 +258,33 @@ matches.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># 2. 3 x 2 nonrandomized design with two covariates and unequal n.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">113</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fl">3</span>; <span class="va">b</span> <span class="op">&lt;-</span> <span class="fl">2</span>; <span class="va">q</span> <span class="op">&lt;-</span> <span class="fl">2</span></span></span>
-<span class="r-in"><span><span class="va">n_cells</span> <span class="op">&lt;-</span> <span class="va">a</span> <span class="op">*</span> <span class="va">b</span></span></span>
+<span class="r-in"><span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fl">3</span></span></span>
+<span class="r-in"><span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fl">2</span></span></span>
+<span class="r-in"><span><span class="va">q</span> <span class="op">&lt;-</span> <span class="fl">2</span></span></span>
+<span class="r-in"><span><span class="va">n_cells</span> <span class="op">&lt;-</span> <span class="va">a</span><span class="op">*</span><span class="va">b</span></span></span>
 <span class="r-in"><span><span class="va">d2</span> <span class="op">&lt;-</span> <span class="fu">simulate_ancova_factorial_data</span><span class="op">(</span></span></span>
-<span class="r-in"><span>  a            <span class="op">=</span> <span class="va">a</span>, b <span class="op">=</span> <span class="va">b</span>,</span></span>
+<span class="r-in"><span>  a <span class="op">=</span> <span class="va">a</span>, b <span class="op">=</span> <span class="va">b</span>,</span></span>
 <span class="r-in"><span>  n_covariates <span class="op">=</span> <span class="va">q</span>,</span></span>
-<span class="r-in"><span>  true_mean_Y  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">50</span>, <span class="fl">55</span>, <span class="fl">60</span>,  <span class="fl">52</span>, <span class="fl">58</span>, <span class="fl">64</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  true_mean_X  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">11</span>, <span class="fl">12</span>,  <span class="fl">9</span>, <span class="fl">10</span>, <span class="fl">11</span>,</span></span>
-<span class="r-in"><span>                           <span class="fl">5</span>,  <span class="fl">6</span>,  <span class="fl">7</span>,  <span class="fl">4</span>,  <span class="fl">5</span>,  <span class="fl">6</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>                         nrow <span class="op">=</span> <span class="va">n_cells</span>, ncol <span class="op">=</span> <span class="va">q</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  true_sd_Y      <span class="op">=</span> <span class="fl">8</span>,</span></span>
-<span class="r-in"><span>  true_sd_X      <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">2</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  true_cor_YX  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.40</span>, <span class="fl">0.25</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  true_cor_XX  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>,   <span class="fl">0.3</span>,</span></span>
-<span class="r-in"><span>                          <span class="fl">0.3</span>, <span class="fl">1</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>                        nrow <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  n_per_cell   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">30</span>, <span class="fl">25</span>, <span class="fl">20</span>,  <span class="fl">35</span>, <span class="fl">30</span>, <span class="fl">25</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  randomized   <span class="op">=</span> <span class="cn">FALSE</span></span></span>
+<span class="r-in"><span>  true_mean_Y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">50</span>, <span class="fl">55</span>, <span class="fl">60</span>, <span class="fl">52</span>, <span class="fl">58</span>, <span class="fl">64</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  true_mean_X <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>      <span class="fl">10</span>, <span class="fl">11</span>, <span class="fl">12</span>, <span class="fl">9</span>, <span class="fl">10</span>, <span class="fl">11</span>,</span></span>
+<span class="r-in"><span>      <span class="fl">5</span>, <span class="fl">6</span>, <span class="fl">7</span>, <span class="fl">4</span>, <span class="fl">5</span>, <span class="fl">6</span></span></span>
+<span class="r-in"><span>    <span class="op">)</span>,</span></span>
+<span class="r-in"><span>    nrow <span class="op">=</span> <span class="va">n_cells</span>, ncol <span class="op">=</span> <span class="va">q</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span>,</span></span>
+<span class="r-in"><span>  true_sd_Y <span class="op">=</span> <span class="fl">8</span>,</span></span>
+<span class="r-in"><span>  true_sd_X <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">2</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  true_cor_YX <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.40</span>, <span class="fl">0.25</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  true_cor_XX <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>      <span class="fl">1</span>, <span class="fl">0.3</span>,</span></span>
+<span class="r-in"><span>      <span class="fl">0.3</span>, <span class="fl">1</span></span></span>
+<span class="r-in"><span>    <span class="op">)</span>,</span></span>
+<span class="r-in"><span>    nrow <span class="op">=</span> <span class="fl">2</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span>,</span></span>
+<span class="r-in"><span>  n_per_cell <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">30</span>, <span class="fl">25</span>, <span class="fl">20</span>, <span class="fl">35</span>, <span class="fl">30</span>, <span class="fl">25</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  randomized <span class="op">=</span> <span class="cn">FALSE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">d2</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   A B        x1         x2        y</span>
@@ -284,15 +298,16 @@ matches.</p>
 <span class="r-in"><span><span class="co"># 3. 2 x 2 x 2 randomized design with one covariate.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">113</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">d3</span> <span class="op">&lt;-</span> <span class="fu">simulate_ancova_factorial_data</span><span class="op">(</span></span></span>
-<span class="r-in"><span>  a       <span class="op">=</span> <span class="fl">2</span>, b <span class="op">=</span> <span class="fl">2</span>, c <span class="op">=</span> <span class="fl">2</span>,</span></span>
-<span class="r-in"><span>  true_mean_Y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">50</span>, <span class="fl">55</span>, <span class="fl">52</span>, <span class="fl">57</span>,  <span class="fl">53</span>, <span class="fl">58</span>, <span class="fl">55</span>, <span class="fl">60</span><span class="op">)</span>,  <span class="co"># 8 cells in A-fastest order</span></span></span>
+<span class="r-in"><span>  a <span class="op">=</span> <span class="fl">2</span>, b <span class="op">=</span> <span class="fl">2</span>, c <span class="op">=</span> <span class="fl">2</span>,</span></span>
+<span class="r-in"><span>  <span class="co"># 8 cells in A-fastest order</span></span></span>
+<span class="r-in"><span>  true_mean_Y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">50</span>, <span class="fl">55</span>, <span class="fl">52</span>, <span class="fl">57</span>, <span class="fl">53</span>, <span class="fl">58</span>, <span class="fl">55</span>, <span class="fl">60</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  true_mean_X <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fl">10</span>, nrow <span class="op">=</span> <span class="fl">8</span>, ncol <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  true_sd_Y <span class="op">=</span> <span class="fl">8</span>,</span></span>
 <span class="r-in"><span>  true_sd_X <span class="op">=</span> <span class="fl">3</span>,</span></span>
 <span class="r-in"><span>  true_cor_YX <span class="op">=</span> <span class="fl">0.40</span>,</span></span>
 <span class="r-in"><span>  n_per_cell <span class="op">=</span> <span class="fl">25</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">d3</span><span class="op">$</span><span class="va">A</span>, <span class="va">d3</span><span class="op">$</span><span class="va">B</span>, <span class="va">d3</span><span class="op">$</span><span class="va">C</span><span class="op">)</span>  <span class="co"># 25 per cell, 200 total</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">d3</span><span class="op">$</span><span class="va">A</span>, <span class="va">d3</span><span class="op">$</span><span class="va">B</span>, <span class="va">d3</span><span class="op">$</span><span class="va">C</span><span class="op">)</span> <span class="co"># 25 per cell, 200 total</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> , ,  = 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    </span>

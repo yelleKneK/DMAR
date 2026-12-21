@@ -157,14 +157,15 @@ glance(x, ...)
 
 - conf_level:
 
-  Confidence level of the intervals for the parameters and the indices.
-  Defaults to 0.95. It does not reach the RMSEA interval, whose level is
-  `rmsea_conf_level`.
+  Nominal confidence level of the intervals for the parameters and the
+  indices. Defaults to 0.95. It does not reach the RMSEA interval, whose
+  level is `rmsea_conf_level`. A numeric level must be greater than 0
+  and less than 1.
 
 - rmsea_conf_level:
 
-  Confidence level of the RMSEA interval of the fit rows, which the
-  `rmsea_ci_level` row records. Defaults to 0.90, the conventional
+  Nominal confidence level of the RMSEA interval of the fit rows, which
+  the `rmsea_ci_level` row records. Defaults to 0.90, the conventional
   level, whose limits decide the tests of close and not close fit at .05
   (see
   [`sem_fit_measures`](https://yelleknek.github.io/DMAR/reference/sem_fit_measures.md));
@@ -234,14 +235,15 @@ glance(x, ...)
 ## Value
 
 For `output = "verbose"` (default) and `"measurement"`, a `data.frame`
-(classes `dmar_fa_bifactor`, `dmar_tbl`) with columns `syntax`, `term`,
-`estimate`, `se`, `test_statistic`, `p_value`, `ci_lower`, and
-`ci_upper`. Its attributes record the model: `general`, `factors`, and
-`general_only`; `equal`, a list naming the factors whose loadings, error
-variances, and intercepts are equated; `has_means`; `omega_metric`
-(`"raw_item_sum"`); `improper`, the negative error variances named by
-item (empty for a proper solution); and `wald_df`. The verbose table
-also carries
+(classes `dmar_fa_bifactor`,
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with columns `syntax`, `term`, `estimate`, `se`, `test_statistic`,
+`p_value`, `ci_lower`, and `ci_upper`. Its attributes record the model:
+`general`, `factors`, and `general_only`; `equal`, a list naming the
+factors whose loadings, error variances, and intercepts are equated;
+`has_means`; `omega_metric` (`"raw_item_sum"`); `improper`, the negative
+error variances named by item (empty for a proper solution); and
+`wald_df`. The verbose table also carries
 [`fa_confirmatory()`](https://yelleknek.github.io/DMAR/reference/fa_confirmatory.md)'s
 `test`, `estimator`, `missing`, `fit_indices`, and `fit_rows`. The
 printed header describes the model, and the lines under the table say
@@ -251,6 +253,9 @@ attribute; for `"fit"`, the lavaan fit. `tidy()` gives the parameter and
 index rows and `glance()` one row of the fit rows and what produced
 them, as for
 [`fa_confirmatory`](https://yelleknek.github.io/DMAR/reference/fa_confirmatory.md).
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -609,23 +614,30 @@ Other multivariate and latent variable methods:
 [`common_method_marker()`](https://yelleknek.github.io/DMAR/reference/common_method_marker.md),
 [`common_method_single_factor()`](https://yelleknek.github.io/DMAR/reference/common_method_single_factor.md),
 [`compare_sem()`](https://yelleknek.github.io/DMAR/reference/compare_sem.md),
+[`cov_sem()`](https://yelleknek.github.io/DMAR/reference/cov_sem.md),
 [`dmacs()`](https://yelleknek.github.io/DMAR/reference/dmacs.md),
 [`ecvi()`](https://yelleknek.github.io/DMAR/reference/ecvi.md),
 [`equivalence_rmsea()`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md),
+[`fa_compare_loadings()`](https://yelleknek.github.io/DMAR/reference/fa_compare_loadings.md),
 [`fa_confirmatory()`](https://yelleknek.github.io/DMAR/reference/fa_confirmatory.md),
+[`fa_exploratory()`](https://yelleknek.github.io/DMAR/reference/fa_exploratory.md),
 [`fa_second_order()`](https://yelleknek.github.io/DMAR/reference/fa_second_order.md),
 [`factor_congruence()`](https://yelleknek.github.io/DMAR/reference/factor_congruence.md),
+[`factor_count()`](https://yelleknek.github.io/DMAR/reference/factor_count.md),
 [`factor_scores()`](https://yelleknek.github.io/DMAR/reference/factor_scores.md),
 [`htmt()`](https://yelleknek.github.io/DMAR/reference/htmt.md),
 [`irt_grm()`](https://yelleknek.github.io/DMAR/reference/irt_grm.md),
 [`irt_information()`](https://yelleknek.github.io/DMAR/reference/irt_information.md),
 [`measurement_alignment()`](https://yelleknek.github.io/DMAR/reference/measurement_alignment.md),
 [`measurement_invariance()`](https://yelleknek.github.io/DMAR/reference/measurement_invariance.md),
+[`parallel_analysis()`](https://yelleknek.github.io/DMAR/reference/parallel_analysis.md),
 [`procrustes_phi()`](https://yelleknek.github.io/DMAR/reference/procrustes_phi.md),
 [`sem_exact_fit_bootstrap()`](https://yelleknek.github.io/DMAR/reference/sem_exact_fit_bootstrap.md),
+[`sem_fiml_information()`](https://yelleknek.github.io/DMAR/reference/sem_fiml_information.md),
 [`sem_fit_measures()`](https://yelleknek.github.io/DMAR/reference/sem_fit_measures.md),
 [`sem_information_criteria()`](https://yelleknek.github.io/DMAR/reference/sem_information_criteria.md),
 [`sem_residual_fit()`](https://yelleknek.github.io/DMAR/reference/sem_residual_fit.md),
+[`sem_sam()`](https://yelleknek.github.io/DMAR/reference/sem_sam.md),
 [`simple_structure()`](https://yelleknek.github.io/DMAR/reference/simple_structure.md)
 
 ## Author
@@ -637,13 +649,20 @@ Ken Kelley <kkelley@nd.edu>
 ``` r
 data(holzinger_swineford)
 hs_groups <- list(
-  spatial = c("t1_visual_perception", "t2_cubes", "t3_paper_form_board",
-              "t4_lozenges"),
-  verbal  = c("t5_general_information", "t6_paragraph_comprehension",
-              "t7_sentence", "t8_word_classification", "t9_word_meaning"),
-  memory  = c("t14_word_recognition", "t15_number_recognition",
-              "t16_figure_recognition", "t17_object_number",
-              "t18_number_figure", "t19_figure_word"))
+  spatial = c(
+    "t1_visual_perception", "t2_cubes", "t3_paper_form_board",
+    "t4_lozenges"
+  ),
+  verbal = c(
+    "t5_general_information", "t6_paragraph_comprehension",
+    "t7_sentence", "t8_word_classification", "t9_word_meaning"
+  ),
+  memory = c(
+    "t14_word_recognition", "t15_number_recognition",
+    "t16_figure_recognition", "t17_object_number",
+    "t18_number_figure", "t19_figure_word"
+  )
+)
 
 # A general factor on the 15 tests and three group factors: the
 # indices, each with a delta method interval.

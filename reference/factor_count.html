@@ -25,7 +25,7 @@ fa_exploratory gives at a chosen count."><meta property="og:image" content="http
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -84,9 +84,12 @@ interpretability of the rotated solutions, which
 <span>  ordered <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  criterion <span class="op">=</span> <span class="st">"BIC"</span>,</span>
 <span>  conf_level <span class="op">=</span> <span class="fl">0.9</span>,</span>
-<span>  B <span class="op">=</span> <span class="fl">1000L</span>,</span>
+<span>  G <span class="op">=</span> <span class="fl">1000L</span>,</span>
 <span>  percentile <span class="op">=</span> <span class="fl">0.95</span>,</span>
-<span>  seed <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  progress <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  aux <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  communality <span class="op">=</span> <span class="st">"ml"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'dmar_factor_count'</span></span>
@@ -128,7 +131,17 @@ with an error of class <code>dmar_items_invalid</code> (see
 count whose model keeps at least one degree of freedom, the largest
 \(k\) with \((p - k)^2 - (p + k) \ge 2\) for \(p\) items; a
 larger count is accepted up to the one with zero degrees of freedom,
-whose model reproduces the covariances exactly.</p></dd>
+whose model reproduces the covariances exactly. On an 81-item
+battery the default compares 68 candidate models, plus the
+<code>G</code> one-factor reference fits. In one timing study of
+500 complete Gaussian responses on 81 items, listwise ML with
+<code>G = 0</code> reached one candidate in 7 seconds and two in
+20 seconds. Candidate EFA occupied 90 percent of sampled CPU
+time. A separate normal-reference run at the same dimensions
+took 16 seconds for 200 draws. Data, estimator, hardware and
+factor count affect cost. Choose a smaller scientifically
+relevant <code>max_factors</code> or set <code>G = 0</code> to omit the
+parallel analysis when those are the desired comparisons.</p></dd>
 
 
 <dt id="arg-estimator-missing-ordered">estimator, missing, ordered<a class="anchor" aria-label="anchor" href="#arg-estimator-missing-ordered"></a></dt>
@@ -159,24 +172,24 @@ offered: lavaan's exploratory fits carry singular information matrices
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence level of the RMSEA intervals, default 0.90,
-the conventional level, whose limits decide the tests of close and not
-close fit at .05 (see <code><a href="sem_fit_measures.html">sem_fit_measures</a></code>);
-<code>conf_level = 0.95</code> gives 95 percent intervals. It sets nothing
-else: the Monte Carlo limits of the parallel analysis reference in the
-<code>parallel_analysis</code> attribute keep the 95 percent default of
-<code><a href="parallel_analysis.html">parallel_analysis</a></code>.</p></dd>
+<dd><p>Nominal confidence level of the RMSEA intervals, default
+0.90, the conventional level, whose limits decide the tests of close and
+not close fit at .05 (see <code><a href="sem_fit_measures.html">sem_fit_measures</a></code>); <code>conf_level
+= 0.95</code> gives 95 percent intervals. It sets nothing else: the Monte Carlo
+limits of the parallel analysis reference in the <code>parallel_analysis</code>
+attribute keep the 95 percent default of <code><a href="parallel_analysis.html">parallel_analysis</a></code>.
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
-<dt id="arg-b">B<a class="anchor" aria-label="anchor" href="#arg-b"></a></dt>
-<dd><p>Number of reference datasets for the parallel analysis, a
+<dt id="arg-g">G<a class="anchor" aria-label="anchor" href="#arg-g"></a></dt>
+<dd><p>Number of reference data sets for the parallel analysis, a
 single whole number, default 1000; <code>0</code> omits the reference, and
 the table then carries the reduced eigenvalues alone. A positive
-<code>B</code> must be at least the number <code><a href="parallel_analysis.html">parallel_analysis</a></code>
+<code>G</code> must be at least the number <code><a href="parallel_analysis.html">parallel_analysis</a></code>
 requires at <code>percentile</code>: 200 at the default 95th percentile,
 1000 at the 99th, 100 at the 90th or at the median (at least 10
 reference datasets beyond the quantile and never fewer than 100). A
-smaller positive <code>B</code> is refused before any model is fit (class
+smaller positive <code>G</code> is refused before any model is fit (class
 <code>dmar_count_invalid</code>); see <code><a href="dmar_bootstrap.html">dmar_bootstrap</a></code>.</p></dd>
 
 
@@ -189,6 +202,33 @@ smaller positive <code>B</code> is refused before any model is fit (class
 <dd><p>Optional seed for the parallel analysis; default <code>NULL</code>
 uses the current random stream. A supplied seed restores the caller's
 stream.</p></dd>
+
+
+<dt id="arg-progress">progress<a class="anchor" aria-label="anchor" href="#arg-progress"></a></dt>
+<dd><p>Optional <code>progress(done, total)</code> callback, as
+in <code><a href="parallel_analysis.html">parallel_analysis</a></code>. Each attempted candidate fit
+counts once, followed by each reference data set when parallel
+analysis runs. With <code>G = 0</code> or a mixture of ordered and
+continuous items the total is <code>max_factors</code>; otherwise it is
+<code>max_factors + G</code>. Counts also include unsuccessful fits.</p></dd>
+
+
+<dt id="arg-aux">aux<a class="anchor" aria-label="anchor" href="#arg-aux"></a></dt>
+<dd><p>Optional names of auxiliary continuous variables for raw
+full-information ML or MLR. With <code>items = NULL</code>, the remaining
+columns are the indicators. The joint observed-data likelihood frees
+each auxiliary mean, variance and covariance with the indicators
+and the other auxiliaries. Parameter intervals use its information.
+Fit measures compare with a baseline that frees the same auxiliary
+relations. Cases observed only on auxiliaries enter both models.
+Corrected indices unavailable from lavaan remain missing.</p></dd>
+
+
+<dt id="arg-communality">communality<a class="anchor" aria-label="anchor" href="#arg-communality"></a></dt>
+<dd><p>Reduction applied to both observed and reference
+correlation matrices. <code>"ml"</code> (default) uses communalities from a
+one-factor maximum likelihood fit. <code>"smc"</code> uses the squared
+multiple correlation of each item with all other items.</p></dd>
 
 
 <dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
@@ -211,7 +251,9 @@ stream.</p></dd>
   with one row per count: <code>term</code>, <code>factors</code>,
   <code>solution</code> (<code>"proper"</code>, <code>"improper"</code>,
   <code>"no maximum"</code>, or <code>"not converged"</code>), <code>chi_square</code>,
-  <code>df</code>, <code>p_value</code>, <code>rmsea</code>, <code>rmsea_ci_lower</code>,
+  <code>df</code>, <code>p_value</code>, <code>rmsea</code>, <code>delta_rmsea</code>
+  (the preceding count's RMSEA minus this count's, when both are
+  available), <code>rmsea_ci_lower</code>,
   <code>rmsea_ci_upper</code>, <code>cfi</code>, <code>tli</code>, <code>srmr</code>,
   <code>aic</code>, <code>bic</code>, <code>sabic</code>, <code>hbic</code>, <code>criterion_delta</code>,
   <code>criterion_weight</code>, <code>criterion_log_evidence</code> (the
@@ -224,11 +266,14 @@ stream.</p></dd>
   <code>fits</code> (the lavaan object of each proper count, <code>NULL</code>
   otherwise), <code>fit_measures</code> (each count's table, as
   <code><a href="fa_exploratory.html">fa_exploratory()</a></code> returns it), <code>parallel_analysis</code> (the
-  <code><a href="parallel_analysis.html">parallel_analysis</a></code> table, when <code>B &gt; 0</code>),
+  <code><a href="parallel_analysis.html">parallel_analysis</a></code> table, when <code>G &gt; 0</code>),
   <code>comparison</code> (the <code><a href="compare_sem.html">compare_sem</a></code> table of the proper
-  counts, when two or more were compared), <code>map</code> (the average squared partial correlation for \(m = 0,
+  counts, when two or more were compared), <code>map</code> (the average squared
+  partial correlation for \(m = 0,
   1, \dots, p - 2\)), <code>reasons</code> (why a count has no proper
   solution), <code>method</code>, and <code>analysis_note</code>.</p>
+<p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -241,7 +286,7 @@ the CFI, TLI, and SRMR, under the same version policy (see
 corrected ones of Zhang and Savalei, 2023). The model with one factor
 fewer is nested in the model with one more, and <code>delta_chi_square</code>,
 <code>delta_df</code>, and <code>p_delta</code> give <code><a href="https://rdrr.io/pkg/lavaan/man/lavTestLRT.html" class="external-link">lavaan::lavTestLRT()</a></code>'s
-test of the previous count against this one (the Satorra-Bentler scaled
+test of the previous count against this one (the Satorra–Bentler scaled
 difference under <code>estimator = "MLR"</code>). The AIC, BIC, and sample
 size adjusted BIC are those of <code><a href="sem_information_criteria.html">sem_information_criteria</a></code>;
 smaller is preferred, and only the differences between rows carry
@@ -284,10 +329,9 @@ are fitted and reported in the same way. <code><a href="fa_exploratory.html">fa_
 refuses an improper solution for the same reason.</p>
 <p><strong>Eigenvalues and their reference.</strong> The <code>eigenvalue</code> column
 holds the eigenvalues of the reduced correlation matrix, the item
-correlations with the communalities of a fixed one-factor maximum
-likelihood solution on the diagonal, as <code><a href="parallel_analysis.html">parallel_analysis</a></code>
-forms them; the <code>reference_quantile</code> is that function's
-<code>percentile</code> of the same eigenvalue in <code>B</code> independent normal
+correlations with the selected communalities on the diagonal, as
+<code><a href="parallel_analysis.html">parallel_analysis</a></code> forms them. The <code>reference_quantile</code>
+is its <code>percentile</code> for that rank in <code>G</code> independent normal
 reference datasets, and <code>exceeds_reference</code> compares the two (Horn,
 1965). The correlation matrix is the one <code><a href="parallel_analysis.html">parallel_analysis()</a></code>
 uses: the full information maximum likelihood estimate of
@@ -315,13 +359,21 @@ RMSEA with its interval (whose level the line beneath the table names),
 the CFI, TLI, and SRMR, the chosen criterion
 with its <code>delta</code> and <code>weight</code>, the p-value of the difference
 test against the previous count, the eigenvalue and its reference, and
-the MAP; columns with nothing to show (the reference when <code>B = 0</code>,
+the MAP; columns with nothing to show (the reference when <code>G = 0</code>,
 the likelihood quantities under ULS, the comparison with one proper
 count) are left out. The table itself keeps every column. Beneath the
 table: the counts with the lowest AIC, BIC, and SABIC among the proper
 solutions, the criterion comparison, how far the eigenvalues exceed
 their reference, where the MAP is smallest, and the counts without a
 proper solution.</p>
+<p>Finch (2020) studied adjacent RMSEA reductions in simulations.
+The footer reports the last adjacent decrease of at least .015.
+Finch evaluated successive counts and stopped at the first decrease
+smaller than .015. A later increase in the reduction can therefore
+distinguish the descriptive footer from Finch's sequential decision.
+Consider it alongside the factor loadings, competing dimensions,
+and interpretability of neighboring counts. For limitations of
+eigenvalue criteria see <code><a href="parallel_analysis.html">parallel_analysis</a></code>.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -332,6 +384,10 @@ proper solution.</p>
 <p>Burnham, K. P., &amp; Anderson, D. R. (2004). Multimodel inference:
   Understanding AIC and BIC in model selection. <em>Sociological
   Methods &amp; Research, 33</em>(2), 261–304. <a href="https://doi.org/10.1177/0049124104268644" class="external-link">doi:10.1177/0049124104268644</a></p>
+<p>Finch, W. H. (2020). Using fit statistic differences to determine
+  the optimal number of factors to retain in an exploratory factor
+  analysis. <em>Educational and Psychological Measurement, 80</em>,
+  217–241. <a href="https://doi.org/10.1177/0013164419865769" class="external-link">doi:10.1177/0013164419865769</a></p>
 <p>Horn, J. L. (1965). A rationale and test for the number of factors in
   factor analysis. <em>Psychometrika, 30</em>, 179–185.
   <a href="https://doi.org/10.1007/BF02289447" class="external-link">doi:10.1007/BF02289447</a></p>
@@ -349,7 +405,43 @@ proper solution.</p>
   count, <code><a href="parallel_analysis.html">parallel_analysis</a></code> for the eigenvalue reference
   with its Monte Carlo limits, <code><a href="compare_sem.html">compare_sem</a></code> for the
   comparison the criterion columns reproduce, and
-  <code><a href="sem_information_criteria.html">sem_information_criteria</a></code>.</p></div>
+  <code><a href="sem_information_criteria.html">sem_information_criteria</a></code>.</p>
+<p>Other multivariate and latent variable methods:
+<code><a href="average_variance_extracted.html">average_variance_extracted()</a></code>,
+<code><a href="bifactor_indices.html">bifactor_indices()</a></code>,
+<code><a href="cfa_1.html">cfa_1()</a></code>,
+<code><a href="cfa_2.html">cfa_2()</a></code>,
+<code><a href="ci_bifactor_indices.html">ci_bifactor_indices()</a></code>,
+<code><a href="ci_eigenvalue.html">ci_eigenvalue()</a></code>,
+<code><a href="common_method_adjusted_r.html">common_method_adjusted_r()</a></code>,
+<code><a href="common_method_marker.html">common_method_marker()</a></code>,
+<code><a href="common_method_single_factor.html">common_method_single_factor()</a></code>,
+<code><a href="compare_sem.html">compare_sem()</a></code>,
+<code><a href="cov_sem.html">cov_sem()</a></code>,
+<code><a href="dmacs.html">dmacs()</a></code>,
+<code><a href="ecvi.html">ecvi()</a></code>,
+<code><a href="equivalence_rmsea.html">equivalence_rmsea()</a></code>,
+<code><a href="fa_bifactor.html">fa_bifactor()</a></code>,
+<code><a href="fa_compare_loadings.html">fa_compare_loadings()</a></code>,
+<code><a href="fa_confirmatory.html">fa_confirmatory()</a></code>,
+<code><a href="fa_exploratory.html">fa_exploratory()</a></code>,
+<code><a href="fa_second_order.html">fa_second_order()</a></code>,
+<code><a href="factor_congruence.html">factor_congruence()</a></code>,
+<code><a href="factor_scores.html">factor_scores()</a></code>,
+<code><a href="htmt.html">htmt()</a></code>,
+<code><a href="irt_grm.html">irt_grm()</a></code>,
+<code><a href="irt_information.html">irt_information()</a></code>,
+<code><a href="measurement_alignment.html">measurement_alignment()</a></code>,
+<code><a href="measurement_invariance.html">measurement_invariance()</a></code>,
+<code><a href="parallel_analysis.html">parallel_analysis()</a></code>,
+<code><a href="procrustes_phi.html">procrustes_phi()</a></code>,
+<code><a href="sem_exact_fit_bootstrap.html">sem_exact_fit_bootstrap()</a></code>,
+<code><a href="sem_fiml_information.html">sem_fiml_information()</a></code>,
+<code><a href="sem_fit_measures.html">sem_fit_measures()</a></code>,
+<code><a href="sem_information_criteria.html">sem_information_criteria()</a></code>,
+<code><a href="sem_residual_fit.html">sem_residual_fit()</a></code>,
+<code><a href="sem_sam.html">sem_sam()</a></code>,
+<code><a href="simple_structure.html">simple_structure()</a></code></p></div>
     </div>
     <div class="section level2">
     <h2 id="author">Author<a class="anchor" aria-label="anchor" href="#author"></a></h2>
@@ -358,25 +450,28 @@ proper solution.</p>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">items</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"t1_visual_perception"</span>, <span class="st">"t2_cubes"</span>, <span class="st">"t4_lozenges"</span>,</span></span>
-<span class="r-in"><span>           <span class="st">"t6_paragraph_comprehension"</span>, <span class="st">"t7_sentence"</span>, <span class="st">"t9_word_meaning"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="co"># B = 200 is the fewest reference data sets the 95th percentile of the</span></span></span>
-<span class="r-in"><span><span class="co"># parallel analysis is reported from; the default is B = 1000.</span></span></span>
-<span class="r-in"><span><span class="fu">factor_count</span><span class="op">(</span><span class="va">holzinger_swineford</span>, items <span class="op">=</span> <span class="va">items</span>, B <span class="op">=</span> <span class="fl">200</span>, seed <span class="op">=</span> <span class="fl">113</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">items</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="st">"t1_visual_perception"</span>, <span class="st">"t2_cubes"</span>, <span class="st">"t4_lozenges"</span>,</span></span>
+<span class="r-in"><span>  <span class="st">"t6_paragraph_comprehension"</span>, <span class="st">"t7_sentence"</span>, <span class="st">"t9_word_meaning"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># G = 200 is the fewest reference data sets the 95th percentile of the</span></span></span>
+<span class="r-in"><span><span class="co"># parallel analysis is reported from; the default is G = 1000.</span></span></span>
+<span class="r-in"><span><span class="fu">factor_count</span><span class="op">(</span><span class="va">holzinger_swineford</span>, items <span class="op">=</span> <span class="va">items</span>, G <span class="op">=</span> <span class="fl">200</span>, seed <span class="op">=</span> <span class="fl">113</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Factor counts 1 to 2 for 6 items, N = 301</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Estimator: ML; missing data: FIML; unrotated solutions (the fit of a count does not depend on the rotation)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  factors solution chi_square df  p_value                rmsea   cfi   tli  srmr</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        1   proper    103.230  9 &lt; 0.0001 0.187 [0.155, 0.220] 0.856 0.760 0.114</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        2   proper      2.109  4   0.7157 0.000 [0.000, 0.064] 1.000 1.011 0.008</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      bic delta weight  p_delta eigenvalue reference   map</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  11054.5  72.6  0.000       NA      2.444     1.032 0.110</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  10981.9   0.0  1.000 &lt; 0.0001      0.568     0.170 0.102</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  delta_rmsea     bic delta weight  p_delta eigenvalue reference   map</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           NA 11054.5  72.6  0.000       NA      2.444     1.032 0.110</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        0.187 10981.9   0.0  1.000 &lt; 0.0001      0.568     0.170 0.102</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> (each count's model: chi square test, RMSEA with 90% interval, CFI, TLI, SRMR, BIC with delta (its gap from the lowest) and weight (its relative weight among the proper solutions); p_delta: the test of the previous count against this one; eigenvalue: of the reduced correlation matrix, with its parallel analysis 95th percentile; map: Velicer's average squared partial correlation after this many components)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> RMSEA last decreased by at least .015 from 1 to 2 factors (descriptive last gain).</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Information criteria over the proper solutions: lowest AIC at 2 factors, lowest BIC at 2 factors, lowest SABIC at 2 factors.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> BIC comparison over the proper solutions (compare_sem()): lowest at 2 factors, weight 1.000; the nearest other count, 1 factor, is 72.6 higher (weight 0.000, log Bayes factor 36.3 for 2 factors over it).</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Parallel analysis (normal reference, B = 200, 95th percentile, reference N = 301): the reduced eigenvalues exceed their reference through rank 2.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Parallel analysis (normal reference, G = 200, 95th percentile, reference N = 301): the reduced eigenvalues exceed their reference through rank 2.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Velicer's MAP: the average squared partial correlation is smallest after 2 components (0.102; before any component is removed it is 0.164).</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 90%</span>

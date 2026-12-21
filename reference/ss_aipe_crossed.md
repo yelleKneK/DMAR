@@ -29,8 +29,8 @@ ss_aipe_crossed(
   rater_cost = 0,
   judgment_cost = 1,
   quantile = c("t", "normal"),
-  max_units = 1e+05,
-  max_raters = 500
+  max_units = 100000L,
+  max_raters = 500L
 )
 ```
 
@@ -54,7 +54,8 @@ ss_aipe_crossed(
 
 - conf_level:
 
-  Confidence level of the interval (default `0.95`).
+  Nominal confidence level of the interval (default `0.95`). A numeric
+  level must be greater than 0 and less than 1.
 
 - assurance:
 
@@ -107,6 +108,11 @@ values), `rater_floor` (see Details), the echoes `true_var_unit`,
 `assurance` when one was supplied. The quantile the plan used is the
 `"quantile"` attribute. `tidy()` reports the number of units as the
 sample size, and `glance()` keeps every row.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -269,6 +275,7 @@ Other AIPE sample size planning:
 [`ss_aipe_cliff_delta_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_cliff_delta_sensitivity.md),
 [`ss_aipe_composite_sem()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_composite_sem.md),
 [`ss_aipe_crossed_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_crossed_sensitivity.md),
+[`ss_aipe_cv_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_cv_sensitivity.md),
 [`ss_aipe_equivalence_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_r.md),
 [`ss_aipe_equivalence_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_r_sensitivity.md),
 [`ss_aipe_equivalence_smd()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_smd.md),
@@ -288,6 +295,7 @@ Other AIPE sample size planning:
 [`ss_aipe_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_r.md),
 [`ss_aipe_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_r_sensitivity.md),
 [`ss_aipe_reliability_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_reliability_sensitivity.md),
+[`ss_aipe_rmsea_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_rmsea_sensitivity.md),
 [`ss_aipe_semipartial_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_semipartial_r.md),
 [`ss_aipe_semipartial_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_semipartial_r_sensitivity.md),
 [`ss_aipe_two_phase()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_two_phase.md),
@@ -306,8 +314,10 @@ Ken Kelley <kkelley@nd.edu>
 # residual variance is 0.40. The goal is a 95% interval no wider than
 # 0.40 for the mean score; by default the plan collects the fewest
 # scores.
-ss_aipe_crossed(true_var_unit = 0.50, true_var_rater = 0.10, true_var_residual = 0.40,
-                width = 0.40)
+ss_aipe_crossed(
+  true_var_unit = 0.50, true_var_rater = 0.10, true_var_residual = 0.40,
+  width = 0.40
+)
 #>  term               value 
 #>  necessary_n_units  94    
 #>  necessary_n_raters 22    
@@ -326,8 +336,10 @@ ss_aipe_crossed(true_var_unit = 0.50, true_var_rater = 0.10, true_var_residual =
 
 # Recruiting and training a rater costs as much as 40 scores, so the
 # cheapest design uses fewer raters and more essays.
-ss_aipe_crossed(true_var_unit = 0.50, true_var_rater = 0.10, true_var_residual = 0.40,
-                width = 0.40, rater_cost = 40, judgment_cost = 1)
+ss_aipe_crossed(
+  true_var_unit = 0.50, true_var_rater = 0.10, true_var_residual = 0.40,
+  width = 0.40, rater_cost = 40, judgment_cost = 1
+)
 #>  term               value 
 #>  necessary_n_units  112   
 #>  necessary_n_raters 19    
@@ -346,8 +358,10 @@ ss_aipe_crossed(true_var_unit = 0.50, true_var_rater = 0.10, true_var_residual =
 
 # A panel of 30 raters is already set: plan the essays only, with 80%
 # assurance that the interval is no wider than 0.40.
-ss_aipe_crossed(true_var_unit = 0.50, true_var_rater = 0.10, true_var_residual = 0.40,
-                width = 0.40, n_raters = 30, assurance = 0.80)
+ss_aipe_crossed(
+  true_var_unit = 0.50, true_var_rater = 0.10, true_var_residual = 0.40,
+  width = 0.40, n_raters = 30, assurance = 0.80
+)
 #>  term               value  
 #>  necessary_n_units  89     
 #>  specified_n_raters 30     

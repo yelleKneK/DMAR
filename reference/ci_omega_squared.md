@@ -27,7 +27,8 @@ ci_omega_squared(
   N = NULL,
   conf_level = 0.95,
   alpha_lower = NULL,
-  alpha_upper = NULL
+  alpha_upper = NULL,
+  ss_type = NULL
 )
 ```
 
@@ -79,20 +80,30 @@ ci_omega_squared(
 
 - conf_level:
 
-  Desired confidence coverage; default `0.95`. Used only when
-  `alpha_lower` and `alpha_upper` are both `NULL`.
+  Nominal confidence level; default `0.95`. Used only when `alpha_lower`
+  and `alpha_upper` are both `NULL`. A numeric level must be greater
+  than 0 and less than 1.
 
 - alpha_lower, alpha_upper:
 
   Optional Type I error on the lower and upper side. If both are `NULL`,
   a symmetric interval at `conf_level` is used. If both are supplied,
   `conf_level` is recomputed as `1 - alpha_lower - alpha_upper`. The
-  table records the coverage, `1 - alpha_lower - alpha_upper`, as its
-  level and, when the two tail areas differ, the areas themselves, which
-  the line beneath the printed table,
+  table records the nominal level, `1 - alpha_lower - alpha_upper`, and,
+  when the two tail areas differ, the areas themselves, which the line
+  beneath the printed table,
   [`results_sentence`](https://yelleknek.github.io/DMAR/reference/dmar_output_helpers.md),
   and the `alpha_lower` and `alpha_upper` columns of `tidy()` state;
   with a tail area of 0 the interval is a one-sided confidence bound.
+
+- ss_type:
+
+  Sums-of-squares type for fitted linear models. The default uses Type
+  III in ordinary models with an intercept, with equal weights across
+  factor levels and continuous covariates at zero as entered. Type I
+  adjusts for preceding terms. Type II respects marginality. Type I
+  applies to multi-stratum and intercept-free fits. Type II and III
+  require a full-rank design with positive residual degrees of freedom.
 
 ## Value
 
@@ -121,6 +132,9 @@ the `estimand_notes` attribute names each estimate or interval that is
 per effect and estimand, with the limits in `ci_lower` and `ci_upper`
 (see
 [`dmar_tidiers`](https://yelleknek.github.io/DMAR/reference/dmar_tidiers.md)).
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -172,22 +186,29 @@ and no interval is formed for it: with `estimand = "all"` its estimate
 is reported with `NA` limits, and `estimand = "total"` is refused with
 an error of class `dmar_estimand_undetermined`. The Details of
 [`ci_eta_squared`](https://yelleknek.github.io/DMAR/reference/ci_eta_squared.md)
-give the sources and the within-subjects case.
+give the sources and the within-subjects case. Given only an *F*
+statistic, the function cannot tell a one-way design from an effect of a
+larger one, so the total columns are `NA` under `estimand = "all"`; for
+a one-way design, where the partial value is the total, request
+`estimand = "partial"`.
 
-**Sums of squares in factorial designs.** When a fitted model is
-supplied, the function reads the *F*-values from
-[`anova()`](https://rdrr.io/r/stats/anova.html), which in base R uses
-Type I (sequential) sums of squares. For balanced designs, Types I, II,
-and III give identical *F*-values; for unbalanced designs they differ.
-If Type II or III *F*-values are required, compute them with e.g.\\
-`car::Anova(object, type = 3)` and pass the relevant *F* / df into the
-*F* interface. See the Details of
-[`eta_squared`](https://yelleknek.github.io/DMAR/reference/eta_squared.md)
-on the coding of factors that Type III tests depend on.
-[`factorial_anova`](https://yelleknek.github.io/DMAR/reference/factorial_anova.md)
-applies sum-to-zero contrasts itself and reports partial \\\eta^2\\ and
-partial \\\omega^2\\ with their confidence intervals for
-between-subjects factorial designs.
+The partial limits equal those of
+[`ci_eta_squared`](https://yelleknek.github.io/DMAR/reference/ci_eta_squared.md):
+both invert the same noncentral *F* for the same population proportion
+of variance, of which partial \\\eta^2\\ and partial \\\omega^2\\ are
+two estimates, so only the point estimates differ.
+
+**Sums of squares of a fitted model.** The ordinary single-stratum model
+defaults to Type III. DMAR applies sum-to-zero contrasts internally.
+Thus a main effect in a factorial interaction compares marginal means
+averaged equally across levels of the other factor. With an interacting
+quantitative covariate, the comparison is evaluated at its zero. Center
+that covariate before fitting to use another reference value. Specify
+`ss_type = 1` for sequential tests in formula order, or `ss_type = 2` to
+adjust each term for those outside its higher-order relatives. In a
+balanced factorial design with orthogonal effects the three tests agree.
+Adjusted sums of squares can overlap. The corrected total comes from the
+original model with its intercept.
 
 ## References
 
@@ -281,16 +302,20 @@ Ken Kelley <kkelley@nd.edu>
 #    ANOVA with five groups of 11 and an observed F of 11.221 on 4 and
 #    50 df, at 95% and at 90%. F determines the partial value, which in
 #    a one-way design is the total.
-ci_omega_squared(F_value = 11.221, df_effect = 4, df_error = 50, N = 55,
-                 estimand = "partial")
+ci_omega_squared(
+  F_value = 11.221, df_effect = 4, df_error = 50, N = 55,
+  estimand = "partial"
+)
 #>  effect  omega_squared_partial omega_squared_partial_ci_lower
 #>  overall 0.426                 0.226                         
 #>  omega_squared_partial_ci_upper F_value df_effect df_error N 
 #>  0.587                          11.221  4         50       55
 #> 
 #> Confidence level: 95%
-ci_omega_squared(F_value = 11.221, df_effect = 4, df_error = 50, N = 55,
-                 estimand = "partial", conf_level = 0.90)
+ci_omega_squared(
+  F_value = 11.221, df_effect = 4, df_error = 50, N = 55,
+  estimand = "partial", conf_level = 0.90
+)
 #>  effect  omega_squared_partial omega_squared_partial_ci_lower
 #>  overall 0.426                 0.261                         
 #>  omega_squared_partial_ci_upper F_value df_effect df_error N 
@@ -311,6 +336,8 @@ ci_omega_squared(fit_one)
 #>  df_effect df_error N  
 #>  5         304      310
 #> 
+#> Sum of squares: Type III
+#> 
 #> Confidence level: 95%
 
 # 3. Two-factor ANOVA for the manipulated expectancy treatment and the
@@ -320,17 +347,19 @@ ci_omega_squared(fit_one)
 fit_additive <- aov(iq_8 ~ treatment + factor(grade), data = pygmalion)
 ci_omega_squared(fit_additive)
 #>  effect        omega_squared_total omega_squared_total_ci_lower
-#>  treatment     0.017               <NA>                        
+#>  treatment     0.014               <NA>                        
 #>  factor(grade) 0.028               <NA>                        
 #>  omega_squared_total_ci_upper omega_squared_partial
-#>  <NA>                         0.017                
+#>  <NA>                         0.015                
 #>  <NA>                         0.028                
 #>  omega_squared_partial_ci_lower omega_squared_partial_ci_upper F_value
-#>  0.001                          0.062                          6.519  
+#>  0.000                          0.057                          5.658  
 #>  0.001                          0.082                          2.787  
 #>  df_effect df_error N  
 #>  1         303      310
 #>  5         303      310
+#> 
+#> Sum of squares: Type III
 #> 
 #> Confidence level: 95%
 #> 

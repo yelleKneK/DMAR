@@ -45,7 +45,7 @@ plot_forest(
   Passed to
   [`meta_es`](https://yelleknek.github.io/DMAR/reference/meta_es.md) for
   the pooled row (`"reml"` and `TRUE` by default). Under the
-  Hartung-Knapp adjustment, identical effect sizes give a pooled
+  Hartung–Knapp adjustment, identical effect sizes give a pooled
   interval of no width and the warning of class `dmar_meta_hk_zero_se`
   that
   [`meta_es`](https://yelleknek.github.io/DMAR/reference/meta_es.md)
@@ -54,8 +54,9 @@ plot_forest(
 
 - conf_level:
 
-  Confidence level for the per-study and pooled intervals. Defaults to
-  0.95.
+  Nominal confidence level for the per-study and pooled intervals.
+  Defaults to 0.95. A numeric level must be greater than 0 and less than
+  1.
 
 - show_prediction:
 
@@ -73,7 +74,7 @@ plot_forest(
 - palette:
 
   Palette name. Defaults to `"okabe_ito"`, base R's colorblind-safe
-  Okabe-Ito palette; `"tableau"` is also available.
+  Okabe–Ito palette; `"tableau"` is also available.
 
 - colors:
 
@@ -134,10 +135,10 @@ Ken Kelley <kkelley@nd.edu>
 # interval for the mean effect.
 set.seed(113)
 k <- 12
-n <- sample(20:100, k)                    # per-group sample sizes
-theta <- rnorm(k, mean = 0.4, sd = 0.35)  # true study effects
-d <- rnorm(k, mean = theta, sd = sqrt(2 / n))
-v <- 2 / n + d^2 / (4 * n)
+n <- sample(20:100, k) # per-group sample sizes
+theta <- rnorm(k, mean = 0.4, sd = 0.35) # true study effects
+d <- rnorm(k, mean = theta, sd = sqrt(2/n))
+v <- 2/n + (d^2)/(4*n)
 plot_forest(d, v, xlab = "Standardized mean difference (d)")
 
 
@@ -148,8 +149,10 @@ data(teacher_expectancy)
 d <- teacher_expectancy$d
 n_e <- teacher_expectancy$n_experimental
 n_c <- teacher_expectancy$n_control
-v <- (n_e + n_c) / (n_e * n_c) + d^2 / (2 * (n_e + n_c))
-plot_forest(d, v, labels = teacher_expectancy$author,
-            xlab = "Standardized mean difference (d)")
+v <- (n_e + n_c)/(n_e*n_c) + (d^2)/(2*(n_e + n_c))
+plot_forest(d, v,
+  labels = teacher_expectancy$author,
+  xlab = "Standardized mean difference (d)"
+)
 
 ```

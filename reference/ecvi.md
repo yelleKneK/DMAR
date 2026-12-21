@@ -45,12 +45,17 @@ ecvi(
 
 - conf_level:
 
-  Confidence level for the interval. Defaults to 0.95.
+  Nominal confidence level for the interval. Defaults to 0.95. A numeric
+  level must be greater than 0 and less than 1.
 
 ## Value
 
-A `data.frame` (class `dmar_tbl`) with rows `ecvi`, `ci_lower`, and
-`ci_upper` in the `value` column.
+A `data.frame` (class
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with rows `ecvi`, `ci_lower`, and `ci_upper` in the `value` column.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -81,9 +86,10 @@ model with \\\chi^2 \< df\\ the estimate lies below the lower limit,
 \\(df + 2q)/n\\. When the chi square lies at or below the upper
 \\\alpha/2\\ quantile of the central chi square distribution, for
 \\\alpha\\ = 1 - `conf_level`, the lower noncentrality limit is 0 and
-the lower limit is that same \\(df + 2q)/n\\. When it lies at or below
-the lower \\\alpha/2\\ quantile, no noncentrality is consistent with it
-at that level, and the upper limit is `NA`, with a warning.
+the lower limit is that same \\(df + 2q)/n\\. At the lower quantile the
+two limits coincide. When it lies below the lower \\\alpha/2\\ quantile,
+no noncentrality is consistent with it at that level, and the upper
+limit is `NA`, with a warning.
 [`sem_fit_measures`](https://yelleknek.github.io/DMAR/reference/sem_fit_measures.md)
 reports the upper RMSEA limit as 0 in that case, so that it agrees with
 the test of not close fit, but the ECVI has no such test, and an upper
@@ -133,23 +139,30 @@ Other multivariate and latent variable methods:
 [`common_method_marker()`](https://yelleknek.github.io/DMAR/reference/common_method_marker.md),
 [`common_method_single_factor()`](https://yelleknek.github.io/DMAR/reference/common_method_single_factor.md),
 [`compare_sem()`](https://yelleknek.github.io/DMAR/reference/compare_sem.md),
+[`cov_sem()`](https://yelleknek.github.io/DMAR/reference/cov_sem.md),
 [`dmacs()`](https://yelleknek.github.io/DMAR/reference/dmacs.md),
 [`equivalence_rmsea()`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md),
 [`fa_bifactor()`](https://yelleknek.github.io/DMAR/reference/fa_bifactor.md),
+[`fa_compare_loadings()`](https://yelleknek.github.io/DMAR/reference/fa_compare_loadings.md),
 [`fa_confirmatory()`](https://yelleknek.github.io/DMAR/reference/fa_confirmatory.md),
+[`fa_exploratory()`](https://yelleknek.github.io/DMAR/reference/fa_exploratory.md),
 [`fa_second_order()`](https://yelleknek.github.io/DMAR/reference/fa_second_order.md),
 [`factor_congruence()`](https://yelleknek.github.io/DMAR/reference/factor_congruence.md),
+[`factor_count()`](https://yelleknek.github.io/DMAR/reference/factor_count.md),
 [`factor_scores()`](https://yelleknek.github.io/DMAR/reference/factor_scores.md),
 [`htmt()`](https://yelleknek.github.io/DMAR/reference/htmt.md),
 [`irt_grm()`](https://yelleknek.github.io/DMAR/reference/irt_grm.md),
 [`irt_information()`](https://yelleknek.github.io/DMAR/reference/irt_information.md),
 [`measurement_alignment()`](https://yelleknek.github.io/DMAR/reference/measurement_alignment.md),
 [`measurement_invariance()`](https://yelleknek.github.io/DMAR/reference/measurement_invariance.md),
+[`parallel_analysis()`](https://yelleknek.github.io/DMAR/reference/parallel_analysis.md),
 [`procrustes_phi()`](https://yelleknek.github.io/DMAR/reference/procrustes_phi.md),
 [`sem_exact_fit_bootstrap()`](https://yelleknek.github.io/DMAR/reference/sem_exact_fit_bootstrap.md),
+[`sem_fiml_information()`](https://yelleknek.github.io/DMAR/reference/sem_fiml_information.md),
 [`sem_fit_measures()`](https://yelleknek.github.io/DMAR/reference/sem_fit_measures.md),
 [`sem_information_criteria()`](https://yelleknek.github.io/DMAR/reference/sem_information_criteria.md),
 [`sem_residual_fit()`](https://yelleknek.github.io/DMAR/reference/sem_residual_fit.md),
+[`sem_sam()`](https://yelleknek.github.io/DMAR/reference/sem_sam.md),
 [`simple_structure()`](https://yelleknek.github.io/DMAR/reference/simple_structure.md)
 
 ## Author
@@ -171,7 +184,8 @@ ecvi(chisq = 24.361, df = 8, npar = 13, multiplier = 301)
 fit <- lavaan::cfa(
   "visual =~ t1_visual_perception + t2_cubes + t4_lozenges
    verbal =~ t6_paragraph_comprehension + t7_sentence + t9_word_meaning",
-  data = holzinger_swineford, std.lv = TRUE)
+  data = holzinger_swineford, std.lv = TRUE
+)
 ecvi(fit)
 #>  term     value
 #>  ecvi     0.167

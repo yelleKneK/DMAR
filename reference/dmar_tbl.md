@@ -16,6 +16,15 @@ places, and no value is shown in scientific notation.
 ## Usage
 
 ``` r
+# S3 method for class 'dmar_nc_limits'
+format(
+  x,
+  digits = getOption("dmar.digits", 3L),
+  digits_p = 4L,
+  digits_fixed = 3L,
+  ...
+)
+
 # S3 method for class 'dmar_tbl'
 format(
   x,
@@ -36,6 +45,9 @@ print(
 
 # S3 method for class 'dmar_tbl'
 rbind(..., deparse.level = 1)
+
+# S3 method for class 'dmar_tbl'
+as.data.frame(x, row.names = NULL, optional = FALSE, ...)
 ```
 
 ## Arguments
@@ -81,14 +93,15 @@ rbind(..., deparse.level = 1)
   [`rbind()`](https://rdrr.io/r/base/cbind.html) supplies it by that
   name.
 
+- row.names, optional:
+
+  Arguments passed to the data-frame method.
+
 ## Value
 
 `print.dmar_tbl` returns `x` invisibly. `format.dmar_tbl` returns a
 `data.frame` whose numeric columns have been formatted to character for
-display. [`rbind()`](https://rdrr.io/r/base/cbind.html) of DMAR tables
-returns a `dmar_tbl` when every table stacked has the same classes and
-attributes, and an ordinary `data.frame` otherwise (see the section on
-stacking).
+display. Stacking two DMAR results gives a plain `data.frame`.
 
 ## Details
 
@@ -280,38 +293,43 @@ right there for any further calculation. Three common needs:
   such as [`mlmr`](https://yelleknek.github.io/DMAR/reference/mlmr.md)
   they differ.
 
-## Stacking tables with rbind()
+## Combining and editing results
 
-A `dmar_tbl` carries facts about its numbers as attributes: the
-confidence level, which rows are *p*-values, and whatever else its
-function recorded
-([`dmar_metadata`](https://yelleknek.github.io/DMAR/reference/dmar_metadata.md)
-lists them). The lines printed beneath a table are written from those
-attributes, so a stacked table can keep them only when they are true of
-every row. [`rbind()`](https://rdrr.io/r/base/cbind.html) of DMAR tables
-therefore returns
+Each fitted table records its original columns and inferential metadata,
+including the randomization scheme of a permutation test, the interval a
+sensitivity study used, the counts underlying a simulation summary, and
+the prior family of a Bayesian analysis when applicable. The character
+`result_id` column identifies the fitted result for each row. When a fit
+records a common confidence or credible level, `conf_level` or
+`credible_level` gives that level in each row. When recorded,
+`ci_method` names the interval method, and `alpha_lower` and
+`alpha_upper` give the requested tail areas. Reporting checks the
+current values against the saved record, including after reordering or
+saving and reopening a fit. Identifiers belong to the fitted result.
+Their byte representation can vary between versions of R.
 
-- a `dmar_tbl` of the same class and with the same attributes, when
-  every table stacked is a `dmar_tbl` and all of them have identical
-  classes and attributes (two calls of one function at one confidence
-  level, for example);
+An older saved table may lack its original-result record. To inspect its
+stored values, use `as.data.frame(old_table)`. For verified reporting,
+rerun the original analysis using the original inputs and settings.
 
-- an ordinary `data.frame` with the same rows and columns and none of
-  the DMAR attributes, in every other case: tables at different
-  confidence levels, tables from different functions, or a DMAR table
-  stacked with a plain data frame. No warning is given. The numbers are
-  all there; what is dropped is the class and the attributes, so that no
-  printed line states a confidence level (or anything else) that does
-  not hold for every row.
-
-To compare results across confidence levels, stack the `tidy()` rows
-instead, which carry the level in a `conf_level` column:
-`rbind(tidy(x_90), tidy(x_95))`. `NULL` arguments are ignored, as
-[`rbind()`](https://rdrr.io/r/base/cbind.html) ignores them.
+Stacking two fitted tables with
+[`rbind()`](https://rdrr.io/r/base/cbind.html) returns an ordinary data
+frame. To append plain rows with the same scientific columns, put the
+fit first. With a plain data frame first, base R requires all column
+names to match. A tidy interval that combines several rows has class
+`dmar_tidy_result`. Stacking these tidy results also returns an ordinary
+data frame. Its character `result_id` column carries the records for the
+contributing results. Select a complete interval by its identifier
+before calling
+[`results_sentence()`](https://yelleknek.github.io/DMAR/reference/dmar_output_helpers.md).
 [`dplyr::bind_rows()`](https://dplyr.tidyverse.org/reference/bind_rows.html)
-does not call this method, so what is said here does not apply to it;
-use [`rbind()`](https://rdrr.io/r/base/cbind.html), or stack `tidy()`
-rows.
+gives every row of its stack the class and record of its first table, so
+a stack it makes of several results is refused. Stack results with
+[`rbind()`](https://rdrr.io/r/base/cbind.html), or bind their
+[`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) copies,
+which print as ordinary data frames and carry no records. For manuscript
+editing, use `display <- as.data.frame(fit)` and edit the display copy.
+Refit after changing scientific inputs.
 
 ## See also
 
@@ -331,7 +349,7 @@ Ken Kelley <kkelley@nd.edu>
 ``` r
 # Every DMAR estimation function returns a table that prints this way.
 x <- ci_smd(smd = 0.5, n_1 = 50, n_2 = 50)
-x                       # rounded for reading, to three decimal places
+x # rounded for reading, to three decimal places
 #>  term     value
 #>  ci_lower 0.101
 #>  smd      0.500
@@ -342,7 +360,7 @@ x                       # rounded for reading, to three decimal places
 # The stored numbers keep full precision; only the display rounds.
 x$value[x$term == "smd"]
 #> [1] 0.5
-print(x, digits = 8)    # ask the display for more decimal places
+print(x, digits = 8) # ask the display for more decimal places
 #>  term     value     
 #>  ci_lower 0.10058571
 #>  smd      0.50000000
@@ -372,6 +390,8 @@ ci_eta_squared(aov(iq_8 ~ treatment, data = pygmalion))
 #>  0.061                      0.020               0.001                       
 #>  eta_squared_partial_ci_upper F_value df_effect df_error N  
 #>  0.061                        6.335   1         308      310
+#> 
+#> Sum of squares: Type III
 #> 
 #> Confidence level: 95%
 

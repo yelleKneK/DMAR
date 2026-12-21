@@ -61,6 +61,11 @@ A 1-row `data.frame` with columns `term` and `value`. The `term` is
 for `convert_chisq_F`, and `value` is the converted statistic (a chi
 square value or an *F* value, respectively; never a *p*-value).
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
 
 **Why there are two conversions.** An *F* statistic is the ratio of two
@@ -177,8 +182,10 @@ convert_F_chisq(2.75, df_numerator = 3, df_denominator = 50)
 # The p-value is preserved, which is what probability matching means.
 f <- 2.75
 x <- convert_F_chisq(f, df_numerator = 3, df_denominator = 50)$value
-c(p_from_F = pf(f, 3, 50, lower.tail = FALSE),
-  p_from_chi_square = pchisq(x, 3, lower.tail = FALSE))
+c(
+  p_from_F = pf(f, 3, 50, lower.tail = FALSE),
+  p_from_chi_square = pchisq(x, 3, lower.tail = FALSE)
+)
 #>          p_from_F p_from_chi_square 
 #>        0.05238213        0.05238213 
 ```

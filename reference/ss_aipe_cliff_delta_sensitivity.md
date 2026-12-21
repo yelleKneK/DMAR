@@ -48,10 +48,12 @@ ss_aipe_cliff_delta_sensitivity(
   specified_N = NULL,
   conf_level = 0.95,
   assurance = NULL,
-  G = 1000,
-  print_iter = FALSE,
+  G = 1000L,
+  progress = FALSE,
   filename = NULL,
-  seed = NULL
+  seed = NULL,
+  ...,
+  assurance_event = NULL
 )
 ```
 
@@ -78,11 +80,14 @@ ss_aipe_cliff_delta_sensitivity(
 
 - specified_N:
 
-  Total sample size to evaluate (split per `ratio`).
+  Total sample size to evaluate, a whole number of at least 4, split as
+  `ratio` asks (\\n_2\\ is the whole part of `specified_N / (1 + ratio)`
+  and \\n_1\\ the rest); each group must have at least two observations.
 
 - conf_level:
 
-  Confidence level (default `0.95`).
+  Nominal confidence level (default `0.95`). A numeric level must be
+  greater than 0 and less than 1.
 
 - assurance:
 
@@ -90,9 +95,9 @@ ss_aipe_cliff_delta_sensitivity(
 
 - G:
 
-  Number of Monte Carlo replications.
+  The number of data sets generated for the run.
 
-- print_iter:
+- progress:
 
   Logical.
 
@@ -110,28 +115,44 @@ ss_aipe_cliff_delta_sensitivity(
 
 - seed:
 
-  Optional integer seed. The default `NULL` draws from, and advances,
-  the current random number stream; an integer makes the call
-  reproducible, and the caller's random number state is restored when
-  the call returns.
+  Optional seed for assurance planning.
+
+- ...:
+
+  Reserved. Supply the assurance event by name.
+
+- assurance_event:
+
+  Required with `assurance`. Use `"joint"` for the probability of
+  returning an interval within the target width in an attempted study,
+  or `"conditional"` for that probability given an interval can be
+  calculated. Both are reported at the selected design.
 
 ## Value
 
-A `data.frame` (class `dmar_tbl`) with columns `term` and `value` and
-these rows: `mean_cliff_delta`, `median_cliff_delta`, and
-`sd_cliff_delta` (summaries of the `G` estimates); `mean_ci_width`,
-`median_ci_width`, and `sd_ci_width` (summaries of the widths of the
-replications with an interval); `pct_ci_less_width` (the proportion of
-all `G` replications whose interval is no wider than `width`);
-`pct_ci_miss_low`, `pct_ci_miss_high`, and `total_type_I_error` (among
-the replications with an interval, the proportions whose interval lies
-wholly above `true_delta`, wholly below it, and either); `n_1`, `n_2`,
-and `total_N` (the sample sizes simulated); and the inputs `true_delta`,
+A `data.frame` (class
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with columns `term` and `value` and these rows: `mean_cliff_delta`,
+`median_cliff_delta`, and `sd_cliff_delta` (summaries of the `G`
+estimates); `mean_ci_width`, `median_ci_width`, and `sd_ci_width`
+(summaries of the widths of the replications with an interval);
+`pct_ci_less_width` (the proportion of all `G` replications whose
+interval is no wider than `width`); `pct_ci_miss_low`,
+`pct_ci_miss_high`, and `total_type_I_error` (among the replications
+with an interval, the proportions whose interval lies wholly above
+`true_delta`, wholly below it, and either); `n_1`, `n_2`, and `total_N`
+(the sample sizes simulated); and the inputs `true_delta`,
 `supposed_delta` (`NA` when `specified_N` was given), `ratio`, `width`,
 `conf_level`, and `assurance` (present only when an assurance was
 supplied). The `simulation` attribute records the numbers of
 replications attempted, with an interval, and without one (see the
-section on the record of the simulation).
+section on the record of the simulation). The `assurance_probabilities`
+attribute reports success and coverage among usable intervals and across
+all attempts, with exact binomial Monte Carlo intervals and their
+numerators and denominators.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## The record of the simulation
 
@@ -171,7 +192,7 @@ read with `attr(x, "simulation")`:
 
 - `width_target_mc_ci`:
 
-  the exact binomial (Clopper-Pearson) limits for that proportion, at
+  the exact binomial (Clopper–Pearson) limits for that proportion, at
   the confidence level of the table. They describe the error of the
   simulation, which shrinks as `G` grows, and nothing else.
 
@@ -213,6 +234,7 @@ Other AIPE sample size planning:
 [`ss_aipe_composite_sem()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_composite_sem.md),
 [`ss_aipe_crossed()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_crossed.md),
 [`ss_aipe_crossed_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_crossed_sensitivity.md),
+[`ss_aipe_cv_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_cv_sensitivity.md),
 [`ss_aipe_equivalence_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_r.md),
 [`ss_aipe_equivalence_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_r_sensitivity.md),
 [`ss_aipe_equivalence_smd()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_smd.md),
@@ -232,6 +254,7 @@ Other AIPE sample size planning:
 [`ss_aipe_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_r.md),
 [`ss_aipe_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_r_sensitivity.md),
 [`ss_aipe_reliability_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_reliability_sensitivity.md),
+[`ss_aipe_rmsea_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_rmsea_sensitivity.md),
 [`ss_aipe_semipartial_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_semipartial_r.md),
 [`ss_aipe_semipartial_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_semipartial_r_sensitivity.md),
 [`ss_aipe_two_phase()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_two_phase.md),
@@ -248,7 +271,7 @@ Ken Kelley <kkelley@nd.edu>
 # Small G keeps the Monte Carlo sweep fast; raise G for a real plan.
 ss_aipe_cliff_delta_sensitivity(
   true_delta = 0.30, supposed_delta = 0.30,
-  width = 0.30, G = 25, print_iter = FALSE, seed = 113
+  width = 0.30, G = 25, progress = FALSE, seed = 113
 )
 #>  term               value
 #>  mean_cliff_delta   0.310

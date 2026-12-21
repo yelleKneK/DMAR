@@ -48,11 +48,14 @@ ss_aipe_two_phase_cost(
 
 - conf_level:
 
-  Confidence level (default `0.95`).
+  Nominal confidence level (default `0.95`). A numeric level must be
+  greater than 0 and less than 1.
 
 ## Value
 
-A `data.frame` (classes `dmar_ss_aipe` and `dmar_tbl`) with rows
+A `data.frame` (classes `dmar_ss_aipe` and
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with rows
 
 - necessary_n_labeled:
 
@@ -94,6 +97,9 @@ A `data.frame` (classes `dmar_ss_aipe` and `dmar_tbl`) with rows
 - width, true_sd_Y, true_cor, cost_ratio, conf_level:
 
   the inputs.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -249,6 +255,7 @@ Other AIPE sample size planning:
 [`ss_aipe_composite_sem()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_composite_sem.md),
 [`ss_aipe_crossed()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_crossed.md),
 [`ss_aipe_crossed_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_crossed_sensitivity.md),
+[`ss_aipe_cv_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_cv_sensitivity.md),
 [`ss_aipe_equivalence_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_r.md),
 [`ss_aipe_equivalence_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_r_sensitivity.md),
 [`ss_aipe_equivalence_smd()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_smd.md),
@@ -268,6 +275,7 @@ Other AIPE sample size planning:
 [`ss_aipe_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_r.md),
 [`ss_aipe_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_r_sensitivity.md),
 [`ss_aipe_reliability_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_reliability_sensitivity.md),
+[`ss_aipe_rmsea_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_rmsea_sensitivity.md),
 [`ss_aipe_semipartial_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_semipartial_r.md),
 [`ss_aipe_semipartial_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_semipartial_r_sensitivity.md),
 [`ss_aipe_two_phase()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_two_phase.md),
@@ -285,8 +293,10 @@ Ken Kelley <kkelley@nd.edu>
 # correlation with the proxy; a 90% interval no wider than 0.10. The
 # least costly design labels 151 units of a pool of 957 and costs 79%
 # of what the 202 units of the target alone would.
-ss_aipe_two_phase_cost(true_sd_Y = 0.43, true_cor = 0.55, width = 0.10,
-                       cost_ratio = 0.01, conf_level = 0.90)
+ss_aipe_two_phase_cost(
+  true_sd_Y = 0.43, true_cor = 0.55, width = 0.10,
+  cost_ratio = 0.01, conf_level = 0.90
+)
 #>  term                     value
 #>  necessary_n_labeled      151  
 #>  necessary_n_pool         957  
@@ -305,8 +315,10 @@ ss_aipe_two_phase_cost(true_sd_Y = 0.43, true_cor = 0.55, width = 0.10,
 
 # At 10% of the cost the same proxy no longer pays: a correlation of 0.55
 # is below the threshold, and the design measures the target alone.
-ss_aipe_two_phase_cost(true_sd_Y = 0.43, true_cor = 0.55, width = 0.10,
-                       cost_ratio = 0.10, conf_level = 0.90)
+ss_aipe_two_phase_cost(
+  true_sd_Y = 0.43, true_cor = 0.55, width = 0.10,
+  cost_ratio = 0.10, conf_level = 0.90
+)
 #>  term                     value
 #>  necessary_n_labeled      202  
 #>  necessary_n_pool         0    
@@ -327,8 +339,10 @@ ss_aipe_two_phase_cost(true_sd_Y = 0.43, true_cor = 0.55, width = 0.10,
 # 0.90 with the target at 5% of its cost, and a 95% interval of width
 # 0.20. The design is 109 labeled units in a pool of 1011, a cost of
 # 109 + 0.05 * 1011 = 159.55 target measurements against 387.
-plan <- ss_aipe_two_phase_cost(true_sd_Y = 1, true_cor = 0.90, width = 0.20,
-                               cost_ratio = 0.05)
+plan <- ss_aipe_two_phase_cost(
+  true_sd_Y = 1, true_cor = 0.90, width = 0.20,
+  cost_ratio = 0.05
+)
 plan
 #>  term                     value
 #>  necessary_n_labeled      109  
@@ -348,7 +362,10 @@ plan
 
 # The companion planner, given that pool, returns the same number of
 # labeled units.
-ss_aipe_two_phase(true_sd_Y = 1, true_cor = 0.90, width = 0.20, n_pool = 1011)
+ss_aipe_two_phase(
+  true_sd_Y = 1, true_cor = 0.90, width = 0.20,
+  n_pool = 1011
+)
 #>  term                    value
 #>  necessary_n_labeled     109  
 #>  necessary_n_target_only 387  

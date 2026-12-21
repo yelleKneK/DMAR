@@ -25,7 +25,7 @@ the maximum likelihood (ML) score."><meta property="og:image" content="https://y
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -91,7 +91,8 @@ the maximum likelihood (ML) score.</p>
 
 <dl><dt id="arg-fit">fit<a class="anchor" aria-label="anchor" href="#arg-fit"></a></dt>
 <dd><p>A fitted <span class="pkg">lavaan</span> model (from <code><a href="https://rdrr.io/pkg/lavaan/man/cfa.html" class="external-link">lavaan::cfa()</a></code>,
-<code><a href="https://rdrr.io/pkg/lavaan/man/sem.html" class="external-link">lavaan::sem()</a></code>, or <code><a href="fa_confirmatory.html">fa_confirmatory</a>(output = "fit")</code>) estimated
+<code><a href="https://rdrr.io/pkg/lavaan/man/sem.html" class="external-link">lavaan::sem()</a></code>, or <code><a href="fa_confirmatory.html">fa_confirmatory</a>(output = "fit")</code>)
+estimated
 from raw data. A fit to summary statistics (it holds no rows) and a
 fit that did not converge are refused, as are a two-level fit, a fit
 of continuous items that keeps incomplete cases without FIML
@@ -144,8 +145,9 @@ scoring new observations is not what this function does.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence level for the per-case intervals; defaults
-to 0.95.</p></dd>
+<dd><p>Nominal confidence level for the per-case intervals;
+defaults to 0.95.
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
@@ -182,7 +184,8 @@ their standard errors and limits, and the determinacies (default
   <code>.derived_regression_se</code>, <code>.derived_regression_ci_lower</code>,
   <code>.derived_regression_ci_upper</code>, <code>.derived_bartlett</code>,
   <code>.derived_bartlett_se</code>, <code>.derived_bartlett_ci_lower</code>,
-  <code>.derived_bartlett_ci_upper</code>, <code>items_observed</code> and <code>items</code> (the
+  <code>.derived_bartlett_ci_upper</code>, <code>items_observed</code> and <code>items</code>
+  (the
   factor's items the case answered, and its number of items; a higher
   order factor's items are those of the factors it measures, and a
   loading the model holds at zero, written <code>0*x</code> or <code>a*x</code>
@@ -220,6 +223,8 @@ their standard errors and limits, and the determinacies (default
   rows scored, factors, groups, and patterns, the two methods, the
   estimator, the missing data treatment, <code>scored_from</code>, and
   <code>conf_level</code>.</p>
+<p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -480,8 +485,8 @@ factor whose likelihood rises without bound: as that factor moves out,
 the shared items' probabilities tend to 1 whatever this factor's value,
 so its maximum is that of the case's other items, which <span class="pkg">lavaan</span>'s
 optimizer reaches within its tolerance (within 1.2e-4 of a direct
-maximization of the likelihood for the factor of a cross-loading item
-in the tests, and within 1.1% of the standard error in a bifactor
+maximization of the likelihood for the factor of a cross-loading item,
+and within 1.1% of the standard error in a bifactor
 model of 12 items).
 When <span class="pkg">lavaan</span>'s default optimizer stops on its iteration limit and
 returns no score for the case, the score comes from <span class="pkg">lavaan</span>'s
@@ -521,7 +526,8 @@ carried as residual covariance, and a score that conditions on it
 subtracts true score variance. When such variables are present the
 scores are computed from the indicators alone, with the fit's
 estimates, the <code>scored_from</code> attribute is <code>"indicators"</code>, and
-a message says so. A higher order factor, which has no items of its
+the printed <code>analysis_notes</code> name the omitted auxiliaries. A higher
+order factor, which has no items of its
 own, then has no Bartlett score, nor, when the data have missing values,
 in the scores computed here for a two-stage fit or one by pairwise
 deletion (<code>missing = "pairwise"</code> or <code>"available.cases"</code>), nor
@@ -593,7 +599,8 @@ measurement equation, with its disturbance as the error, which is right
 only when that disturbance is uncorrelated with the factors and with the
 variables the scores condition on, so a fit in which such a variable
 predicts a factor, directly or through others (an observed mediator), or
-has a residual covariance with a factor is refused: <code>lavPredict()</code> then gives a Bartlett score
+has a residual covariance with a factor is refused: <code>lavPredict()</code> then
+gives a Bartlett score
 that is not conditionally unbiased and, when a factor is involved, a
 regression score that is not the factor's conditional mean (with
 <code>f ~ a</code> and <code>a ~ x</code> for three Holzinger and Swineford tests,
@@ -661,16 +668,19 @@ is the posterior mode given the items and covariates alone; written as a
 predictor of the factor (<code>f ~ x</code>), a variable regressed on nothing
 is an exogenous covariate, which the EBM score conditions on. A fit
 with ordered items and exogenous covariates that is not conditional on
-them (<code>conditional.x = FALSE</code>), which <code>lavPredict()</code> cannot
-score, is refused as well. The EBM and ML scores of <span class="pkg">lavaan</span>
-also take each case's
-likelihood as the product of its observed variables' probabilities given
-the factors, so they leave residual covariances among those variables out;
-a fit with one is scored with a warning, since its scores are those of the
-model without it (with a residual correlation of -0.12 between two of the
-four tests, the ML scores of the 160 response patterns differed from the
-scores that maximize the model's own likelihood by up to 0.11, 15% of
-their standard error, and by 0.03 at the median).</p>
+them (<code>conditional.x = FALSE</code>) is refused as well.</p>
+<p>Before version 0.7-4, the EBM and ML scores of <span class="pkg">lavaan</span> take each
+case's likelihood as the product of its observed variables'
+probabilities given the factors, which leaves residual covariances among
+those variables out. A fit with one is then scored with a warning, since
+its scores are those of the model without it (with a residual correlation
+of -0.12 between two of the four tests, the ML scores of the 160 response
+patterns differed from the scores that maximize the model's own
+likelihood by up to 0.11, 15% of their standard error, and by 0.03 at
+the median). From version 0.7-4 on, the scores take residual covariances
+into account, and the warning is given only when the residual covariance
+matrix of the variables involved is not positive definite, for which
+<span class="pkg">lavaan</span> still leaves them out.</p>
 <p>An improper solution is scored with a warning: one with a negative
 residual variance (a Heywood case, also of an observed variable
 regressed on others), a negative factor variance, a covariance matrix
@@ -762,23 +772,30 @@ so.</p>
 <code><a href="common_method_marker.html">common_method_marker()</a></code>,
 <code><a href="common_method_single_factor.html">common_method_single_factor()</a></code>,
 <code><a href="compare_sem.html">compare_sem()</a></code>,
+<code><a href="cov_sem.html">cov_sem()</a></code>,
 <code><a href="dmacs.html">dmacs()</a></code>,
 <code><a href="ecvi.html">ecvi()</a></code>,
 <code><a href="equivalence_rmsea.html">equivalence_rmsea()</a></code>,
 <code><a href="fa_bifactor.html">fa_bifactor()</a></code>,
+<code><a href="fa_compare_loadings.html">fa_compare_loadings()</a></code>,
 <code><a href="fa_confirmatory.html">fa_confirmatory()</a></code>,
+<code><a href="fa_exploratory.html">fa_exploratory()</a></code>,
 <code><a href="fa_second_order.html">fa_second_order()</a></code>,
 <code><a href="factor_congruence.html">factor_congruence()</a></code>,
+<code><a href="factor_count.html">factor_count()</a></code>,
 <code><a href="htmt.html">htmt()</a></code>,
 <code><a href="irt_grm.html">irt_grm()</a></code>,
 <code><a href="irt_information.html">irt_information()</a></code>,
 <code><a href="measurement_alignment.html">measurement_alignment()</a></code>,
 <code><a href="measurement_invariance.html">measurement_invariance()</a></code>,
+<code><a href="parallel_analysis.html">parallel_analysis()</a></code>,
 <code><a href="procrustes_phi.html">procrustes_phi()</a></code>,
 <code><a href="sem_exact_fit_bootstrap.html">sem_exact_fit_bootstrap()</a></code>,
+<code><a href="sem_fiml_information.html">sem_fiml_information()</a></code>,
 <code><a href="sem_fit_measures.html">sem_fit_measures()</a></code>,
 <code><a href="sem_information_criteria.html">sem_information_criteria()</a></code>,
 <code><a href="sem_residual_fit.html">sem_residual_fit()</a></code>,
+<code><a href="sem_sam.html">sem_sam()</a></code>,
 <code><a href="simple_structure.html">simple_structure()</a></code></p></div>
     </div>
     <div class="section level2">
@@ -799,8 +816,10 @@ so.</p>
 <span class="r-in"><span><span class="st">             t4_lozenges + t25_paper_form_board_r + t26_flags</span></span></span>
 <span class="r-in"><span><span class="st">  verbal  =~ t5_general_information + t6_paragraph_comprehension +</span></span></span>
 <span class="r-in"><span><span class="st">             t7_sentence + t8_word_classification + t9_word_meaning"</span></span></span>
-<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">lavaan</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lavaan/man/cfa.html" class="external-link">cfa</a></span><span class="op">(</span><span class="va">model</span>, data <span class="op">=</span> <span class="va">holzinger_swineford</span>, std.lv <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
-<span class="r-in"><span>                   missing <span class="op">=</span> <span class="st">"ml"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">lavaan</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lavaan/man/cfa.html" class="external-link">cfa</a></span><span class="op">(</span><span class="va">model</span>,</span></span>
+<span class="r-in"><span>  data <span class="op">=</span> <span class="va">holzinger_swineford</span>, std.lv <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
+<span class="r-in"><span>  missing <span class="op">=</span> <span class="st">"ml"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">fs</span> <span class="op">&lt;-</span> <span class="fu">factor_scores</span><span class="op">(</span><span class="va">fit</span>, data <span class="op">=</span> <span class="va">holzinger_swineford</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">fs</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Factor scores: regression and Bartlett scores, 2 factors (spatial, verbal), 301 rows</span>
@@ -834,26 +853,30 @@ so.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># One pupil from each school: the spatial scores of the Pasteur pupil</span></span></span>
 <span class="r-in"><span><span class="co"># rest on four tests and have the wider intervals.</span></span></span>
-<span class="r-in"><span><span class="va">fs</span><span class="op">[</span><span class="va">fs</span><span class="op">$</span><span class="va">row</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">157</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>   <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"row"</span>, <span class="st">"factor"</span>, <span class="st">".derived_regression"</span>,</span></span>
-<span class="r-in"><span>     <span class="st">".derived_regression_ci_lower"</span>, <span class="st">".derived_regression_ci_upper"</span>,</span></span>
-<span class="r-in"><span>     <span class="st">".derived_bartlett"</span>, <span class="st">".derived_bartlett_ci_lower"</span>,</span></span>
-<span class="r-in"><span>     <span class="st">".derived_bartlett_ci_upper"</span>, <span class="st">"items_observed"</span>, <span class="st">"items"</span><span class="op">)</span><span class="op">]</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  row factor  .derived_regression .derived_regression_ci_lower</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  1   spatial -0.992              -2.026                      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  157 spatial -1.292              -2.193                      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  1   verbal  -0.166              -0.723                      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  157 verbal  -0.198              -0.755                      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  .derived_regression_ci_upper .derived_bartlett .derived_bartlett_ci_lower</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.041                        -1.488            -2.766                    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  -0.391                       -1.729            -2.778                    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.392                        -0.132            -0.718                    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.358                        -0.153            -0.739                    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  .derived_bartlett_ci_upper items_observed items</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  -0.210                     4              6    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  -0.680                     6              6    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.453                      5              5    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.433                      5              5    </span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">fs</span><span class="op">)</span><span class="op">[</span></span></span>
+<span class="r-in"><span>  <span class="va">fs</span><span class="op">$</span><span class="va">row</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">157</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="st">"row"</span>, <span class="st">"factor"</span>, <span class="st">".derived_regression"</span>,</span></span>
+<span class="r-in"><span>    <span class="st">".derived_regression_ci_lower"</span>, <span class="st">".derived_regression_ci_upper"</span>,</span></span>
+<span class="r-in"><span>    <span class="st">".derived_bartlett"</span>, <span class="st">".derived_bartlett_ci_lower"</span>,</span></span>
+<span class="r-in"><span>    <span class="st">".derived_bartlett_ci_upper"</span>, <span class="st">"items_observed"</span>, <span class="st">"items"</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">]</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     row  factor .derived_regression .derived_regression_ci_lower</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1     1 spatial          -0.9924726                   -2.0260436</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 157 157 spatial          -1.2917188                   -2.1926129</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 302   1  verbal          -0.1657024                   -0.7229488</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 458 157  verbal          -0.1984544                   -0.7551887</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     .derived_regression_ci_upper .derived_bartlett .derived_bartlett_ci_lower</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1                      0.0410985        -1.4876546                 -2.7656422</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 157                   -0.3908246        -1.7290596                 -2.7783249</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 302                    0.3915440        -0.1324186                 -0.7182112</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 458                    0.3582799        -0.1531800                 -0.7389727</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     .derived_bartlett_ci_upper items_observed items</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1                   -0.2096670              4     6</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 157                 -0.6797942              6     6</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 302                  0.4533741              5     5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 458                  0.4326127              5     5</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Determinacy and standard errors for each missing data pattern.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">fs</span>, <span class="st">"patterns"</span><span class="op">)</span></span></span>
@@ -887,19 +910,25 @@ so.</p>
 <span class="r-in"><span><span class="co"># standard errors treat the scores as error free and are not valid.</span></span></span>
 <span class="r-in"><span><span class="va">fit_v</span> <span class="op">&lt;-</span> <span class="fu">lavaan</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lavaan/man/cfa.html" class="external-link">cfa</a></span><span class="op">(</span><span class="st">"verbal =~ t5_general_information +</span></span></span>
 <span class="r-in"><span><span class="st">  t6_paragraph_comprehension + t7_sentence + t8_word_classification +</span></span></span>
-<span class="r-in"><span><span class="st">  t9_word_meaning"</span>, data <span class="op">=</span> <span class="va">holzinger_swineford</span>, std.lv <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
-<span class="r-in"><span>  missing <span class="op">=</span> <span class="st">"ml"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="st">  t9_word_meaning"</span>,</span></span>
+<span class="r-in"><span>  data <span class="op">=</span> <span class="va">holzinger_swineford</span>, std.lv <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
+<span class="r-in"><span>  missing <span class="op">=</span> <span class="st">"ml"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">fit_s</span> <span class="op">&lt;-</span> <span class="fu">lavaan</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lavaan/man/cfa.html" class="external-link">cfa</a></span><span class="op">(</span><span class="st">"spatial =~ t1_visual_perception + t2_cubes +</span></span></span>
 <span class="r-in"><span><span class="st">  t3_paper_form_board + t4_lozenges + t25_paper_form_board_r +</span></span></span>
-<span class="r-in"><span><span class="st">  t26_flags"</span>, data <span class="op">=</span> <span class="va">holzinger_swineford</span>, std.lv <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
-<span class="r-in"><span>  missing <span class="op">=</span> <span class="st">"ml"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="st">  t26_flags"</span>,</span></span>
+<span class="r-in"><span>  data <span class="op">=</span> <span class="va">holzinger_swineford</span>, std.lv <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
+<span class="r-in"><span>  missing <span class="op">=</span> <span class="st">"ml"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">fs_v</span> <span class="op">&lt;-</span> <span class="fu">factor_scores</span><span class="op">(</span><span class="va">fit_v</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">fs_s</span> <span class="op">&lt;-</span> <span class="fu">factor_scores</span><span class="op">(</span><span class="va">fit_s</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>revised <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">fs_s</span><span class="op">$</span><span class="va">.derived_bartlett</span> <span class="op">~</span></span></span>
-<span class="r-in"><span>                              <span class="va">fs_v</span><span class="op">$</span><span class="va">.derived_regression</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  revised <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">fs_s</span><span class="op">$</span><span class="va">.derived_bartlett</span> <span class="op">~</span></span></span>
+<span class="r-in"><span>    <span class="va">fs_v</span><span class="op">$</span><span class="va">.derived_regression</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  regression_both <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">fs_s</span><span class="op">$</span><span class="va">.derived_regression</span> <span class="op">~</span></span></span>
-<span class="r-in"><span>                                      <span class="va">fs_v</span><span class="op">$</span><span class="va">.derived_regression</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  latent <span class="op">=</span> <span class="fu">lavaan</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lavaan/man/lavInspect.html" class="external-link">lavInspect</a></span><span class="op">(</span><span class="va">fit</span>, <span class="st">"cor.lv"</span><span class="op">)</span><span class="op">[</span><span class="st">"spatial"</span>, <span class="st">"verbal"</span><span class="op">]</span><span class="op">)</span></span></span>
+<span class="r-in"><span>    <span class="va">fs_v</span><span class="op">$</span><span class="va">.derived_regression</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  latent <span class="op">=</span> <span class="fu">lavaan</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lavaan/man/lavInspect.html" class="external-link">lavInspect</a></span><span class="op">(</span><span class="va">fit</span>, <span class="st">"cor.lv"</span><span class="op">)</span><span class="op">[</span><span class="st">"spatial"</span>, <span class="st">"verbal"</span><span class="op">]</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         revised regression_both          latent </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       0.4336799       0.3212779       0.4621871 </span>
 <span class="r-in"><span></span></span>
@@ -933,13 +962,13 @@ so.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4              4     6       2              0.8496532            0.8376594</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5              4     6       2              0.8496532            0.8376594</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6              4     6       2              0.8496532            0.8376594</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   reason</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1       </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2       </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3       </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4       </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5       </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   reason conf_level                        result_id</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1              0.95 0d22c2ec7a4942551744b5723d48e761</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2              0.95 0d22c2ec7a4942551744b5723d48e761</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3              0.95 0d22c2ec7a4942551744b5723d48e761</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4              0.95 0d22c2ec7a4942551744b5723d48e761</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5              0.95 0d22c2ec7a4942551744b5723d48e761</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6              0.95 0d22c2ec7a4942551744b5723d48e761</span>
 <span class="r-in"><span><span class="fu">generics</span><span class="fu">::</span><span class="fu"><a href="https://generics.r-lib.org/reference/glance.html" class="external-link">glance</a></span><span class="op">(</span><span class="va">fs</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   n_rows n_scored n_factors n_groups n_patterns method_regression</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1    301      301         2        1          2        regression</span>

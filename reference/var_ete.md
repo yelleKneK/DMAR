@@ -74,10 +74,14 @@ var_ete(
 
 ## Value
 
-A `data.frame` (class `dmar_tbl`) with one row, `term = "var_ete"`,
-whose `value` is the variance of the estimated treatment effect at the
-chosen covariate value. The `type` and `covariate_value` choices are
-recorded as attributes of the same names.
+A `data.frame` (class
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with one row, `term = "var_ete"`, whose `value` is the variance of the
+estimated treatment effect at the chosen covariate value. The `type` and
+`covariate_value` choices are recorded as attributes of the same names.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -147,9 +151,12 @@ distinguishable from zero.
 Other variance utilities:
 [`var_alpha()`](https://yelleknek.github.io/DMAR/reference/var_alpha.md),
 [`var_cv()`](https://yelleknek.github.io/DMAR/reference/var_cv.md),
+[`var_icc()`](https://yelleknek.github.io/DMAR/reference/var_icc.md),
 [`var_indirect_effect()`](https://yelleknek.github.io/DMAR/reference/var_indirect_effect.md),
 [`var_omega_squared()`](https://yelleknek.github.io/DMAR/reference/var_omega_squared.md),
+[`var_partial_r()`](https://yelleknek.github.io/DMAR/reference/var_partial_r.md),
 [`var_r()`](https://yelleknek.github.io/DMAR/reference/var_r.md),
+[`var_semipartial_r()`](https://yelleknek.github.io/DMAR/reference/var_semipartial_r.md),
 [`var_smd()`](https://yelleknek.github.io/DMAR/reference/var_smd.md),
 [`var_smd_trimmed()`](https://yelleknek.github.io/DMAR/reference/var_smd_trimmed.md)
 
@@ -164,14 +171,16 @@ Ken Kelley <kkelley@nd.edu>
 # effect of the "Bloomer" expectation at the covariate grand mean,
 # with heterogeneous pre-IQ slopes.
 data(pygmalion)
-fit <- lm(iq_8 ~ iq_pre * treatment, data = pygmalion)
-s2  <- sum(residuals(fit)^2) / fit$df.residual
-var_ete(error_variance = s2, var_Z = var(pygmalion$iq_pre),
-        n_1 = sum(pygmalion$treatment == "Bloomer"),
-        n_2 = sum(pygmalion$treatment == "Control"),
-        reg_coef_1 = coef(fit)["iq_pre"] +
-          coef(fit)["iq_pre:treatmentBloomer"],
-        reg_coef_2 = coef(fit)["iq_pre"])
+fit <- lm(iq_8 ~ iq_pre*treatment, data = pygmalion)
+s2 <- sum(residuals(fit)^2)/fit$df.residual
+var_ete(
+  error_variance = s2, var_Z = var(pygmalion$iq_pre),
+  n_1 = sum(pygmalion$treatment == "Bloomer"),
+  n_2 = sum(pygmalion$treatment == "Control"),
+  reg_coef_1 = coef(fit)["iq_pre"] +
+    coef(fit)["iq_pre:treatmentBloomer"],
+  reg_coef_2 = coef(fit)["iq_pre"]
+)
 #>  term    value
 #>  var_ete 3.518
 ```

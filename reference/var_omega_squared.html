@@ -33,7 +33,7 @@ ci_omega_squared (CI) and omega_squared
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -90,7 +90,8 @@ companion to
 <span>  df_effect <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  df_error <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  N <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  object <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  object <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  ss_type <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -125,12 +126,23 @@ over the non-<code>Residuals</code> rows of <code><a href="https://rdrr.io/r/sta
 and returns one row per effect, plugging in the sample
 \(\hat\omega^2_p\) for each as the working population value.</p></dd>
 
+
+<dt id="arg-ss-type">ss_type<a class="anchor" aria-label="anchor" href="#arg-ss-type"></a></dt>
+<dd><p>Sums-of-squares type for fitted linear models. The default
+uses Type III in ordinary models with an intercept, with equal weights
+across factor levels and continuous covariates at zero as entered.
+Type I adjusts for preceding terms. Type II respects marginality.
+Type I applies to multi-stratum and intercept-free fits. Type II and
+III require a full-rank design with positive residual degrees of freedom.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A 1-row <code>data.frame</code> with columns <code>term</code>
   (<code>"var_omega_squared"</code>) and <code>value</code> (the asymptotic
   variance).</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -143,7 +155,8 @@ population value (Hays, 1994). The asymptotic variance of
 \(\hat\omega^2\) is obtained by the delta method on this
 relationship (Fleishman, 1980), yielding:
 $$\mathrm{Var}(\hat\omega^2) \;\approx\;
-  \frac{2 \cdot df_1 \cdot (df_2 - 2) (1 - \omega^2)^2 (1 + \lambda^*/df_1)^2}
+  \frac{2 \cdot df_1 \cdot (df_2 - 2) (1 - \omega^2)^2 (1 +
+  \lambda^*/df_1)^2}
        {N^2 (df_2 - 4)},$$
 with \(\lambda^* = \omega^2 N / (1 - \omega^2)\) the noncentrality
 implied by the population value. This is the form used by
@@ -163,7 +176,8 @@ over a Wald-style interval built on this variance.</p>
 <p>Hays, W. L. (1994). <em>Statistics</em> (5th ed.). Fort Worth, TX:
   Harcourt Brace College Publishers.</p>
 <p>Kelley, K. (2007). Confidence intervals for standardized effect
-  sizes: Theory, application, and implementation. <em>Journal of Statistical
+  sizes: Theory, application, and implementation. <em>Journal of
+  Statistical
   Software, 20</em>(8), 1–24. <a href="https://doi.org/10.18637/jss.v020.i08" class="external-link">doi:10.18637/jss.v020.i08</a></p>
 <p>Kelley, K., &amp; Preacher, K. J. (2012). On effect size.
   <em>Psychological Methods, 17</em>, 137–152. <a href="https://doi.org/10.1037/a0028086" class="external-link">doi:10.1037/a0028086</a></p>
@@ -189,8 +203,11 @@ over a Wald-style interval built on this variance.</p>
 <code><a href="var_alpha.html">var_alpha()</a></code>,
 <code><a href="var_cv.html">var_cv()</a></code>,
 <code><a href="var_ete.html">var_ete()</a></code>,
+<code><a href="var_icc.html">var_icc()</a></code>,
 <code><a href="var_indirect_effect.html">var_indirect_effect()</a></code>,
+<code><a href="var_partial_r.html">var_partial_r()</a></code>,
 <code><a href="var_r.html">var_r()</a></code>,
+<code><a href="var_semipartial_r.html">var_semipartial_r()</a></code>,
 <code><a href="var_smd.html">var_smd()</a></code>,
 <code><a href="var_smd_trimmed.html">var_smd_trimmed()</a></code></p></div>
     </div>
@@ -203,25 +220,29 @@ over a Wald-style interval built on this variance.</p>
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># 1. One way ANOVA: 3 groups (df_effect = 2), 60 total (df_error = 57),</span></span></span>
 <span class="r-in"><span><span class="co">#        population omega^2 = 0.10.</span></span></span>
-<span class="r-in"><span><span class="fu">var_omega_squared</span><span class="op">(</span>true_omega_squared <span class="op">=</span> <span class="fl">0.10</span>,</span></span>
-<span class="r-in"><span>                   df_effect <span class="op">=</span> <span class="fl">2</span>,</span></span>
-<span class="r-in"><span>                   df_error <span class="op">=</span> <span class="fl">57</span>,</span></span>
-<span class="r-in"><span>                   N <span class="op">=</span> <span class="fl">60</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">var_omega_squared</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  true_omega_squared <span class="op">=</span> <span class="fl">0.10</span>,</span></span>
+<span class="r-in"><span>  df_effect <span class="op">=</span> <span class="fl">2</span>,</span></span>
+<span class="r-in"><span>  df_error <span class="op">=</span> <span class="fl">57</span>,</span></span>
+<span class="r-in"><span>  N <span class="op">=</span> <span class="fl">60</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term              value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  var_omega_squared 0.006</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># 2. Per-effect variance from a fitted lm() / aov() (pygmalion data:</span></span></span>
 <span class="r-in"><span><span class="co">#        expectancy treatment x grade, N = 310):</span></span></span>
-<span class="r-in"><span><span class="va">fit_factorial</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/aov.html" class="external-link">aov</a></span><span class="op">(</span><span class="va">iq_8</span> <span class="op">~</span> <span class="va">treatment</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">grade</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">pygmalion</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fit_factorial</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/aov.html" class="external-link">aov</a></span><span class="op">(</span><span class="va">iq_8</span> <span class="op">~</span> <span class="va">treatment</span><span class="op">*</span><span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">grade</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">pygmalion</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">var_omega_squared</span><span class="op">(</span>object <span class="op">=</span> <span class="va">fit_factorial</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  effect                  omega_squared_partial var_omega_squared df_effect</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  treatment               0.018                 0.000             1        </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  factor(grade)           0.028                 0.000             5        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  treatment               0.015                 0.000             1        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  factor(grade)           0.011                 0.000             5        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  treatment:factor(grade) 0.003                 0.000             5        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  df_error N  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  298      310</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  298      310</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  298      310</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Sum of squares: Type III</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

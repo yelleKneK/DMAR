@@ -5,7 +5,7 @@ covariate-adjusted means in the analysis of covariance (ANCOVA): fit the
 model, read off the adjusted means and the error term, and then place
 **simultaneous** confidence intervals on the differences with
 [`ci_c_ancova_bp()`](https://yelleknek.github.io/DMAR/reference/ci_c_ancova_bp.md),
-which uses the Bryant-Paulson generalized studentized range
+which uses the Bryant–Paulson generalized studentized range
 ([`qbryant_paulson()`](https://yelleknek.github.io/DMAR/reference/bryant_paulson.md)).
 Bryant and Paulson (1976) derived that distribution for an analysis of
 covariance in which the outcome and the covariates are jointly normal,
@@ -47,12 +47,16 @@ on 14 degrees of freedom).
 
 ``` r
 
-fit <- lm(brand_movement ~ panel + block + category_movement, data = test_market)
+fit <- lm(brand_movement ~ panel + block + category_movement,
+  data = test_market
+)
 
-s_ancova <- summary(fit)$sigma           # ANCOVA error SD = sqrt(MS error)
-nu       <- fit$df.residual              # error degrees of freedom
-c(slope = unname(coef(fit)["category_movement"]),
-  error_MS = s_ancova^2, df = nu)
+s_ancova <- summary(fit)$sigma # ANCOVA error SD = sqrt(MS error)
+nu <- fit$df.residual # error degrees of freedom
+c(
+  slope = unname(coef(fit)["category_movement"]),
+  error_MS = s_ancova^2, df = nu
+)
 #>       slope    error_MS          df 
 #>  0.40788407  0.01325859 14.00000000
 ```
@@ -66,17 +70,19 @@ covariate grand mean, averaged over blocks.
 
 xbar <- mean(test_market$category_movement)
 adj_means <- vapply(levels(test_market$panel), function(p) {
-  nd <- data.frame(panel = factor(p, levels = levels(test_market$panel)),
-                   block = factor(1:4, levels = levels(test_market$block)),
-                   category_movement = xbar)
+  nd <- data.frame(
+    panel = factor(p, levels = levels(test_market[["panel"]])),
+    block = factor(1:4, levels = levels(test_market[["block"]])),
+    category_movement = xbar
+  )
   mean(predict(fit, nd))
 }, numeric(1))
-round(adj_means, 3)     # 3.595 3.619 4.102 4.515 4.618 4.876
+round(adj_means, 3) # 3.595 3.619 4.102 4.515 4.618 4.876
 #>     1     2     3     4     5     6 
 #> 3.595 3.619 4.102 4.515 4.618 4.876
 ```
 
-### Simultaneous Bryant-Paulson Intervals
+### Simultaneous Bryant–Paulson Intervals
 
 With six panels there are 15 pairwise comparisons. We want all of them
 to hold at a *familywise* 95% level. Because the design has `s = 4`
@@ -86,8 +92,10 @@ blocks, the standard error of a single adjusted mean is built from
 
 ``` r
 
-bp <- ci_c_ancova_bp(adj_means = adj_means, s_ancova = s_ancova,
-                     n_per_group = 4, n_covariates = 1, df = nu)
+bp <- ci_c_ancova_bp(
+  adj_means = adj_means, s_ancova = s_ancova,
+  n_per_group = 4, n_covariates = 1, df = nu
+)
 bp
 ```
 
@@ -116,9 +124,9 @@ difference is exactly the 0.278 reported in the paper:
 
 ``` r
 
-attr(bp, "critical_value")                      # q_.05;1,6,14 = 4.83
+attr(bp, "critical_value") # q_.05;1,6,14 = 4.83
 #> [1] 4.829856
-unique(round((bp$ci_upper - bp$ci_lower) / 2, 3))   # 0.278
+unique(round((bp$ci_upper - bp$ci_lower)/2, 3)) # 0.278
 #> [1] 0.278
 ```
 
@@ -146,13 +154,14 @@ is its familywise, random-covariate counterpart.
 # Per-comparison interval for panel 1 vs. panel 4 (needs the covariate means
 # and the within-group SS of the covariate).
 cov_means <- tapply(test_market$category_movement, test_market$panel, mean)
-SSwx <- sum((test_market$category_movement -
-             ave(test_market$category_movement, test_market$panel))^2)
+movement <- test_market$category_movement
+SS_within_X <- sum((movement - ave(movement, test_market$panel))^2)
 
 per_comparison <- ci_c_ancova(
   adj_means = adj_means, s_ancova = s_ancova,
   c_weights = c(1, 0, 0, -1, 0, 0), n_per_group = 4,
-  cov_means = cov_means, SSwithin_x = SSwx)
+  cov_means = cov_means, SS_within_X = SS_within_X
+)
 per_comparison
 ```
 
@@ -168,9 +177,11 @@ Confidence level: 95%
 
 
 # The same contrast, but as one member of the simultaneous family:
-ci_c_ancova_bp(adj_means = adj_means, s_ancova = s_ancova, n_per_group = 4,
-               n_covariates = 1, df = nu,
-               c_weights = c(1, 0, 0, -1, 0, 0))
+ci_c_ancova_bp(
+  adj_means = adj_means, s_ancova = s_ancova, n_per_group = 4,
+  n_covariates = 1, df = nu,
+  c_weights = c(1, 0, 0, -1, 0, 0)
+)
 ```
 
 | contrast   | estimate | ci_lower | ci_upper |
@@ -195,12 +206,14 @@ Here is a four-group example.
 ``` r
 
 set.seed(113)
-k <- 4; n <- 25
+k <- 4
+n <- 25
 group <- factor(rep(c("control", "low", "medium", "high"), each = n),
-                levels = c("control", "low", "medium", "high"))
-x <- rnorm(k * n, 50, 10)                          # random covariate
-mu <- c(control = 0, low = 1.5, medium = 3, high = 3.2)   # adjusted effects
-y <- 0.5 * (x - 50) + mu[as.integer(group)] + rnorm(k * n, 0, 5)
+  levels = c("control", "low", "medium", "high")
+)
+x <- rnorm(k*n, 50, 10) # random covariate
+mu <- c(control = 0, low = 1.5, medium = 3, high = 3.2) # adjusted effects
+y <- 0.5*(x - 50) + mu[as.integer(group)] + rnorm(k*n, 0, 5)
 dat <- data.frame(group, x, y)
 
 fit_tidy <- ancova(dat, outcome = "y", treatment = "group", covariates = "x")
@@ -248,7 +261,10 @@ names(adj) <- levels(group)
 # ANCOVA error SD from the fitted model.
 s_yx <- summary(lm(y ~ group + x, data = dat))$sigma
 
-ci_c_ancova_bp(adj_means = adj, s_ancova = s_yx, n_per_group = n, n_covariates = 1)
+ci_c_ancova_bp(
+  adj_means = adj, s_ancova = s_yx, n_per_group = n,
+  n_covariates = 1
+)
 ```
 
 | contrast          | estimate | ci_lower | ci_upper |
@@ -263,7 +279,7 @@ ci_c_ancova_bp(adj_means = adj, s_ancova = s_yx, n_per_group = n, n_covariates =
 Confidence level: 95%
 
 The intervals that exclude zero identify the groups whose adjusted means
-differ, with familywise 95% protection and, through the Bryant-Paulson
+differ, with familywise 95% protection and, through the Bryant–Paulson
 critical value, an accounting for the extra sampling variability the
 random covariate introduces.
 
@@ -282,7 +298,7 @@ qbryant_paulson(0.95, n_covariates = 2, n_groups = 5, df = 40)
 #> [1] 4.145129
 
 # How much larger than the (incorrect) Tukey value?
-qbryant_paulson(0.95, 2, 5, 40) / qtukey(0.95, nmeans = 5, df = 40)
+qbryant_paulson(0.95, 2, 5, 40)/qtukey(0.95, nmeans = 5, df = 40)
 #> [1] 1.026245
 ```
 

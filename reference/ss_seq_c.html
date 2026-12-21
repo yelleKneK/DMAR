@@ -3,7 +3,8 @@
 procedure for a linear contrast \(\psi = \sum_j c_j \mu_j\): the
 stopping rule of Chow and Robbins (1965) applied to a contrast, with
 the groups allocated by the cost-optimal allocation of Chattopadhyay,
-Bandyopadhyay, Kelley, and Padalunkal (2025, Theorem 1). The goal is a 100(1 - 2\(\alpha\))% confidence interval
+Bandyopadhyay, Kelley, and Padalunkal (2025, Theorem 1). The goal is a 100(1
+- 2\(\alpha\))% confidence interval
 \(\hat\psi \pm h\) whose half-width \(h\) is fixed in advance,
 which is what makes a noninferiority or equivalence verdict
 reachable by design: with bounds \(\pm\delta\), equivalence can
@@ -21,7 +22,8 @@ mr_smd."><meta property="og:description" content="Implements a purely sequential
 procedure for a linear contrast \(\psi = \sum_j c_j \mu_j\): the
 stopping rule of Chow and Robbins (1965) applied to a contrast, with
 the groups allocated by the cost-optimal allocation of Chattopadhyay,
-Bandyopadhyay, Kelley, and Padalunkal (2025, Theorem 1). The goal is a 100(1 - 2\(\alpha\))% confidence interval
+Bandyopadhyay, Kelley, and Padalunkal (2025, Theorem 1). The goal is a 100(1
+- 2\(\alpha\))% confidence interval
 \(\hat\psi \pm h\) whose half-width \(h\) is fixed in advance,
 which is what makes a noninferiority or equivalence verdict
 reachable by design: with bounds \(\pm\delta\), equivalence can
@@ -43,7 +45,7 @@ mr_smd."><meta property="og:image" content="https://yelleknek.github.io/DMAR/log
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -81,7 +83,8 @@ mr_smd."><meta property="og:image" content="https://yelleknek.github.io/DMAR/log
 procedure for a linear contrast \(\psi = \sum_j c_j \mu_j\): the
 stopping rule of Chow and Robbins (1965) applied to a contrast, with
 the groups allocated by the cost-optimal allocation of Chattopadhyay,
-Bandyopadhyay, Kelley, and Padalunkal (2025, Theorem 1). The goal is a 100(1 - 2\(\alpha\))% confidence interval
+Bandyopadhyay, Kelley, and Padalunkal (2025, Theorem 1). The goal is a 100(1
+- 2\(\alpha\))% confidence interval
 \(\hat\psi \pm h\) whose half-width \(h\) is fixed in advance,
 which is what makes a noninferiority or equivalence verdict
 reachable by design: with bounds \(\pm\delta\), equivalence can
@@ -109,7 +112,7 @@ stopping criterion at the data in hand, in the style of
 <span>  alpha_level <span class="op">=</span> <span class="fl">0.05</span>,</span>
 <span>  quantile <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"t"</span>, <span class="st">"normal"</span><span class="op">)</span>,</span>
 <span>  pilot <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  m0 <span class="op">=</span> <span class="fl">10</span></span>
+<span>  m0 <span class="op">=</span> <span class="fl">10L</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -195,6 +198,8 @@ that drives the early steps unstable.</p></dd>
   would be met under the current allocation, from the normal
   approximation), and the <code>allocation_j</code> rows for the next
   round of sampling.</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -219,7 +224,8 @@ the function after each batch.</p>
 <p><strong>When it applies.</strong> The balanced procedure of Kelley, Darku, and
 Chattopadhyay (2018, Example 6), developed without distributional
 assumptions, is a second sequential procedure for a contrast, and the
-two are built for different questions. <code>ss_seq_c()</code> targets the half-width of a 100(1 - 2\(\alpha\))%
+two are built for different questions. <code>ss_seq_c()</code> targets the
+half-width of a 100(1 - 2\(\alpha\))%
 interval, the form a noninferiority or equivalence decision at stated
 bounds takes; it lets the groups grow at different rates, allocated by
 sampling cost and by the groups' standard deviations; and it offers a
@@ -283,8 +289,10 @@ rule is <code><a href="ss_seq_two_phase.html">ss_seq_two_phase</a></code>.</p>
 <span class="r-in"><span><span class="co"># 2. Evaluate the stopping criterion mid-study: pooled s = 15.4 at</span></span></span>
 <span class="r-in"><span><span class="co">#    n = 60 per group. Too imprecise to stop; the projection says</span></span></span>
 <span class="r-in"><span><span class="co">#    roughly how much further to go.</span></span></span>
-<span class="r-in"><span><span class="fu">ss_seq_c</span><span class="op">(</span>c_weights <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span>, half_width <span class="op">=</span> <span class="fl">2.5</span>,</span></span>
-<span class="r-in"><span>         s <span class="op">=</span> <span class="fl">15.4</span>, n_per_group <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">60</span>, <span class="fl">60</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ss_seq_c</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  c_weights <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span>, half_width <span class="op">=</span> <span class="fl">2.5</span>,</span></span>
+<span class="r-in"><span>  s <span class="op">=</span> <span class="fl">15.4</span>, n_per_group <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">60</span>, <span class="fl">60</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term               value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  stop               0    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  half_width_current 4.661</span>
@@ -298,8 +306,10 @@ rule is <code><a href="ss_seq_two_phase.html">ss_seq_two_phase</a></code>.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># 3. Costs differ: sampling the second group costs four times as</span></span></span>
 <span class="r-in"><span><span class="co">#    much per observation, so its share of new observations drops.</span></span></span>
-<span class="r-in"><span><span class="fu">ss_seq_c</span><span class="op">(</span>c_weights <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span>, half_width <span class="op">=</span> <span class="fl">2.5</span>,</span></span>
-<span class="r-in"><span>         s <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">15.4</span>, <span class="fl">15.4</span><span class="op">)</span>, n_per_group <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">60</span>, <span class="fl">60</span><span class="op">)</span>, cost <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ss_seq_c</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  c_weights <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span>, half_width <span class="op">=</span> <span class="fl">2.5</span>,</span></span>
+<span class="r-in"><span>  s <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">15.4</span>, <span class="fl">15.4</span><span class="op">)</span>, n_per_group <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">60</span>, <span class="fl">60</span><span class="op">)</span>, cost <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">4</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term               value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  stop               0    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  half_width_current 4.661</span>

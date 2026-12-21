@@ -17,7 +17,7 @@ missing data handling."><meta property="og:image" content="https://yelleknek.git
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -115,12 +115,15 @@ difference interpretable when the predictors are modeled as random
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Both fits ask for the Wald interval and skip the effect size block,</span></span></span>
 <span class="r-in"><span><span class="co"># since the likelihood ratio test needs neither and each costs refits.</span></span></span>
 <span class="r-in"><span><span class="va">fit1</span> <span class="op">&lt;-</span> <span class="fu"><a href="mlmr.html">mlmr</a></span><span class="op">(</span><span class="va">t6_paragraph_comprehension</span> <span class="op">~</span> <span class="va">t5_general_information</span>,</span></span>
-<span class="r-in"><span>             data <span class="op">=</span> <span class="va">holzinger_swineford</span>, ci_method <span class="op">=</span> <span class="st">"wald"</span>,</span></span>
-<span class="r-in"><span>             effect_sizes <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">fit2</span> <span class="op">&lt;-</span> <span class="fu"><a href="mlmr.html">mlmr</a></span><span class="op">(</span><span class="va">t6_paragraph_comprehension</span> <span class="op">~</span> <span class="va">t5_general_information</span> <span class="op">+</span></span></span>
-<span class="r-in"><span>               <span class="va">t9_word_meaning</span>,</span></span>
-<span class="r-in"><span>             data <span class="op">=</span> <span class="va">holzinger_swineford</span>, ci_method <span class="op">=</span> <span class="st">"wald"</span>,</span></span>
-<span class="r-in"><span>             effect_sizes <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  data <span class="op">=</span> <span class="va">holzinger_swineford</span>, ci_method <span class="op">=</span> <span class="st">"wald"</span>,</span></span>
+<span class="r-in"><span>  effect_sizes <span class="op">=</span> <span class="cn">FALSE</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fit2</span> <span class="op">&lt;-</span> <span class="fu"><a href="mlmr.html">mlmr</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="va">t6_paragraph_comprehension</span> <span class="op">~</span> <span class="va">t5_general_information</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>    <span class="va">t9_word_meaning</span>,</span></span>
+<span class="r-in"><span>  data <span class="op">=</span> <span class="va">holzinger_swineford</span>, ci_method <span class="op">=</span> <span class="st">"wald"</span>,</span></span>
+<span class="r-in"><span>  effect_sizes <span class="op">=</span> <span class="cn">FALSE</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">fit1</span>, <span class="va">fit2</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Likelihood ratio test for nested mlmr fits</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Model 2: t6_paragraph_comprehension ~ t5_general_information + t9_word_meaning</span>

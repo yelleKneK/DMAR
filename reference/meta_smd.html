@@ -23,7 +23,7 @@ effect in a new study."><meta property="og:image" content="https://yelleknek.git
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -105,7 +105,7 @@ predates routine use of the correction.</p></dd>
 
 <dt id="arg-method-hartung-knapp-conf-level">method, hartung_knapp, conf_level<a class="anchor" aria-label="anchor" href="#arg-method-hartung-knapp-conf-level"></a></dt>
 <dd><p>Passed to <code><a href="meta_es.html">meta_es</a></code>:
-the tau-squared estimator (<code>"reml"</code> default), the Hartung-Knapp
+the tau-squared estimator (<code>"reml"</code> default), the Hartung–Knapp
 small-sample adjustment (default <code>TRUE</code>), and the confidence
 level. Under the adjustment, identical effect sizes give a zero
 adjusted standard error and a warning of class
@@ -115,12 +115,14 @@ adjusted standard error and a warning of class
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A <code>data.frame</code> (class <code>dmar_meta</code>, a
-  <code>dmar_tbl</code>) with the same
+  <code><a href="dmar_tbl.html">dmar_tbl</a></code>) with the same
   rows and attributes as <code><a href="meta_es.html">meta_es</a></code>, the attributes
   <code>hartung_knapp_q</code> and <code>se_conventional</code> included when the
-  Hartung-Knapp adjustment is applied. The test statistic is the row
+  Hartung–Knapp adjustment is applied. The test statistic is the row
   <code>test_statistic</code>, and the <code>test_distribution</code> and
   <code>test_df</code> attributes give its reference distribution.</p>
+<p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -164,12 +166,14 @@ reported quantities are in the standardized mean difference metric.</p>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Pool the teacher expectancy studies (Raudenbush, 1984). Hedges g and</span></span></span>
-<span class="r-in"><span><span class="co"># the Hartung-Knapp adjustment are on by default; the prediction</span></span></span>
+<span class="r-in"><span><span class="co"># the Hartung--Knapp adjustment are on by default; the prediction</span></span></span>
 <span class="r-in"><span><span class="co"># interval shows where a new expectancy study would be expected to land.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">teacher_expectancy</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">meta_smd</span><span class="op">(</span>smd <span class="op">=</span> <span class="va">teacher_expectancy</span><span class="op">$</span><span class="va">d</span>,</span></span>
-<span class="r-in"><span>         n_1 <span class="op">=</span> <span class="va">teacher_expectancy</span><span class="op">$</span><span class="va">n_experimental</span>,</span></span>
-<span class="r-in"><span>         n_2 <span class="op">=</span> <span class="va">teacher_expectancy</span><span class="op">$</span><span class="va">n_control</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">meta_smd</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  smd <span class="op">=</span> <span class="va">teacher_expectancy</span><span class="op">$</span><span class="va">d</span>,</span></span>
+<span class="r-in"><span>  n_1 <span class="op">=</span> <span class="va">teacher_expectancy</span><span class="op">$</span><span class="va">n_experimental</span>,</span></span>
+<span class="r-in"><span>  n_2 <span class="op">=</span> <span class="va">teacher_expectancy</span><span class="op">$</span><span class="va">n_control</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term             value </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  estimate         0.054 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  se               0.035 </span>

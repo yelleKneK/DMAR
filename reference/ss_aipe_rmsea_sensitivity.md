@@ -17,7 +17,7 @@ ss_aipe_rmsea_sensitivity(
   true_cov_matrix,
   specified_N = NULL,
   conf_level = 0.9,
-  G = 200,
+  G = 200L,
   filename = NULL,
   ...,
   seed = NULL
@@ -54,16 +54,17 @@ ss_aipe_rmsea_sensitivity(
 
 - conf_level:
 
-  confidence level of the planned and the simulated intervals (i.e., 1 -
-  the Type I error rate). The default, 0.90, is the conventional level
-  of the RMSEA interval and the default of
+  Nominal confidence level of the planned and the simulated intervals.
+  The default, 0.90, is the conventional level of the RMSEA interval and
+  the default of
   [`ss_aipe_rmsea`](https://yelleknek.github.io/DMAR/reference/ss_aipe_rmsea.md)
   and
   [`ci_rmsea`](https://yelleknek.github.io/DMAR/reference/ci_rmsea.md).
+  A numeric level must be greater than 0 and less than 1.
 
 - G:
 
-  number of replications in the Monte Carlo simulation.
+  The number of data sets generated for the run.
 
 - filename:
 
@@ -110,6 +111,11 @@ recovered from fitting `model` to `true_cov_matrix`), `"width"`, and
 percentages. The number of converged replications is
 `attr(x, "simulation")$returned` (see the section on the record of the
 simulation).
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -221,7 +227,7 @@ read with `attr(x, "simulation")`:
 
 - `width_target_mc_ci`:
 
-  the exact binomial (Clopper-Pearson) limits for that proportion, at
+  the exact binomial (Clopper–Pearson) limits for that proportion, at
   the confidence level of the table. They describe the error of the
   simulation, which shrinks as `G` grows, and nothing else.
 
@@ -264,6 +270,39 @@ modeling. *Journal of Statistical Software, 48*(2), 1–36.
 [`ci_rmsea`](https://yelleknek.github.io/DMAR/reference/ci_rmsea.md),
 [`sem_fit_measures`](https://yelleknek.github.io/DMAR/reference/sem_fit_measures.md)
 
+Other AIPE sample size planning:
+[`ss_aipe_c_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_c_sensitivity.md),
+[`ss_aipe_cliff_delta()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_cliff_delta.md),
+[`ss_aipe_cliff_delta_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_cliff_delta_sensitivity.md),
+[`ss_aipe_composite_sem()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_composite_sem.md),
+[`ss_aipe_crossed()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_crossed.md),
+[`ss_aipe_crossed_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_crossed_sensitivity.md),
+[`ss_aipe_cv_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_cv_sensitivity.md),
+[`ss_aipe_equivalence_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_r.md),
+[`ss_aipe_equivalence_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_r_sensitivity.md),
+[`ss_aipe_equivalence_smd()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_smd.md),
+[`ss_aipe_equivalence_smd_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_smd_sensitivity.md),
+[`ss_aipe_icc()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_icc.md),
+[`ss_aipe_icc_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_icc_sensitivity.md),
+[`ss_aipe_indirect_effect()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_indirect_effect.md),
+[`ss_aipe_indirect_effect_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_indirect_effect_sensitivity.md),
+[`ss_aipe_mean()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_mean.md),
+[`ss_aipe_mean_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_mean_sensitivity.md),
+[`ss_aipe_mixed_effects_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_mixed_effects_sensitivity.md),
+[`ss_aipe_omega_squared()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_omega_squared.md),
+[`ss_aipe_omega_squared_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_omega_squared_sensitivity.md),
+[`ss_aipe_partial_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_partial_r.md),
+[`ss_aipe_partial_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_partial_r_sensitivity.md),
+[`ss_aipe_pcm_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_pcm_sensitivity.md),
+[`ss_aipe_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_r.md),
+[`ss_aipe_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_r_sensitivity.md),
+[`ss_aipe_reliability_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_reliability_sensitivity.md),
+[`ss_aipe_semipartial_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_semipartial_r.md),
+[`ss_aipe_semipartial_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_semipartial_r_sensitivity.md),
+[`ss_aipe_two_phase()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_two_phase.md),
+[`ss_aipe_two_phase_cost()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_two_phase_cost.md),
+[`ss_aipe_two_phase_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_two_phase_sensitivity.md)
+
 ## Author
 
 Ken Kelley <kkelley@nd.edu>
@@ -279,7 +318,7 @@ Ken Kelley <kkelley@nd.edu>
 Lambda <- matrix(0, 6, 2)
 Lambda[1:3, 1] <- 0.7
 Lambda[4:6, 2] <- 0.7
-Phi   <- matrix(c(1, 0.5, 0.5, 1), 2, 2)
+Phi <- matrix(c(1, 0.5, 0.5, 1), 2, 2)
 true_cov_matrix <- Lambda %*% Phi %*% t(Lambda) + diag(1 - 0.7^2, 6)
 dimnames(true_cov_matrix) <- list(paste0("x", 1:6), paste0("x", 1:6))
 
@@ -298,8 +337,10 @@ proposed <- "g =~ x1 + x2 + x3 + x4 + x5 + x6"
 # the example quick and estimates that share only roughly; a reported
 # sensitivity study deserves the default G = 200 or more.
 set.seed(113)
-ss_aipe_rmsea_sensitivity(width = 0.05, model = proposed,
-                          true_cov_matrix = true_cov_matrix, G = 10)
+ss_aipe_rmsea_sensitivity(
+  width = 0.05, model = proposed,
+  true_cov_matrix = true_cov_matrix, G = 10
+)
 #>  term               value
 #>  mean_rmsea         0.205
 #>  median_rmsea       0.208

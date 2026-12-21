@@ -8,8 +8,8 @@ population standardized path coefficients `true_std_reg_coef_a` and
 `true_std_reg_coef_b`, fits the two regressions of *M* on *X* and *Y* on
 *M* and *X*, computes the sample indirect effect \\\hat a \hat b\\, and
 forms the interval the plan targeted: the symmetric Wald interval from
-the delta method standard error (`method = "closed_form"`) or the Monte
-Carlo interval (`method = "monte_carlo"`), matching
+the delta method standard error (`ci_method = "wald"`) or the Monte
+Carlo interval (`ci_method = "monte_carlo"`), matching
 [`ss_aipe_indirect_effect`](https://yelleknek.github.io/DMAR/reference/ss_aipe_indirect_effect.md).
 
 ## Usage
@@ -22,13 +22,14 @@ ss_aipe_indirect_effect_sensitivity(
   supposed_std_reg_coef_b = NULL,
   width,
   specified_N = NULL,
-  method = c("closed_form", "monte_carlo"),
+  method = "analytic",
   conf_level = 0.95,
-  B = 5000L,
-  G = 1000,
-  print_iter = FALSE,
+  D = 5000L,
+  G = 1000L,
+  progress = FALSE,
   filename = NULL,
-  seed = NULL
+  seed = NULL,
+  ci_method = "wald"
 )
 ```
 
@@ -65,31 +66,31 @@ ss_aipe_indirect_effect_sensitivity(
 
 - method:
 
-  One of `"closed_form"` (default) or `"monte_carlo"`; the interval
-  computed on each replication, also forwarded to the planner when the
-  sample size is planned from `supposed_std_reg_coef_a` and
-  `supposed_std_reg_coef_b`. A planning call with
-  `method = "monte_carlo"` runs the planner's a priori Monte Carlo
-  search at its default `G`, so it takes a few seconds.
+  Selects the sample-size computation when both supposed paths are
+  supplied. The defaults match
+  [`ss_aipe_indirect_effect`](https://yelleknek.github.io/DMAR/reference/ss_aipe_indirect_effect.md).
+  Omit this argument when supplying `specified_N`.
 
 - conf_level:
 
-  Confidence level (default `0.95`).
+  Nominal confidence level (default `0.95`). A numeric level must be
+  greater than 0 and less than 1.
 
-- B:
+- D:
 
   Number of Monte Carlo draws used for the indirect-effect CI when
-  `method = "monte_carlo"` (default 5000). The interval is read from the
-  quantiles of the draws, so `B` follows the rule of
+  `ci_method = "monte_carlo"` (default 5000). The interval is read from
+  the quantiles of the draws, so `D` follows the rule of
   [`dmar_bootstrap`](https://yelleknek.github.io/DMAR/reference/dmar_bootstrap.md):
   at least 400 at the 95 percent level, unless
   `options(dmar.bootstrap_exploratory = TRUE)` is set.
 
 - G:
 
-  Number of outer simulation replications (default 1000).
+  The number of data sets generated for the run. The default is 1000.
+  Each data set represents one simulated study.
 
-- print_iter:
+- progress:
 
   Logical.
 
@@ -112,6 +113,12 @@ ss_aipe_indirect_effect_sensitivity(
   set for this call only, and the caller's random number state is
   restored when the function returns.
 
+- ci_method:
+
+  `"wald"` (default) for the symmetric delta-method interval, or
+  `"monte_carlo"` for quantiles of products of draws from the estimated
+  path coefficient distributions.
+
 ## Value
 
 A `data.frame` with rows for the mean, median, and SD of the sample
@@ -123,12 +130,18 @@ and overall non-coverage of the population value
 (`true_std_reg_coef_a * true_std_reg_coef_b`), and the input echoes
 `total_N`, `true_std_reg_coef_a`, `true_std_reg_coef_b`,
 `supposed_std_reg_coef_a`, `supposed_std_reg_coef_b` (`NA` when
-`specified_N` was given), `width`, and `conf_level`. Under
-`method = "monte_carlo"` the result carries the attributes `B`,
-`B_used`, `n_dropped`, `B_required`, and `bootstrap_status` of
+`specified_N` was given), `width`, and `conf_level`. The `ci_method`
+column identifies the interval used in each study. Under
+`ci_method = "monte_carlo"` the result carries the attributes `D`,
+`D_used`, `n_dropped`, `D_required`, and `bootstrap_status` of
 [`dmar_bootstrap`](https://yelleknek.github.io/DMAR/reference/dmar_bootstrap.md);
-they record the request each replication ran (`B_used` equals `B`), and
-`bootstrap_status` is `"exploratory"` when `B` is below `B_required`.
+they record the request each replication ran (`D_used` equals `D`), and
+`bootstrap_status` is `"exploratory"` when `D` is below `D_required`.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## The record of the simulation
 
@@ -168,7 +181,7 @@ read with `attr(x, "simulation")`:
 
 - `width_target_mc_ci`:
 
-  the exact binomial (Clopper-Pearson) limits for that proportion, at
+  the exact binomial (Clopper–Pearson) limits for that proportion, at
   the confidence level of the table. They describe the error of the
   simulation, which shrinks as `G` grows, and nothing else.
 
@@ -212,6 +225,7 @@ Other AIPE sample size planning:
 [`ss_aipe_composite_sem()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_composite_sem.md),
 [`ss_aipe_crossed()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_crossed.md),
 [`ss_aipe_crossed_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_crossed_sensitivity.md),
+[`ss_aipe_cv_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_cv_sensitivity.md),
 [`ss_aipe_equivalence_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_r.md),
 [`ss_aipe_equivalence_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_r_sensitivity.md),
 [`ss_aipe_equivalence_smd()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_smd.md),
@@ -230,6 +244,7 @@ Other AIPE sample size planning:
 [`ss_aipe_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_r.md),
 [`ss_aipe_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_r_sensitivity.md),
 [`ss_aipe_reliability_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_reliability_sensitivity.md),
+[`ss_aipe_rmsea_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_rmsea_sensitivity.md),
 [`ss_aipe_semipartial_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_semipartial_r.md),
 [`ss_aipe_semipartial_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_semipartial_r_sensitivity.md),
 [`ss_aipe_two_phase()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_two_phase.md),
@@ -248,28 +263,28 @@ set.seed(113)
 ss_aipe_indirect_effect_sensitivity(
   true_std_reg_coef_a = 0.4, true_std_reg_coef_b = 0.3,
   supposed_std_reg_coef_a = 0.4, supposed_std_reg_coef_b = 0.3,
-  width = 0.40, method = "closed_form",
-  G = 50, print_iter = FALSE
+  width = 0.40, method = "analytic",
+  G = 50, progress = FALSE
 )
-#>  term                       value
-#>  mean_std_indirect_effect   0.128
-#>  median_std_indirect_effect 0.134
-#>  sd_std_indirect_effect     0.107
-#>  mean_ci_width              0.435
-#>  median_ci_width            0.434
-#>  sd_ci_width                0.149
-#>  pct_ci_less_width          0.420
-#>  pct_ci_miss_low            0.000
-#>  pct_ci_miss_high           0.100
-#>  total_type_I_error         0.100
-#>  total_N                    27   
-#>  true_std_reg_coef_a        0.400
-#>  true_std_reg_coef_b        0.300
-#>  true_std_indirect_effect   0.120
-#>  supposed_std_reg_coef_a    0.400
-#>  supposed_std_reg_coef_b    0.300
-#>  width                      0.400
-#>  conf_level                 0.950
+#>  term                       value ci_method
+#>  mean_std_indirect_effect   0.128 wald     
+#>  median_std_indirect_effect 0.134 wald     
+#>  sd_std_indirect_effect     0.107 wald     
+#>  mean_ci_width              0.435 wald     
+#>  median_ci_width            0.434 wald     
+#>  sd_ci_width                0.149 wald     
+#>  pct_ci_less_width          0.420 wald     
+#>  pct_ci_miss_low            0.000 wald     
+#>  pct_ci_miss_high           0.100 wald     
+#>  total_type_I_error         0.100 wald     
+#>  total_N                    27    wald     
+#>  true_std_reg_coef_a        0.400 wald     
+#>  true_std_reg_coef_b        0.300 wald     
+#>  true_std_indirect_effect   0.120 wald     
+#>  supposed_std_reg_coef_a    0.400 wald     
+#>  supposed_std_reg_coef_b    0.300 wald     
+#>  width                      0.400 wald     
+#>  conf_level                 0.950 wald     
 #> 
 #> Replications: 50
 #> 

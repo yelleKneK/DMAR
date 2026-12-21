@@ -33,7 +33,7 @@ paper reports."><meta property="og:image" content="https://yelleknek.github.io/D
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -90,7 +90,7 @@ paper reports.</p>
 <span>  <span class="va">df</span>,</span>
 <span>  <span class="va">N</span>,</span>
 <span>  <span class="va">rmsea_bound</span>,</span>
-<span>  n_groups <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  n_groups <span class="op">=</span> <span class="fl">1L</span>,</span>
 <span>  alpha_level <span class="op">=</span> <span class="fl">0.05</span>,</span>
 <span>  sample_size_convention <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"N-1"</span>, <span class="st">"N"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -143,7 +143,7 @@ take <code>"N"</code>.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A <code>dmar_tbl</code> (class <code>dmar_sem_fit</code>) with columns
+    <p>A <code><a href="dmar_tbl.html">dmar_tbl</a></code> (class <code>dmar_sem_fit</code>) with columns
   <code>term</code> and <code>value</code> and the rows <code>rmsea</code> (the point
   estimate \(\sqrt{G \max(T - df, 0)/(a \cdot df)}\)),
   <code>ci_lower</code> and <code>ci_upper</code> (the \(100(1 - 2\alpha)\)
@@ -156,6 +156,8 @@ take <code>"N"</code>.</p></dd>
   attribute records the sample size convention and multiplier, the
   boundary convention that applied, and the lines of the printed
   footer.</p>
+<p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -189,7 +191,8 @@ quantity to report when no bound was fixed in advance. The point
 estimate is truncated at zero; Steiger (2000) shows that the truncation
 follows from a basic property of a good estimator and costs little in
 practice, and the interval carries the information about precision.
-Yuan et al. use \(a = N - 1\), the default here. The function does not compute their
+Yuan et al. use \(a = N - 1\), the default here. The function does not
+compute their
 T-size CFI (their Eqs. 6 to 10, which divide \(\alpha\) between the
 model and baseline statistics) or the adjusted cutoff values for judging
 a T-size index, which their Tables 1 and 2 give as regression
@@ -258,6 +261,7 @@ its limits carry the factor \(\sqrt{G}\).</p>
 <code><a href="compare_cov_structures.html">compare_cov_structures()</a></code>,
 <code><a href="contrast_test.html">contrast_test()</a></code>,
 <code><a href="correlations_test.html">correlations_test()</a></code>,
+<code><a href="dunn_test.html">dunn_test()</a></code>,
 <code><a href="equivalence_proportion_paired.html">equivalence_proportion_paired()</a></code>,
 <code><a href="equivalence_r.html">equivalence_r()</a></code>,
 <code><a href="equivalence_smd.html">equivalence_smd()</a></code>,
@@ -295,23 +299,30 @@ its limits carry the factor \(\sqrt{G}\).</p>
 <code><a href="common_method_marker.html">common_method_marker()</a></code>,
 <code><a href="common_method_single_factor.html">common_method_single_factor()</a></code>,
 <code><a href="compare_sem.html">compare_sem()</a></code>,
+<code><a href="cov_sem.html">cov_sem()</a></code>,
 <code><a href="dmacs.html">dmacs()</a></code>,
 <code><a href="ecvi.html">ecvi()</a></code>,
 <code><a href="fa_bifactor.html">fa_bifactor()</a></code>,
+<code><a href="fa_compare_loadings.html">fa_compare_loadings()</a></code>,
 <code><a href="fa_confirmatory.html">fa_confirmatory()</a></code>,
+<code><a href="fa_exploratory.html">fa_exploratory()</a></code>,
 <code><a href="fa_second_order.html">fa_second_order()</a></code>,
 <code><a href="factor_congruence.html">factor_congruence()</a></code>,
+<code><a href="factor_count.html">factor_count()</a></code>,
 <code><a href="factor_scores.html">factor_scores()</a></code>,
 <code><a href="htmt.html">htmt()</a></code>,
 <code><a href="irt_grm.html">irt_grm()</a></code>,
 <code><a href="irt_information.html">irt_information()</a></code>,
 <code><a href="measurement_alignment.html">measurement_alignment()</a></code>,
 <code><a href="measurement_invariance.html">measurement_invariance()</a></code>,
+<code><a href="parallel_analysis.html">parallel_analysis()</a></code>,
 <code><a href="procrustes_phi.html">procrustes_phi()</a></code>,
 <code><a href="sem_exact_fit_bootstrap.html">sem_exact_fit_bootstrap()</a></code>,
+<code><a href="sem_fiml_information.html">sem_fiml_information()</a></code>,
 <code><a href="sem_fit_measures.html">sem_fit_measures()</a></code>,
 <code><a href="sem_information_criteria.html">sem_information_criteria()</a></code>,
 <code><a href="sem_residual_fit.html">sem_residual_fit()</a></code>,
+<code><a href="sem_sam.html">sem_sam()</a></code>,
 <code><a href="simple_structure.html">simple_structure()</a></code></p></div>
     </div>
     <div class="section level2">
@@ -367,8 +378,10 @@ its limits carry the factor \(\sqrt{G}\).</p>
 <span class="r-in"><span><span class="co"># The statistic lavaan reports for the two-school model of the same</span></span></span>
 <span class="r-in"><span><span class="co"># tests (formed with N, its default), with Steiger's (1998) multiple</span></span></span>
 <span class="r-in"><span><span class="co"># group convention.</span></span></span>
-<span class="r-in"><span><span class="fu">equivalence_rmsea</span><span class="op">(</span>chisq <span class="op">=</span> <span class="fl">115.8513</span>, df <span class="op">=</span> <span class="fl">48</span>, N <span class="op">=</span> <span class="fl">301</span>, rmsea_bound <span class="op">=</span> <span class="fl">0.10</span>,</span></span>
-<span class="r-in"><span>                  n_groups <span class="op">=</span> <span class="fl">2</span>, sample_size_convention <span class="op">=</span> <span class="st">"N"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">equivalence_rmsea</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  chisq <span class="op">=</span> <span class="fl">115.8513</span>, df <span class="op">=</span> <span class="fl">48</span>, N <span class="op">=</span> <span class="fl">301</span>, rmsea_bound <span class="op">=</span> <span class="fl">0.10</span>,</span></span>
+<span class="r-in"><span>  n_groups <span class="op">=</span> <span class="fl">2</span>, sample_size_convention <span class="op">=</span> <span class="st">"N"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term               value  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  rmsea              0.097  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower           0.075  </span>

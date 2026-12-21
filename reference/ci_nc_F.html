@@ -29,7 +29,7 @@ it computes."><meta property="og:image" content="https://yelleknek.github.io/DMA
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -101,7 +101,9 @@ it computes.</p>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>The desired degree of confidence for a symmetric interval</p></dd>
+<dd><p>Nominal confidence level (default <code>0.95</code>) for a
+symmetric interval.
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-df-">df_1<a class="anchor" aria-label="anchor" href="#arg-df-"></a></dt>
@@ -113,19 +115,24 @@ it computes.</p>
 
 
 <dt id="arg-alpha-lower">alpha_lower<a class="anchor" aria-label="anchor" href="#arg-alpha-lower"></a></dt>
-<dd><p>The proportion of values beyond the lower limit (cannot be used with <code>conf_level</code>)</p></dd>
+<dd><p>The proportion of values beyond the lower limit (cannot be
+used with <code>conf_level</code>)</p></dd>
 
 
 <dt id="arg-alpha-upper">alpha_upper<a class="anchor" aria-label="anchor" href="#arg-alpha-upper"></a></dt>
-<dd><p>The proportion of values beyond the upper limit (cannot be used with <code>conf_level</code>)</p></dd>
+<dd><p>The proportion of values beyond the upper limit (cannot be
+used with <code>conf_level</code>)</p></dd>
 
 
 <dt id="arg-tol">tol<a class="anchor" aria-label="anchor" href="#arg-tol"></a></dt>
-<dd><p>The convergence tolerance passed to <code><a href="https://rdrr.io/r/stats/uniroot.html" class="external-link">uniroot</a></code></p></dd>
+<dd><p>A finite positive convergence tolerance passed to
+<code><a href="https://rdrr.io/r/stats/uniroot.html" class="external-link">uniroot</a></code></p></dd>
 
 
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
-<dd><p>If <code>TRUE</code> (the default), the returned data frame additionally reports the achieved tail probabilities at each limit; if <code>FALSE</code>, only <code>term</code> and <code>value</code> are returned</p></dd>
+<dd><p>Logical. The default, <code>TRUE</code>, returns and prints the
+tail probabilities alongside the values. Use <code>FALSE</code> to omit
+those probabilities from the returned table.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -134,18 +141,44 @@ it computes.</p>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A <code>data.frame</code> with one row per confidence limit and the columns:</p>
+    <p>A clamped lower bound signals the additional warning class
+<code>dmar_nc_lower_boundary</code>. An unavailable upper bound signals
+<code>dmar_nc_upper_unavailable</code>. The existing distribution-specific
+warning classes also apply.
+A fitted <code><a href="dmar_tbl.html">dmar_tbl</a></code> with one row per confidence limit and no
+point estimate. The nominal <code>conf_level</code> and requested
+<code>alpha_lower</code> and <code>alpha_upper</code> are numeric columns. The
+<code>result_id</code> identifies the calculation. For a tail specification
+whose sub-unit level rounds to one in double precision, <code>conf_level</code>
+is <code>NA_real_</code> and the two tail areas give the nominal level exactly
+as one minus their sum. The <code>noncentral_reference</code> attribute
+records the distribution, observed statistic and degrees of freedom.
+<code>tidy()</code> retains both limit rows. <code>glance()</code> places their
+endpoints side by side. The scientific columns are:</p>
 <dl><dt>term</dt>
 <dd><p>Either <code>"ci_lower"</code> or <code>"ci_upper"</code>.</p></dd>
 
 <dt>value</dt>
-<dd><p>The noncentrality parameter at that limit. <code>0</code> when <code>alpha_lower = 0</code> or the lower limit is unattainable; <code>Inf</code> when <code>alpha_upper = 0</code>; <code>NA</code> on the <code>ci_upper</code> row when the observed <code>F_value</code> is so small that even at \(\lambda = 0\) the lower-tail probability is already at or below <code>alpha_upper</code>, leaving the upper noncentrality limit undefined (a warning is issued).</p></dd>
+<dd><p>The noncentrality parameter at that limit. <code>0</code> when
+<code>alpha_lower = 0</code> or the lower limit is unattainable; <code>Inf</code> when
+<code>alpha_upper = 0</code>; <code>NA</code> on the <code>ci_upper</code> row when the
+observed <code>F_value</code> is so small that even at \(\lambda = 0\) the
+lower-tail probability is already below <code>alpha_upper</code>, leaving the upper
+noncentrality limit undefined (a warning is issued).</p></dd>
 
 <dt>prob_less</dt>
-<dd><p>(<code>verbose = TRUE</code>) The probability \(P(F \le \mathtt{F\_value})\) that an <em>F</em>-statistic from the noncentral <em>F</em>-distribution centered at the row's limit falls at or below the observed <code>F_value</code>.</p></dd>
+<dd><p>(<code>verbose = TRUE</code>) The probability \(P(F \le
+\mathtt{F\_value})\) that an <em>F</em>-statistic from the noncentral
+<em>F</em>-distribution centered at the row's limit falls at or below the
+observed <code>F_value</code>.</p></dd>
 
 <dt>prob_greater</dt>
-<dd><p>(<code>verbose = TRUE</code>) The complementary probability \(P(F \ge \mathtt{F\_value})\). By construction this equals <code>alpha_lower</code> on the <code>ci_lower</code> row and \(1 - \mathtt{alpha\_upper}\) on the <code>ci_upper</code> row.</p></dd>
+<dd><p>(<code>verbose = TRUE</code>) The complementary probability
+\(P(F \ge \mathtt{F\_value})\). For a positive finite lower limit this
+equals <code>alpha_lower</code> on the <code>ci_lower</code> row. At a zero limit both
+probabilities are those of the central distribution. At a positive finite
+upper limit it equals \(1 - \mathtt{alpha\_upper}\) on the <code>ci_upper</code>
+row.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -153,8 +186,10 @@ it computes.</p>
     <p>Each confidence limit is the noncentrality parameter \(\lambda \ge 0\) of a
 noncentral <em>F</em>-distribution with <code>df_1</code> and <code>df_2</code> degrees of
 freedom whose appropriate tail at the observed <code>F_value</code> contains the
-requested probability:</p><ul><li><p>the lower limit satisfies \(P(F \ge \mathtt{F\_value}) = \mathtt{alpha\_lower}\);</p></li>
-<li><p>the upper limit satisfies \(P(F \le \mathtt{F\_value}) = \mathtt{alpha\_upper}\).</p></li>
+requested probability:</p><ul><li><p>the lower limit satisfies \(P(F \ge \mathtt{F\_value}) =
+  \mathtt{alpha\_lower}\);</p></li>
+<li><p>the upper limit satisfies \(P(F \le \mathtt{F\_value}) =
+  \mathtt{alpha\_upper}\).</p></li>
 </ul><p>The two conditions run in opposite directions in \(\lambda\): the
 lower-tail probability \(P(F \le \mathtt{F\_value})\) is continuous and
 strictly decreasing in the noncentrality parameter, so the upper-tail
@@ -163,9 +198,13 @@ increasing in it. The lower limit is the \(\lambda\) at which the upper
 tail has grown to <code>alpha_lower</code>, and the upper limit is the
 \(\lambda\) at which the lower tail has shrunk to <code>alpha_upper</code>.
 Each is therefore the unique non-negative root of a one-dimensional
-equation, and both are located with <code><a href="https://rdrr.io/r/stats/uniroot.html" class="external-link">uniroot</a></code> on the
-decreasing lower-tail scale; <code>extendInt</code> is used to widen the search
-bracket if needed.</p>
+equation. The root search compares log probabilities in the requested
+tail and widens its bracket as needed. For tail areas below 0.0001 or
+noncentrality above 100000 it sums the Poisson mixture of central beta
+probabilities, with an omitted Poisson mass of
+at most twice the requested tail area times \(10^{-14}\). A search
+that would require more than 250001 mixture terms stops with a
+<code>dmar_computation_failed</code> condition.</p>
 <p>Because the noncentrality parameter is bounded below by zero, the lower limit
 is set to zero whenever the observed <code>F_value</code> is smaller than the
 <code>alpha_lower</code> critical value of the central <em>F</em>-distribution (i.e.,
@@ -188,7 +227,9 @@ Software, 20</em>(8), 1–24. <a href="https://doi.org/10.18637/jss.v020.i08" cl
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="ss_aipe_R2.html">ss_aipe_R2</a></code>, <code><a href="ci_R2.html">ci_R2</a></code>, <code><a href="ci_nc_t.html">ci_nc_t</a></code>, <code><a href="ci_nc_chisq.html">ci_nc_chisq</a></code>, <code><a href="https://rdrr.io/r/stats/Fdist.html" class="external-link">stats::pf()</a></code>, <code><a href="https://rdrr.io/r/stats/Fdist.html" class="external-link">stats::qf()</a></code>, <code><a href="https://rdrr.io/r/stats/uniroot.html" class="external-link">uniroot</a></code></p>
+    <div class="dont-index"><p><code><a href="ss_aipe_R2.html">ss_aipe_R2</a></code>, <code><a href="ci_R2.html">ci_R2</a></code>, <code><a href="ci_nc_t.html">ci_nc_t</a></code>,
+<code><a href="ci_nc_chisq.html">ci_nc_chisq</a></code>, <code><a href="https://rdrr.io/r/stats/Fdist.html" class="external-link">stats::pf()</a></code>,
+<code><a href="https://rdrr.io/r/stats/Fdist.html" class="external-link">stats::qf()</a></code>, <code><a href="https://rdrr.io/r/stats/uniroot.html" class="external-link">uniroot</a></code></p>
 <p>Other noncentral distribution confidence intervals:
 <code><a href="ci_nc_chisq.html">ci_nc_chisq()</a></code>,
 <code><a href="ci_nc_t.html">ci_nc_t()</a></code></p></div>
@@ -200,17 +241,23 @@ Software, 20</em>(8), 1–24. <a href="https://doi.org/10.18637/jss.v020.i08" cl
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">ci_nc_F</span><span class="op">(</span>F_value <span class="op">=</span> <span class="fl">5</span>, conf_level <span class="op">=</span> <span class="fl">.95</span>, df_1 <span class="op">=</span> <span class="fl">5</span>, df_2 <span class="op">=</span> <span class="fl">100</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       term     value prob_less prob_greater</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 ci_lower  5.353713     0.975        0.025</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 ci_upper 45.276111     0.025        0.975</span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">ci_nc_F</span><span class="op">(</span>F_value <span class="op">=</span> <span class="fl">5</span>, conf_level <span class="op">=</span> <span class="fl">0.95</span>, df_1 <span class="op">=</span> <span class="fl">5</span>, df_2 <span class="op">=</span> <span class="fl">100</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  term     value  prob_less prob_greater</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower 5.354  0.975     0.025       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_upper 45.276 0.025     0.975       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 95%</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># A one-sided (upper) confidence interval.</span></span></span>
-<span class="r-in"><span><span class="fu">ci_nc_F</span><span class="op">(</span>F_value <span class="op">=</span> <span class="fl">5</span>, conf_level <span class="op">=</span> <span class="cn">NULL</span>, df_1 <span class="op">=</span> <span class="fl">5</span>, df_2 <span class="op">=</span> <span class="fl">100</span>,</span></span>
-<span class="r-in"><span>                alpha_lower <span class="op">=</span> <span class="fl">0</span>, alpha_upper <span class="op">=</span> <span class="fl">.05</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       term    value prob_less prob_greater</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 ci_lower  0.00000      1.00         0.00</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 ci_upper 40.74672      0.05         0.95</span>
+<span class="r-in"><span><span class="fu">ci_nc_F</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  F_value <span class="op">=</span> <span class="fl">5</span>, conf_level <span class="op">=</span> <span class="cn">NULL</span>, df_1 <span class="op">=</span> <span class="fl">5</span>, df_2 <span class="op">=</span> <span class="fl">100</span>,</span></span>
+<span class="r-in"><span>  alpha_lower <span class="op">=</span> <span class="fl">0</span>, alpha_upper <span class="op">=</span> <span class="fl">0.05</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  term     value  prob_less prob_greater</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower 0.000  1.000     0.000       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_upper 40.747 0.050     0.950       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 95% (one-sided: the upper limit is the 95% upper confidence bound, with tail area 0.05 above it and none below the lower limit)</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

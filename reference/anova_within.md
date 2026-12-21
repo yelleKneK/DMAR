@@ -2,7 +2,7 @@
 
 Performs the univariate one-way within-subjects *F* test together with
 Mauchly's test of sphericity and the three standard
-\\\varepsilon\\-corrected *p*-values (Greenhouse-Geisser, Huynh-Feldt,
+\\\varepsilon\\-corrected *p*-values (Greenhouse–Geisser, Huynh–Feldt,
 and lower-bound). Returns everything in a single tidy `data.frame` so
 the user can decide which adjustment to report.
 
@@ -46,6 +46,11 @@ contains the row from
 and the partial \\\eta^2\\ is attached as
 `attr(<output>, "eta_squared_partial")`.
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
 
 The unadjusted within-subjects *F* statistic is the same regardless of
@@ -53,12 +58,23 @@ sphericity; corrections shrink the numerator and denominator degrees of
 freedom by a factor of \\\hat\varepsilon \in \[1/(k - 1),\\ 1\]\\, and
 the *p*-value is recomputed against the adjusted reference *F*
 distribution. When Mauchly's test rejects, prefer the
-Huynh-Feldt-corrected *p*-value (less conservative than
-Greenhouse-Geisser).
+Huynh–Feldt-corrected *p*-value (less conservative than
+Greenhouse–Geisser).
 
 For multi-factor within-subjects designs or mixed designs, fit the model
 with `stats::aov(... + Error(id/within))` or with
 [`lme4::lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html) directly.
+
+The residual sum of squares is the sum of the squared residuals of the
+additive subjects-by-conditions model. When the scores have no error
+variation (every residual of the additive subjects-by-conditions model
+within 64 machine epsilons of the largest absolute score, the rule of
+[`icc`](https://yelleknek.github.io/DMAR/reference/icc.md)), it is 0:
+`F_value` is `Inf`, its *p*-value is 0 in the unadjusted and lower-bound
+rows, the Greenhouse–Geisser and Huynh–Feldt rows are `NA` (with \\k \>
+2\\), the partial \\\eta^2\\ is 1, and one warning of class
+`dmar_error_variance_zero` says so. Scores with no variation within
+subjects (the same score in every condition) are refused.
 
 ## References
 
@@ -73,6 +89,7 @@ ed.). Routledge. (See Chapter 11.)
 [`aov`](https://rdrr.io/r/stats/aov.html)
 
 Other within-subjects analysis:
+[`analysis_of_change()`](https://yelleknek.github.io/DMAR/reference/analysis_of_change.md),
 [`anova_within_two_way()`](https://yelleknek.github.io/DMAR/reference/anova_within_two_way.md),
 [`epsilon_corrections()`](https://yelleknek.github.io/DMAR/reference/epsilon_corrections.md),
 [`mauchly_test()`](https://yelleknek.github.io/DMAR/reference/mauchly_test.md),
@@ -90,6 +107,7 @@ Other hypothesis tests:
 [`compare_cov_structures()`](https://yelleknek.github.io/DMAR/reference/compare_cov_structures.md),
 [`contrast_test()`](https://yelleknek.github.io/DMAR/reference/contrast_test.md),
 [`correlations_test()`](https://yelleknek.github.io/DMAR/reference/correlations_test.md),
+[`dunn_test()`](https://yelleknek.github.io/DMAR/reference/dunn_test.md),
 [`equivalence_proportion_paired()`](https://yelleknek.github.io/DMAR/reference/equivalence_proportion_paired.md),
 [`equivalence_r()`](https://yelleknek.github.io/DMAR/reference/equivalence_r.md),
 [`equivalence_rmsea()`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md),
@@ -116,7 +134,7 @@ Ken Kelley <kkelley@nd.edu>
 ``` r
 # Simulated within-subjects data with no real effect.
 set.seed(113)
-Y <- matrix(rnorm(20 * 4), nrow = 20)
+Y <- matrix(rnorm(20*4), nrow = 20)
 anova_within(Y)
 #>  adjustment         F_value df_1  df_2   p_value epsilon
 #>  none               0.618   3     57     0.6062  <NA>   
@@ -126,7 +144,8 @@ anova_within(Y)
 
 # Built-in within-subjects example: nlme::Orthodont (distance ~ age).
 res <- anova_within(nlme::Orthodont,
-                    id = "Subject", time = "age", outcome = "distance")
+  id = "Subject", time = "age", outcome = "distance"
+)
 res
 #>  adjustment         F_value df_1  df_2   p_value  epsilon
 #>  none               38.040  3     78     < 0.0001 <NA>   

@@ -30,7 +30,8 @@ icc_lmer(fit, group = NULL, conf_level = 0.95)
 
 - conf_level:
 
-  Confidence level. Default `0.95`.
+  Nominal confidence level. Default `0.95`. A numeric level must be
+  greater than 0 and less than 1.
 
 ## Value
 
@@ -38,6 +39,11 @@ A `data.frame` with rows for the point estimate of the ICC, the variance
 components (between-group and residual), the implied total variance, the
 Bonett (2002) CI lower/upper limits, and the cluster-level effective
 sample size used in the CI.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -56,7 +62,12 @@ of clusters. Back- transformation keeps the bounds in \\\[0, 1\]\\.
 
 **Limitations.** The Bonett CI is built on a balanced / approximately
 balanced approximation; for severely unbalanced designs the profile
-likelihood CI from `confint(fit, ...)` is preferable.
+likelihood CI from `confint(fit, ...)` is preferable. For a balanced
+one-way design,
+[`variance_components_mls`](https://yelleknek.github.io/DMAR/reference/variance_components_mls.md)
+gives the same ICC from the ANOVA mean squares with a different
+interval, its modified large-sample interval; the two intervals rest on
+different approximations.
 
 ## References
 
@@ -111,9 +122,10 @@ Ken Kelley <kkelley@nd.edu>
 # with a wide interval: 20 clusters is not many, and the interval is what
 # keeps that fact visible.
 set.seed(113)
-n_grp <- 20; n_per <- 6
+n_grp <- 20
+n_per <- 6
 grp <- factor(rep(1:n_grp, each = n_per))
-y   <- rnorm(n_grp * n_per, 0, 1) + rep(rnorm(n_grp, 0, 0.7), each = n_per)
+y <- rnorm(n_grp*n_per, 0, 1) + rep(rnorm(n_grp, 0, 0.7), each = n_per)
 d <- data.frame(y, grp)
 fit <- lme4::lmer(y ~ 1 + (1 | grp), data = d)
 icc_lmer(fit)

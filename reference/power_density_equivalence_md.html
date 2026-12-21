@@ -13,7 +13,7 @@ and for diagnostic work."><meta property="og:image" content="https://yelleknek.g
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -42,7 +42,7 @@ and for diagnostic work."><meta property="og:image" content="https://yelleknek.g
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.svg" class="logo" alt=""><h1>Density Underlying the TOST Power Calculation</h1>
-      <small class="dont-index">Source: <a href="https://github.com/yelleKneK/DMAR/blob/main/R/power_equivalence_md.R" class="external-link"><code>R/power_equivalence_md.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/yelleKneK/DMAR/blob/main/R/power_density_equivalence_md.R" class="external-link"><code>R/power_density_equivalence_md.R</code></a></small>
       <div class="d-none name"><code>power_density_equivalence_md.Rd</code></div>
     </div>
 
@@ -170,18 +170,20 @@ scale, logarithms of the ratios (<code>log(0.8)</code> for a ratio of 0.8).</p>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Density at a single value of true_sd:</span></span></span>
-<span class="r-in"><span><span class="fu">power_density_equivalence_md</span><span class="op">(</span>sd_values <span class="op">=</span> <span class="fl">0.10</span>, alpha_level <span class="op">=</span> <span class="fl">.05</span>,</span></span>
-<span class="r-in"><span>                             lower_bound <span class="op">=</span> <span class="op">-</span><span class="fl">.2</span>, upper_bound <span class="op">=</span> <span class="fl">.2</span>,</span></span>
-<span class="r-in"><span>                             true_effect <span class="op">=</span> <span class="fl">.05</span>, true_sd <span class="op">=</span> <span class="fl">.20</span>,</span></span>
-<span class="r-in"><span>                             n_per_treatment <span class="op">=</span> <span class="fl">24</span>, df_error <span class="op">=</span> <span class="fl">22</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">power_density_equivalence_md</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  sd_values <span class="op">=</span> <span class="fl">0.10</span>, alpha_level <span class="op">=</span> <span class="fl">0.05</span>,</span></span>
+<span class="r-in"><span>  lower_bound <span class="op">=</span> <span class="op">-</span><span class="fl">0.2</span>, upper_bound <span class="op">=</span> <span class="fl">0.2</span>,</span></span>
+<span class="r-in"><span>  true_effect <span class="op">=</span> <span class="fl">0.05</span>, true_sd <span class="op">=</span> <span class="fl">0.20</span>,</span></span>
+<span class="r-in"><span>  n_per_treatment <span class="op">=</span> <span class="fl">24</span>, df_error <span class="op">=</span> <span class="fl">22</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   sd_values power_density</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1       0.1    0.02297896</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Vectorized over a grid:</span></span></span>
 <span class="r-in"><span><span class="va">grid</span> <span class="op">&lt;-</span> <span class="fu">power_density_equivalence_md</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  sd_values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0.01</span>, <span class="fl">0.40</span>, length.out <span class="op">=</span> <span class="fl">50</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  alpha_level <span class="op">=</span> <span class="fl">.05</span>, lower_bound <span class="op">=</span> <span class="op">-</span><span class="fl">.2</span>, upper_bound <span class="op">=</span> <span class="fl">.2</span>,</span></span>
-<span class="r-in"><span>  true_effect <span class="op">=</span> <span class="fl">.05</span>, true_sd <span class="op">=</span> <span class="fl">.20</span>, n_per_treatment <span class="op">=</span> <span class="fl">24</span>, df_error <span class="op">=</span> <span class="fl">22</span></span></span>
+<span class="r-in"><span>  alpha_level <span class="op">=</span> <span class="fl">0.05</span>, lower_bound <span class="op">=</span> <span class="op">-</span><span class="fl">0.2</span>, upper_bound <span class="op">=</span> <span class="fl">0.2</span>,</span></span>
+<span class="r-in"><span>  true_effect <span class="op">=</span> <span class="fl">0.05</span>, true_sd <span class="op">=</span> <span class="fl">0.20</span>, n_per_treatment <span class="op">=</span> <span class="fl">24</span>, df_error <span class="op">=</span> <span class="fl">22</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">grid</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    sd_values power_density</span>
@@ -195,10 +197,12 @@ scale, logarithms of the ratios (<code>log(0.8)</code> for a ratio of 0.8).</p>
 <span class="r-in"><span><span class="co"># On the log scale the bounds and the true effect are logarithms of the</span></span></span>
 <span class="r-in"><span><span class="co"># ratios: the ratios .8, 1.25, and 1.05 of power_equivalence_md(logscale =</span></span></span>
 <span class="r-in"><span><span class="co"># TRUE) are given here as their logarithms.</span></span></span>
-<span class="r-in"><span><span class="fu">power_density_equivalence_md</span><span class="op">(</span>sd_values <span class="op">=</span> <span class="fl">0.10</span>, alpha_level <span class="op">=</span> <span class="fl">.05</span>,</span></span>
-<span class="r-in"><span>                             lower_bound <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">.8</span><span class="op">)</span>, upper_bound <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1.25</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>                             true_effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1.05</span><span class="op">)</span>, true_sd <span class="op">=</span> <span class="fl">.20</span>,</span></span>
-<span class="r-in"><span>                             n_per_treatment <span class="op">=</span> <span class="fl">18</span>, df_error <span class="op">=</span> <span class="fl">16</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">power_density_equivalence_md</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  sd_values <span class="op">=</span> <span class="fl">0.10</span>, alpha_level <span class="op">=</span> <span class="fl">0.05</span>,</span></span>
+<span class="r-in"><span>  lower_bound <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.8</span><span class="op">)</span>, upper_bound <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1.25</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  true_effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1.05</span><span class="op">)</span>, true_sd <span class="op">=</span> <span class="fl">0.20</span>,</span></span>
+<span class="r-in"><span>  n_per_treatment <span class="op">=</span> <span class="fl">18</span>, df_error <span class="op">=</span> <span class="fl">16</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   sd_values power_density</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1       0.1     0.1317922</span>
 <span class="r-in"><span></span></span>

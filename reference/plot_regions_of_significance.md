@@ -37,12 +37,18 @@ plot_regions_of_significance(
   [`regions_of_significance`](https://yelleknek.github.io/DMAR/reference/regions_of_significance.md)
   is called first with `conf_level` and `method`.
 
-- data, conf_level, method:
+- data, method:
 
   Passed to
   [`regions_of_significance`](https://yelleknek.github.io/DMAR/reference/regions_of_significance.md),
   and used only when `x` is a model or a formula rather than an already
   computed result.
+
+- conf_level:
+
+  Nominal confidence level for the boundaries (default `0.95`). Used
+  only when fitting from a model or formula. A numeric level must be
+  greater than 0 and less than 1.
 
 - xlab, ylab:
 
@@ -55,7 +61,7 @@ plot_regions_of_significance(
 - palette:
 
   Character string naming the color palette. Defaults to `"okabe_ito"`,
-  base R's colorblind-safe Okabe-Ito palette; `"tableau"` is also
+  base R's colorblind-safe Okabe–Ito palette; `"tableau"` is also
   available.
 
 - facet:
@@ -134,17 +140,17 @@ Ken Kelley <kkelley@nd.edu>
 # the two follow-ups) on pretest IQ, by condition. The expectancy
 # effect is significant only in a band of pretest IQ values.
 data(pygmalion)
-pygmalion$iq_post <- (pygmalion$iq_4 + pygmalion$iq_8) / 2
-fit <- lm(iq_post ~ iq_pre * treatment, data = pygmalion)
+pygmalion$iq_post <- (pygmalion$iq_4 + pygmalion$iq_8)/2
+fit <- lm(iq_post ~ iq_pre*treatment, data = pygmalion)
 plot_regions_of_significance(fit)
 
 
 # Three groups: one panel per pair.
 set.seed(113)
 n <- 150
-g <- factor(rep(c("control", "low", "high"), each = n / 3))
+g <- factor(rep(c("control", "low", "high"), each = n/3))
 x <- rnorm(n, 50, 10)
-y <- 2 + 0.5 * x + (g == "high") * (0.4 * x - 15) + rnorm(n, 0, 5)
-plot_regions_of_significance(y ~ x * g, data = data.frame(y, x, g))
+y <- 2 + 0.5*x + (g == "high")*(0.4*x - 15) + rnorm(n, 0, 5)
+plot_regions_of_significance(y ~ x*g, data = data.frame(y, x, g))
 
 ```

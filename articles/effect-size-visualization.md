@@ -199,10 +199,14 @@ library(ggrain)
 
 # Source group colors from base R's colorblind-safe Okabe-Ito palette, the
 # same palette DMAR's own plot_* functions use.
-arm_fills  <- setNames(unname(grDevices::palette.colors(2)),
-                       c("Control", "Bloomer"))
-arm_labels <- c(Control = "Control",
-                Bloomer = "Bloomer: teacher told to expect growth")
+arm_fills <- setNames(
+  unname(grDevices::palette.colors(2)),
+  c("Control", "Bloomer")
+)
+arm_labels <- c(
+  Control = "Control",
+  Bloomer = "Bloomer: teacher told to expect growth"
+)
 
 ggplot(pygmalion, aes(x = treatment, y = iq_gain, fill = treatment)) +
   geom_rain(alpha = 0.5) +
@@ -214,14 +218,18 @@ ggplot(pygmalion, aes(x = treatment, y = iq_gain, fill = treatment)) +
     y     = "Total IQ change, pretest to follow-up"
   ) +
   theme_minimal(base_size = 13) +
-  theme(legend.position = "none",
-        plot.title = element_text(face = "bold"))
+  theme(
+    legend.position = "none",
+    plot.title = element_text(face = "bold")
+  )
 ```
 
-![Raincloud plot of total IQ change from pretest to the end-of-study
-follow-up, by treatment arm, combining a half-violin density, jittered
-raw scores, and a boxplot summary (Allen et al.,
-2019).](effect-size-visualization-fig-raincloud-gain-1.png)
+![Raincloud plot of the change in total IQ for the control arm and the
+bloomer arm, each with jittered points, a boxplot, and a half density.
+The medians are 8 for controls and 10.5 for bloomers, both distributions
+have long upper tails, and they overlap almost entirely. The control arm
+has many more
+points.](effect-size-visualization-fig-raincloud-gain-1.png)
 
 Raincloud plot of total IQ change from pretest to the end-of-study
 follow-up, by treatment arm, combining a half-violin density, jittered
@@ -239,14 +247,17 @@ ggplot(pygmalion, aes(x = treatment, y = iq_8, fill = treatment)) +
     y     = "Total IQ at the end-of-study follow-up"
   ) +
   theme_minimal(base_size = 13) +
-  theme(legend.position = "none",
-        plot.title = element_text(face = "bold"))
+  theme(
+    legend.position = "none",
+    plot.title = element_text(face = "bold")
+  )
 ```
 
-![Raincloud plot of total IQ at the end-of-study follow-up, by treatment
-arm. The two distributions overlap heavily, and the bloomer arm holds
-far fewer pupils, which the density curve smooths over and the jittered
-points do not.](effect-size-visualization-fig-raincloud-post-1.png)
+![Raincloud plot of total IQ at follow-up for the control arm and the
+bloomer arm, each with jittered points, a boxplot, and a half density.
+The medians are 105 for controls and 107.5 for bloomers. The bloomer arm
+has fewer points, a heavier upper tail, and one pupil above
+200.](effect-size-visualization-fig-raincloud-post-1.png)
 
 Raincloud plot of total IQ at the end-of-study follow-up, by treatment
 arm. The two distributions overlap heavily, and the bloomer arm holds
@@ -286,7 +297,7 @@ smd(group_1 = bloom, group_2 = ctrl, unbiased = TRUE)
 
 # 95% confidence interval.
 d_hat <- smd(group_1 = bloom, group_2 = ctrl)$value
-d_ci  <- ci_smd(smd = d_hat, n_1 = length(bloom), n_2 = length(ctrl))
+d_ci <- ci_smd(smd = d_hat, n_1 = length(bloom), n_2 = length(ctrl))
 d_ci
 ```
 
@@ -321,10 +332,14 @@ differ there too:
 
 ``` r
 
-d_pre <- smd(group_1 = pygmalion$iq_pre[pygmalion$treatment == "Bloomer"],
-             group_2 = pygmalion$iq_pre[pygmalion$treatment == "Control"])$value
-ci_smd(smd = d_pre, n_1 = sum(pygmalion$treatment == "Bloomer"),
-       n_2 = sum(pygmalion$treatment == "Control"))
+d_pre <- smd(
+  group_1 = pygmalion$iq_pre[pygmalion$treatment == "Bloomer"],
+  group_2 = pygmalion$iq_pre[pygmalion$treatment == "Control"]
+)$value
+ci_smd(
+  smd = d_pre, n_1 = sum(pygmalion$treatment == "Bloomer"),
+  n_2 = sum(pygmalion$treatment == "Control")
+)
 ```
 
 | term     | value  |
@@ -359,10 +374,11 @@ plot_smd(
 )
 ```
 
-![Standardized mean difference in total IQ change between the bloomer
-and control arms, with 95\\ confidence interval and per-arm sample
-sizes, displayed as two unit-variance normal curves separated by the
-observed \\d\\.](effect-size-visualization-fig-plot-smd-1.png)
+![Two overlapping normal curves on a standardized scale, control
+centered at 0 and bloomer at 0.272. Below them the estimate, d = 0.272,
+is drawn with its 95% confidence interval from -0.004 to 0.548. The
+sample sizes are 64 and
+246.](effect-size-visualization-fig-plot-smd-1.png)
 
 Standardized mean difference in total IQ change between the bloomer and
 control arms, with 95% confidence interval and per-arm sample sizes,
@@ -378,13 +394,16 @@ display a particular result.
 
 ``` r
 
-plot_smd(smd = 0.50, n_1 = 30, n_2 = 30,
-         title = expression(paste("Visual Representation of ", italic(d), " = 0.50")))
+plot_smd(
+  smd = 0.50, n_1 = 30, n_2 = 30,
+  title = expression(paste("Visual Representation of ", italic(d), " = 0.50"))
+)
 ```
 
-![Two unit-variance normal distributions separated by \\d = 0.50\\. The
-separation is real and the overlap is still
-substantial.](effect-size-visualization-fig-plot-smd-known-1.png)
+![Two overlapping normal curves on a standardized scale, group 2
+centered at 0 and group 1 at 0.5. Below them d = 0.5 is drawn with its
+95% confidence interval from -0.016 to 1.012. Each sample size is
+30.](effect-size-visualization-fig-plot-smd-known-1.png)
 
 Two unit-variance normal distributions separated by $`d = 0.50`$. The
 separation is real and the overlap is still substantial.
@@ -443,6 +462,8 @@ omega_result
 |:---|:---|:---|:---|:---|:---|:---|:---|
 | treatment | 0.009 | 0.000 | 0.047 | 3.763 | 1 | 308 | 310 |
 
+Sum of squares: Type III
+
 Confidence level: 95%
 
 ### Visualizing With `plot_ci()`
@@ -457,14 +478,19 @@ bounds, and sample sizes.
 ``` r
 
 plot_ci(omega_result,
-        reference_line = 0,
-        xlab  = expression(omega^2),
-        title = expression(paste("Partial ", omega^2, " for the Treatment Effect on IQ Change")))
+  reference_line = 0,
+  xlab = expression(omega^2),
+  title = expression(paste(
+    "Partial ", omega^2,
+    " for the Treatment Effect on IQ Change"
+  ))
+)
 ```
 
-![Forest-plot display of partial \\\omega^2\\ with 95\\ noncentral \\F\\
-confidence interval (Steiger, 2004) for the treatment effect on IQ
-change.](effect-size-visualization-fig-plot-ci-omega-1.png)
+![One row for the treatment effect. The estimate of partial omega
+squared is 0.009, with a confidence interval from 0.000 to 0.047 that
+begins at the dashed line at 0. The sample size is
+310.](effect-size-visualization-fig-plot-ci-omega-1.png)
 
 Forest-plot display of partial $`\omega^2`$ with 95% noncentral $`F`$
 confidence interval (Steiger, 2004) for the treatment effect on IQ
@@ -487,7 +513,7 @@ grades, which is a statement about the condition by grade interaction:
 # Expectancy condition crossed with grade (2 by 6 factorial). Grade is
 # stored as a number, so it is made a factor for the analysis.
 pygmalion_grades <- transform(pygmalion, grade = factor(grade))
-fit_factorial <- aov(iq_gain ~ treatment * grade, data = pygmalion_grades)
+fit_factorial <- aov(iq_gain ~ treatment*grade, data = pygmalion_grades)
 omega_factorial <- ci_omega_squared(fit_factorial, estimand = "partial")
 #> Warning: The observed F_value is below the alpha_lower critical value of the
 #> central F-distribution, so the lower confidence limit on partial omega squared
@@ -497,9 +523,11 @@ omega_factorial
 
 | effect | omega_squared_partial | omega_squared_partial_ci_lower | omega_squared_partial_ci_upper | F_value | df_effect | df_error | N |
 |:---|:---|:---|:---|:---|:---|:---|:---|
-| treatment | 0.010 | 0.000 | 0.050 | 4.273 | 1 | 298 | 310 |
-| grade | 0.108 | 0.051 | 0.181 | 8.486 | 5 | 298 | 310 |
+| treatment | 0.015 | 0.000 | 0.057 | 5.582 | 1 | 298 | 310 |
+| grade | 0.095 | 0.042 | 0.166 | 7.487 | 5 | 298 | 310 |
 | treatment:grade | 0.014 | 0.000 | 0.061 | 1.861 | 5 | 298 | 310 |
+
+Sum of squares: Type III
 
 Confidence level: 95%
 
@@ -507,16 +535,20 @@ Confidence level: 95%
 
 
 plot_ci(omega_factorial,
-        reference_line = 0,
-        xlab  = expression(omega^2),
-        title = expression(paste("IQ Change by Condition and Grade: Partial ", omega^2, " per Effect")))
+  reference_line = 0,
+  xlab = expression(omega^2),
+  title = expression(paste(
+    "IQ Change by Condition and Grade: Partial ",
+    omega^2, " per Effect"
+  ))
+)
 ```
 
-![Multi-row forest plot of partial \\\omega^2\\ for each effect in the 2
-by 6 factorial ANOVA of IQ change on expectancy condition and grade in
-the pygmalion data. Reading down the rows is the recommended diagnostic
-for ANOVA model summaries (Maxwell, Delaney, & Kelley,
-2027).](effect-size-visualization-fig-plot-ci-factorial-1.png)
+![Three rows of partial omega squared with confidence intervals and a
+dashed line at 0. Treatment: 0.015, from 0.000 to 0.057. Grade: 0.095,
+from 0.042 to 0.166, the only interval that excludes 0. Treatment by
+grade: 0.014, from 0.000 to
+0.061.](effect-size-visualization-fig-plot-ci-factorial-1.png)
 
 Multi-row forest plot of partial $`\omega^2`$ for each effect in the 2
 by 6 factorial ANOVA of IQ change on expectancy condition and grade in
@@ -567,14 +599,14 @@ would aim the test where the pattern sits, but because that contrast is
 taken from the published report of these same data, its result would be
 descriptive, not confirmatory.
 
-The rows of the forest plot come from R’s sequential (Type I) sums of
-squares, each term adjusted only for the terms before it in the formula.
-Because the cells hold unequal numbers of pupils, the type matters for
-the earlier terms: `treatment`, entered first, is not adjusted for
-grade, and its *F* of 4.27 becomes 4.82 when it is entered after grade.
-The interaction, entered last, is the same under any of the usual types.
-[`?ci_omega_squared`](https://yelleknek.github.io/DMAR/reference/ci_omega_squared.md)
-describes how to supply Type II or III *F* statistics instead.
+The rows of the forest plot use Type III sums of squares, the default:
+each main effect compares means averaged equally over the levels of the
+other factor. Because the cells hold unequal numbers of pupils, the type
+matters for the main effects. Under sequential (Type I) sums of squares,
+`treatment`, entered first and so not adjusted for grade, has an *F* of
+4.27 rather than 5.58. The interaction, entered last, is the same under
+any of the usual types. The `ss_type` argument selects the type
+([`?ci_omega_squared`](https://yelleknek.github.io/DMAR/reference/ci_omega_squared.md)).
 
 ## Proportion of Variance Explained: $`R^2`$
 
@@ -611,8 +643,8 @@ We store it once and pass it along.
 ``` r
 
 R2_obs <- summary(reg_fit)$r.squared
-N      <- nrow(pygmalion)
-p      <- 2  # number of predictors
+N <- nrow(pygmalion)
+p <- 2 # number of predictors
 
 R2_ci <- ci_R2(R2 = R2_obs, N = N, p = p, random_predictors = TRUE)
 R2_ci
@@ -628,13 +660,19 @@ Confidence level: 95%
 
 ``` r
 
-plot_R2(R2 = R2_obs, N = N, p = p,
-        title = expression(paste(italic(R)^2, " for Follow-Up IQ on Pretest IQ and Grade")))
+plot_R2(
+  R2 = R2_obs, N = N, p = p,
+  title = expression(paste(
+    italic(R)^2,
+    " for Follow-Up IQ on Pretest IQ and Grade"
+  ))
+)
 ```
 
-![Squared multiple correlation \\R^2\\ with 95\\ confidence interval for
-the regression of end-of-study IQ on pretest IQ and
-grade.](effect-size-visualization-fig-plot-r2-1.png)
+![A horizontal bar from 0% to 100% of the variance. The dark part, R
+squared = 0.573, fills a little more than half and the rest is labeled
+Unexplained. Below it the 95% confidence interval runs from 0.494 to
+0.639.](effect-size-visualization-fig-plot-r2-1.png)
 
 Squared multiple correlation $`R^2`$ with 95% confidence interval for
 the regression of end-of-study IQ on pretest IQ and grade.
@@ -661,7 +699,7 @@ provides a confidence interval that can be displayed with
 ``` r
 
 R_obs <- sqrt(R2_obs)
-r_ci  <- ci_R(R = R_obs, N = N, p = p)
+r_ci <- ci_R(R = R_obs, N = N, p = p)
 r_ci
 ```
 
@@ -677,22 +715,24 @@ Confidence level: 95%
 
 
 plot_ci(r_ci,
-        estimate = R_obs,
-        n = N,
-        reference_line = 0,
-        xlab  = expression(paste("Multiple ", italic(R))),
-        title = expression(paste("Confidence Interval for the Multiple Correlation ", italic(R))))
+  estimate = R_obs,
+  n = N,
+  reference_line = 0,
+  xlab = expression(paste("Multiple ", italic(R))),
+  title = expression(paste(
+    "Confidence Interval for the Multiple Correlation ", italic(R)
+  ))
+)
 ```
 
-![Confidence interval for the multiple correlation \\R\\, constructed
-from the random-predictor sampling distribution of \\R^2\\ (Lee, 1971),
-the default for \`ci_R()\`. The sample size is annotated above the
-interval, where the width of the interval cannot push it off the
-panel.](effect-size-visualization-fig-ci-r-1.png)
+![One row for the multiple correlation R on an axis that begins at 0.
+The estimate is 0.757 and its confidence interval runs from 0.703 to
+0.799, far from the dashed line at 0. The sample size is
+310.](effect-size-visualization-fig-ci-r-1.png)
 
 Confidence interval for the multiple correlation $`R`$, constructed from
-the random-predictor sampling distribution of $`R^2`$ (Lee, 1971), the
-default for
+the random-predictor sampling distribution of $`R^2`$ (Gurland, 1968),
+the default for
 [`ci_R()`](https://yelleknek.github.io/DMAR/reference/ci_correlation.md).
 The sample size is annotated above the interval, where the width of the
 interval cannot push it off the panel.
@@ -713,31 +753,35 @@ n_c <- sum(pygmalion$treatment == "Control")
 occasions <- c(iq_pre = "Pretest", iq_4 = "Intermediate", iq_8 = "Follow-Up")
 
 d_vec <- vapply(names(occasions), function(v) {
-  smd(group_1 = pygmalion[[v]][pygmalion$treatment == "Bloomer"],
-      group_2 = pygmalion[[v]][pygmalion$treatment == "Control"])$value
+  smd(
+    group_1 = pygmalion[[v]][pygmalion[["treatment"]] == "Bloomer"],
+    group_2 = pygmalion[[v]][pygmalion[["treatment"]] == "Control"]
+  )[["value"]]
 }, numeric(1))
 
 # Name the 'smd' argument: the first formal of ci_smd() is 'ncp', so a
 # positional call would read these as noncentrality parameters.
-ci_list <- lapply(d_vec, function(d) ci_smd(smd = d, n_1 = n_b, n_2 = n_c))
+ci_list <- lapply(d_vec, function(d) {
+  generics::tidy(ci_smd(smd = d, n_1 = n_b, n_2 = n_c))
+})
 
 plot_ci(
   estimate = d_vec,
-  lower    = vapply(ci_list, function(x) x$value[1], numeric(1)),
-  upper    = vapply(ci_list, function(x) x$value[3], numeric(1)),
-  names    = unname(occasions),
-  n        = n_b + n_c,
+  lower = vapply(ci_list, `[[`, numeric(1), "ci_lower"),
+  upper = vapply(ci_list, `[[`, numeric(1), "ci_upper"),
+  names = unname(occasions),
+  n = n_b + n_c,
   reference_line = 0,
-  xlab  = expression(paste("Standardized Mean Difference (", italic(d), ")")),
+  xlab = expression(paste("Standardized Mean Difference (", italic(d), ")")),
   title = "The Bloomer Effect Across Measurement Occasions"
 )
 ```
 
-![Standardized mean differences with 95\\ confidence intervals for the
-bloomer effect at three points in the study, displayed as a combined
-forest plot. The sample size is annotated above each interval, so an
-interval that runs wide cannot push it off the
-panel.](effect-size-visualization-fig-combined-forest-1.png)
+![Three rows of standardized mean differences with 95% confidence
+intervals and a dashed line at 0. Pretest: 0.184, from -0.092 to 0.459.
+Intermediate: 0.294, from 0.018 to 0.570. Follow-up: 0.353, from 0.076
+to 0.629. The sample size is 310 in each
+row.](effect-size-visualization-fig-combined-forest-1.png)
 
 Standardized mean differences with 95% confidence intervals for the
 bloomer effect at three points in the study, displayed as a combined
@@ -762,13 +806,16 @@ both can be suppressed:
 
 ``` r
 
-plot_smd(smd = 0.50, show_ci = FALSE, show_n = FALSE,
-         title = expression(paste("Minimal Display of ", italic(d), " = 0.50")))
+plot_smd(
+  smd = 0.50, show_ci = FALSE, show_n = FALSE,
+  title = expression(paste("Minimal Display of ", italic(d), " = 0.50"))
+)
 ```
 
-![Minimal plot suitable for a slide or teaching figure, with confidence
-interval and sample size suppressed via \`show_ci = FALSE\` and \`show_n
-= FALSE\`.](effect-size-visualization-fig-plot-smd-minimal-1.png)
+![Two overlapping normal curves on a standardized scale, group 2
+centered at 0 and group 1 at 0.5, labeled d = 0.5. No confidence
+interval and no sample sizes are
+shown.](effect-size-visualization-fig-plot-smd-minimal-1.png)
 
 Minimal plot suitable for a slide or teaching figure, with confidence
 interval and sample size suppressed via `show_ci = FALSE` and
@@ -786,12 +833,18 @@ scale, theme, or annotation supported by `ggplot2` can be added on top.
 
 ``` r
 
-plot_smd(smd = 0.65, n_1 = 80, n_2 = 80,
-         group_labels = c("Treatment", "Control"),
-         title = "Reading Intervention") +
-  ggplot2::theme(legend.position = "top",
-                 plot.title = ggplot2::element_text(size = 14,
-                                                    face = "bold")) +
+plot_smd(
+  smd = 0.65, n_1 = 80, n_2 = 80,
+  group_labels = c("Treatment", "Control"),
+  title = "Reading Intervention"
+) +
+  ggplot2::theme(
+    legend.position = "top",
+    plot.title = ggplot2::element_text(
+      size = 14,
+      face = "bold"
+    )
+  ) +
   ggplot2::scale_fill_manual(
     values = c("Treatment" = "#1B7837", "Control" = "#762A83"), name = NULL
   )
@@ -799,11 +852,11 @@ plot_smd(smd = 0.65, n_1 = 80, n_2 = 80,
 #> Adding another scale for fill, which will replace the existing scale.
 ```
 
-![Every DMAR plot returns a \`ggplot2\` object, so additional
-\`ggplot2\` layers can be added with \`+\`. Here the legend is moved to
-the top, the title is bold, and the group fills follow a
-colorblind-friendly
-palette.](effect-size-visualization-fig-customize-1.png)
+![Two overlapping normal curves in green and purple, Control centered at
+0 and Treatment at 0.65, with the legend above the curves and a bold
+title, Reading Intervention. Below them d = 0.65 is drawn with its 95%
+confidence interval from 0.331 to 0.967. Each sample size is
+80.](effect-size-visualization-fig-customize-1.png)
 
 Every DMAR plot returns a `ggplot2` object, so additional `ggplot2`
 layers can be added with `+`. Here the legend is moved to the top, the
@@ -859,6 +912,10 @@ sciences* (2nd ed.). Lawrence Erlbaum.
 Cumming, G. (2012). *Understanding the new statistics: Effect sizes,
 confidence intervals, and meta-analysis*. Routledge.
 
+Gurland, J. (1968). A relatively simple form of the distribution of the
+multiple correlation coefficient. *Journal of the Royal Statistical
+Society. Series B, 30*(2), 276–283.
+
 Hedges, L. V., & Olkin, I. (1985). *Statistical methods for
 meta-analysis*. Academic Press.
 
@@ -871,10 +928,6 @@ sciences: An R package. *Behavior Research Methods, 39*(4), 979–984.
 
 Kelley, K., & Preacher, K. J. (2012). On effect size. *Psychological
 Methods, 17*(2), 137–152.
-
-Lee, Y.-S. (1971). Some results on the sampling distribution of the
-multiple correlation coefficient. *Journal of the Royal Statistical
-Society. Series B, 33*(1), 117–130.
 
 Maxwell, S. E., Delaney, H. D., & Kelley, K. (2027). *Designing
 experiments and analyzing data: A model comparison perspective* (4th

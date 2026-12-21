@@ -34,3 +34,18 @@ A one-row `data.frame` with columns `term`, `estimate`, `ci_lower`,
 ## Author
 
 Ken Kelley <kkelley@nd.edu>
+
+## Examples
+
+``` r
+fit <- summary_t_test(
+  mean_1 = 100, sd_1 = 15, n_1 = 30,
+  mean_2 = 108, sd_2 = 18, n_2 = 25
+)
+generics::tidy(fit)
+#>              term estimate ci_lower  ci_upper statistic df   p_value conf_level
+#> 1 mean_difference       -8 -16.9222 0.9221992 -1.798432 53 0.0778045       0.95
+generics::glance(fit)
+#>              term estimate ci_lower  ci_upper statistic df   p_value conf_level
+#> 1 mean_difference       -8 -16.9222 0.9221992 -1.798432 53 0.0778045       0.95
+```

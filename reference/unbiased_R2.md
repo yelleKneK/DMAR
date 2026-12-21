@@ -34,17 +34,22 @@ unbiased_R2(R2, N, p, method = c("olkin_pratt", "ezekiel"))
 - method:
 
   Which estimator to compute: `"olkin_pratt"` (default) for the
-  (essentially) unbiased Olkin-Pratt (1958) estimator, or `"ezekiel"`
+  (essentially) unbiased Olkin–Pratt (1958) estimator, or `"ezekiel"`
   for the Ezekiel (1930) adjusted \\R^2\\ (the value
   [`summary.lm`](https://rdrr.io/r/stats/summary.lm.html) reports as
   `adj.r.squared`).
 
 ## Value
 
-A 1-row `data.frame` (class `dmar_tbl`) with columns `term` and `value`.
-The `term` is `"unbiased_population_R2"` when `method = "olkin_pratt"`
-and `"adjusted_population_R2"` when `method = "ezekiel"`; `value` is the
+A 1-row `data.frame` (class
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with columns `term` and `value`. The `term` is
+`"unbiased_population_R2"` when `method = "olkin_pratt"` and
+`"adjusted_population_R2"` when `method = "ezekiel"`; `value` is the
 corresponding estimate of \\\rho^2\\.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -98,6 +103,25 @@ for the forward expectation \\E\[R^2 \mid \rho^2\]\\, and
 [`ss_aipe_R2`](https://yelleknek.github.io/DMAR/reference/ss_aipe_R2.md)
 for interval, variance, and planning tools on the same effect size.
 
+Other effect size estimates:
+[`cles()`](https://yelleknek.github.io/DMAR/reference/cles.md),
+[`cliff_delta()`](https://yelleknek.github.io/DMAR/reference/cliff_delta.md),
+[`cohen_f()`](https://yelleknek.github.io/DMAR/reference/cohen_f.md),
+[`cohen_h()`](https://yelleknek.github.io/DMAR/reference/cohen_h.md),
+[`correction_for_attenuation()`](https://yelleknek.github.io/DMAR/reference/correction_for_attenuation.md),
+[`eta_squared()`](https://yelleknek.github.io/DMAR/reference/eta_squared.md),
+[`eta_squared_generalized()`](https://yelleknek.github.io/DMAR/reference/eta_squared_generalized.md),
+[`expected_partial_r()`](https://yelleknek.github.io/DMAR/reference/expected_partial_r.md),
+[`expected_r()`](https://yelleknek.github.io/DMAR/reference/expected_r.md),
+[`expected_smd()`](https://yelleknek.github.io/DMAR/reference/expected_smd.md),
+[`nnt_from_smd()`](https://yelleknek.github.io/DMAR/reference/nnt_from_smd.md),
+[`omega_squared()`](https://yelleknek.github.io/DMAR/reference/omega_squared.md),
+[`probability_of_superiority_paired()`](https://yelleknek.github.io/DMAR/reference/probability_of_superiority_paired.md),
+[`proportion_of_superiority()`](https://yelleknek.github.io/DMAR/reference/proportion_of_superiority.md),
+[`responder_analysis()`](https://yelleknek.github.io/DMAR/reference/responder_analysis.md),
+[`smd_trimmed()`](https://yelleknek.github.io/DMAR/reference/smd_trimmed.md),
+[`vargha_delaney_A()`](https://yelleknek.github.io/DMAR/reference/vargha_delaney_A.md)
+
 ## Author
 
 Ken Kelley <kkelley@nd.edu>
@@ -106,32 +130,32 @@ Ken Kelley <kkelley@nd.edu>
 
 ``` r
 # An observed R^2 = .50 with N = 50 and p = 5 predictors overstates rho^2.
-# The Olkin-Pratt (essentially unbiased) estimate is the default:
-unbiased_R2(R2 = .50, N = 50, p = 5)
+# The Olkin--Pratt (essentially unbiased) estimate is the default:
+unbiased_R2(R2 = 0.50, N = 50, p = 5)
 #>  term                   value
 #>  unbiased_population_R2 0.454
 
 # The Ezekiel adjusted R^2 (what summary(lm) reports) over-shrinks slightly,
-# so it typically sits a little below the Olkin-Pratt value:
-unbiased_R2(R2 = .50, N = 50, p = 5, method = "ezekiel")
+# so it typically sits a little below the Olkin--Pratt value:
+unbiased_R2(R2 = 0.50, N = 50, p = 5, method = "ezekiel")
 #>  term                   value
 #>  adjusted_population_R2 0.443
 
 # The Ezekiel option reproduces summary(lm)$adj.r.squared exactly.
 set.seed(113)
-d   <- as.data.frame(matrix(rnorm(50 * 6), 50, 6))
+d <- as.data.frame(matrix(rnorm(50*6), 50, 6))
 fit <- lm(V1 ~ ., data = d)
-s   <- summary(fit)
+s <- summary(fit)
 unbiased_R2(R2 = s$r.squared, N = 50, p = 5, method = "ezekiel")$value
 #> [1] -0.09483852
 s$adj.r.squared
 #> [1] -0.09483852
 
 # The bias (and so the correction) shrinks as N grows for fixed R^2 and p.
-unbiased_R2(.50, 50, 5)
+unbiased_R2(0.50, 50, 5)
 #>  term                   value
 #>  unbiased_population_R2 0.454
-unbiased_R2(.50, 500, 5)
+unbiased_R2(0.50, 500, 5)
 #>  term                   value
 #>  unbiased_population_R2 0.496
 ```

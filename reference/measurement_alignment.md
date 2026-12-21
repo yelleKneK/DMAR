@@ -24,7 +24,7 @@ measurement_alignment(
   model = NULL,
   alignment = c("fixed", "free"),
   estimator = "ML",
-  n_starts = 10,
+  n_starts = 10L,
   seed = NULL,
   epsilon = 0.01
 )
@@ -100,11 +100,12 @@ measurement_alignment(
 
 ## Value
 
-A `data.frame` (class `dmar_tbl`) with one row per group and columns
-`group` (the group label), `n` (the number of cases the configural model
-used in that group), `factor_mean` (the estimated \\\alpha_g\\), and
-`factor_variance` (the estimated \\\psi_g\\). The rows follow the group
-ordering lavaan uses.
+A `data.frame` (class
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with one row per group and columns `group` (the group label), `n` (the
+number of cases the configural model used in that group), `factor_mean`
+(the estimated \\\alpha_g\\), and `factor_variance` (the estimated
+\\\psi_g\\). The rows follow the group ordering lavaan uses.
 
 Attributes carry the rest of the solution:
 
@@ -171,6 +172,9 @@ Attributes carry the rest of the solution:
 - `fit`:
 
   The configural lavaan fit object.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -351,23 +355,30 @@ Other multivariate and latent variable methods:
 [`common_method_marker()`](https://yelleknek.github.io/DMAR/reference/common_method_marker.md),
 [`common_method_single_factor()`](https://yelleknek.github.io/DMAR/reference/common_method_single_factor.md),
 [`compare_sem()`](https://yelleknek.github.io/DMAR/reference/compare_sem.md),
+[`cov_sem()`](https://yelleknek.github.io/DMAR/reference/cov_sem.md),
 [`dmacs()`](https://yelleknek.github.io/DMAR/reference/dmacs.md),
 [`ecvi()`](https://yelleknek.github.io/DMAR/reference/ecvi.md),
 [`equivalence_rmsea()`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md),
 [`fa_bifactor()`](https://yelleknek.github.io/DMAR/reference/fa_bifactor.md),
+[`fa_compare_loadings()`](https://yelleknek.github.io/DMAR/reference/fa_compare_loadings.md),
 [`fa_confirmatory()`](https://yelleknek.github.io/DMAR/reference/fa_confirmatory.md),
+[`fa_exploratory()`](https://yelleknek.github.io/DMAR/reference/fa_exploratory.md),
 [`fa_second_order()`](https://yelleknek.github.io/DMAR/reference/fa_second_order.md),
 [`factor_congruence()`](https://yelleknek.github.io/DMAR/reference/factor_congruence.md),
+[`factor_count()`](https://yelleknek.github.io/DMAR/reference/factor_count.md),
 [`factor_scores()`](https://yelleknek.github.io/DMAR/reference/factor_scores.md),
 [`htmt()`](https://yelleknek.github.io/DMAR/reference/htmt.md),
 [`irt_grm()`](https://yelleknek.github.io/DMAR/reference/irt_grm.md),
 [`irt_information()`](https://yelleknek.github.io/DMAR/reference/irt_information.md),
 [`measurement_invariance()`](https://yelleknek.github.io/DMAR/reference/measurement_invariance.md),
+[`parallel_analysis()`](https://yelleknek.github.io/DMAR/reference/parallel_analysis.md),
 [`procrustes_phi()`](https://yelleknek.github.io/DMAR/reference/procrustes_phi.md),
 [`sem_exact_fit_bootstrap()`](https://yelleknek.github.io/DMAR/reference/sem_exact_fit_bootstrap.md),
+[`sem_fiml_information()`](https://yelleknek.github.io/DMAR/reference/sem_fiml_information.md),
 [`sem_fit_measures()`](https://yelleknek.github.io/DMAR/reference/sem_fit_measures.md),
 [`sem_information_criteria()`](https://yelleknek.github.io/DMAR/reference/sem_information_criteria.md),
 [`sem_residual_fit()`](https://yelleknek.github.io/DMAR/reference/sem_residual_fit.md),
+[`sem_sam()`](https://yelleknek.github.io/DMAR/reference/sem_sam.md),
 [`simple_structure()`](https://yelleknek.github.io/DMAR/reference/simple_structure.md)
 
 ## Author
@@ -386,32 +397,35 @@ Ken Kelley <kkelley@nd.edu>
 set.seed(113)
 n_g <- c(400, 450, 380, 500, 420)
 factor_mean <- c(0, 0.30, -0.50, 0.80, 0.20)
-factor_sd   <- c(1, 1.20,  0.80, 1.10, 0.90)
+factor_sd <- c(1, 1.20, 0.80, 1.10, 0.90)
 Lambda <- matrix(0.8, nrow = 5, ncol = 6)
-Nu     <- matrix(1.0, nrow = 5, ncol = 6)
+Nu <- matrix(1.0, nrow = 5, ncol = 6)
 Lambda[2, 3] <- 0.3
-Nu[4, 5]     <- 1.8
+Nu[4, 5] <- 1.8
 d <- do.call(rbind, lapply(1:5, function(g) {
   eta <- rnorm(n_g[g], factor_mean[g], factor_sd[g])
-  x <- sapply(1:6, function(i)
-    Nu[g, i] + Lambda[g, i] * eta + rnorm(n_g[g], 0, 0.6))
+  x <- vapply(1:6, function(i) {
+    Nu[g, i] + Lambda[g, i]*eta + rnorm(n_g[g], 0, 0.6)
+  }, numeric(n_g[g]))
   data.frame(x, cohort = paste0("cohort_", g))
 }))
 names(d)[1:6] <- paste0("x", 1:6)
 
-out <- measurement_alignment(d, items = paste0("x", 1:6),
-                             group = "cohort", seed = 113)
-out                                   # recovered means and variances
+out <- measurement_alignment(d,
+  items = paste0("x", 1:6),
+  group = "cohort", seed = 113
+)
+out # recovered means and variances
 #>  group    n   factor_mean factor_variance
 #>  cohort_1 400 0.000       1.000          
 #>  cohort_2 450 0.328       1.528          
 #>  cohort_3 380 -0.540      0.581          
 #>  cohort_4 500 0.861       1.278          
 #>  cohort_5 420 0.213       0.783          
-attr(out, "R2_loadings")              # item 3 stands out
+attr(out, "R2_loadings") # item 3 stands out
 #>        x1        x2        x3        x4        x5        x6 
 #> 0.9999162 0.9976032 0.9079726 0.9994612 0.9996394 0.9983087 
-attr(out, "R2_intercepts")            # item 5 stands out
+attr(out, "R2_intercepts") # item 5 stands out
 #>        x1        x2        x3        x4        x5        x6 
 #> 0.9999097 0.9989362 0.9968054 0.9995481 0.9525477 0.9992106 
 attr(out, "item_loss")
@@ -429,11 +443,15 @@ attr(out, "item_loss")
 data(holzinger_swineford)
 hs <- holzinger_swineford
 hs$school_sex <- interaction(hs$school, hs$sex, sep = ", ")
-verbal <- c("t5_general_information", "t6_paragraph_comprehension",
-            "t7_sentence", "t8_word_classification", "t9_word_meaning")
+verbal <- c(
+  "t5_general_information", "t6_paragraph_comprehension",
+  "t7_sentence", "t8_word_classification", "t9_word_meaning"
+)
 hs[verbal] <- scale(hs[verbal])
-ma <- measurement_alignment(hs, items = verbal, group = "school_sex",
-                            seed = 113)
+ma <- measurement_alignment(hs,
+  items = verbal, group = "school_sex",
+  seed = 113
+)
 ma
 #>  group               n  factor_mean factor_variance
 #>  Pasteur, Male       74 0.000       1.000          

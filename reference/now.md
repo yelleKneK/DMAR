@@ -75,6 +75,12 @@ the other attached; only the printed form differs.
 timestamp; [`difftime`](https://rdrr.io/r/base/difftime.html) for the
 elapsed-time class returned by the `-` operator.
 
+Other reporting utilities:
+[`dmar_metadata()`](https://yelleknek.github.io/DMAR/reference/dmar_metadata.md),
+[`format_p()`](https://yelleknek.github.io/DMAR/reference/format_p.md),
+[`print_anova()`](https://yelleknek.github.io/DMAR/reference/print_anova.md),
+[`print_summary()`](https://yelleknek.github.io/DMAR/reference/print_summary.md)
+
 ## Author
 
 Ken Kelley <kkelley@nd.edu>
@@ -84,7 +90,7 @@ Ken Kelley <kkelley@nd.edu>
 ``` r
 # Print the current date and time.
 now()
-#> November 20, 2026 (2:27 PM)
+#> December 21, 2026 (4:44 PM)
 
 # Time how long a piece of work takes. The pattern is the same
 # whether the work is a bootstrap, a simulation, or a numeric
@@ -94,11 +100,13 @@ now()
 # summary of three Holzinger and Swineford cognitive tests, small
 # enough that the elapsed time is a fraction of a second.
 start <- now()
-d <- descriptives(holzinger_swineford[, c("t1_visual_perception",
-                                          "t2_cubes", "t4_lozenges")])
+d <- descriptives(holzinger_swineford[, c(
+  "t1_visual_perception",
+  "t2_cubes", "t4_lozenges"
+)])
 end <- now()
 end - start
-#> Time difference of 0.003902912 secs
+#> Time difference of 0.00281477 secs
 
 # A deliberate wait shows the same pattern on a longer interval. The
 # pause is a twentieth of a second, long enough to register in the
@@ -107,19 +115,19 @@ start <- now()
 Sys.sleep(0.05)
 end <- now()
 end - start
-#> Time difference of 0.05105972 secs
+#> Time difference of 0.05075502 secs
 
 # Date only.
 now(time = FALSE)
-#> November 20, 2026
+#> December 21, 2026
 
 # Tidy data.frame form, when the components are needed
 # individually for programmatic processing, for example when the
 # stamp is embedded in a report's metadata block.
 now(tidy = TRUE)
 #>     term value
-#> 1    day    20
+#> 1    day    21
 #> 2   year  2026
-#> 3   hour     2
-#> 4 minute    27
+#> 3   hour     4
+#> 4 minute    44
 ```

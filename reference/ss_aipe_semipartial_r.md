@@ -23,7 +23,7 @@ ss_aipe_semipartial_r(
   conf_level = 0.95,
   assurance = NULL,
   true_R2_full = NULL,
-  G = 20000,
+  G = 20000L,
   seed = NULL
 )
 ```
@@ -67,7 +67,8 @@ ss_aipe_semipartial_r(
 
 - conf_level:
 
-  Desired confidence level (default `0.95`).
+  Nominal confidence level (default `0.95`). A numeric level must be
+  greater than 0 and less than 1.
 
 - assurance:
 
@@ -97,12 +98,13 @@ ss_aipe_semipartial_r(
 
 - G:
 
-  Number of simulated samples at each sample size the assurance step
-  tries, and in the final estimate of the attained probability; a whole
-  number of at least 100 (default 20000). A smaller value is refused,
-  because the step estimates a probability from these samples and with
-  fewer than 100 its standard error can exceed .05. Used and checked
-  only when `assurance` is given.
+  The number of data sets generated at each sample size the assurance
+  step tries and for its final estimate of the attained probability; a
+  whole number of at least 100 (default 20000). A smaller value is
+  refused, because the step estimates a probability from these samples
+  and with fewer than 100 its standard error can exceed .05. Supply this
+  count only when `assurance` is given. An explicitly supplied count
+  requires an assurance probability.
 
 - seed:
 
@@ -148,6 +150,11 @@ A `data.frame` with the columns `term` and `value` and one row per term:
 
   the number of simulated samples.
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
 
 **Estimand and interval.** The quantity planned for is the population
@@ -168,15 +175,15 @@ P_r^2\\(1 - 2 \rho\_{sp}^2),\$\$ where \\\rho\_{sp}\\ is the population
 semipartial correlation (`true_r_sp`) and \\P_r^2\\ is the full-model
 \\R^2\\ (`true_R2_full`) minus \\\rho\_{sp}^2\\, that is, the squared
 multiple correlation of \\Y\\ with the variables partialed out. This is
-the first-order variance of Aloe and Becker (2012, Equation 4), which
-they obtain from Alf and Graf (1999), with \\N - p\\ in place of their
-\\n\\: in their notation the numerator is \\P^4 - 2 P^2 + P\_{(f)}^2 +
-1 - P\_{(f)}^4\\, with \\P^2\\ the full-model and \\P\_{(f)}^2\\ the
-restricted-model squared multiple correlation, which equals \\V\\ with
-\\P_r^2 = P\_{(f)}^2\\. It follows from the delta method variance of the
-difference between two nested squared multiple correlations (Model A of
-Olkin & Finn, 1995, for one variable partialed out; Alf & Graf, 1999,
-for any number; see
+the first-order variance of Aloe and Becker (2012, Equation 4, p. 284),
+which they obtain from Alf and Graf (1999), with \\N - p\\ in place of
+their \\n\\: in their notation the numerator is \\P^4 - 2 P^2 +
+P\_{(f)}^2 + 1 - P\_{(f)}^4\\, with \\P^2\\ the full-model and
+\\P\_{(f)}^2\\ the restricted-model squared multiple correlation, which
+equals \\V\\ with \\P_r^2 = P\_{(f)}^2\\. It follows from the delta
+method variance of the difference between two nested squared multiple
+correlations (Model A of Olkin & Finn, 1995, for one variable partialed
+out; Alf & Graf, 1999, for any number; see
 [`var_semipartial_r`](https://yelleknek.github.io/DMAR/reference/var_semipartial_r.md)).
 The planner uses the divisor \\N - p\\, as
 [`var_semipartial_r`](https://yelleknek.github.io/DMAR/reference/var_semipartial_r.md)
@@ -312,8 +319,8 @@ The step has properties a closed-form plan does not.
 - `which_width = "Lower"` or `"Upper"` treats `width` as a half-width,
   in the assurance step as in the plan.
 
-- `G` and `seed` are checked and used only when `assurance` is given;
-  without it nothing is drawn and the three rows are absent.
+- Supply `G` when requesting assurance. A supplied seed must be valid. A
+  plan without assurance draws no samples.
 
 ## References
 
@@ -369,6 +376,7 @@ Other AIPE sample size planning:
 [`ss_aipe_composite_sem()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_composite_sem.md),
 [`ss_aipe_crossed()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_crossed.md),
 [`ss_aipe_crossed_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_crossed_sensitivity.md),
+[`ss_aipe_cv_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_cv_sensitivity.md),
 [`ss_aipe_equivalence_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_r.md),
 [`ss_aipe_equivalence_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_r_sensitivity.md),
 [`ss_aipe_equivalence_smd()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_smd.md),
@@ -388,6 +396,7 @@ Other AIPE sample size planning:
 [`ss_aipe_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_r.md),
 [`ss_aipe_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_r_sensitivity.md),
 [`ss_aipe_reliability_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_reliability_sensitivity.md),
+[`ss_aipe_rmsea_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_rmsea_sensitivity.md),
 [`ss_aipe_semipartial_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_semipartial_r_sensitivity.md),
 [`ss_aipe_two_phase()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_two_phase.md),
 [`ss_aipe_two_phase_cost()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_two_phase_cost.md),
@@ -417,8 +426,10 @@ ss_aipe_semipartial_r(true_r_sp = 0.25, p = 4, width = 0.15)
 
 # 2. With a planning value of 0.42 for the full-model R^2, fewer are
 #        needed.
-ss_aipe_semipartial_r(true_r_sp = 0.25, p = 4, width = 0.15,
-                      true_R2_full = 0.42)
+ss_aipe_semipartial_r(
+  true_r_sp = 0.25, p = 4, width = 0.15,
+  true_R2_full = 0.42
+)
 #>  term           value
 #>  necessary_N    391  
 #>  expected_width 0.150
@@ -434,8 +445,10 @@ ss_aipe_semipartial_r(true_r_sp = 0.25, p = 4, width = 0.15,
 #        example quick; a reported plan deserves the default G = 20000.
 #        The last three rows are the request, the proportion of fresh
 #        simulated samples that met the width at the returned N, and G.
-plan <- ss_aipe_semipartial_r(true_r_sp = 0.25, p = 4, width = 0.15,
-                              assurance = 0.80, G = 2000, seed = 113)
+plan <- ss_aipe_semipartial_r(
+  true_r_sp = 0.25, p = 4, width = 0.15,
+  assurance = 0.80, G = 2000, seed = 113
+)
 plan
 #>  term               value
 #>  necessary_N        621  

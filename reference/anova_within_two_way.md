@@ -2,8 +2,8 @@
 
 Computes the full two-factor within-subjects ANOVA table, main effects
 *A*, *B*, and the \\A \times B\\ interaction with each effect tested
-against its own residual stratum and with Greenhouse-Geisser,
-Huynh-Feldt, and lower-bound sphericity adjustments applied per effect.
+against its own residual stratum and with Greenhouse–Geisser,
+Huynh–Feldt, and lower-bound sphericity adjustments applied per effect.
 Returns a tidy long-form `data.frame` that composes with the rest of
 DMAR.
 
@@ -44,7 +44,7 @@ effects (`A`, `B`, `A:B`) crossed with each sphericity adjustment
 `effect`, `adjustment`, `F_value`, `df_1`, `df_2`, `p_value`, `epsilon`,
 `eta_squared_partial`. When an effect has too few subjects for its
 epsilon to be estimable (\\n - 1\\ smaller than the effect's numerator
-degrees of freedom; see Details), the Greenhouse-Geisser and Huynh-Feldt
+degrees of freedom; see Details), the Greenhouse–Geisser and Huynh–Feldt
 rows for that effect carry `NA` in `epsilon`, `df_1`, `df_2`, and
 `p_value`, and a single warning names the condition; the unadjusted and
 lower-bound rows are unaffected. The table prints through the
@@ -61,6 +61,9 @@ formed (see
 [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) returns
 the table as a plain `data.frame` with the same columns and values.
 
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
+
 ## Details
 
 **Design.** The two within-subjects factors *A* (with \\a\\ levels) and
@@ -76,13 +79,13 @@ against its own subject-by-effect residual stratum:
 
 **Sphericity.** Each effect's univariate *F*-ratio assumes sphericity of
 its corresponding subject-by-effect residual covariance matrix. Three
-adjustments are reported per effect: Greenhouse-Geisser (Greenhouse &
-Geisser, 1959), Huynh-Feldt (Huynh & Feldt, 1976), and the lower bound
+adjustments are reported per effect: Greenhouse–Geisser (Greenhouse &
+Geisser, 1959), Huynh–Feldt (Huynh & Feldt, 1976), and the lower bound
 \\\epsilon = 1 / df\\, where \\df\\ is the effect's numerator degrees of
 freedom; this is the smallest value \\\epsilon\\ can attain, reached
 under maximal departure from sphericity.
 
-**Subjects needed to estimate epsilon.** The Greenhouse-Geisser epsilon
+**Subjects needed to estimate epsilon.** The Greenhouse–Geisser epsilon
 for an effect with \\q\\ numerator degrees of freedom is estimated from
 the sample covariance matrix of \\q\\ orthonormal contrasts among the
 effect's cell means, a different matrix for each effect (Maxwell,
@@ -90,13 +93,13 @@ Delaney, & Kelley, 2027, Chapters 11 and 12). That matrix has rank at
 most \\n - 1\\, so when \\n - 1 \< q\\ it is necessarily singular; the
 same rank deficiency makes the multivariate approach to a
 within-subjects design mathematically impossible when \\n \< a\\
-(Maxwell, Delaney, & Kelley, 2027, Chapter 13). The Greenhouse-Geisser
+(Maxwell, Delaney, & Kelley, 2027, Chapter 13). The Greenhouse–Geisser
 formula still returns a number in that case, but the number is an
 artifact of the rank deficiency rather than an estimate: it cannot
 exceed \\(n - 1)/q\\ no matter what the population epsilon is, even
 under exact sphericity, where the population value is 1. Rather than
 report a value the design cannot support, the function reports `NA` for
-the Greenhouse-Geisser and Huynh-Feldt rows of any effect with \\n - 1
+the Greenhouse–Geisser and Huynh–Feldt rows of any effect with \\n - 1
 \< q\\ and issues a single warning naming the condition
 ([`car::Anova`](https://rdrr.io/pkg/car/man/Anova.html) likewise
 declines to report the corrections for an effect whose error matrix is
@@ -143,6 +146,7 @@ ed.). Routledge. (See Chapters 11–13.)
 [`epsilon_corrections`](https://yelleknek.github.io/DMAR/reference/epsilon_corrections.md)
 
 Other within-subjects analysis:
+[`analysis_of_change()`](https://yelleknek.github.io/DMAR/reference/analysis_of_change.md),
 [`anova_within()`](https://yelleknek.github.io/DMAR/reference/anova_within.md),
 [`epsilon_corrections()`](https://yelleknek.github.io/DMAR/reference/epsilon_corrections.md),
 [`mauchly_test()`](https://yelleknek.github.io/DMAR/reference/mauchly_test.md),
@@ -159,16 +163,22 @@ Ken Kelley <kkelley@nd.edu>
 # 1. Balanced 3x2 within-subjects design simulated for illustration.
 set.seed(113)
 n_sub <- 12
-grid  <- expand.grid(subject = factor(1:n_sub),
-                     A = factor(c("a1", "a2", "a3")),
-                     B = factor(c("b1", "b2")))
-grid$y <- with(grid,
-  3 * (A == "a2") + 1 * (A == "a3") +
-  2 * (B == "b2") + 1 * ((A == "a3") & (B == "b2")) +
-  rnorm(nrow(grid), 0, 1) +
-  rep(rnorm(n_sub, 0, 1.5), times = 6))
-anova_within_two_way(grid, outcome = "y", factor_A = "A",
-                     factor_B = "B", subject = "subject")
+grid <- expand.grid(
+  subject = factor(1:n_sub),
+  A = factor(c("a1", "a2", "a3")),
+  B = factor(c("b1", "b2"))
+)
+grid$y <- with(
+  grid,
+  3*(A == "a2") + 1*(A == "a3") +
+    2*(B == "b2") + 1*((A == "a3") & (B == "b2")) +
+    rnorm(nrow(grid), 0, 1) +
+    rep(rnorm(n_sub, 0, 1.5), times = 6)
+)
+anova_within_two_way(grid,
+  outcome = "y", factor_A = "A",
+  factor_B = "B", subject = "subject"
+)
 #>  effect adjustment         F_value df_1  df_2   p_value  epsilon
 #>  A      none               60.273  2     22     < 0.0001 <NA>   
 #>  A      Greenhouse-Geisser 60.273  1.830 20.131 < 0.0001 0.915  

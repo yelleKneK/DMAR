@@ -87,7 +87,8 @@ effects_coding(c("low", "med", "high", "very_high"))
 
 # 2. With "low" as the reference category:
 effects_coding(c("low", "med", "high", "very_high"),
-               reference = "low")
+  reference = "low"
+)
 #>           med high very_high
 #> low        -1   -1        -1
 #> med         1    0         0
@@ -97,7 +98,7 @@ effects_coding(c("low", "med", "high", "very_high"),
 # 3. Assign to a factor for modeling:
 f <- factor(c("a", "b", "c", "a", "b", "c"))
 contrasts(f) <- effects_coding(levels(f))
-model.matrix(~ f)
+model.matrix(~f)
 #>   (Intercept) fa fb
 #> 1           1  1  0
 #> 2           1  0  1

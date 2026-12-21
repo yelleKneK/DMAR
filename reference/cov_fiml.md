@@ -264,7 +264,9 @@ Other missing data:
 [`df_missing()`](https://yelleknek.github.io/DMAR/reference/df_missing.md),
 [`fraction_missing_information()`](https://yelleknek.github.io/DMAR/reference/fraction_missing_information.md),
 [`missing_coverage()`](https://yelleknek.github.io/DMAR/reference/missing_coverage.md),
-[`missing_patterns()`](https://yelleknek.github.io/DMAR/reference/missing_patterns.md)
+[`missing_patterns()`](https://yelleknek.github.io/DMAR/reference/missing_patterns.md),
+[`mlmr()`](https://yelleknek.github.io/DMAR/reference/mlmr.md),
+[`mlmr_mv()`](https://yelleknek.github.io/DMAR/reference/mlmr_mv.md)
 
 ## Author
 
@@ -276,8 +278,10 @@ Ken Kelley <kkelley@nd.edu>
 # The six spatial tests of the Holzinger and Swineford data. The revised
 # paper form board (t25) and flags (t26) tests were given only at
 # Grant-White, so the 156 Pasteur pupils are missing both of them.
-spatial <- c("t1_visual_perception", "t2_cubes", "t3_paper_form_board",
-             "t4_lozenges", "t25_paper_form_board_r", "t26_flags")
+spatial <- c(
+  "t1_visual_perception", "t2_cubes", "t3_paper_form_board",
+  "t4_lozenges", "t25_paper_form_board_r", "t26_flags"
+)
 em <- cov_fiml(holzinger_swineford[spatial])
 em$N
 #> [1] 301
@@ -325,15 +329,19 @@ round(stats::cor(holzinger_swineford[spatial], use = "complete.obs"), 2)
 # pupils, so without t5 the mean of t9 stays near that of the pupils who
 # took it; named as an auxiliary, t5 recovers most of the difference.
 set.seed(113)
-d <- holzinger_swineford[c("t1_visual_perception", "t4_lozenges",
-                           "t9_word_meaning", "t5_general_information")]
+d <- holzinger_swineford[c(
+  "t1_visual_perception", "t4_lozenges",
+  "t9_word_meaning", "t5_general_information"
+)]
 z <- as.numeric(scale(d$t5_general_information))
-p_missing <- stats::plogis(-0.5 + 2 * z)
+p_missing <- stats::plogis(-0.5 + 2*z)
 d$t9_word_meaning[stats::runif(nrow(d)) < p_missing] <- NA
 without_aux <- cov_fiml(d[1:3])
 with_aux <- cov_fiml(d, aux = "t5_general_information")
-rbind(without_aux = without_aux$mu, with_aux = with_aux$mu,
-      full_data = colMeans(holzinger_swineford[names(d)[1:3]]))
+rbind(
+  without_aux = without_aux$mu, with_aux = with_aux$mu,
+  full_data = colMeans(holzinger_swineford[names(d)[1:3]])
+)
 #>             t1_visual_perception t4_lozenges t9_word_meaning
 #> without_aux             29.61462    18.00332        12.42404
 #> with_aux                29.61462    18.00332        14.66152

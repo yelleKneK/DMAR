@@ -34,7 +34,8 @@ regions_of_significance(
 
 - conf_level:
 
-  Confidence level for the boundaries. Default `0.95`.
+  Nominal confidence level for the boundaries. Default `0.95`. A numeric
+  level must be greater than 0 and less than 1.
 
 - method:
 
@@ -47,9 +48,10 @@ regions_of_significance(
 
 ## Value
 
-A `data.frame` (class `dmar_tbl`) with one row per reported quantity per
-pair of groups and columns `pair`, `term`, and a numeric `value`. The
-terms, for each pair, are
+A `data.frame` (class
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with one row per reported quantity per pair of groups and columns
+`pair`, `term`, and a numeric `value`. The terms, for each pair, are
 
 - `lower_bound`, `upper_bound`:
 
@@ -107,6 +109,9 @@ plain-language `region` string for each pair, and a `geometry`
 covariance matrix, which is what
 [`plot_regions_of_significance`](https://yelleknek.github.io/DMAR/reference/plot_regions_of_significance.md)
 draws.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -239,6 +244,7 @@ Other hypothesis tests:
 [`compare_cov_structures()`](https://yelleknek.github.io/DMAR/reference/compare_cov_structures.md),
 [`contrast_test()`](https://yelleknek.github.io/DMAR/reference/contrast_test.md),
 [`correlations_test()`](https://yelleknek.github.io/DMAR/reference/correlations_test.md),
+[`dunn_test()`](https://yelleknek.github.io/DMAR/reference/dunn_test.md),
 [`equivalence_proportion_paired()`](https://yelleknek.github.io/DMAR/reference/equivalence_proportion_paired.md),
 [`equivalence_r()`](https://yelleknek.github.io/DMAR/reference/equivalence_r.md),
 [`equivalence_rmsea()`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md),
@@ -267,8 +273,8 @@ Ken Kelley <kkelley@nd.edu>
 # pretest IQ, separately by condition. The slopes differ, so the
 # expectancy effect depends on where the child started.
 data(pygmalion)
-pygmalion$iq_post <- (pygmalion$iq_4 + pygmalion$iq_8) / 2
-fit <- lm(iq_post ~ iq_pre * treatment, data = pygmalion)
+pygmalion$iq_post <- (pygmalion$iq_4 + pygmalion$iq_8)/2
+fit <- lm(iq_post ~ iq_pre*treatment, data = pygmalion)
 
 regions_of_significance(fit)
 #>  pair              term                 value  
@@ -311,11 +317,11 @@ regions_of_significance(fit, method = "pointwise")
 # ---- Formula interface, and more than two groups ----
 set.seed(113)
 n <- 150
-g <- factor(rep(c("control", "low", "high"), each = n / 3))
+g <- factor(rep(c("control", "low", "high"), each = n/3))
 x <- rnorm(n, 50, 10)
-y <- 2 + 0.5 * x + (g == "high") * (0.4 * x - 15) + rnorm(n, 0, 5)
+y <- 2 + 0.5*x + (g == "high")*(0.4*x - 15) + rnorm(n, 0, 5)
 d <- data.frame(y, x, g)
-regions_of_significance(y ~ x * g, data = d)
+regions_of_significance(y ~ x*g, data = d)
 #>  pair           term                 value   
 #>  high - control lower_bound          -114.442
 #>  high - control upper_bound          45.033  

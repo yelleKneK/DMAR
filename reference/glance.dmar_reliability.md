@@ -30,3 +30,15 @@ A one-row `data.frame`.
 ## Author
 
 Ken Kelley <kkelley@nd.edu>
+
+## Examples
+
+``` r
+items <- c("t6_paragraph_comprehension", "t7_sentence", "t9_word_meaning")
+fit <- reliability(data = holzinger_swineford[items], type = "alpha")
+generics::glance(fit)
+#>   coefficient  estimate         se  ci_lower  ci_upper conf_level nobs n_items
+#> 1       alpha 0.8305929 0.01696902 0.7938449 0.8607903       0.95  301       3
+#>   ci_method wald_df h1_diagnostic wald_calibration_note
+#> 1    bonett     Inf          <NA>                  <NA>
+```

@@ -1,8 +1,8 @@
 # Sample Size Necessary for the Accuracy in Parameter Estimation Approach for an Unstandardized Regression Coefficient of Interest
 
-A function used to plan sample size from the accuracy in parameter
-estimation perspective for an unstandardized regression coefficient of
-interest given the input specification.
+Plan the total sample size for the ordinary central t interval around a
+regression slope in the units of the data. Both methods target its mean
+width or the probability that its width meets the requested limit.
 
 ## Usage
 
@@ -23,7 +23,9 @@ ss_aipe_rc(
   alpha_upper = NULL,
   conf_level = 0.95,
   assurance = NULL,
-  assurance_method = "analytic"
+  method = "analytic",
+  G = 20000L,
+  seed = NULL
 )
 ```
 
@@ -97,65 +99,66 @@ ss_aipe_rc(
 
 - conf_level:
 
-  Desired level of confidence for the computed interval (i.e., 1 - the
-  Type I error rate); a level above .999999998, whose tail areas are
-  below 1e-9, is refused
+  Nominal confidence level (default `0.95`) for the computed interval; a
+  level above .999999998, whose tail areas are below 1e-9, is refused. A
+  numeric level must be greater than 0 and less than 1.
 
 - assurance:
 
-  Optional probability with which the realized confidence interval is to
-  be no wider than `width`; when `NULL` (the default) the plan is for
-  the width of the interval at the expected values of the sample squared
-  multiple correlations (see
-  [`ss_aipe_reg_coef`](https://yelleknek.github.io/DMAR/reference/ss_aipe_reg_coef.md)),
-  not for the mean width over samples
+  Optional probability, greater than .5 and below one, that the realized
+  full interval is no wider than `width`. The default `NULL` targets the
+  mean full width over repeated studies.
 
-- assurance_method:
+- method:
 
-  How the probability that the realized interval is no wider than
-  `width` is found, used only with `assurance`. Only `"analytic"` (the
-  default) is offered here: the probability is computed exactly (an *F*
-  probability) and reported as `assurance_attained`, and the plan is the
-  smallest sample size, at or above the plan without `assurance`, at
-  which it is at least `assurance`. `"simulation"`, which
-  [`ss_aipe_sc_ancova`](https://yelleknek.github.io/DMAR/reference/ss_aipe_sc_ancova.md),
-  [`ss_aipe_reg_coef`](https://yelleknek.github.io/DMAR/reference/ss_aipe_reg_coef.md)
-  with `noncentral = TRUE`, and
-  [`ss_aipe_src`](https://yelleknek.github.io/DMAR/reference/ss_aipe_src.md)
-  offer, where the probability has no exact form, is refused with a
-  condition of class `dmar_argument_invalid`. See "The assurance step"
-  in
-  [`ss_aipe_reg_coef`](https://yelleknek.github.io/DMAR/reference/ss_aipe_reg_coef.md).
+  Use `"analytic"` (default) for calculation from the model or
+  `"simulation"` to estimate the target from realized interval widths.
+
+- G:
+
+  Number of generated studies at each sample size for
+  `method = "simulation"`. The default is 20,000 and the minimum is 100.
+  The same underlying random draws are used across sample sizes.
+
+- seed:
+
+  Optional whole-number seed for the simulation. A supplied seed
+  restores the caller's random-number state when the function returns.
 
 ## Value
 
-A `data.frame` with columns `term` and `value`: `necessary_N`, the
-necessary total sample size; with `assurance`, the rows `assurance` and
-`assurance_attained`, the exact probability at `necessary_N` that the
-realized interval is no wider than `width`. With `assurance` the printed
-footer names the assurance method, which the attribute
-`assurance_method` records, with `assurance_probability` `"exact"`.
+A fitted table with the total sample size in the `necessary_N` row.
+Assurance plans include `assurance` and `assurance_attained`. A
+published approximation that does not evaluate the probability reports
+`NA`. Simulated plans also report `G`. A simulated mean-width plan
+reports `mean_ci_width` and its Monte Carlo standard error in the
+`mean_width_mc_se` attribute. For assured simulations the standard error
+is in `assurance_mc_se`. The `planning_method` attribute records the
+computation. The `assurance_method` and `assurance_probability`
+attributes are retained on assurance plans.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
-Not all of the arguments need to be specified, only those that provide
-all of the necessary information so that the sample size can be
-determined for the conditions specified.
-
-The interval planned for is the central *t* interval for the coefficient
-in the units of the data, the interval
-[`ci_rc`](https://yelleknek.github.io/DMAR/reference/ci_rc.md) reports,
-for random predictors from a multivariate normal population, with the
-*t* quantiles of its two tails. The plan without `assurance` is the
-smallest sample size, of at least \\p + 2\\, at which that interval, at
-the expected squared multiple correlations, is no wider than `width`; it
-can be a case or more smaller than that of MBESS (see
-[`ss_aipe_reg_coef`](https://yelleknek.github.io/DMAR/reference/ss_aipe_reg_coef.md)).
-With `assurance` the plan is the smallest sample size at which that
-interval is no wider than `width` with at least that probability,
-computed exactly (`assurance_method = "analytic"`). The published chi
-square approximation of Kelley and Maxwell (2003) can give a smaller or
-a larger sample size than the exact plan.
+For the usual central t interval, assume independent observations from a
+multivariate normal population, random predictors, and independent
+normal errors of constant variance. Let \\\nu=N-p-1\\, and let
+\\K=(\sigma_Y/\sigma\_{X_j})^2(1-\rho^2_Y)/(1-\rho^2_j)\\, where
+\\\rho^2_j\\ is the squared multiple correlation of the target predictor
+with the other predictors. Write \\q\\ for the sum of the two positive t
+critical values. The realized full width is distributed as \\q\sqrt{K
+F/(\nu+1)}\\, with \\F\sim F\_{\nu,\nu+1}\\. Its exact mean is
+\\q\sqrt{K/\nu}\\. The analytic assurance calculation evaluates the F
+distribution function. Simulation draws from this same width
+distribution. Inference conditional on a particular fixed predictor
+matrix has a different width distribution. The assurance search starts
+at the mean-width plan from the chosen method. See
+[`ss_aipe_reg_coef`](https://yelleknek.github.io/DMAR/reference/ss_aipe_reg_coef.md)
+for the inputs and the assumptions.
 
 ## Note
 
@@ -194,23 +197,33 @@ Ken Kelley <kkelley@nd.edu>
 
 ``` r
 # Exchangeable correlation structure
-true_cor_YX <- c(.3, .3, .3, .3, .3)
-true_cor_XX <- rbind(c(1, .5, .5, .5, .5), c(.5, 1, .5, .5, .5), c(.5, .5, 1, .5, .5),
-c(.5, .5, .5, 1, .5), c(.5, .5, .5, .5, 1))
+true_cor_YX <- c(0.3, 0.3, 0.3, 0.3, 0.3)
+true_cor_XX <- rbind(
+  c(1, 0.5, 0.5, 0.5, 0.5), c(0.5, 1, 0.5, 0.5, 0.5), c(
+    0.5, 0.5, 1, 0.5,
+    0.5
+  ),
+  c(0.5, 0.5, 0.5, 1, 0.5), c(0.5, 0.5, 0.5, 0.5, 1)
+)
 
-ss_aipe_rc(width = .1, which_width = "Full", true_sd_Y = 1, true_sd_X = 1,
-           true_cor_XX = true_cor_XX,
-           true_cor_YX = true_cor_YX, which_predictor = 1, conf_level = 1 - .05)
+ss_aipe_rc(
+  width = 0.1, which_width = "Full", true_sd_Y = 1, true_sd_X = 1,
+  true_cor_XX = true_cor_XX,
+  true_cor_YX = true_cor_YX, which_predictor = 1, conf_level = 1 - 0.05
+)
 #>  term        value
-#>  necessary_N 2184 
+#>  necessary_N 2186 
 #> 
 #> Confidence level: 95%
 
 # The smallest N at which the interval is no wider than .1 with
 # probability at least .85; the last row is that probability.
-ss_aipe_rc(width = .1, which_width = "Full", true_sd_Y = 1, true_sd_X = 1,
-           true_cor_XX = true_cor_XX,
-           true_cor_YX = true_cor_YX, which_predictor = 1, conf_level = 1 - .05, assurance = .85)
+ss_aipe_rc(
+  width = 0.1, which_width = "Full", true_sd_Y = 1, true_sd_X = 1,
+  true_cor_XX = true_cor_XX,
+  true_cor_YX = true_cor_YX, which_predictor = 1, conf_level = 1 - 0.05,
+  assurance = 0.85
+)
 #>  term               value
 #>  necessary_N        2281 
 #>  assurance          0.850
@@ -222,8 +235,10 @@ ss_aipe_rc(width = .1, which_width = "Full", true_sd_Y = 1, true_sd_X = 1,
 
 # In the units of the data (Y with standard deviation 10, the predictor
 # with standard deviation 2), a width of .1 * 10 / 2 gives the same plan.
-ss_aipe_rc(width = .5, true_sd_Y = 10, true_sd_X = 2, true_cor_XX = true_cor_XX,
-           true_cor_YX = true_cor_YX, which_predictor = 1, assurance = .85)
+ss_aipe_rc(
+  width = 0.5, true_sd_Y = 10, true_sd_X = 2, true_cor_XX = true_cor_XX,
+  true_cor_YX = true_cor_YX, which_predictor = 1, assurance = 0.85
+)
 #>  term               value
 #>  necessary_N        2281 
 #>  assurance          0.850

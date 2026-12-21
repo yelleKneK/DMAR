@@ -21,7 +21,7 @@ are supported. Per-group sample sizes may be equal or unequal."><meta property="
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -85,7 +85,8 @@ are supported. Per-group sample sizes may be equal or unequal.</p>
 
 
 <dl><dt id="arg-true-mean-y">true_mean_Y<a class="anchor" aria-label="anchor" href="#arg-true-mean-y"></a></dt>
-<dd><p>A numeric vector of length <code>a</code> giving the population mean
+<dd><p>A numeric vector of length <code>a</code> giving the population
+mean
 of \(Y\) in each group.</p></dd>
 
 
@@ -163,8 +164,10 @@ number state is restored when the function returns.</p></dd>
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Each group's \((Y, X)\) pairs are drawn from a bivariate normal
 distribution with mean \((\mu_{Y,j}, \mu_{X,j})\) and covariance
-$$\Sigma_j = \begin{pmatrix} \sigma_Y^2 &amp; \rho_j\,\sigma_Y\,\sigma_X \\ \rho_j\,\sigma_Y\,\sigma_X &amp; \sigma_X^2 \end{pmatrix}.$$</p>
-<p><strong>Why <code>true_cor</code> must be a single number when <code>randomized = TRUE</code>.</strong>
+$$\Sigma_j = \begin{pmatrix} \sigma_Y^2 &amp; \rho_j\,\sigma_Y\,\sigma_X \\
+\rho_j\,\sigma_Y\,\sigma_X &amp; \sigma_X^2 \end{pmatrix}.$$</p>
+<p><strong>Why <code>true_cor</code> must be a single number when <code>randomized =
+TRUE</code>.</strong>
 Random assignment forms each group as an exchangeable random sample from
 the same population. The bivariate distribution of \((Y, X)\) is
 therefore the same in every group, including the correlation. Allowing
@@ -206,10 +209,10 @@ from a population (a random-effects context).</p>
 <span class="r-in"><span><span class="va">simple</span> <span class="op">&lt;-</span> <span class="fu">simulate_ancova_data</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  true_mean_Y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">5</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  true_mean_X <span class="op">=</span> <span class="fl">10</span>,</span></span>
-<span class="r-in"><span>  true_sd_Y    <span class="op">=</span> <span class="fl">1</span>,</span></span>
-<span class="r-in"><span>  true_sd_X    <span class="op">=</span> <span class="fl">2</span>,</span></span>
-<span class="r-in"><span>  true_cor   <span class="op">=</span> <span class="fl">0.8</span>,</span></span>
-<span class="r-in"><span>  a          <span class="op">=</span> <span class="fl">2</span>,</span></span>
+<span class="r-in"><span>  true_sd_Y <span class="op">=</span> <span class="fl">1</span>,</span></span>
+<span class="r-in"><span>  true_sd_X <span class="op">=</span> <span class="fl">2</span>,</span></span>
+<span class="r-in"><span>  true_cor <span class="op">=</span> <span class="fl">0.8</span>,</span></span>
+<span class="r-in"><span>  a <span class="op">=</span> <span class="fl">2</span>,</span></span>
 <span class="r-in"><span>  n_per_group <span class="op">=</span> <span class="fl">20</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">simple</span><span class="op">)</span></span></span>
@@ -222,7 +225,8 @@ from a population (a random-effects context).</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6     1 0.6000121  6.949545</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># 2. Four preexisting groups with different correlations and unequal n.</span></span></span>
-<span class="r-in"><span><span class="co">#    The first two groups share true_cor = 0.30; the second two share a larger</span></span></span>
+<span class="r-in"><span><span class="co">#    The first two groups share true_cor = 0.30; the second two share a</span></span></span>
+<span class="r-in"><span><span class="co">#    larger</span></span></span>
 <span class="r-in"><span><span class="co">#    true_cor = 0.60. The four groups enter the data generating mechanism</span></span></span>
 <span class="r-in"><span><span class="co">#    only through their per-group means and correlations, as four</span></span></span>
 <span class="r-in"><span><span class="co">#    distinct populations being sampled. In a downstream</span></span></span>
@@ -234,15 +238,17 @@ from a population (a random-effects context).</p>
 <span class="r-in"><span><span class="va">preexisting</span> <span class="op">&lt;-</span> <span class="fu">simulate_ancova_data</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  true_mean_Y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">50</span>, <span class="fl">55</span>, <span class="fl">60</span>, <span class="fl">65</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  true_mean_X <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">12</span>, <span class="fl">11</span>, <span class="fl">13</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  true_sd_Y    <span class="op">=</span> <span class="fl">8</span>,</span></span>
-<span class="r-in"><span>  true_sd_X    <span class="op">=</span> <span class="fl">3</span>,</span></span>
-<span class="r-in"><span>  true_cor   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.30</span>, <span class="fl">0.30</span>, <span class="fl">0.60</span>, <span class="fl">0.60</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  a          <span class="op">=</span> <span class="fl">4</span>,</span></span>
+<span class="r-in"><span>  true_sd_Y <span class="op">=</span> <span class="fl">8</span>,</span></span>
+<span class="r-in"><span>  true_sd_X <span class="op">=</span> <span class="fl">3</span>,</span></span>
+<span class="r-in"><span>  true_cor <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.30</span>, <span class="fl">0.30</span>, <span class="fl">0.60</span>, <span class="fl">0.60</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  a <span class="op">=</span> <span class="fl">4</span>,</span></span>
 <span class="r-in"><span>  n_per_group <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">40</span>, <span class="fl">35</span>, <span class="fl">45</span>, <span class="fl">30</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  randomized <span class="op">=</span> <span class="cn">FALSE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">y</span>, <span class="va">x</span><span class="op">)</span> <span class="op">~</span> <span class="va">group</span>, data <span class="op">=</span> <span class="va">preexisting</span>,</span></span>
-<span class="r-in"><span>          FUN <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">z</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>mean <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">z</span><span class="op">)</span>, sd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="va">z</span><span class="op">)</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">y</span>, <span class="va">x</span><span class="op">)</span> <span class="op">~</span> <span class="va">group</span>,</span></span>
+<span class="r-in"><span>  data <span class="op">=</span> <span class="va">preexisting</span>,</span></span>
+<span class="r-in"><span>  FUN <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">z</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>mean <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">z</span><span class="op">)</span>, sd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="va">z</span><span class="op">)</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   group y.mean  y.sd x.mean  x.sd</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1     1  48.81  8.25   9.60  3.36</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2     2  56.16  7.65  13.30  2.55</span>

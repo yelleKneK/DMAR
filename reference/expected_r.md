@@ -2,12 +2,12 @@
 
 Computes \\\mathrm{E}\[r \mid \rho, N\]\\, the exact expected value of
 the sample Pearson product-moment correlation coefficient under
-bivariate normality, using the Olkin-Pratt (1958) closed form built on
+bivariate normality, using the Olkin–Pratt (1958) closed form built on
 Hotelling's (1953) exact density. The sample \\r\\ is downward-biased as
 an estimator of the population \\\rho\\, a fact known since Soper (1913)
 and Fisher (1915). The exact expected value requires summing a Gauss
 hypergeometric series (see Details), which this function does, so that
-users can see the exact bias and decide whether to apply the Olkin-Pratt
+users can see the exact bias and decide whether to apply the Olkin–Pratt
 (1958) unbiased estimator of \\\rho\\ (see Details).
 
 ## Usage
@@ -46,6 +46,11 @@ A `data.frame` with one row per (`true_cor`, `N`) input and the columns
 
 - `relative_bias`, `bias / true_cor` when \\\rho \ne 0\\, and `NA` when
   \\\rho = 0\\.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -117,8 +122,8 @@ formula above incorporates all higher-order corrections. For \\\rho =
 0.5\\, \\N = 10\\, the bias is about \\+0.021\\; for \\\rho = 0.5\\, \\N
 = 30\\, about \\+0.0065\\.
 
-**Olkin-Pratt (1958) unbiased estimator of \\\rho\\.** The companion to
-this expected-value calculation is the Olkin-Pratt unbiased estimator of
+**Olkin–Pratt (1958) unbiased estimator of \\\rho\\.** The companion to
+this expected-value calculation is the Olkin–Pratt unbiased estimator of
 \\\rho\\ given an observed \\r\\: \$\$\tilde{\rho}\_{\text{OP}}(r, N)
 \\=\\ r \\\cdot\\ {}\_2F_1\\\left(\tfrac{1}{2},\\ \tfrac{1}{2};\\
 \tfrac{N-2}{2};\\ 1 - r^2 \right).\$\$ Olkin & Pratt (1958) prove
@@ -197,6 +202,8 @@ Edward Arnold.
 Other effect size estimates:
 [`cles()`](https://yelleknek.github.io/DMAR/reference/cles.md),
 [`cliff_delta()`](https://yelleknek.github.io/DMAR/reference/cliff_delta.md),
+[`cohen_f()`](https://yelleknek.github.io/DMAR/reference/cohen_f.md),
+[`cohen_h()`](https://yelleknek.github.io/DMAR/reference/cohen_h.md),
 [`correction_for_attenuation()`](https://yelleknek.github.io/DMAR/reference/correction_for_attenuation.md),
 [`eta_squared()`](https://yelleknek.github.io/DMAR/reference/eta_squared.md),
 [`eta_squared_generalized()`](https://yelleknek.github.io/DMAR/reference/eta_squared_generalized.md),
@@ -207,7 +214,9 @@ Other effect size estimates:
 [`probability_of_superiority_paired()`](https://yelleknek.github.io/DMAR/reference/probability_of_superiority_paired.md),
 [`proportion_of_superiority()`](https://yelleknek.github.io/DMAR/reference/proportion_of_superiority.md),
 [`responder_analysis()`](https://yelleknek.github.io/DMAR/reference/responder_analysis.md),
-[`smd_trimmed()`](https://yelleknek.github.io/DMAR/reference/smd_trimmed.md)
+[`smd_trimmed()`](https://yelleknek.github.io/DMAR/reference/smd_trimmed.md),
+[`unbiased_R2()`](https://yelleknek.github.io/DMAR/reference/unbiased_R2.md),
+[`vargha_delaney_A()`](https://yelleknek.github.io/DMAR/reference/vargha_delaney_A.md)
 
 ## Author
 
@@ -260,24 +269,27 @@ expected_r(true_cor = seq(0, 0.95, by = 0.05), N = 10)
 #>  0.900    10 0.889      0.011 0.013        
 #>  0.950    10 0.944      0.006 0.007        
 
-# 4. The Olkin-Pratt unbiased estimator: invert the bias for an
+# 4. The Olkin--Pratt unbiased estimator: invert the bias for an
 #        observed sample r.
 set.seed(113)
-x <- rnorm(20); y <- 0.4 * x + sqrt(1 - 0.4^2) * rnorm(20)
+x <- rnorm(20)
+y <- 0.4*x + sqrt(1 - 0.4^2)*rnorm(20)
 r_obs <- cor(x, y)
 r_obs
 #> [1] 0.0439591
 
-# Olkin-Pratt unbiased estimator of rho:
+# Olkin--Pratt unbiased estimator of rho:
 op_unbiased <- function(r, N, tol = 1e-15, max_iter = 5000) {
-  z <- 1 - r^2; c_par <- (N - 2) / 2
-  s <- 1; term <- 1
+  z <- 1 - r^2
+  c_par <- (N - 2)/2
+  s <- 1
+  term <- 1
   for (k in seq_len(max_iter)) {
-    term <- term * ((k - 0.5)^2) / ((c_par + k - 1) * k) * z
+    term <- (term*((k - 0.5)^2)/((c_par + k - 1)*k))*z
     s <- s + term
-    if (abs(term) < tol * abs(s)) break
+    if (abs(term) < tol*abs(s)) break
   }
-  r * s
+  r*s
 }
 op_unbiased(r_obs, N = 20)
 #> [1] 0.04535046
@@ -288,7 +300,7 @@ op_unbiased(r_obs, N = 20)
 #        for any precision- or power-based sample size calculation that
 #        plugs in true_cor as if it were the expected sample r.
 cor_planned <- 0.4
-n_planned   <- 30
+n_planned <- 30
 expected_r(true_cor = cor_planned, N = n_planned)
 #>  true_cor N  expected_r bias  relative_bias
 #>  0.400    30 0.394      0.006 0.015        
@@ -297,11 +309,15 @@ expected_r(true_cor = cor_planned, N = n_planned)
 #        through options() for the rare cases that need them (e.g.,
 #        very near-boundary |true_cor| where the 2F1 series converges
 #        slowly). The defaults rarely need to be changed.
-options(dmar.expected_r.tol = 1e-12,
-        dmar.expected_r.max_iter = 20000L)
+options(
+  dmar.expected_r.tol = 1e-12,
+  dmar.expected_r.max_iter = 20000L
+)
 expected_r(true_cor = 0.999, N = 5)
 #>  true_cor N expected_r bias  relative_bias
 #>  0.999    5 0.999      0.000 0.000        
-options(dmar.expected_r.tol = NULL,
-        dmar.expected_r.max_iter = NULL)   # restore defaults
+options(
+  dmar.expected_r.tol = NULL,
+  dmar.expected_r.max_iter = NULL
+) # restore defaults
 ```

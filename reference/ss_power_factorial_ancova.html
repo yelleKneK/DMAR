@@ -23,7 +23,7 @@ analysis, at the price of one error degree of freedom per covariate."><meta prop
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -76,7 +76,7 @@ analysis, at the price of one error degree of freedom per covariate.</p>
 <span>  true_f <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  true_eta_squared_partial <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  true_covariate_R2 <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>  n_covariates <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>  n_covariates <span class="op">=</span> <span class="fl">0L</span>,</span>
 <span>  desired_power <span class="op">=</span> <span class="fl">0.85</span>,</span>
 <span>  alpha_level <span class="op">=</span> <span class="fl">0.05</span>,</span>
 <span>  specified_n_per_cell <span class="op">=</span> <span class="cn">NULL</span></span>
@@ -106,7 +106,8 @@ the outcome in its denominator. Supply this or
 
 
 <dt id="arg-true-eta-squared-partial">true_eta_squared_partial<a class="anchor" aria-label="anchor" href="#arg-true-eta-squared-partial"></a></dt>
-<dd><p>Population partial eta squared for the chosen effect on
+<dd><p>Population partial eta squared for the chosen
+effect on
 the unadjusted metric.</p></dd>
 
 
@@ -132,7 +133,8 @@ when <code>specified_n_per_cell</code> is <code>NULL</code>. Defaults to 0.85 to
 
 
 <dt id="arg-specified-n-per-cell">specified_n_per_cell<a class="anchor" aria-label="anchor" href="#arg-specified-n-per-cell"></a></dt>
-<dd><p>Per-cell sample size; when supplied, the realized power
+<dd><p>Per-cell sample size; when supplied, the realized
+power
 at that size is returned instead of solving for size.</p></dd>
 
 </dl></div>
@@ -148,6 +150,8 @@ at that size is returned instead of solving for size.</p></dd>
   <code>dmar_ss_power</code> class, so <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></code> and
   <code><a href="https://generics.r-lib.org/reference/glance.html" class="external-link">glance</a></code> summarize it in broom convention (the
   reported size is the per-cell count).</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -228,9 +232,11 @@ contrasts, is the “Power for factorial ANCOVA” vignette:
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># A 2 x 4 x 3 design, planning the f = .10 main effect of the</span></span></span>
 <span class="r-in"><span><span class="co"># two-level factor A. Two baseline covariates with a modest joint</span></span></span>
 <span class="r-in"><span><span class="co"># R^2 = .25 cut the required total N by roughly a quarter:</span></span></span>
-<span class="r-in"><span><span class="fu">ss_power_factorial_ancova</span><span class="op">(</span>factor_levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">4</span>, <span class="fl">3</span><span class="op">)</span>, effect_indices <span class="op">=</span> <span class="fl">1</span>,</span></span>
-<span class="r-in"><span>                          true_f <span class="op">=</span> <span class="fl">0.10</span>, true_covariate_R2 <span class="op">=</span> <span class="fl">0</span>,    n_covariates <span class="op">=</span> <span class="fl">0</span>,</span></span>
-<span class="r-in"><span>                          desired_power <span class="op">=</span> <span class="fl">0.80</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ss_power_factorial_ancova</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  factor_levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">4</span>, <span class="fl">3</span><span class="op">)</span>, effect_indices <span class="op">=</span> <span class="fl">1</span>,</span></span>
+<span class="r-in"><span>  true_f <span class="op">=</span> <span class="fl">0.10</span>, true_covariate_R2 <span class="op">=</span> <span class="fl">0</span>, n_covariates <span class="op">=</span> <span class="fl">0</span>,</span></span>
+<span class="r-in"><span>  desired_power <span class="op">=</span> <span class="fl">0.80</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                 value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  necessary_n_per_cell 33   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  total_N              792  </span>
@@ -243,9 +249,11 @@ contrasts, is the “Power for factorial ANCOVA” vignette:
 <span class="r-out co"><span class="r-pr">#&gt;</span>  n_covariates         0    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  noncentral_f_parm    7.920</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  alpha_level          0.050</span>
-<span class="r-in"><span><span class="fu">ss_power_factorial_ancova</span><span class="op">(</span>factor_levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">4</span>, <span class="fl">3</span><span class="op">)</span>, effect_indices <span class="op">=</span> <span class="fl">1</span>,</span></span>
-<span class="r-in"><span>                          true_f <span class="op">=</span> <span class="fl">0.10</span>, true_covariate_R2 <span class="op">=</span> <span class="fl">0.25</span>, n_covariates <span class="op">=</span> <span class="fl">2</span>,</span></span>
-<span class="r-in"><span>                          desired_power <span class="op">=</span> <span class="fl">0.80</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ss_power_factorial_ancova</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  factor_levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">4</span>, <span class="fl">3</span><span class="op">)</span>, effect_indices <span class="op">=</span> <span class="fl">1</span>,</span></span>
+<span class="r-in"><span>  true_f <span class="op">=</span> <span class="fl">0.10</span>, true_covariate_R2 <span class="op">=</span> <span class="fl">0.25</span>, n_covariates <span class="op">=</span> <span class="fl">2</span>,</span></span>
+<span class="r-in"><span>  desired_power <span class="op">=</span> <span class="fl">0.80</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                 value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  necessary_n_per_cell 25   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  total_N              600  </span>
@@ -260,10 +268,12 @@ contrasts, is the “Power for factorial ANCOVA” vignette:
 <span class="r-out co"><span class="r-pr">#&gt;</span>  alpha_level          0.050</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Realized power for the three-way interaction at 6 per cell.</span></span></span>
-<span class="r-in"><span><span class="fu">ss_power_factorial_ancova</span><span class="op">(</span>factor_levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">4</span>, <span class="fl">3</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>                          effect_indices <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span><span class="op">)</span>, true_f <span class="op">=</span> <span class="fl">0.15</span>,</span></span>
-<span class="r-in"><span>                          true_covariate_R2 <span class="op">=</span> <span class="fl">0.25</span>, n_covariates <span class="op">=</span> <span class="fl">2</span>,</span></span>
-<span class="r-in"><span>                          specified_n_per_cell <span class="op">=</span> <span class="fl">6</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ss_power_factorial_ancova</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  factor_levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">4</span>, <span class="fl">3</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  effect_indices <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span><span class="op">)</span>, true_f <span class="op">=</span> <span class="fl">0.15</span>,</span></span>
+<span class="r-in"><span>  true_covariate_R2 <span class="op">=</span> <span class="fl">0.25</span>, n_covariates <span class="op">=</span> <span class="fl">2</span>,</span></span>
+<span class="r-in"><span>  specified_n_per_cell <span class="op">=</span> <span class="fl">6</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term                 value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  specified_n_per_cell 6    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  total_N              144  </span>

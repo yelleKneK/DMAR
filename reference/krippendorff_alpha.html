@@ -21,7 +21,7 @@ ordinal, interval, ratio) via a user-specified distance metric."><meta property=
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -71,7 +71,7 @@ ordinal, interval, ratio) via a user-specified distance metric.</p>
 <span>  <span class="va">ratings</span>,</span>
 <span>  level <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"nominal"</span>, <span class="st">"ordinal"</span>, <span class="st">"interval"</span>, <span class="st">"ratio"</span><span class="op">)</span>,</span>
 <span>  conf_level <span class="op">=</span> <span class="fl">0.95</span>,</span>
-<span>  boot <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  ci_method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"none"</span>, <span class="st">"percentile"</span><span class="op">)</span>,</span>
 <span>  B <span class="op">=</span> <span class="fl">1000L</span>,</span>
 <span>  seed <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -94,18 +94,19 @@ metric used to compute disagreement.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence level for the bootstrap CI. Default
-<code>0.95</code>.</p></dd>
+<dd><p>Nominal confidence level for the bootstrap CI. Default
+<code>0.95</code>.
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
-<dt id="arg-boot">boot<a class="anchor" aria-label="anchor" href="#arg-boot"></a></dt>
-<dd><p>Logical. If <code>TRUE</code>, fills the interval rows with a
-bootstrap percentile CI. The default <code>FALSE</code> runs no bootstrap
-and leaves those rows <code>NA</code> (much faster).</p></dd>
+<dt id="arg-ci-method">ci_method<a class="anchor" aria-label="anchor" href="#arg-ci-method"></a></dt>
+<dd><p>The default, <code>"none"</code>, returns the point estimate.
+Select <code>"percentile"</code> for a bootstrap confidence interval.</p></dd>
 
 
 <dt id="arg-b">B<a class="anchor" aria-label="anchor" href="#arg-b"></a></dt>
-<dd><p>Number of bootstrap resamples when <code>boot = TRUE</code>, a
+<dd><p>Number of bootstrap resamples when <code>ci_method = "percentile"</code>,
+a
 single whole number. Default <code>1000L</code>, because every resample
 recomputes the coincidences over all pairable values. The fewest
 accepted is 400 at the default <code>conf_level</code> (200 at 0.90, and
@@ -125,16 +126,20 @@ caller's random number state being restored when it returns.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A <code>data.frame</code> (class <code>dmar_tbl</code>) with the same
-  seven rows whatever <code>boot</code>: the point estimate
+    <p>A <code>data.frame</code> (class <code><a href="dmar_tbl.html">dmar_tbl</a></code>) with the same
+  seven rows whatever <code>ci_method</code>: the point estimate
   \(\hat\alpha\) (<code>krippendorff_alpha</code>), the observed
   disagreement \(D_o\) (<code>D_observed</code>), the expected
   disagreement \(D_e\) (<code>D_expected</code>), the number of pairable
   values (<code>n_pairable</code>), the lower and upper bootstrap CI limits
   (<code>ci_lower</code>, <code>ci_upper</code>), and <code>B_used</code>, the
   number of resamples that returned a finite value and so entered the
-  interval. The last three are <code>NA</code> when <code>boot = FALSE</code>, since
-  no bootstrap was run. With <code>boot = TRUE</code> the table also carries
+  interval. The last three are <code>NA</code> when <code>ci_method = "none"</code>,
+  since
+  no bootstrap was run. The <code>conf_level</code> column holds the level of
+  a formed interval and otherwise holds <code>NA</code>. The <code>result_id</code>
+  column identifies the originating result. With <code>ci_method =
+  "percentile"</code> the table also carries
   the <code>conf_level</code> attribute (when an interval was formed) and the
   attributes <code>B</code>, <code>B_used</code>, <code>n_dropped</code>,
   <code>B_required</code>, and <code>bootstrap_status</code> (see <em>Bootstrap
@@ -168,7 +173,7 @@ alpha across its measurement levels and missing data patterns, so the
 bootstrap is the interval Krippendorff recommends (Krippendorff,
 2011; Hayes &amp; Krippendorff, 2007). <code>B = 1000L</code> typically gives a
 stable CI to two decimal places. The bootstrap is opt-in
-(<code>boot = FALSE</code> by default, which returns the point estimate
+(<code>ci_method = "none"</code> by default, which returns the point estimate
 alone and is much faster); ask for it whenever the coefficient is
 being reported rather than explored, since a point estimate on its
 own says nothing about how precisely \(\alpha\) is determined.</p>
@@ -209,6 +214,26 @@ requires; Krippendorff (2004) discusses how that judgment depends on
 the cost of acting on unreliable data.</p>
     </div>
     <div class="section level2">
+    <h2 id="coverage-when-bootstrap-resamples-fail">Coverage When Bootstrap Resamples Fail<a class="anchor" aria-label="anchor" href="#coverage-when-bootstrap-resamples-fail"></a></h2>
+
+
+<p>Percentile limits use the empirical distribution of the retained estimates.
+A bootstrap standard error uses their spread, and a BCa interval adjusts
+the percentile positions. Each calculation uses only the methods offered
+for the statistic. When all resamples yield an estimate, all contribute.
+When a failed fit or undefined estimate is dropped, the calculation
+describes the resampling distribution conditional on obtaining a usable
+estimate. If failures occur preferentially for small or large estimates,
+increasing the number requested can reduce Monte Carlo error while leaving
+that selection in place. The nominal confidence level alone gives no
+coverage guarantee for the unconditional target in this case.</p>
+<p>For a method that drops failed resamples, more than half of the requested
+replications lost for an estimate withholds its interval. At exactly half,
+this rule permits an interval. Other requirements of the selected method
+can still withhold or change it, as described on its help page. Inspect the
+returned counts and warnings along with the limits.</p>
+    </div>
+    <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Efron, B., &amp; Tibshirani, R. J. (1993). <em>An introduction to the
   bootstrap</em>. New York, NY: Chapman &amp; Hall/CRC.</p>
@@ -246,49 +271,51 @@ the cost of acting on unreliable data.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># 1. Nominal ratings, 4 raters, 12 units (from Krippendorff 2011 Tab. 1):</span></span></span>
 <span class="r-in"><span><span class="va">ratings</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">3</span>, <span class="fl">2</span>, <span class="fl">1</span>, <span class="fl">4</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="cn">NA</span>, <span class="cn">NA</span>, <span class="cn">NA</span>,</span></span>
-<span class="r-in"><span>  <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">3</span>, <span class="fl">2</span>, <span class="fl">2</span>, <span class="fl">4</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">5</span>,  <span class="cn">NA</span>, <span class="fl">3</span>,</span></span>
-<span class="r-in"><span>  <span class="cn">NA</span>, <span class="fl">3</span>, <span class="fl">3</span>, <span class="fl">3</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">4</span>, <span class="fl">2</span>, <span class="fl">2</span>, <span class="fl">5</span>,  <span class="fl">1</span>,  <span class="cn">NA</span>,</span></span>
-<span class="r-in"><span>  <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">3</span>, <span class="fl">2</span>, <span class="fl">4</span>, <span class="fl">4</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">5</span>,  <span class="fl">1</span>,  <span class="cn">NA</span></span></span>
+<span class="r-in"><span>  <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">3</span>, <span class="fl">2</span>, <span class="fl">2</span>, <span class="fl">4</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">5</span>, <span class="cn">NA</span>, <span class="fl">3</span>,</span></span>
+<span class="r-in"><span>  <span class="cn">NA</span>, <span class="fl">3</span>, <span class="fl">3</span>, <span class="fl">3</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">4</span>, <span class="fl">2</span>, <span class="fl">2</span>, <span class="fl">5</span>, <span class="fl">1</span>, <span class="cn">NA</span>,</span></span>
+<span class="r-in"><span>  <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">3</span>, <span class="fl">2</span>, <span class="fl">4</span>, <span class="fl">4</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">5</span>, <span class="fl">1</span>, <span class="cn">NA</span></span></span>
 <span class="r-in"><span><span class="op">)</span>, nrow <span class="op">=</span> <span class="fl">12</span>, ncol <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">krippendorff_alpha</span><span class="op">(</span><span class="va">ratings</span>, level <span class="op">=</span> <span class="st">"nominal"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  term               value</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  krippendorff_alpha 0.743</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  D_observed         0.200</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  D_expected         0.779</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  n_pairable         40   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower           &lt;NA&gt; </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_upper           &lt;NA&gt; </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  B_used             &lt;NA&gt; </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  term               value conf_level</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  krippendorff_alpha 0.743 &lt;NA&gt;      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  D_observed         0.200 &lt;NA&gt;      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  D_expected         0.779 &lt;NA&gt;      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  n_pairable         40    &lt;NA&gt;      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower           &lt;NA&gt;  &lt;NA&gt;      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_upper           &lt;NA&gt;  &lt;NA&gt;      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  B_used             &lt;NA&gt;  &lt;NA&gt;      </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># 2. Interval ratings:</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">113</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">r1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">30</span>, <span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">r2</span> <span class="op">&lt;-</span> <span class="va">r1</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">30</span>, <span class="fl">0</span>, <span class="fl">0.3</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">krippendorff_alpha</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">r1</span>, <span class="va">r2</span><span class="op">)</span>, level <span class="op">=</span> <span class="st">"interval"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  term               value</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  krippendorff_alpha 0.956</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  D_observed         0.096</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  D_expected         2.162</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  n_pairable         60   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower           &lt;NA&gt; </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_upper           &lt;NA&gt; </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  B_used             &lt;NA&gt; </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  term               value conf_level</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  krippendorff_alpha 0.956 &lt;NA&gt;      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  D_observed         0.096 &lt;NA&gt;      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  D_expected         2.162 &lt;NA&gt;      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  n_pairable         60    &lt;NA&gt;      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower           &lt;NA&gt;  &lt;NA&gt;      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_upper           &lt;NA&gt;  &lt;NA&gt;      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  B_used             &lt;NA&gt;  &lt;NA&gt;      </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># The percentile bootstrap interval for the same ratings, which</span></span></span>
 <span class="r-in"><span><span class="co"># recomputes alpha on each of B resamples of the units and fills the</span></span></span>
 <span class="r-in"><span><span class="co"># ci_lower, ci_upper, and B_used rows. B = 400 is the fewest</span></span></span>
 <span class="r-in"><span><span class="co"># resamples a 95 percent interval is reported from and keeps the</span></span></span>
 <span class="r-in"><span><span class="co"># example quick; a reported interval deserves the default B = 1000.</span></span></span>
-<span class="r-in"><span><span class="fu">krippendorff_alpha</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">r1</span>, <span class="va">r2</span><span class="op">)</span>, level <span class="op">=</span> <span class="st">"interval"</span>,</span></span>
-<span class="r-in"><span>                   boot <span class="op">=</span> <span class="cn">TRUE</span>, B <span class="op">=</span> <span class="fl">400L</span>, seed <span class="op">=</span> <span class="fl">113</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  term               value</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  krippendorff_alpha 0.956</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  D_observed         0.096</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  D_expected         2.162</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  n_pairable         60   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower           0.919</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_upper           0.975</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  B_used             400  </span>
+<span class="r-in"><span><span class="fu">krippendorff_alpha</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">r1</span>, <span class="va">r2</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  level <span class="op">=</span> <span class="st">"interval"</span>,</span></span>
+<span class="r-in"><span>  ci_method <span class="op">=</span> <span class="st">"percentile"</span>, B <span class="op">=</span> <span class="fl">400L</span>, seed <span class="op">=</span> <span class="fl">113</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  term               value conf_level</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  krippendorff_alpha 0.956 0.950     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  D_observed         0.096 0.950     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  D_expected         2.162 0.950     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  n_pairable         60    0.950     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower           0.919 0.950     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_upper           0.975 0.950     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  B_used             400   0.950     </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 95%</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>

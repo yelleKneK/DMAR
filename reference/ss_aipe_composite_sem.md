@@ -28,7 +28,7 @@ ss_aipe_composite_sem(
   conf_level = 0.95,
   assurance = NULL,
   specified_N = NULL,
-  G = 1000,
+  G = 1000L,
   seed = NULL,
   ...
 )
@@ -92,7 +92,8 @@ ss_aipe_composite_sem(
 
 - conf_level:
 
-  Confidence level of each interval (default 0.95).
+  Nominal confidence level of each interval (default 0.95). A numeric
+  level must be greater than 0 and less than 1.
 
 - assurance:
 
@@ -108,9 +109,11 @@ ss_aipe_composite_sem(
 
 - G:
 
-  Number of converged Monte Carlo replications per evaluated sample size
-  (default 1000). The simulation error of each estimated proportion is
-  about \\\sqrt{p(1 - p)/G}\\; raise `G` for a sharper answer.
+  The number of data sets generated and fitted successfully at each
+  sample size the search tries (default 1000). A data set whose fit
+  fails is replaced, up to `20*G` attempts in all at that sample size.
+  The simulation error of each estimated proportion is about
+  \\\sqrt{p(1 - p)/G}\\; raise `G` for a sharper answer.
 
 - seed:
 
@@ -136,15 +139,20 @@ ss_aipe_composite_sem(
 
 ## Value
 
-A `data.frame` (a `dmar_tbl`) with `term` and `value` columns: the
-`necessary_N` (or supplied `specified_N`), the `composite_assurance`
-(the proportion of replications in which every interval was
-simultaneously within its desired width, reported under both criteria),
-then for each parameter its `mean_width_<label>`, its marginal
-`pct_ci_less_width_<label>` proportion, its `width_<label>`, and its
-purported `true_<label>` value under the analysis model, followed by
-`conf_level`, the requested `replications`, the `converged_replications`
-the summary is based on, and, when supplied, the `assurance`.
+A `data.frame` (a
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with `term` and `value` columns: the `necessary_N` (or supplied
+`specified_N`), the `composite_assurance` (the proportion of
+replications in which every interval was simultaneously within its
+desired width, reported under both criteria), then for each parameter
+its `mean_width_<label>`, its marginal `pct_ci_less_width_<label>`
+proportion, its `width_<label>`, and its purported `true_<label>` value
+under the analysis model, followed by `conf_level`, the requested
+`replications`, the `converged_replications` the summary is based on,
+and, when supplied, the `assurance`.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -270,6 +278,7 @@ Other AIPE sample size planning:
 [`ss_aipe_cliff_delta_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_cliff_delta_sensitivity.md),
 [`ss_aipe_crossed()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_crossed.md),
 [`ss_aipe_crossed_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_crossed_sensitivity.md),
+[`ss_aipe_cv_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_cv_sensitivity.md),
 [`ss_aipe_equivalence_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_r.md),
 [`ss_aipe_equivalence_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_r_sensitivity.md),
 [`ss_aipe_equivalence_smd()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_smd.md),
@@ -289,6 +298,7 @@ Other AIPE sample size planning:
 [`ss_aipe_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_r.md),
 [`ss_aipe_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_r_sensitivity.md),
 [`ss_aipe_reliability_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_reliability_sensitivity.md),
+[`ss_aipe_rmsea_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_rmsea_sensitivity.md),
 [`ss_aipe_semipartial_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_semipartial_r.md),
 [`ss_aipe_semipartial_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_semipartial_r_sensitivity.md),
 [`ss_aipe_two_phase()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_two_phase.md),
@@ -337,10 +347,12 @@ analysis_model <- "
 # reported as composite_assurance, is what a design of this kind has to be
 # planned against. G = 10 keeps the example quick; a reported plan
 # deserves the default G = 1000 or more.
-ss_aipe_composite_sem(model = analysis_model, true_model = true_model,
-                      parameters = c("a", "b", "ab"),
-                      width = c(a = 0.35, b = 0.40, ab = 0.25),
-                      specified_N = 200, G = 10, seed = 113)
+ss_aipe_composite_sem(
+  model = analysis_model, true_model = true_model,
+  parameters = c("a", "b", "ab"),
+  width = c(a = 0.35, b = 0.40, ab = 0.25),
+  specified_N = 200, G = 10, seed = 113
+)
 #>  term                   value
 #>  specified_N            200  
 #>  composite_assurance    0.100

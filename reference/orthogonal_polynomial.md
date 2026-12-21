@@ -65,13 +65,16 @@ labels and column names = the trend names (`"linear"`, `"quadratic"`,
 or [`ci_c`](https://yelleknek.github.io/DMAR/reference/ci_c.md). The
 per-column sum of squared coefficients is stored as `attr(*, "sum_sq")`
 (a named numeric vector), and the level spacing and `type` are stored as
-`attr(*, "scores")` and `attr(*, "type")`. The object carries class
-`"orthogonal_polynomial"` so that printing shows the coefficients
-alongside \\\sum_i c_i^2\\. When printed, the object is shown in the
-textbook Table A.10 orientation (trends in rows, levels in columns) with
-the \\\sum_i c_i^2\\ values as a final column; the stored matrix is the
-transpose of that display (levels in rows) so it can be assigned
-directly to [`contrasts()`](https://rdrr.io/r/stats/contrasts.html).
+`attr(*, "scores")` and `attr(*, "type")`. The object has class
+`"dmar_orthogonal_polynomial"` and inherits from
+`"orthogonal_polynomial"`, `"matrix"` and `"array"`. Its print method
+shows the coefficients alongside \\\sum_i c_i^2\\. When printed, the
+object is shown in the orientation of Table A.10 of Maxwell, Delaney,
+and Kelley (2027), with trends in rows, levels in columns, and the
+\\\sum_i c_i^2\\ values as a final column. The printout refers to the
+book as MDK, for its three authors. The stored matrix is the transpose
+of that display (levels in rows) so it can be assigned directly to
+[`contrasts()`](https://rdrr.io/r/stats/contrasts.html).
 
 ## Details
 
@@ -187,16 +190,17 @@ orthogonal_polynomial(4)
 #> quadratic  0.500 -0.500 -0.500 0.500       1
 #> cubic     -0.224  0.671 -0.671 0.224       1
 
-# 3. A worked trend analysis in the style of MDK Chapter 6. An outcome is
-#    measured at a = 5 equally spaced levels of a quantitative factor (say
-#    stimulus intensity 1..5), n = 8 per level, from a population with a
-#    strong linear and a mild quadratic trend. Assigning the trend contrasts
-#    to the factor makes lm() report each trend test directly.
+# 3. A worked trend analysis in the style of Chapter 6 of MDK (Maxwell,
+#    Delaney, and Kelley, 2027). An outcome is measured at a = 5 equally
+#    spaced levels of a quantitative factor (say stimulus intensity 1..5),
+#    n = 8 per level, from a population with a strong linear and a mild
+#    quadratic trend. Assigning the trend contrasts to the factor makes
+#    lm() report each trend test directly.
 set.seed(113)
 intensity <- factor(rep(1:5, each = 8))
 contrasts(intensity) <- orthogonal_polynomial(levels(intensity))
 y <- c(10, 9, 7, 6, 6)[as.integer(intensity)] +
-       rnorm(length(intensity), sd = 1.2)
+  rnorm(length(intensity), sd = 1.2)
 round(coef(summary(lm(y ~ intensity))), 3)
 #>                    Estimate Std. Error t value Pr(>|t|)
 #> (Intercept)           7.784      0.197  39.532    0.000
@@ -210,9 +214,12 @@ round(coef(summary(lm(y ~ intensity))), 3)
 #    fitted one-way model. The integer columns are the contrast weights.
 op <- orthogonal_polynomial(5, type = "integer")
 contrast_test(aov(y ~ intensity),
-              contrasts = list(linear    = op[, "linear"],
-                               quadratic = op[, "quadratic"],
-                               cubic     = op[, "cubic"]))
+  contrasts = list(
+    linear = op[, "linear"],
+    quadratic = op[, "quadratic"],
+    cubic = op[, "cubic"]
+  )
+)
 #>  contrast  estimate se    t_value df p_value  p_adjusted ci_lower ci_upper
 #>  linear    -9.625   1.392 -6.913  35 < 0.0001 < 0.0001   -12.452  -6.799  
 #>  quadratic 1.022    1.647 0.620   35 0.5390   0.5390     -2.322   4.367   
@@ -223,7 +230,8 @@ contrast_test(aov(y ~ intensity),
 # 5. Unequally spaced doses (0, 1, 2, 4 mg): integer coefficients no longer
 #    exist, but the orthonormal trends remain uniquely defined.
 orthogonal_polynomial(c("0 mg", "1 mg", "2 mg", "4 mg"),
-                      scores = c(0, 1, 2, 4))
+  scores = c(0, 1, 2, 4)
+)
 #> Orthogonal-polynomial (trend) contrasts (orthonormal), 4 levels
 #> Layout: trends in rows, levels in columns (MDK Table A.10); final column is sum c^2.
 #> Stored object is the transpose (levels x trends) for contrasts().

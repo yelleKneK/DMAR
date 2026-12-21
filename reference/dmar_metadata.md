@@ -179,9 +179,11 @@ A named list with the fields above; a field the result does not carry is
 - `footer`:
 
   The lines a table of the fit families prints beneath itself, which
-  state the version, the sample, and the qualifications in words. It is
-  `NULL` for other tables, including one that prints a line of its own
-  (the confidence set of
+  state the version, the sample, and the qualifications in words. It
+  also includes the stored analysis notes, such as an automatically
+  selected method or a change in the scoring metric. It is `NULL` for
+  other tables, including one that prints a line of its own (the
+  confidence set of
   [`nnt_from_smd`](https://yelleknek.github.io/DMAR/reference/nnt_from_smd.md)
   is in that table's `nnt_confidence_set` attribute).
 
@@ -191,17 +193,15 @@ without a deprecation.
 
 ### Refusals
 
-When DMAR will not run an analysis as asked, it stops with the reason
-and what to do instead. Every error DMAR signals on purpose, from the
-check of an argument to a fit that did not converge, is a classed
-condition: it carries, beside its own class, the class `dmar_refusal`
-and a `code` element with the name of its own class without the `dmar_`
-prefix, so the refusals can be caught together with
-`tryCatch(expr, dmar_refusal = function(e) ...)` or each by its own
-class. An error that is not a `dmar_refusal` was not signaled by DMAR's
-own checks (it came from R, from another package, or from
-[`match.arg()`](https://rdrr.io/r/base/match.arg.html) for a choice that
-is not among an argument's values). The classes:
+When DMAR refuses an analysis, its error explains the reason and a way
+to proceed. The error inherits from `dmar_refusal`. Its `code` field
+gives the specific class without the `dmar_` prefix. A caller can catch
+one specific class or catch all refusals with
+`tryCatch(expr, dmar_refusal = function(e) ...)`. DMAR also signals
+`dmar_bootstrap_cancelled` when the caller cancels and
+`dmar_progress_error` when its callback fails. Both callback conditions
+are described at the end of this section. Other errors may originate in
+R or a dependency.
 
 - `dmar_h1_unavailable`:
 
@@ -501,6 +501,30 @@ is not among an argument's values). The classes:
   The condition carries the argument's name as `arg` and the value given
   as `value`.
 
+- `dmar_argument_spelling`:
+
+  An argument was supplied under a spelling the function cannot use. The
+  error gives its documented name.
+
+- `dmar_result_invalid`:
+
+  The saved result and the requested reporting view no longer agree.
+  Keep the original fit for inference. Use `as.data.frame(fit)` for an
+  editable display copy.
+
+- `dmar_mean_nonpositive`:
+
+  The sample mean is nonpositive or zero to rounding at the scale of the
+  scores. The raw CV variance and its minimum-risk rule need a positive
+  mean. Also inherits `dmar_argument_invalid` and carries `arg` and
+  `value`.
+
+- `dmar_numeric_range`:
+
+  A requested effect, risk or dimensional score summary exceeds the
+  floating-point range, or a nonzero value would round to zero. The
+  field `quantity` names it.
+
 - `dmar_argument_invalid`:
 
   A value, or a combination of values, that a function cannot use and
@@ -549,6 +573,50 @@ is not among an argument's values). The classes:
   refit or a bootstrap failed, or a distribution could not be evaluated
   accurately at the values reached. The message says which and what to
   change.
+
+- `dmar_unsupported_model`:
+
+  A fitted model falls outside the assumptions or structures supported
+  by the requested method.
+
+- `dmar_parameter_on_bound`:
+
+  IBIC or SPBIC was requested from a fit with a free parameter held at a
+  bound, a maximum on the boundary of the parameter space
+  ([`sem_information_criteria`](https://yelleknek.github.io/DMAR/reference/sem_information_criteria.md),
+  [`compare_sem`](https://yelleknek.github.io/DMAR/reference/compare_sem.md)).
+  The condition carries the parameters as `parameters`.
+
+- `dmar_fmi_active_bound`:
+
+  An active inequality or parameter bound invalidates the interior
+  information ratio. The condition carries the active
+  `constraint_indices` and bound `parameter_rows`.
+
+- `dmar_model_fit_failed`:
+
+  The common-correlation baseline used by
+  [`invariance_cfi`](https://yelleknek.github.io/DMAR/reference/invariance_cfi.md)
+  failed to converge.
+
+- `dmar_measurement_fit_failed`:
+
+  A required measurement fit was unavailable.
+  [`sem_loading_drift`](https://yelleknek.github.io/DMAR/reference/sem_loading_drift.md)
+  refuses the request.
+  [`fa_compare_loadings`](https://yelleknek.github.io/DMAR/reference/fa_compare_loadings.md)
+  returns model statuses and warns when an observed fit fails.
+
+- `dmar_assurance_unattained`, `dmar_power_unattained`:
+
+  The sampled designs in a Cliff's delta search did not attain the
+  target assurance or rejection probability. The condition carries
+  `search`.
+
+- `dmar_planning_target_unattained`:
+
+  The proportion planner exhausted its search. The condition carries
+  `max_n_per_group`.
 
 - `dmar_internal_error`:
 
@@ -694,42 +762,59 @@ carries the function as `fn` and the number of iterations lavaan ran as
 `iterations`), `dmar_lavaan_error`, `dmar_too_few_cases`,
 `dmar_htmt_undefined`, `dmar_H_improper` (an improper solution given to
 [`reliability_H`](https://yelleknek.github.io/DMAR/reference/reliability_H.md)
-as a fit), `dmar_fmi_saturated_singular`, and `dmar_fmi_not_inverted`.
+as a fit), `dmar_fmi_never_together` (the unrestricted covariance needed
+for the fraction of missing information is unidentified because
+variables were never observed together, with their names in `pairs`),
+`dmar_fmi_saturated_singular`, and `dmar_fmi_not_inverted`.
 
-A warning is a qualification of a result that is returned. Every warning
-DMAR signals on purpose is classed and carries its `code`, so it can be
-muffled or read by class from
-[`withCallingHandlers()`](https://rdrr.io/r/base/conditions.html). Two
-classes are general: `dmar_result_qualified` (the result is returned and
-the message states what to know before using it: an approximation that
-was used, an assumption the data do not meet, a quantity reported as
-`NA`, cases or replications that were dropped) and
-`dmar_argument_ignored` (an argument that was given has no effect on
-this call, and the message says why). The others name one kind of
-qualification: `dmar_fmi_not_at_maximum`, `dmar_heywood_warning` (an
-improper solution: a negative error variance or a standardized loading
-beyond one), `dmar_H_marginal_se` (an interval for coefficient H from
-the marginal standard errors of the loadings alone), `dmar_nc_F_clamp`
-(a lower confidence limit of a noncentrality parameter set to 0; see
-[`ci_nc_F`](https://yelleknek.github.io/DMAR/reference/ci_nc_F.md)),
-`dmar_two_stage_aux_only` (cases observed on an auxiliary variable
+A DMAR warning qualifies a result. Warnings issued by the package's
+warning helper inherit from `dmar_warning` and carry a `code` field
+identifying the specific condition. A caller can handle these warnings
+together with
+`withCallingHandlers(expr, dmar_warning = function(w) ...)` or handle an
+individual warning by its class. `dmar_bootstrap_dropped` reports the
+attempted, usable and dropped paired draws in
+[`fa_compare_loadings`](https://yelleknek.github.io/DMAR/reference/fa_compare_loadings.md).
+`dmar_contrast_orientation` flags a matrix whose rows sum to zero but
+whose columns do not all define contrasts. `dmar_zero_auc_variance`
+reports zero paired AUC difference variance and carries `n_cases` and
+`n_controls`. `dmar_zero_delta_variance` reports zero first-order
+variation, so the delta-method interval is unavailable. Noncentral F and
+chi-squared inversion attach `dmar_nc_lower_boundary` when the lower
+limit is clamped to zero and `dmar_nc_upper_unavailable` when the upper
+limit cannot be obtained. The latter also qualifies the Smithson upper
+bound for Cramer's V when the upper noncentrality limit is unavailable.
+Two general classes describe the kind of qualification.
+`dmar_result_qualified` (the result is returned and the message states
+what to know before using it: an approximation that was used, an
+assumption the data do not meet, a quantity reported as `NA`, cases or
+replications that were dropped) and `dmar_argument_ignored` (an argument
+that was given has no effect on this call, and the message says why).
+The others name one kind of qualification: `dmar_fmi_not_at_maximum`,
+`dmar_heywood_warning` (an improper solution: a negative error variance
+or a standardized loading beyond one), `dmar_H_marginal_se` (an interval
+for coefficient H from the marginal standard errors of the loadings
+alone), `dmar_nc_F_clamp` (a lower confidence limit of a noncentrality
+parameter set to 0; see
+[`ci_nc_F`](https://yelleknek.github.io/DMAR/reference/ci_nc_F.md);
+given by
+[`ss_aipe_R2`](https://yelleknek.github.io/DMAR/reference/ss_aipe_R2.md)
+and
+[`ss_aipe_omega_squared`](https://yelleknek.github.io/DMAR/reference/ss_aipe_omega_squared.md)
+only for the interval at the returned sample size, which it carries as
+`N`), `dmar_two_stage_aux_only` (cases observed on an auxiliary variable
 alone, which lavaan leaves out of its count),
 `dmar_negative_reliability`, `dmar_two_stage_n`,
 `dmar_semipartial_r_no_R2_full`, `dmar_semipartial_r_rounded` (a
 full-model \\R^2\\ below the squared semipartial correlation by no more
 than rounding to two decimals allows; the condition carries `R2_full`
-and `r_sp`), `dmar_nc_F_clamp_search` (the sample size search of
-[`ss_aipe_R2`](https://yelleknek.github.io/DMAR/reference/ss_aipe_R2.md)
-met the lower-limit clamp of
-[`ci_nc_F`](https://yelleknek.github.io/DMAR/reference/ci_nc_F.md) at
-intermediate sample sizes; given once per call, with the count as
-`n_evaluations`), `dmar_replications_without_interval`,
+and `r_sp`), `dmar_replications_without_interval`,
 `dmar_replications_with_infinite_limit` (replications of
 [`ss_aipe_cv_sensitivity`](https://yelleknek.github.io/DMAR/reference/ss_aipe_cv_sensitivity.md)
 whose interval has an infinite upper limit; given once per call, with
 the count as `n_replications`), `dmar_uls_standard_statistic`,
 `dmar_bifactor_empirical`, `dmar_smd_undefined`, `dmar_meta_hk_zero_se`
-(identical effect sizes under the Hartung-Knapp adjustment; the
+(identical effect sizes under the Hartung–Knapp adjustment; the
 condition carries `n_studies`, `estimate`, `se_conventional`,
 `lower_conventional`, and `upper_conventional`),
 `dmar_interval_degenerate` (an order-based effect size whose estimated
@@ -737,6 +822,16 @@ variance is 0, with `reason` `"complete_separation"` or
 `"no_variation"`, the `estimate`, the sample sizes `n`, and
 `limit_feng_cliff`, the limit Feng and Cliff (2004) give for complete
 separation, which the function does not report),
+`dmar_error_variance_zero` (ratings or repeated measures with no error
+variation: [`icc`](https://yelleknek.github.io/DMAR/reference/icc.md)
+reports the coefficients that rest on the zero mean square at their
+limits and carries them as `types`;
+[`anova_within`](https://yelleknek.github.io/DMAR/reference/anova_within.md)
+reports an infinite *F*, and it,
+[`mauchly_test`](https://yelleknek.github.io/DMAR/reference/mauchly_test.md),
+and
+[`epsilon_corrections`](https://yelleknek.github.io/DMAR/reference/epsilon_corrections.md)
+report the sphericity estimates as `NA`),
 `dmar_bootstrap_replications_dropped` (a bootstrap or Monte Carlo
 interval dropped replications in which the statistic was undefined; the
 condition carries `B`, `B_used`, `n_dropped`, `B_required`,
@@ -788,6 +883,12 @@ the table class and its display,
 for `tidy()` and `glance()`, which put the same metadata into columns of
 a data frame.
 
+Other reporting utilities:
+[`format_p()`](https://yelleknek.github.io/DMAR/reference/format_p.md),
+[`now()`](https://yelleknek.github.io/DMAR/reference/now.md),
+[`print_anova()`](https://yelleknek.github.io/DMAR/reference/print_anova.md),
+[`print_summary()`](https://yelleknek.github.io/DMAR/reference/print_summary.md)
+
 ## Author
 
 Ken Kelley <kkelley@nd.edu>
@@ -795,8 +896,10 @@ Ken Kelley <kkelley@nd.edu>
 ## Examples
 
 ``` r
-x <- reliability_alpha(holzinger_swineford[c("t1_visual_perception",
-                                             "t2_cubes", "t4_lozenges")])
+x <- reliability_alpha(holzinger_swineford[c(
+  "t1_visual_perception",
+  "t2_cubes", "t4_lozenges"
+)])
 m <- dmar_metadata(x)
 m$coefficient
 #> [1] "alpha"
@@ -810,7 +913,8 @@ m$eligibility$status
 fit <- lavaan::cfa(
   "visual =~ t1_visual_perception + t2_cubes + t3_paper_form_board +
              t4_lozenges",
-  data = holzinger_swineford, std.lv = TRUE, estimator = "MLR")
+  data = holzinger_swineford, std.lv = TRUE, estimator = "MLR"
+)
 f <- dmar_metadata(sem_fit_measures(fit))
 f$version
 #> [1] "robust"

@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -66,7 +66,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Heterogeneity of Regression in the Pygmalion Data</h1>
                         <h4 data-toc-skip class="author">Ken Kelley</h4>
             
-            <h4 data-toc-skip class="date">November 2026</h4>
+            <h4 data-toc-skip class="date">December 2026</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/yelleKneK/DMAR/blob/main/vignettes/pygmalion.Rmd" class="external-link"><code>vignettes/pygmalion.Rmd</code></a></small>
       <div class="d-none name"><code>pygmalion.Rmd</code></div>
@@ -145,7 +145,7 @@ covariate has the <strong>same slope in every group</strong>. We can
 look at that assumption directly by fitting separate slopes and
 overlaying them.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit_het</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">iq_8</span> <span class="op">~</span> <span class="va">iq_pre</span> <span class="op">*</span> <span class="va">treatment</span>, data <span class="op">=</span> <span class="va">pygmalion</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">fit_het</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">iq_8</span> <span class="op">~</span> <span class="va">iq_pre</span><span class="op">*</span><span class="va">treatment</span>, data <span class="op">=</span> <span class="va">pygmalion</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit_het</span><span class="op">)</span>, <span class="fl">5</span><span class="op">)</span></span>
 <span><span class="co">#&gt;             (Intercept)                  iq_pre        treatmentBloomer </span></span>
 <span><span class="co">#&gt;                30.36587                 0.77799               -14.83283 </span></span>
@@ -156,17 +156,22 @@ bloomer slope of 0.969.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cols</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Control <span class="op">=</span> <span class="st">"#1b9e77"</span>, Bloomer <span class="op">=</span> <span class="st">"#d95f02"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">pygmalion</span><span class="op">$</span><span class="va">iq_pre</span>, <span class="va">pygmalion</span><span class="op">$</span><span class="va">iq_8</span>,</span>
-<span>     col <span class="op">=</span> <span class="va">cols</span><span class="op">[</span><span class="va">pygmalion</span><span class="op">$</span><span class="va">treatment</span><span class="op">]</span>, pch <span class="op">=</span> <span class="fl">19</span>, cex <span class="op">=</span> <span class="fl">0.6</span>,</span>
-<span>     xlab <span class="op">=</span> <span class="st">"Pretest IQ (iq_pre)"</span>, ylab <span class="op">=</span> <span class="st">"Follow-up IQ (iq_8)"</span>,</span>
-<span>     main <span class="op">=</span> <span class="st">"Follow-up IQ on pretest IQ, by condition"</span><span class="op">)</span></span>
+<span>  col <span class="op">=</span> <span class="va">cols</span><span class="op">[</span><span class="va">pygmalion</span><span class="op">$</span><span class="va">treatment</span><span class="op">]</span>, pch <span class="op">=</span> <span class="fl">19</span>, cex <span class="op">=</span> <span class="fl">0.6</span>,</span>
+<span>  xlab <span class="op">=</span> <span class="st">"Pretest IQ (iq_pre)"</span>, ylab <span class="op">=</span> <span class="st">"Follow-up IQ (iq_8)"</span>,</span>
+<span>  main <span class="op">=</span> <span class="st">"Follow-up IQ on pretest IQ, by condition"</span></span>
+<span><span class="op">)</span></span>
 <span><span class="kw">for</span> <span class="op">(</span><span class="va">g</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/levels.html" class="external-link">levels</a></span><span class="op">(</span><span class="va">pygmalion</span><span class="op">$</span><span class="va">treatment</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">ab</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">iq_8</span> <span class="op">~</span> <span class="va">iq_pre</span>, data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">pygmalion</span>, <span class="va">treatment</span> <span class="op">==</span> <span class="va">g</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/graphics/abline.html" class="external-link">abline</a></span><span class="op">(</span><span class="va">ab</span>, col <span class="op">=</span> <span class="va">cols</span><span class="op">[</span><span class="va">g</span><span class="op">]</span>, lwd <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/legend.html" class="external-link">legend</a></span><span class="op">(</span><span class="st">"topleft"</span>, legend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">cols</span><span class="op">)</span>, col <span class="op">=</span> <span class="va">cols</span>, pch <span class="op">=</span> <span class="fl">19</span>, lwd <span class="op">=</span> <span class="fl">2</span>, bty <span class="op">=</span> <span class="st">"n"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/legend.html" class="external-link">legend</a></span><span class="op">(</span><span class="st">"topleft"</span>,</span>
+<span>  legend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">cols</span><span class="op">)</span>, col <span class="op">=</span> <span class="va">cols</span>, pch <span class="op">=</span> <span class="fl">19</span>, lwd <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>  bty <span class="op">=</span> <span class="st">"n"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
 <div class="figure" style="text-align: center">
-<img src="pygmalion-fig-unnamed-chunk-3-1.png" alt="plot of chunk unnamed-chunk-3"><p class="caption">
-plot of chunk unnamed-chunk-3
+<img src="pygmalion-fig-unnamed-chunk-3-1.png" alt="Scatterplot of follow-up IQ against pretest IQ for control and bloomer pupils, with one fitted line per condition. Both lines rise. The bloomer line is steeper: it is below the control line at low pretest IQ, crosses it near a pretest IQ of 78, and is about 16 points above it at a pretest IQ of 160."><p class="caption">
+Follow-up IQ against pretest IQ, with a separate least squares line for
+each condition.
 </p>
 </div>
 <p>The lines are not parallel: the relationship between pretest and
@@ -195,8 +200,10 @@ treatment effect, partial <code>eta^2</code> and partial
 <code>omega^2</code> with noncentral <em>F</em> confidence intervals,
 and the homogeneity-of-regression test, all in one tidy data frame.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ancova.html">ancova</a></span><span class="op">(</span><span class="va">pygmalion</span>, outcome <span class="op">=</span> <span class="st">"iq_8"</span>, treatment <span class="op">=</span> <span class="st">"treatment"</span>,</span>
-<span>              covariates <span class="op">=</span> <span class="st">"iq_pre"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ancova.html">ancova</a></span><span class="op">(</span><span class="va">pygmalion</span>,</span>
+<span>  outcome <span class="op">=</span> <span class="st">"iq_8"</span>, treatment <span class="op">=</span> <span class="st">"treatment"</span>,</span>
+<span>  covariates <span class="op">=</span> <span class="st">"iq_pre"</span></span>
+<span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/dmar_output_helpers.html">as_kable</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <caption>Confidence level: 95%</caption>
@@ -306,18 +313,26 @@ separate-slopes model at any pretest value. Below we evaluate it at the
 covariate grand mean and at one standard deviation on either side.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">x_bar</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">pygmalion</span><span class="op">$</span><span class="va">iq_pre</span><span class="op">)</span></span>
-<span><span class="va">x_sd</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="va">pygmalion</span><span class="op">$</span><span class="va">iq_pre</span><span class="op">)</span></span>
-<span><span class="va">x_at</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>low <span class="op">=</span> <span class="va">x_bar</span> <span class="op">-</span> <span class="va">x_sd</span>, mean <span class="op">=</span> <span class="va">x_bar</span>, high <span class="op">=</span> <span class="va">x_bar</span> <span class="op">+</span> <span class="va">x_sd</span><span class="op">)</span></span>
+<span><span class="va">x_sd</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="va">pygmalion</span><span class="op">$</span><span class="va">iq_pre</span><span class="op">)</span></span>
+<span><span class="va">x_at</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>low <span class="op">=</span> <span class="va">x_bar</span> <span class="op">-</span> <span class="va">x_sd</span>, mean <span class="op">=</span> <span class="va">x_bar</span>, high <span class="op">=</span> <span class="va">x_bar</span> <span class="op">+</span> <span class="va">x_sd</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">effect_at</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">nd</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>iq_pre <span class="op">=</span> <span class="va">x</span><span class="op">)</span></span>
-<span>  <span class="va">pB</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">fit_het</span>, <span class="fu"><a href="https://rdrr.io/r/base/transform.html" class="external-link">transform</a></span><span class="op">(</span><span class="va">nd</span>, treatment <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="st">"Bloomer"</span>, <span class="fu"><a href="https://rdrr.io/r/base/levels.html" class="external-link">levels</a></span><span class="op">(</span><span class="va">pygmalion</span><span class="op">$</span><span class="va">treatment</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="va">pC</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">fit_het</span>, <span class="fu"><a href="https://rdrr.io/r/base/transform.html" class="external-link">transform</a></span><span class="op">(</span><span class="va">nd</span>, treatment <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="st">"Control"</span>, <span class="fu"><a href="https://rdrr.io/r/base/levels.html" class="external-link">levels</a></span><span class="op">(</span><span class="va">pygmalion</span><span class="op">$</span><span class="va">treatment</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="va">pB</span> <span class="op">-</span> <span class="va">pC</span></span>
+<span>  <span class="va">nd</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>iq_pre <span class="op">=</span> <span class="va">x</span><span class="op">)</span></span>
+<span>  <span class="va">predicted_bloomers</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">fit_het</span>, <span class="fu"><a href="https://rdrr.io/r/base/transform.html" class="external-link">transform</a></span><span class="op">(</span><span class="va">nd</span>, treatment <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span></span>
+<span>    <span class="st">"Bloomer"</span>,</span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/levels.html" class="external-link">levels</a></span><span class="op">(</span><span class="va">pygmalion</span><span class="op">[[</span><span class="st">"treatment"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span>  <span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">predicted_controls</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">fit_het</span>, <span class="fu"><a href="https://rdrr.io/r/base/transform.html" class="external-link">transform</a></span><span class="op">(</span><span class="va">nd</span>, treatment <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span></span>
+<span>    <span class="st">"Control"</span>,</span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/levels.html" class="external-link">levels</a></span><span class="op">(</span><span class="va">pygmalion</span><span class="op">[[</span><span class="st">"treatment"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span>  <span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">predicted_bloomers</span> <span class="op">-</span> <span class="va">predicted_controls</span></span>
 <span><span class="op">}</span></span>
 <span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>iq_pre <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">x_at</span>, <span class="fl">2</span><span class="op">)</span>,</span>
-<span>           estimated_effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">x_at</span>, <span class="va">effect_at</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  iq_pre <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">x_at</span>, <span class="fl">2</span><span class="op">)</span>,</span>
+<span>  estimated_effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">x_at</span>, <span class="va">effect_at</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
 <span><span class="co">#&gt;      iq_pre estimated_effect</span></span>
 <span><span class="co">#&gt; low   79.79            0.403</span></span>
 <span><span class="co">#&gt; mean  98.46            3.970</span></span>
@@ -333,23 +348,29 @@ implemented natively as <code><a href="../reference/var_ete.html">var_ete()</a><
 <code class="sourceCode R"><span><span class="co"># Ingredients for that methodology (cf. var_ete()):</span></span>
 <span><span class="va">n_bloomer</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">pygmalion</span><span class="op">$</span><span class="va">treatment</span> <span class="op">==</span> <span class="st">"Bloomer"</span><span class="op">)</span></span>
 <span><span class="va">n_control</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">pygmalion</span><span class="op">$</span><span class="va">treatment</span> <span class="op">==</span> <span class="st">"Control"</span><span class="op">)</span></span>
-<span><span class="va">sigma2</span>    <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals</a></span><span class="op">(</span><span class="va">fit_het</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="va">fit_het</span><span class="op">$</span><span class="va">df.residual</span></span>
-<span><span class="va">sigmaz2</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">var</a></span><span class="op">(</span><span class="va">pygmalion</span><span class="op">$</span><span class="va">iq_pre</span><span class="op">)</span></span>
-<span><span class="va">slopes</span>    <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span><span class="va">sigma2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals</a></span><span class="op">(</span><span class="va">fit_het</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">/</span><span class="va">fit_het</span><span class="op">$</span><span class="va">df.residual</span></span>
+<span><span class="va">sigmaz2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">var</a></span><span class="op">(</span><span class="va">pygmalion</span><span class="op">$</span><span class="va">iq_pre</span><span class="op">)</span></span>
+<span><span class="va">slopes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  Control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit_het</span><span class="op">)</span><span class="op">[</span><span class="st">"iq_pre"</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>  Bloomer <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit_het</span><span class="op">)</span><span class="op">[</span><span class="st">"iq_pre"</span><span class="op">]</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit_het</span><span class="op">)</span><span class="op">[</span><span class="st">"iq_pre:treatmentBloomer"</span><span class="op">]</span><span class="op">)</span></span>
+<span>  Bloomer <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit_het</span><span class="op">)</span><span class="op">[</span><span class="st">"iq_pre"</span><span class="op">]</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span></span>
+<span>    <span class="va">fit_het</span></span>
+<span>  <span class="op">)</span><span class="op">[</span><span class="st">"iq_pre:treatmentBloomer"</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>n_bloomer <span class="op">=</span> <span class="va">n_bloomer</span>, n_control <span class="op">=</span> <span class="va">n_control</span>,</span>
-<span>        sigma2 <span class="op">=</span> <span class="va">sigma2</span>, sigmaz2 <span class="op">=</span> <span class="va">sigmaz2</span>, <span class="va">slopes</span><span class="op">)</span>, <span class="fl">5</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  n_bloomer <span class="op">=</span> <span class="va">n_bloomer</span>, n_control <span class="op">=</span> <span class="va">n_control</span>,</span>
+<span>  sigma2 <span class="op">=</span> <span class="va">sigma2</span>, sigmaz2 <span class="op">=</span> <span class="va">sigmaz2</span>, <span class="va">slopes</span></span>
+<span><span class="op">)</span>, <span class="fl">5</span><span class="op">)</span></span>
 <span><span class="co">#&gt; n_bloomer n_control    sigma2   sigmaz2   Control   Bloomer </span></span>
 <span><span class="co">#&gt;  64.00000 246.00000 175.32513 348.90974   0.77799   0.96894</span></span>
 <span></span>
 <span><span class="co"># Variance of the estimated treatment effect at the covariate mean.</span></span>
-<span><span class="fu"><a href="../reference/var_ete.html">var_ete</a></span><span class="op">(</span>error_variance <span class="op">=</span> <span class="va">sigma2</span>, var_Z <span class="op">=</span> <span class="va">sigmaz2</span>,</span>
-<span>        n_1 <span class="op">=</span> <span class="va">n_bloomer</span>, n_2 <span class="op">=</span> <span class="va">n_control</span>,</span>
-<span>        reg_coef_1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">slopes</span><span class="op">[</span><span class="st">"Bloomer"</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>        reg_coef_2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">slopes</span><span class="op">[</span><span class="st">"Control"</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>        type <span class="op">=</span> <span class="st">"sample"</span>, covariate_value <span class="op">=</span> <span class="st">"sample_mean"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/var_ete.html">var_ete</a></span><span class="op">(</span></span>
+<span>  error_variance <span class="op">=</span> <span class="va">sigma2</span>, var_Z <span class="op">=</span> <span class="va">sigmaz2</span>,</span>
+<span>  n_1 <span class="op">=</span> <span class="va">n_bloomer</span>, n_2 <span class="op">=</span> <span class="va">n_control</span>,</span>
+<span>  reg_coef_1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">slopes</span><span class="op">[</span><span class="st">"Bloomer"</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>  reg_coef_2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">slopes</span><span class="op">[</span><span class="st">"Control"</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>  type <span class="op">=</span> <span class="st">"sample"</span>, covariate_value <span class="op">=</span> <span class="st">"sample_mean"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">
 <th align="left">term</th>
@@ -398,7 +419,7 @@ development.</em> Holt, Rinehart and Winston.</p>
 <p>Thorndike, R. L. (1968). Review of <em>Pygmalion in the
 Classroom.</em> <em>American Educational Research Journal, 5</em>(4),
 708–711.</p>
-<!-- precomputed by tools/precompute_vignettes.R from pygmalion.Rmd.orig, md5 f945157c6808766b8631515a24f5bc10. Edit the .Rmd.orig and re-knit; do not edit this file. -->
+<!-- precomputed by tools/precompute_vignettes.R from pygmalion.Rmd.orig, md5 c9c24462742d98b52012c85c9dbf158b. Edit the .Rmd.orig and re-knit; do not edit this file. -->
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

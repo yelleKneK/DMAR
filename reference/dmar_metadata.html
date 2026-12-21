@@ -29,7 +29,7 @@ the attribute of the day. A field a result does not have is NULL."><meta propert
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -234,7 +234,9 @@ the attribute of the day. A field a result does not have is <code>NULL</code>.</
 <dt><code>footer</code></dt>
 <dd><p>The lines a table of the fit families prints
   beneath itself, which state the version, the sample, and the
-  qualifications in words. It is <code>NULL</code> for other tables,
+  qualifications in words. It also includes the stored analysis notes,
+  such as an automatically selected method or a change in the scoring
+  metric. It is <code>NULL</code> for other tables,
   including one that prints a line of its own (the confidence set of
   <code><a href="nnt_from_smd.html">nnt_from_smd</a></code> is in that table's
   <code>nnt_confidence_set</code> attribute).</p></dd>
@@ -247,17 +249,15 @@ without a deprecation.</p>
 
 <div class="section">
 <h3 id="refusals">Refusals<a class="anchor" aria-label="anchor" href="#refusals"></a></h3>
-<p>When DMAR will not run an analysis as asked, it stops with the reason
-and what to do instead. Every error DMAR signals on purpose, from the
-check of an argument to a fit that did not converge, is a classed
-condition: it carries, beside its own class, the class
-<code>dmar_refusal</code> and a <code>code</code> element with the name of its own
-class without the <code>dmar_</code> prefix, so the refusals can be caught
-together with <code>tryCatch(expr, dmar_refusal = function(e) ...)</code> or
-each by its own class. An error that is not a <code>dmar_refusal</code> was
-not signaled by DMAR's own checks (it came from R, from another
-package, or from <code><a href="https://rdrr.io/r/base/match.arg.html" class="external-link">match.arg()</a></code> for a choice that is not among an
-argument's values). The classes:</p><dl><dt><code>dmar_h1_unavailable</code></dt>
+<p>When DMAR refuses an analysis, its error explains the reason and a way
+to proceed. The error inherits from <code>dmar_refusal</code>. Its
+<code>code</code> field gives the specific class without the <code>dmar_</code>
+prefix. A caller can catch one specific class or catch all refusals
+with <code>tryCatch(expr, dmar_refusal = function(e) ...)</code>.
+DMAR also signals <code>dmar_bootstrap_cancelled</code> when the caller
+cancels and <code>dmar_progress_error</code> when its callback fails.
+Both callback conditions are described at the end of this section.
+Other errors may originate in R or a dependency.</p><dl><dt><code>dmar_h1_unavailable</code></dt>
 <dd><p>The unrestricted (H1) likelihood of
   a FIML or two-stage fit is unavailable (its affine-collapse diagnostic
   fired), so a fit measure, a two-stage criterion, or an EFA
@@ -519,6 +519,26 @@ argument's values). The classes:</p><dl><dt><code>dmar_h1_unavailable</code></dt
   number strictly between 0 and 1. The condition carries the argument's
   name as <code>arg</code> and the value given as <code>value</code>.</p></dd>
 
+<dt><code>dmar_argument_spelling</code></dt>
+<dd><p>An argument was supplied under a
+  spelling the function cannot use. The error gives its documented name.</p></dd>
+
+<dt><code>dmar_result_invalid</code></dt>
+<dd><p>The saved result and the requested
+  reporting view no longer agree. Keep the original fit for inference.
+  Use <code>as.data.frame(fit)</code> for an editable display copy.</p></dd>
+
+<dt><code>dmar_mean_nonpositive</code></dt>
+<dd><p>The sample mean is nonpositive
+or zero to rounding at the scale of the scores. The raw CV variance
+and its minimum-risk rule need a positive mean. Also inherits
+<code>dmar_argument_invalid</code> and carries <code>arg</code> and <code>value</code>.</p></dd>
+
+<dt><code>dmar_numeric_range</code></dt>
+<dd><p>A requested effect, risk or
+dimensional score summary exceeds the floating-point range, or a
+nonzero value would round to zero. The field <code>quantity</code> names it.</p></dd>
+
 <dt><code>dmar_argument_invalid</code></dt>
 <dd><p>A value, or a combination of
   values, that a function cannot use and that has no class of its own:
@@ -562,6 +582,40 @@ argument's values). The classes:</p><dl><dt><code>dmar_h1_unavailable</code></dt
   bootstrap failed, or a distribution could not be evaluated
   accurately at the values reached. The message says which and what
   to change.</p></dd>
+
+<dt><code>dmar_unsupported_model</code></dt>
+<dd><p>A fitted model falls outside the
+  assumptions or structures supported by the requested method.</p></dd>
+
+<dt><code>dmar_parameter_on_bound</code></dt>
+<dd><p>IBIC or SPBIC was requested from
+  a fit with a free parameter held at a bound, a maximum on the boundary
+  of the parameter space (<code><a href="sem_information_criteria.html">sem_information_criteria</a></code>,
+  <code><a href="compare_sem.html">compare_sem</a></code>). The condition carries the parameters as
+  <code>parameters</code>.</p></dd>
+
+<dt><code>dmar_fmi_active_bound</code></dt>
+<dd><p>An active inequality or parameter
+  bound invalidates the interior information ratio. The condition carries
+  the active <code>constraint_indices</code> and bound <code>parameter_rows</code>.</p></dd>
+
+<dt><code>dmar_model_fit_failed</code></dt>
+<dd><p>The common-correlation baseline
+  used by <code><a href="invariance_cfi.html">invariance_cfi</a></code> failed to converge.</p></dd>
+
+<dt><code>dmar_measurement_fit_failed</code></dt>
+<dd><p>A required measurement fit
+  was unavailable. <code><a href="sem_loading_drift.html">sem_loading_drift</a></code> refuses the request.
+  <code><a href="fa_compare_loadings.html">fa_compare_loadings</a></code> returns model statuses and warns
+  when an observed fit fails.</p></dd>
+
+<dt><code>dmar_assurance_unattained</code>, <code>dmar_power_unattained</code></dt>
+<dd><p>The sampled designs in a Cliff's delta search did not attain the target
+  assurance or rejection probability. The condition carries <code>search</code>.</p></dd>
+
+<dt><code>dmar_planning_target_unattained</code></dt>
+<dd><p>The proportion planner
+  exhausted its search. The condition carries <code>max_n_per_group</code>.</p></dd>
 
 <dt><code>dmar_internal_error</code></dt>
 <dd><p>DMAR reached a state its own code
@@ -678,12 +732,30 @@ number of iterations <span class="pkg">lavaan</span> ran as <code>iterations</co
 <code>dmar_lavaan_error</code>, <code>dmar_too_few_cases</code>,
 <code>dmar_htmt_undefined</code>, <code>dmar_H_improper</code> (an improper
 solution given to <code><a href="reliability_H.html">reliability_H</a></code> as a fit),
+<code>dmar_fmi_never_together</code> (the unrestricted covariance needed for
+the fraction of missing information is unidentified because variables
+were never observed together, with their names in <code>pairs</code>),
 <code>dmar_fmi_saturated_singular</code>, and
 <code>dmar_fmi_not_inverted</code>.</p>
-<p>A warning is a qualification of a result that is returned. Every
-warning DMAR signals on purpose is classed and carries its
-<code>code</code>, so it can be muffled or read by class from
-<code><a href="https://rdrr.io/r/base/conditions.html" class="external-link">withCallingHandlers()</a></code>. Two classes are general:
+<p>A DMAR warning qualifies a result. Warnings issued by the package's
+warning helper inherit from <code>dmar_warning</code> and carry a <code>code</code>
+field identifying the specific condition. A caller can handle these
+warnings together with <code>withCallingHandlers(expr, dmar_warning =
+function(w) ...)</code> or handle an individual warning by its class.
+<code>dmar_bootstrap_dropped</code> reports the attempted, usable and dropped
+paired draws in <code><a href="fa_compare_loadings.html">fa_compare_loadings</a></code>.
+<code>dmar_contrast_orientation</code> flags a matrix whose rows sum to zero
+but whose columns do not all define contrasts.
+<code>dmar_zero_auc_variance</code> reports zero paired AUC difference variance
+and carries <code>n_cases</code> and <code>n_controls</code>.
+<code>dmar_zero_delta_variance</code> reports zero first-order variation, so
+the delta-method interval is unavailable.
+Noncentral F and chi-squared inversion attach
+<code>dmar_nc_lower_boundary</code> when the lower limit is clamped to zero
+and <code>dmar_nc_upper_unavailable</code> when the upper limit cannot be
+obtained. The latter also qualifies the Smithson upper bound for
+Cramer's V when the upper noncentrality limit is unavailable.
+Two general classes describe the kind of qualification.
 <code>dmar_result_qualified</code> (the result is returned and the message
 states what to know before using it: an approximation that was used,
 an assumption the data do not meet, a quantity reported as <code>NA</code>,
@@ -696,7 +768,9 @@ variance or a standardized loading beyond one),
 <code>dmar_H_marginal_se</code> (an interval for coefficient H from the
 marginal standard errors of the loadings alone),
 <code>dmar_nc_F_clamp</code> (a lower confidence limit of a noncentrality
-parameter set to 0; see <code><a href="ci_nc_F.html">ci_nc_F</a></code>),
+parameter set to 0; see <code><a href="ci_nc_F.html">ci_nc_F</a></code>; given by
+<code><a href="ss_aipe_R2.html">ss_aipe_R2</a></code> and <code><a href="ss_aipe_omega_squared.html">ss_aipe_omega_squared</a></code> only for
+the interval at the returned sample size, which it carries as <code>N</code>),
 <code>dmar_two_stage_aux_only</code> (cases observed on an auxiliary
 variable alone, which <span class="pkg">lavaan</span> leaves out of its count),
 <code>dmar_negative_reliability</code>, <code>dmar_two_stage_n</code>,
@@ -704,10 +778,6 @@ variable alone, which <span class="pkg">lavaan</span> leaves out of its count),
 <code>dmar_semipartial_r_rounded</code> (a full-model \(R^2\) below the
 squared semipartial correlation by no more than rounding to two
 decimals allows; the condition carries <code>R2_full</code> and <code>r_sp</code>),
-<code>dmar_nc_F_clamp_search</code> (the sample size search of
-<code><a href="ss_aipe_R2.html">ss_aipe_R2</a></code> met the lower-limit clamp of
-<code><a href="ci_nc_F.html">ci_nc_F</a></code> at intermediate sample sizes; given once per
-call, with the count as <code>n_evaluations</code>),
 <code>dmar_replications_without_interval</code>,
 <code>dmar_replications_with_infinite_limit</code> (replications of
 <code><a href="ss_aipe_cv_sensitivity.html">ss_aipe_cv_sensitivity</a></code> whose interval has an infinite
@@ -715,7 +785,7 @@ upper limit; given once per call, with the count as
 <code>n_replications</code>),
 <code>dmar_uls_standard_statistic</code>, <code>dmar_bifactor_empirical</code>,
 <code>dmar_smd_undefined</code>, <code>dmar_meta_hk_zero_se</code> (identical
-effect sizes under the Hartung-Knapp adjustment; the condition carries
+effect sizes under the Hartung–Knapp adjustment; the condition carries
 <code>n_studies</code>, <code>estimate</code>, <code>se_conventional</code>,
 <code>lower_conventional</code>, and <code>upper_conventional</code>),
 <code>dmar_interval_degenerate</code> (an order-based effect size whose
@@ -724,6 +794,12 @@ estimated variance is 0, with <code>reason</code>
 <code>estimate</code>, the sample sizes <code>n</code>, and
 <code>limit_feng_cliff</code>, the limit Feng and Cliff (2004) give for
 complete separation, which the function does not report),
+<code>dmar_error_variance_zero</code> (ratings or repeated measures with no
+error variation: <code><a href="icc.html">icc</a></code> reports the coefficients that rest on
+the zero mean square at their limits and carries them as <code>types</code>;
+<code><a href="anova_within.html">anova_within</a></code> reports an infinite <em>F</em>, and it,
+<code><a href="mauchly_test.html">mauchly_test</a></code>, and <code><a href="epsilon_corrections.html">epsilon_corrections</a></code>
+report the sphericity estimates as <code>NA</code>),
 <code>dmar_bootstrap_replications_dropped</code> (a bootstrap or Monte
 Carlo interval dropped replications in which the statistic was
 undefined; the condition carries <code>B</code>, <code>B_used</code>,
@@ -770,7 +846,12 @@ a failing analysis and still recognize a condition of its own behind it.</p>
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="dmar_tbl.html">dmar_tbl</a></code> for the table class and its display,
   <code><a href="dmar_tidiers.html">dmar_tidiers</a></code> for <code>tidy()</code> and <code>glance()</code>, which
-  put the same metadata into columns of a data frame.</p></div>
+  put the same metadata into columns of a data frame.</p>
+<p>Other reporting utilities:
+<code><a href="format_p.html">format_p()</a></code>,
+<code><a href="now.html">now()</a></code>,
+<code><a href="print_anova.html">print_anova()</a></code>,
+<code><a href="print_summary.html">print_summary()</a></code></p></div>
     </div>
     <div class="section level2">
     <h2 id="author">Author<a class="anchor" aria-label="anchor" href="#author"></a></h2>
@@ -779,8 +860,10 @@ a failing analysis and still recognize a condition of its own behind it.</p>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="reliability_alpha.html">reliability_alpha</a></span><span class="op">(</span><span class="va">holzinger_swineford</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"t1_visual_perception"</span>,</span></span>
-<span class="r-in"><span>                                             <span class="st">"t2_cubes"</span>, <span class="st">"t4_lozenges"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="reliability_alpha.html">reliability_alpha</a></span><span class="op">(</span><span class="va">holzinger_swineford</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="st">"t1_visual_perception"</span>,</span></span>
+<span class="r-in"><span>  <span class="st">"t2_cubes"</span>, <span class="st">"t4_lozenges"</span></span></span>
+<span class="r-in"><span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu">dmar_metadata</span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">m</span><span class="op">$</span><span class="va">coefficient</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "alpha"</span>
@@ -794,7 +877,8 @@ a failing analysis and still recognize a condition of its own behind it.</p>
 <span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">lavaan</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lavaan/man/cfa.html" class="external-link">cfa</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="st">"visual =~ t1_visual_perception + t2_cubes + t3_paper_form_board +</span></span></span>
 <span class="r-in"><span><span class="st">             t4_lozenges"</span>,</span></span>
-<span class="r-in"><span>  data <span class="op">=</span> <span class="va">holzinger_swineford</span>, std.lv <span class="op">=</span> <span class="cn">TRUE</span>, estimator <span class="op">=</span> <span class="st">"MLR"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  data <span class="op">=</span> <span class="va">holzinger_swineford</span>, std.lv <span class="op">=</span> <span class="cn">TRUE</span>, estimator <span class="op">=</span> <span class="st">"MLR"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu">dmar_metadata</span><span class="op">(</span><span class="fu"><a href="sem_fit_measures.html">sem_fit_measures</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">f</span><span class="op">$</span><span class="va">version</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "robust"</span>

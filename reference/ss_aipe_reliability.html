@@ -73,7 +73,7 @@ missing data)."><meta property="og:image" content="https://yelleknek.github.io/D
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -157,10 +157,10 @@ missing data).</p>
 <span>  true_item_covariance <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  true_factor_loading <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  true_residual_var <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  G_initial <span class="op">=</span> <span class="fl">500</span>,</span>
-<span>  G <span class="op">=</span> <span class="fl">5000</span>,</span>
+<span>  G_initial <span class="op">=</span> <span class="fl">500L</span>,</span>
+<span>  G <span class="op">=</span> <span class="fl">5000L</span>,</span>
 <span>  start_N <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  verbose <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  progress <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  fmi <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  seed <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -210,8 +210,9 @@ plans for them.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence level (i.e., \(1 - \alpha\), where
-\(\alpha\) is the Type I error rate). Default <code>0.95</code>.</p></dd>
+<dd><p>Nominal confidence level (i.e., \(1 - \alpha\), where
+\(\alpha\) is the Type I error rate). Default <code>0.95</code>.
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-assurance">assurance<a class="anchor" aria-label="anchor" href="#arg-assurance"></a></dt>
@@ -278,12 +279,12 @@ least 1.</p></dd>
 
 
 <dt id="arg-g">G<a class="anchor" aria-label="anchor" href="#arg-g"></a></dt>
-<dd><p>Number of Monte Carlo replications in each pass of the final
+<dd><p>The number of data sets generated in each pass of the final
 assurance verification (default 5000), the count the reported
-<code>assurance_attained</code> rests on: a single whole number of at
-least 1. Anything else given for either count is refused with an error
-of class <code>dmar_count_invalid</code>. Neither is used without
-<code>assurance</code>.</p></dd>
+<code>assurance_attained</code> rests on: a single whole number of at least 1.
+Anything else given for either count is refused with an error of class
+<code>dmar_count_invalid</code>. Neither is used without <code>assurance</code>.
+An explicitly supplied count requires an assurance probability.</p></dd>
 
 
 <dt id="arg-start-n">start_N<a class="anchor" aria-label="anchor" href="#arg-start-n"></a></dt>
@@ -291,9 +292,10 @@ of class <code>dmar_count_invalid</code>. Neither is used without
 assurance search.</p></dd>
 
 
-<dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
-<dd><p>If <code>TRUE</code>, prints the current sample size and
-empirical assurance at each step of the Monte Carlo search.</p></dd>
+<dt id="arg-progress">progress<a class="anchor" aria-label="anchor" href="#arg-progress"></a></dt>
+<dd><p>Logical. With <code>TRUE</code>, report the sample size and
+estimated assurance during the Monte Carlo search. The default is
+<code>FALSE</code>.</p></dd>
 
 
 <dt id="arg-fmi">fmi<a class="anchor" aria-label="anchor" href="#arg-fmi"></a></dt>
@@ -326,7 +328,8 @@ supplied, the data frame has five rows: <code>"necessary_N"</code> (necessary
 <code>"assurance"</code> (echo of the requested probability),
 <code>"assurance_attained"</code> (the assurance achieved at the returned
 <em>N</em> in the Monte Carlo verification), and <code>"G"</code>
-(the number of Monte Carlo replications of the final pass). When <code>fmi</code> is above 0,
+(the number of Monte Carlo replications of the final pass). When <code>fmi</code>
+is above 0,
 <code>necessary_N</code> is the size under missing data, the rows are
 otherwise unchanged, and two attributes record the plan:
 <code>fmi</code>, the value planned for, and <code>necessary_N_complete</code>,
@@ -346,6 +349,8 @@ the planned <em>N</em>, beside the target width for an assurance plan
 remaining rows as columns, and the <code>fmi</code>,
 <code>necessary_N_complete</code>, and <code>no_interval</code> attributes when the
 plan has them (see <code><a href="dmar_tidiers.html">dmar_tidiers</a></code>).</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -599,7 +604,8 @@ without one the search draws from, and advances, the current stream.</p>
     </div>
     <div class="section level2">
     <h2 id="note">Note<a class="anchor" aria-label="anchor" href="#note"></a></h2>
-    <p>Not all of the items can be entered into the function to represent the population values.
+    <p>Not all of the items can be entered into the function to represent the
+population values.
 For example, either <code>data</code> can be used, or <code>true_cov_matrix</code>,
 or <code>n_items</code>, <code>true_item_covariance</code>, and
 <code>true_residual_var</code>, or <code>n_items</code>, <code>true_factor_loading</code>,
@@ -673,7 +679,8 @@ data missing at random it can be well above the rate of missing data
 (Savalei &amp; Rhemtulla, 2012). At the design stage it comes from a pilot
 study or a comparable data set analyzed the way the planned study will
 be: fit the single-factor model by full information maximum likelihood
-(for example <code><a href="fa_confirmatory.html">fa_confirmatory</a>(..., missing = "fiml", output = "fit")</code>,
+(for example <code><a href="fa_confirmatory.html">fa_confirmatory</a>(..., missing = "fiml", output =
+"fit")</code>,
 with <code>equal_loading = TRUE</code> for the tau equivalent coefficient that
 the Parallel and True Score plans target) and take the FMI of its
 <code>omega_</code> defined parameter from
@@ -781,9 +788,11 @@ that yields no interval has not yielded a narrow one.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Expected confidence interval width (closed form, no Monte Carlo search)</span></span></span>
 <span class="r-in"><span><span class="co"># for six parallel items that correlate .6: standardized items, so</span></span></span>
 <span class="r-in"><span><span class="co"># true_residual_var is 1 - true_item_covariance.</span></span></span>
-<span class="r-in"><span><span class="fu">ss_aipe_reliability</span><span class="op">(</span>model <span class="op">=</span> <span class="st">"Parallel"</span>, type <span class="op">=</span> <span class="st">"Normal Theory"</span>, width <span class="op">=</span> <span class="fl">.1</span>,</span></span>
-<span class="r-in"><span>  n_items <span class="op">=</span> <span class="fl">6</span>, true_item_covariance <span class="op">=</span> <span class="fl">.6</span>, true_residual_var <span class="op">=</span> <span class="fl">.4</span>,</span></span>
-<span class="r-in"><span>  conf_level <span class="op">=</span> <span class="fl">.95</span>, assurance <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ss_aipe_reliability</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  model <span class="op">=</span> <span class="st">"Parallel"</span>, type <span class="op">=</span> <span class="st">"Normal Theory"</span>, width <span class="op">=</span> <span class="fl">0.1</span>,</span></span>
+<span class="r-in"><span>  n_items <span class="op">=</span> <span class="fl">6</span>, true_item_covariance <span class="op">=</span> <span class="fl">0.6</span>, true_residual_var <span class="op">=</span> <span class="fl">0.4</span>,</span></span>
+<span class="r-in"><span>  conf_level <span class="op">=</span> <span class="fl">0.95</span>, assurance <span class="op">=</span> <span class="cn">NULL</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term        value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  necessary_N 38   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
@@ -794,9 +803,11 @@ that yields no interval has not yielded a narrow one.</p>
 <span class="r-in"><span><span class="co"># to missing values (an FMI of .30 from a pilot study). The complete data</span></span></span>
 <span class="r-in"><span><span class="co"># N minus 1 is divided by 1 minus .30, and the complete data answer prints</span></span></span>
 <span class="r-in"><span><span class="co"># under the table.</span></span></span>
-<span class="r-in"><span><span class="fu">ss_aipe_reliability</span><span class="op">(</span>model <span class="op">=</span> <span class="st">"Parallel"</span>, type <span class="op">=</span> <span class="st">"Normal Theory"</span>, width <span class="op">=</span> <span class="fl">.1</span>,</span></span>
-<span class="r-in"><span>  n_items <span class="op">=</span> <span class="fl">6</span>, true_item_covariance <span class="op">=</span> <span class="fl">.6</span>, true_residual_var <span class="op">=</span> <span class="fl">.4</span>,</span></span>
-<span class="r-in"><span>  conf_level <span class="op">=</span> <span class="fl">.95</span>, fmi <span class="op">=</span> <span class="fl">.30</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ss_aipe_reliability</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  model <span class="op">=</span> <span class="st">"Parallel"</span>, type <span class="op">=</span> <span class="st">"Normal Theory"</span>, width <span class="op">=</span> <span class="fl">0.1</span>,</span></span>
+<span class="r-in"><span>  n_items <span class="op">=</span> <span class="fl">6</span>, true_item_covariance <span class="op">=</span> <span class="fl">0.6</span>, true_residual_var <span class="op">=</span> <span class="fl">0.4</span>,</span></span>
+<span class="r-in"><span>  conf_level <span class="op">=</span> <span class="fl">0.95</span>, fmi <span class="op">=</span> <span class="fl">0.30</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term        value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  necessary_N 54   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
@@ -810,9 +821,11 @@ that yields no interval has not yielded a narrow one.</p>
 <span class="r-in"><span><span class="co"># leaves the random number stream of the session where it was.</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Same population, now targeting an assurance.</span></span></span>
-<span class="r-in"><span><span class="fu">ss_aipe_reliability</span><span class="op">(</span>model <span class="op">=</span> <span class="st">"Parallel"</span>, type <span class="op">=</span> <span class="st">"Normal Theory"</span>, width <span class="op">=</span> <span class="fl">.1</span>,</span></span>
-<span class="r-in"><span>  n_items <span class="op">=</span> <span class="fl">6</span>, true_item_covariance <span class="op">=</span> <span class="fl">.6</span>, true_residual_var <span class="op">=</span> <span class="fl">.4</span>,</span></span>
-<span class="r-in"><span>  conf_level <span class="op">=</span> <span class="fl">.95</span>, assurance <span class="op">=</span> <span class="fl">.85</span>, G_initial <span class="op">=</span> <span class="fl">20</span>, G <span class="op">=</span> <span class="fl">100</span>, seed <span class="op">=</span> <span class="fl">113</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ss_aipe_reliability</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  model <span class="op">=</span> <span class="st">"Parallel"</span>, type <span class="op">=</span> <span class="st">"Normal Theory"</span>, width <span class="op">=</span> <span class="fl">0.1</span>,</span></span>
+<span class="r-in"><span>  n_items <span class="op">=</span> <span class="fl">6</span>, true_item_covariance <span class="op">=</span> <span class="fl">0.6</span>, true_residual_var <span class="op">=</span> <span class="fl">0.4</span>,</span></span>
+<span class="r-in"><span>  conf_level <span class="op">=</span> <span class="fl">0.95</span>, assurance <span class="op">=</span> <span class="fl">0.85</span>, G_initial <span class="op">=</span> <span class="fl">20</span>, G <span class="op">=</span> <span class="fl">100</span>, seed <span class="op">=</span> <span class="fl">113</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term               value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  necessary_N        54   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  width              0.100</span>
@@ -825,10 +838,12 @@ that yields no interval has not yielded a narrow one.</p>
 <span class="r-in"><span><span class="co"># The assurance plan under the same FMI. The search runs at the complete</span></span></span>
 <span class="r-in"><span><span class="co"># data size, the necessary N of the call above (kept as the attribute</span></span></span>
 <span class="r-in"><span><span class="co"># necessary_N_complete), and maps it back.</span></span></span>
-<span class="r-in"><span><span class="fu">ss_aipe_reliability</span><span class="op">(</span>model <span class="op">=</span> <span class="st">"Parallel"</span>, type <span class="op">=</span> <span class="st">"Normal Theory"</span>, width <span class="op">=</span> <span class="fl">.1</span>,</span></span>
-<span class="r-in"><span>  n_items <span class="op">=</span> <span class="fl">6</span>, true_item_covariance <span class="op">=</span> <span class="fl">.6</span>, true_residual_var <span class="op">=</span> <span class="fl">.4</span>,</span></span>
-<span class="r-in"><span>  conf_level <span class="op">=</span> <span class="fl">.95</span>, assurance <span class="op">=</span> <span class="fl">.85</span>, G_initial <span class="op">=</span> <span class="fl">20</span>, G <span class="op">=</span> <span class="fl">100</span>, seed <span class="op">=</span> <span class="fl">113</span>,</span></span>
-<span class="r-in"><span>  fmi <span class="op">=</span> <span class="fl">.30</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ss_aipe_reliability</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  model <span class="op">=</span> <span class="st">"Parallel"</span>, type <span class="op">=</span> <span class="st">"Normal Theory"</span>, width <span class="op">=</span> <span class="fl">0.1</span>,</span></span>
+<span class="r-in"><span>  n_items <span class="op">=</span> <span class="fl">6</span>, true_item_covariance <span class="op">=</span> <span class="fl">0.6</span>, true_residual_var <span class="op">=</span> <span class="fl">0.4</span>,</span></span>
+<span class="r-in"><span>  conf_level <span class="op">=</span> <span class="fl">0.95</span>, assurance <span class="op">=</span> <span class="fl">0.85</span>, G_initial <span class="op">=</span> <span class="fl">20</span>, G <span class="op">=</span> <span class="fl">100</span>, seed <span class="op">=</span> <span class="fl">113</span>,</span></span>
+<span class="r-in"><span>  fmi <span class="op">=</span> <span class="fl">0.30</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term               value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  necessary_N        77   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  width              0.100</span>
@@ -846,11 +861,13 @@ that yields no interval has not yielded a narrow one.</p>
 <span class="r-in"><span><span class="co"># variances around 1 - .5 give item variances from .9 to 1.1 and</span></span></span>
 <span class="r-in"><span><span class="co"># correlations near .5, and the plan is for alpha of these items as they</span></span></span>
 <span class="r-in"><span><span class="co"># are, unequal variances and all.</span></span></span>
-<span class="r-in"><span><span class="fu">ss_aipe_reliability</span><span class="op">(</span>model <span class="op">=</span> <span class="st">"True Score"</span>, type <span class="op">=</span> <span class="st">"Normal Theory"</span>,</span></span>
-<span class="r-in"><span>  width <span class="op">=</span> <span class="fl">.1</span>, n_items <span class="op">=</span> <span class="fl">5</span>, true_item_covariance <span class="op">=</span> <span class="fl">.5</span>,</span></span>
-<span class="r-in"><span>  true_residual_var <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.4</span>, <span class="fl">.5</span>, <span class="fl">.6</span>, <span class="fl">.4</span>, <span class="fl">.6</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  conf_level <span class="op">=</span> <span class="fl">.95</span>, assurance <span class="op">=</span> <span class="fl">.85</span>, G_initial <span class="op">=</span> <span class="fl">20</span>, G <span class="op">=</span> <span class="fl">100</span>,</span></span>
-<span class="r-in"><span>  seed <span class="op">=</span> <span class="fl">113</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ss_aipe_reliability</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  model <span class="op">=</span> <span class="st">"True Score"</span>, type <span class="op">=</span> <span class="st">"Normal Theory"</span>,</span></span>
+<span class="r-in"><span>  width <span class="op">=</span> <span class="fl">0.1</span>, n_items <span class="op">=</span> <span class="fl">5</span>, true_item_covariance <span class="op">=</span> <span class="fl">0.5</span>,</span></span>
+<span class="r-in"><span>  true_residual_var <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.4</span>, <span class="fl">0.5</span>, <span class="fl">0.6</span>, <span class="fl">0.4</span>, <span class="fl">0.6</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  conf_level <span class="op">=</span> <span class="fl">0.95</span>, assurance <span class="op">=</span> <span class="fl">0.85</span>, G_initial <span class="op">=</span> <span class="fl">20</span>, G <span class="op">=</span> <span class="fl">100</span>,</span></span>
+<span class="r-in"><span>  seed <span class="op">=</span> <span class="fl">113</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term               value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  necessary_N        137  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  width              0.100</span>
@@ -867,10 +884,12 @@ that yields no interval has not yielded a narrow one.</p>
 <span class="r-in"><span><span class="co"># "model_implied", ci_method = "ml"). Adding an assurance to this plan fits</span></span></span>
 <span class="r-in"><span><span class="co"># a one factor model at every Monte Carlo iteration and is the slow case,</span></span></span>
 <span class="r-in"><span><span class="co"># so the page stops at the closed form (see Details).</span></span></span>
-<span class="r-in"><span><span class="fu">ss_aipe_reliability</span><span class="op">(</span>model <span class="op">=</span> <span class="st">"Congeneric"</span>, type <span class="op">=</span> <span class="st">"Factor Analytic"</span>, width <span class="op">=</span> <span class="fl">.15</span>,</span></span>
-<span class="r-in"><span>  n_items <span class="op">=</span> <span class="fl">4</span>, true_factor_loading <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.8</span>, <span class="fl">.7</span>, <span class="fl">.7</span>, <span class="fl">.8</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  true_residual_var <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.4</span>, <span class="fl">.5</span>, <span class="fl">.5</span>, <span class="fl">.4</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  conf_level <span class="op">=</span> <span class="fl">.95</span>, assurance <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ss_aipe_reliability</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  model <span class="op">=</span> <span class="st">"Congeneric"</span>, type <span class="op">=</span> <span class="st">"Factor Analytic"</span>, width <span class="op">=</span> <span class="fl">0.15</span>,</span></span>
+<span class="r-in"><span>  n_items <span class="op">=</span> <span class="fl">4</span>, true_factor_loading <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.8</span>, <span class="fl">0.7</span>, <span class="fl">0.7</span>, <span class="fl">0.8</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  true_residual_var <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.4</span>, <span class="fl">0.5</span>, <span class="fl">0.5</span>, <span class="fl">0.4</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  conf_level <span class="op">=</span> <span class="fl">0.95</span>, assurance <span class="op">=</span> <span class="cn">NULL</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term        value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  necessary_N 52   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
@@ -883,10 +902,13 @@ that yields no interval has not yielded a narrow one.</p>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.3813850</span>, <span class="fl">1.0000000</span>, <span class="fl">0.4020151</span>, <span class="fl">0.3481553</span>, <span class="fl">0.4264014</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.4216370</span>, <span class="fl">0.4020151</span>, <span class="fl">1.0000000</span>, <span class="fl">0.3849002</span>, <span class="fl">0.4714045</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.3651484</span>, <span class="fl">0.3481553</span>, <span class="fl">0.3849002</span>, <span class="fl">1.0000000</span>, <span class="fl">0.4082483</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.4472136</span>, <span class="fl">0.4264014</span>, <span class="fl">0.4714045</span>, <span class="fl">0.4082483</span>, <span class="fl">1.0000000</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">ss_aipe_reliability</span><span class="op">(</span>model <span class="op">=</span> <span class="st">"True Score"</span>, type <span class="op">=</span> <span class="st">"Normal Theory"</span>, width <span class="op">=</span> <span class="fl">.15</span>,</span></span>
-<span class="r-in"><span>  true_cov_matrix <span class="op">=</span> <span class="va">pop_mat</span>, conf_level <span class="op">=</span> <span class="fl">.95</span>, assurance <span class="op">=</span> <span class="fl">.85</span>,</span></span>
-<span class="r-in"><span>  G_initial <span class="op">=</span> <span class="fl">20</span>, G <span class="op">=</span> <span class="fl">100</span>, seed <span class="op">=</span> <span class="fl">113</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.4472136</span>, <span class="fl">0.4264014</span>, <span class="fl">0.4714045</span>, <span class="fl">0.4082483</span>, <span class="fl">1.0000000</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ss_aipe_reliability</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  model <span class="op">=</span> <span class="st">"True Score"</span>, type <span class="op">=</span> <span class="st">"Normal Theory"</span>, width <span class="op">=</span> <span class="fl">0.15</span>,</span></span>
+<span class="r-in"><span>  true_cov_matrix <span class="op">=</span> <span class="va">pop_mat</span>, conf_level <span class="op">=</span> <span class="fl">0.95</span>, assurance <span class="op">=</span> <span class="fl">0.85</span>,</span></span>
+<span class="r-in"><span>  G_initial <span class="op">=</span> <span class="fl">20</span>, G <span class="op">=</span> <span class="fl">100</span>, seed <span class="op">=</span> <span class="fl">113</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term               value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  necessary_N        113  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  width              0.150</span>

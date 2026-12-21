@@ -2,8 +2,7 @@
 
 Computes Dunnett's (1955, 1964) simultaneous confidence intervals for
 the \\a - 1\\ comparisons of \\a - 1\\ treatment means against a single
-control mean, with family-wise coverage at the specified `conf_level`.
-Returns the result in tidy long form.
+control mean. The nominal level applies to the family of comparisons.
 
 ## Usage
 
@@ -42,7 +41,8 @@ ci_dunnett(
 
 - conf_level:
 
-  Family-wise confidence level. Default `0.95`.
+  Nominal familywise confidence level for the set of comparisons,
+  strictly between 0 and 1 (default `0.95`).
 
 ## Value
 
@@ -50,7 +50,19 @@ A `data.frame` with one row per non-control level. Columns: `contrast`,
 `mean_difference`, `se`, `t_value`, `ci_lower`, `ci_upper`,
 `p_adjusted`.
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
+
+Under independent normal errors with equal variances and equal group
+sizes, the joint multivariate *t* distribution gives exact simultaneous
+coverage for the treatment-to-control differences. With unequal group
+sizes the correlations between the comparisons depend on the sample
+sizes. The calculation still uses the balanced-design correlation of one
+half, so the attained coverage can differ from the nominal level.
 
 **Critical value.** The two-sided Dunnett critical value \\d\_{\alpha,
 a - 1, \nu}^{(2)}\\ is obtained from the multivariate *t* distribution
@@ -98,6 +110,7 @@ Other hypothesis tests:
 [`compare_cov_structures()`](https://yelleknek.github.io/DMAR/reference/compare_cov_structures.md),
 [`contrast_test()`](https://yelleknek.github.io/DMAR/reference/contrast_test.md),
 [`correlations_test()`](https://yelleknek.github.io/DMAR/reference/correlations_test.md),
+[`dunn_test()`](https://yelleknek.github.io/DMAR/reference/dunn_test.md),
 [`equivalence_proportion_paired()`](https://yelleknek.github.io/DMAR/reference/equivalence_proportion_paired.md),
 [`equivalence_r()`](https://yelleknek.github.io/DMAR/reference/equivalence_r.md),
 [`equivalence_rmsea()`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md),

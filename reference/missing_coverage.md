@@ -34,14 +34,18 @@ missing_coverage(data, items = NULL)
 
 ## Value
 
-A `data.frame` (class `dmar_tbl`) with one row per pair of items, the
-item itself included, in the order of `items` (the pairs \\(i, j)\\ with
-\\i \le j\\), and the columns `var_1`, `var_2`, `n_both` (the cases that
-observed both; for `var_1 == var_2`, the cases that observed the item),
-and `coverage` (`n_both` as a proportion of the cases with at least one
-observed item). The attributes are `matrix` (the symmetric coverage
-matrix), `N_used` (the denominator), `N_all_missing`, and
-`min_coverage`.
+A `data.frame` (class
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with one row per pair of items, the item itself included, in the order
+of `items` (the pairs \\(i, j)\\ with \\i \le j\\), and the columns
+`var_1`, `var_2`, `n_both` (the cases that observed both; for
+`var_1 == var_2`, the cases that observed the item), and `coverage`
+(`n_both` as a proportion of the cases with at least one observed item).
+The attributes are `matrix` (the symmetric coverage matrix), `N_used`
+(the denominator), `N_all_missing`, and `min_coverage`.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -70,7 +74,9 @@ Other missing data:
 [`df_barnard_rubin()`](https://yelleknek.github.io/DMAR/reference/df_barnard_rubin.md),
 [`df_missing()`](https://yelleknek.github.io/DMAR/reference/df_missing.md),
 [`fraction_missing_information()`](https://yelleknek.github.io/DMAR/reference/fraction_missing_information.md),
-[`missing_patterns()`](https://yelleknek.github.io/DMAR/reference/missing_patterns.md)
+[`missing_patterns()`](https://yelleknek.github.io/DMAR/reference/missing_patterns.md),
+[`mlmr()`](https://yelleknek.github.io/DMAR/reference/mlmr.md),
+[`mlmr_mv()`](https://yelleknek.github.io/DMAR/reference/mlmr_mv.md)
 
 ## Author
 
@@ -82,8 +88,10 @@ Ken Kelley <kkelley@nd.edu>
 # The revised paper form board (t25) and the flags test (t26) were
 # given only at Grant-White, so every pair involving either is covered
 # by the 145 Grant-White pupils, 48 percent of the 301.
-spatial <- c("t1_visual_perception", "t2_cubes", "t3_paper_form_board",
-             "t4_lozenges", "t25_paper_form_board_r", "t26_flags")
+spatial <- c(
+  "t1_visual_perception", "t2_cubes", "t3_paper_form_board",
+  "t4_lozenges", "t25_paper_form_board_r", "t26_flags"
+)
 cov_tbl <- missing_coverage(holzinger_swineford, items = spatial)
 cov_tbl
 #>  var_1                  var_2                  n_both coverage

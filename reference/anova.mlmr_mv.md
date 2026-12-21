@@ -56,14 +56,18 @@ Ken Kelley <kkelley@nd.edu>
 ``` r
 # Both fits ask for the Wald interval and skip the effect size block,
 # since the likelihood ratio test needs neither and each costs refits.
-fit1 <- mlmr_mv(cbind(t6_paragraph_comprehension, t9_word_meaning) ~
-                  t5_general_information,
-                data = holzinger_swineford,
-                ci_method = "wald", effect_sizes = FALSE)
-fit2 <- mlmr_mv(cbind(t6_paragraph_comprehension, t9_word_meaning) ~
-                  t5_general_information + t7_sentence,
-                data = holzinger_swineford,
-                ci_method = "wald", effect_sizes = FALSE)
+fit1 <- mlmr_mv(
+  cbind(t6_paragraph_comprehension, t9_word_meaning) ~
+    t5_general_information,
+  data = holzinger_swineford,
+  ci_method = "wald", effect_sizes = FALSE
+)
+fit2 <- mlmr_mv(
+  cbind(t6_paragraph_comprehension, t9_word_meaning) ~
+    t5_general_information + t7_sentence,
+  data = holzinger_swineford,
+  ci_method = "wald", effect_sizes = FALSE
+)
 anova(fit1, fit2)
 #> Likelihood ratio test for nested mlmr_mv fits
 #> Model 2: cbind(t6_paragraph_comprehension, t9_word_meaning) ~ t5_general_information +      t7_sentence

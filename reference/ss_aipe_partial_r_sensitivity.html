@@ -4,13 +4,15 @@ delivers when the population value differs from the planning value, or
 at a sample size chosen in advance. It takes the population partial
 correlation, either a planning value or a sample size, the number of
 predictors (X and the variables partialed out), and a target
-width, and returns summaries of the estimate, the interval width, the proportion of intervals no wider
+width, and returns summaries of the estimate, the interval width, the
+proportion of intervals no wider
 than the target, and coverage over G simulated samples."><meta property="og:description" content="Simulates a sample size plan for a partial correlation to show what it
 delivers when the population value differs from the planning value, or
 at a sample size chosen in advance. It takes the population partial
 correlation, either a planning value or a sample size, the number of
 predictors (X and the variables partialed out), and a target
-width, and returns summaries of the estimate, the interval width, the proportion of intervals no wider
+width, and returns summaries of the estimate, the interval width, the
+proportion of intervals no wider
 than the target, and coverage over G simulated samples."><meta property="og:image" content="https://yelleknek.github.io/DMAR/logo.svg"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
@@ -19,7 +21,7 @@ than the target, and coverage over G simulated samples."><meta property="og:imag
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -58,7 +60,8 @@ delivers when the population value differs from the planning value, or
 at a sample size chosen in advance. It takes the population partial
 correlation, either a planning value or a sample size, the number of
 predictors (<em>X</em> and the variables partialed out), and a target
-width, and returns summaries of the estimate, the interval width, the proportion of intervals no wider
+width, and returns summaries of the estimate, the interval width, the
+proportion of intervals no wider
 than the target, and coverage over <code>G</code> simulated samples.</p>
     </div>
 
@@ -72,8 +75,8 @@ than the target, and coverage over <code>G</code> simulated samples.</p>
 <span>  specified_N <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  conf_level <span class="op">=</span> <span class="fl">0.95</span>,</span>
 <span>  assurance <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  G <span class="op">=</span> <span class="fl">1000</span>,</span>
-<span>  print_iter <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  G <span class="op">=</span> <span class="fl">1000L</span>,</span>
+<span>  progress <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  filename <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  fisher_z <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  seed <span class="op">=</span> <span class="cn">NULL</span></span>
@@ -85,7 +88,8 @@ than the target, and coverage over <code>G</code> simulated samples.</p>
 
 
 <dl><dt id="arg-true-cor">true_cor<a class="anchor" aria-label="anchor" href="#arg-true-cor"></a></dt>
-<dd><p>Population partial correlation \(\rho\) between <em>Y</em> and
+<dd><p>Population partial correlation \(\rho\) between <em>Y</em>
+and
 <em>X</em> controlling for \(Z_1, \ldots, Z_{p-1}\); must lie in
 \((-1, 1)\).</p></dd>
 
@@ -124,7 +128,8 @@ correlation.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence level (default <code>0.95</code>).</p></dd>
+<dd><p>Nominal confidence level (default <code>0.95</code>).
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-assurance">assurance<a class="anchor" aria-label="anchor" href="#arg-assurance"></a></dt>
@@ -134,10 +139,11 @@ correlation.</p></dd>
 
 
 <dt id="arg-g">G<a class="anchor" aria-label="anchor" href="#arg-g"></a></dt>
-<dd><p>Number of Monte Carlo replications (default 1000).</p></dd>
+<dd><p>The number of data sets generated for the run. The default is
+1000.</p></dd>
 
 
-<dt id="arg-print-iter">print_iter<a class="anchor" aria-label="anchor" href="#arg-print-iter"></a></dt>
+<dt id="arg-progress">progress<a class="anchor" aria-label="anchor" href="#arg-progress"></a></dt>
 <dd><p>Logical. Print iteration index per replication.</p></dd>
 
 
@@ -186,6 +192,8 @@ number state is restored when the function returns.</p></dd>
   assurance was supplied). The proportions are on the 0 to 1 scale. The
   attribute <code>interval</code> is <code>"raw"</code> or <code>"fisher_z"</code>, and
   the printed table names the interval beneath it.</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -261,7 +269,7 @@ a list read with <code>attr(x, "simulation")</code>:</p><dl><dt><code>attempted<
 
   <dt><code>width_target_mc_ci</code></dt>
 <dd><p>the exact binomial
-    (Clopper-Pearson) limits for that proportion, at the confidence
+    (Clopper–Pearson) limits for that proportion, at the confidence
     level of the table. They describe the error of the simulation, which
     shrinks as <code>G</code> grows, and nothing else.</p></dd>
 
@@ -285,7 +293,8 @@ so <code>failed</code> is to be reported beside them.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="ss_aipe_partial_r.html">ss_aipe_partial_r</a></code>, <code><a href="ss_aipe_semipartial_r_sensitivity.html">ss_aipe_semipartial_r_sensitivity</a></code></p>
+    <div class="dont-index"><p><code><a href="ss_aipe_partial_r.html">ss_aipe_partial_r</a></code>,
+<code><a href="ss_aipe_semipartial_r_sensitivity.html">ss_aipe_semipartial_r_sensitivity</a></code></p>
 <p><code><a href="design_consequences.html">design_consequences</a></code> for what a chosen design delivers:
   power, the Type S (sign) and Type M (exaggeration) errors of the
   significance filter, and the expected confidence interval width.</p>
@@ -296,6 +305,7 @@ so <code>failed</code> is to be reported beside them.</p>
 <code><a href="ss_aipe_composite_sem.html">ss_aipe_composite_sem()</a></code>,
 <code><a href="ss_aipe_crossed.html">ss_aipe_crossed()</a></code>,
 <code><a href="ss_aipe_crossed_sensitivity.html">ss_aipe_crossed_sensitivity()</a></code>,
+<code><a href="ss_aipe_cv_sensitivity.html">ss_aipe_cv_sensitivity()</a></code>,
 <code><a href="ss_aipe_equivalence_r.html">ss_aipe_equivalence_r()</a></code>,
 <code><a href="ss_aipe_equivalence_r_sensitivity.html">ss_aipe_equivalence_r_sensitivity()</a></code>,
 <code><a href="ss_aipe_equivalence_smd.html">ss_aipe_equivalence_smd()</a></code>,
@@ -314,6 +324,7 @@ so <code>failed</code> is to be reported beside them.</p>
 <code><a href="ss_aipe_r.html">ss_aipe_r()</a></code>,
 <code><a href="ss_aipe_r_sensitivity.html">ss_aipe_r_sensitivity()</a></code>,
 <code><a href="ss_aipe_reliability_sensitivity.html">ss_aipe_reliability_sensitivity()</a></code>,
+<code><a href="ss_aipe_rmsea_sensitivity.html">ss_aipe_rmsea_sensitivity()</a></code>,
 <code><a href="ss_aipe_semipartial_r.html">ss_aipe_semipartial_r()</a></code>,
 <code><a href="ss_aipe_semipartial_r_sensitivity.html">ss_aipe_semipartial_r_sensitivity()</a></code>,
 <code><a href="ss_aipe_two_phase.html">ss_aipe_two_phase()</a></code>,

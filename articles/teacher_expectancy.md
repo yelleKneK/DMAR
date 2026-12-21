@@ -57,12 +57,12 @@ two Pellegrini and Hicks conditions into their study-level values
 
 ``` r
 
-s   <- teacher_expectancy[-c(4, 5), ]
-d18 <- append(s$d,             0.52, after = 3)
-p18 <- append(s$p_one_tailed,  .010, after = 3)
-wk18 <- append(s$weeks,           0, after = 3)
+s <- teacher_expectancy[-c(4, 5), ]
+d18 <- append(s$d, 0.52, after = 3)
+p18 <- append(s$p_one_tailed, 0.010, after = 3)
+wk18 <- append(s$weeks, 0, after = 3)
 ne18 <- append(s$n_experimental, 22, after = 3)
-nc18 <- append(s$n_control,      22, after = 3)
+nc18 <- append(s$n_control, 22, after = 3)
 round(c(mean = mean(d18), sd = sd(d18), max = max(d18), min = min(d18)), 2)
 #>  mean    sd   max   min 
 #>  0.11  0.20  0.55 -0.13
@@ -121,36 +121,41 @@ smaller the effect.
 ``` r
 
 plot(d18 ~ wk18,
-     xlab = "Weeks of teacher-student contact before induction",
-     ylab = "Effect size d", pch = 16)
+  xlab = "Weeks of teacher-student contact before induction",
+  ylab = "Effect size d", pch = 16
+)
 ```
 
-![plot of chunk
-unnamed-chunk-4](teacher_expectancy-fig-unnamed-chunk-4-1.png)
+![Scatterplot of 18 studies. With 0 or 1 week of prior contact most
+effect sizes are between about 0.2 and 0.55. From 2 weeks of contact on,
+all are below 0.2 and most are close to zero, between -0.13 and
+0.16.](teacher_expectancy-fig-unnamed-chunk-4-1.png)
 
-plot of chunk unnamed-chunk-4
+Effect size of each study against the weeks of teacher-student contact
+before the expectancy was induced.
 
 The raw correlation and Raudenbush’s linearized (reciprocal-transformed)
 version:
 
 ``` r
 
-round(c(r = cor(d18, wk18),
-        r_transformed = cor(-1 / (1 + d18), -1 / (2 + wk18))), 2)
+round(c(
+  r = cor(d18, wk18),
+  r_transformed = cor((-1)/(1 + d18), (-1)/(2 + wk18))
+), 2)
 #>             r r_transformed 
 #>         -0.55         -0.76
 ```
 
-(The paper reports -.55 and -.77.) The formal test is a Rosenthal-Rubin
+(The paper reports -.55 and -.77.) The formal test is a Rosenthal–Rubin
 contrast among the effect sizes, with weights inversely proportional to
 weeks of prior contact and the standard large-sample variance for each
 *d*:
 
 ``` r
 
-v18 <- (ne18 + nc18) / (ne18 * nc18) + d18^2 / (2 * (ne18 + nc18))
-meta_contrast(d18, v18, weights = 1 / (wk18 + 2))
-#> Contrast weights mean-centered to sum to zero.
+v18 <- (ne18 + nc18)/(ne18*nc18) + (d18^2)/(2*(ne18 + nc18))
+meta_contrast(d18, v18, weights = 1/(wk18 + 2))
 ```
 
 | term           | value  |
@@ -160,6 +165,8 @@ meta_contrast(d18, v18, weights = 1 / (wk18 + 2))
 | test_statistic | 2.763  |
 | p_value        | 0.0057 |
 | n_studies      | 18     |
+
+Contrast weights mean-centered to sum to zero.
 
 test_statistic: referred to the standard normal
 
@@ -171,18 +178,12 @@ effect fit gives Cochran’s Q,
 ``` r
 
 fe <- meta_es(d18, v18, method = "fe")
-fe[fe$term %in% c("Q", "Q_df", "Q_p"), ]
+as.data.frame(fe)[fe$term %in% c("Q", "Q_df", "Q_p"), c("term", "value")]
+#>    term      value
+#> 17    Q 14.9415561
+#> 18 Q_df 17.0000000
+#> 19  Q_p  0.5996914
 ```
-
-| term | value  |
-|:-----|:-------|
-| Q    | 14.942 |
-| Q_df | 17     |
-| Q_p  | 0.5997 |
-
-Confidence level: 95%
-
-test_statistic: referred to the standard normal
 
 and the squared contrast statistic over Q is the proportion of
 heterogeneity the moderator explains (Raudenbush’s 52 percent; the
@@ -190,10 +191,9 @@ package returns 0.51 from these inputs):
 
 ``` r
 
-contrast <- meta_contrast(d18, v18, weights = 1 / (wk18 + 2))
-#> Contrast weights mean-centered to sum to zero.
+contrast <- meta_contrast(d18, v18, weights = 1/(wk18 + 2))
 z_contrast <- contrast$value[contrast$term == "test_statistic"]
-round(z_contrast^2 / fe$value[fe$term == "Q"], 2)
+round((z_contrast^2)/fe$value[fe$term == "Q"], 2)
 #> [1] 0.51
 ```
 
@@ -214,7 +214,7 @@ lo <- wk18 <= 2
 round(c(mean_low = mean(d18[lo]), mean_high = mean(d18[!lo])), 2)
 #>  mean_low mean_high 
 #>      0.22     -0.04
-combine_p(p18[lo],  weights = df18[lo])    # 10 low-contact studies
+combine_p(p18[lo], weights = df18[lo]) # 10 low-contact studies
 ```
 
 | term                | value     |
@@ -232,7 +232,7 @@ combine_p(p18[lo],  weights = df18[lo])    # 10 low-contact studies
 
 ``` r
 
-combine_p(p18[!lo], weights = df18[!lo])   # 8 high-contact studies
+combine_p(p18[!lo], weights = df18[!lo]) # 8 high-contact studies
 ```
 
 | term                | value  |
@@ -261,13 +261,14 @@ aware-versus-blind contrast:
 
 ``` r
 
-d  <- teacher_expectancy$d
+d <- teacher_expectancy$d
 ne <- teacher_expectancy$n_experimental
 nc <- teacher_expectancy$n_control
-vi <- (ne + nc) / (ne * nc) + d^2 / (2 * (ne + nc))
+vi <- (ne + nc)/(ne*nc) + (d^2)/(2*(ne + nc))
 aware <- teacher_expectancy$tester == "aware"
-meta_contrast(d, vi, weights = ifelse(aware, 1 / sum(aware),
-                                      -1 / sum(!aware)))
+meta_contrast(d, vi, weights = ifelse(aware, 1/sum(aware),
+  (-1)/sum(!aware)
+))
 ```
 
 | term           | value  |
@@ -287,7 +288,7 @@ prior-contact moderator is not an artifact of who administered the test.
 ## A Modern Reanalysis
 
 Raudenbush worked with the tools of 1984. The same questions today get a
-random effects model with REML, the Hartung-Knapp adjustment, a
+random effects model with REML, the Hartung–Knapp adjustment, a
 Q-profile interval for the between-study variance, and a prediction
 interval, all of which
 [`meta_smd()`](https://yelleknek.github.io/DMAR/reference/meta_smd.md)
@@ -296,9 +297,11 @@ the historical analyses above pooled raw *d* values):
 
 ``` r
 
-meta_smd(smd = teacher_expectancy$d,
-         n_1 = teacher_expectancy$n_experimental,
-         n_2 = teacher_expectancy$n_control)
+meta_smd(
+  smd = teacher_expectancy$d,
+  n_1 = teacher_expectancy$n_experimental,
+  n_2 = teacher_expectancy$n_control
+)
 ```
 
 | term             | value  |
@@ -335,13 +338,22 @@ table above):
 
 ``` r
 
-plot_forest(d, vi, labels = teacher_expectancy$author,
-            xlab = "Standardized mean difference (d)")
+plot_forest(d, vi,
+  labels = teacher_expectancy$author,
+  xlab = "Standardized mean difference (d)"
+)
 ```
 
-![plot of chunk forest](teacher_expectancy-fig-forest-1.png)
+![Forest plot of 19 standardized mean differences with 95% confidence
+intervals and a dashed line at 0. Most estimates lie between -0.1 and
+0.3 and most intervals include 0. The two largest are Pellegrini and
+Hicks with the tester aware, 0.85, and Maxwell, 0.55, and their
+intervals are above 0. The diamond for the random-effects average is
+just above 0 and its short interval reaches
+0.](teacher_expectancy-fig-forest-1.png)
 
-plot of chunk forest
+Forest plot of the 19 effect sizes with 95% confidence intervals and the
+random-effects average.
 
 The pooled average is small and its confidence interval narrow, but the
 summary that respects the heterogeneity is conditional: pooling

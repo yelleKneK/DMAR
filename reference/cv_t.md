@@ -1,6 +1,6 @@
-# Provides the Critical Value(s) for a *t*-distribution
+# Critical Values of the *t* Distribution
 
-Provides the Critical Value(s) for a *t*-distribution
+Critical Values of the *t* Distribution
 
 ## Usage
 
@@ -20,7 +20,9 @@ cv_t(
 
 - alpha_level:
 
-  Type I error rate (i.e., the false positive rate).
+  Type I error rate (i.e., the false positive rate). Write the name out:
+  `alpha =` matches `alpha_level`, `alpha_lower`, and `alpha_upper`, and
+  R refuses the call.
 
 - df:
 
@@ -45,12 +47,19 @@ cv_t(
 
 - verbose:
 
-  Provides extra information about areas under the curve.
+  Logical. The default, `TRUE`, returns and prints the tail
+  probabilities alongside the values. Use `FALSE` to omit those
+  probabilities from the returned table.
 
 ## Value
 
 Returns the critical value(s), based on the input specifications, in a
 output style.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -115,25 +124,27 @@ Ken Kelley <kkelley@nd.edu>
 
 ``` r
 # A basic call for finding critical values with equal area in the two tails.
-cv_t(alpha_level = .05, df = 13)
+cv_t(alpha_level = 0.05, df = 13)
 #>  term     value  area_less area_greater
 #>  lower_cv -2.160 0.025     0.975       
 #>  upper_cv 2.160  0.975     0.025       
 
-# A basic call for a single-sided confidence interval (for "a greater than" alternative hypothesis)
-cv_t(alpha_level = .05, df = 13, alternative = "greater")
+# A basic call for a single-sided confidence interval (for "a greater than"
+# alternative hypothesis)
+cv_t(alpha_level = 0.05, df = 13, alternative = "greater")
 #>  term     value area_less area_greater
 #>  lower_cv -Inf  0.000     1.000       
 #>  upper_cv 1.771 0.950     0.050       
 
-# A single-sided confidence interval (for "a greater than" alternative hypothesis); simple output.
-cv_t(alpha_lower = 0, alpha_upper = .05, df = 13, verbose = FALSE)
+# A single-sided confidence interval (for "a greater than" alternative
+# hypothesis); simple output.
+cv_t(alpha_lower = 0, alpha_upper = 0.05, df = 13, verbose = FALSE)
 #>  term     value
 #>  lower_cv -Inf 
 #>  upper_cv 1.771
 
 # For a nonsymmetric 95% confidence interval.
-cv_t(alpha_lower = .01, alpha_upper = .04, df = 13)
+cv_t(alpha_lower = 0.01, alpha_upper = 0.04, df = 13)
 #>  term     value  area_less area_greater
 #>  lower_cv -2.650 0.010     0.990       
 #>  upper_cv 1.899  0.960     0.040       

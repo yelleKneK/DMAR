@@ -11,7 +11,7 @@ statistic column is the MBCO likelihood ratio statistic."><meta property="og:ima
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -81,6 +81,30 @@ the column convention used by the <span class="pkg">broom</span> ecosystem. The
     <p>Ken Kelley <a href="mailto:kkelley@nd.edu">kkelley@nd.edu</a></p>
     </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Illustrate extraction with the correlation matrix of three variables.</span></span></span>
+<span class="r-in"><span><span class="va">S</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0.4</span>, <span class="fl">0.25</span>, <span class="fl">0.4</span>, <span class="fl">1</span>, <span class="fl">0.5</span>, <span class="fl">0.25</span>, <span class="fl">0.5</span>, <span class="fl">1</span><span class="op">)</span>, <span class="fl">3</span>, <span class="fl">3</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">vars</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="st">"m"</span>, <span class="st">"y"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/dimnames.html" class="external-link">dimnames</a></span><span class="op">(</span><span class="va">S</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">vars</span>, <span class="va">vars</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="st">"m ~ a*x</span></span></span>
+<span class="r-in"><span><span class="st">          y ~ b*m + c*x"</span></span></span>
+<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="mediation_mbco.html">mediation_mbco</a></span><span class="op">(</span><span class="va">model</span>,</span></span>
+<span class="r-in"><span>  S <span class="op">=</span> <span class="va">S</span>, M <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fl">0</span>, m <span class="op">=</span> <span class="fl">0</span>, y <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  N <span class="op">=</span> <span class="fl">250</span>, x <span class="op">=</span> <span class="st">"x"</span>, y <span class="op">=</span> <span class="st">"y"</span>, ci_method <span class="op">=</span> <span class="st">"wald"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">generics</span><span class="fu">::</span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             term   estimate         se  statistic      p_value    ci_lower</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1   total_effect 0.25000000 0.06123720 16.1346303 5.899537e-05  0.12997729</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2  direct_effect 0.05952381 0.05964277  0.9940371 3.187577e-01 -0.05737387</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 indirect_via_m 0.19047619 0.03648375 43.5883468 4.052450e-11  0.11896936</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    ci_upper conf_level</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 0.3700227       0.95</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 0.1764215       0.95</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 0.2619830       0.95</span>
+<span class="r-in"><span></span></span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

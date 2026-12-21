@@ -44,11 +44,11 @@ nnt_from_smd(
 
 - conf_level:
 
-  Confidence level of the noncentral *t* interval when `n_1` and `n_2`
-  are given. Default `0.95`. With supplied limits, `conf_level` enters
-  no computation: it is the caller's statement of the level of those
-  limits, and it is recorded and printed only when it is given in the
-  call.
+  Nominal confidence level of the noncentral *t* interval when `n_1` and
+  `n_2` are given. Default `0.95`. With supplied limits, `conf_level`
+  enters no computation: it is the caller's statement of the level of
+  those limits, and it is recorded and printed only when it is given in
+  the call. A numeric level must be greater than 0 and less than 1.
 
 - smd_ci_lower, smd_ci_upper:
 
@@ -61,11 +61,13 @@ nnt_from_smd(
 
 ## Value
 
-A `data.frame` (class `dmar_nnt`, a `dmar_tbl`) with columns `term` and
-`value`. Without an interval the rows are `smd`, `srd` (the success rate
-difference), and `nnt`. With an interval the rows are, in this order,
-`smd`, `srd`, `nnt`, `smd_ci_lower`, `smd_ci_upper`, `nnt_ci_lower`,
-`nnt_ci_upper`, `srd_ci_lower`, and `srd_ci_upper`.
+A `data.frame` (class `dmar_nnt`, a
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with columns `term` and `value`. Without an interval the rows are `smd`,
+`srd` (the success rate difference), and `nnt`. With an interval the
+rows are, in this order, `smd`, `srd`, `nnt`, `smd_ci_lower`,
+`smd_ci_upper`, `nnt_ci_lower`, `nnt_ci_upper`, `srd_ci_lower`, and
+`srd_ci_upper`.
 
 What each row is: `smd` is the standardized mean difference as given.
 `srd` is the success rate difference, \\2 \Phi(d / \sqrt{2}) - 1\\.
@@ -113,17 +115,21 @@ A result with an interval carries two attributes. `nnt_set` is
 `data.frame` with columns `lower` and `upper` and one row per interval
 of the set, in increasing order: one row for `"interval"`, and for
 `"two_intervals"` the rows (`-Inf`, `1 / srd_ci_lower`) and
-(`1 / srd_ci_upper`, `Inf`). The two attributes belong to the table
-itself: `tidy()` and `glance()` return the rows without them, so for a
-set of two intervals they show `nnt_ci_lower` and `nnt_ci_upper` as
-`NA`; its finite ends are `1 / srd_ci_lower` and `1 / srd_ci_upper`,
-which both carry. A table made by
-[`rbind()`](https://rdrr.io/r/base/cbind.html) or by taking rows keeps
-the attributes of the first table, as every `dmar_tbl` does, so the line
-printed beneath it describes that table.
+(`1 / srd_ci_upper`, `Inf`). The `nnt` row of `tidy()` and the summary
+from `glance()` keep the signed estimate in `nnt_signed` and the outer
+limits in `nnt_set_lower` and `nnt_set_upper`. For a split set,
+`confidence_set` is `"union of two intervals"`. The open gap from
+`excluded_lower` to `excluded_upper` separates the harm and benefit
+intervals. Both finite endpoints belong to the set. In `glance()`, these
+three fields have an `nnt_` prefix to distinguish them from the
+intervals on other quantities. Use `results_sentence(x, term = "nnt")`
+to report it.
 
 The NNT of no effect is infinite: `nnt` is `Inf` when `smd` is zero, and
 the sign of that infinity has no meaning.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -351,6 +357,8 @@ for the NNT at a threshold.
 Other effect size estimates:
 [`cles()`](https://yelleknek.github.io/DMAR/reference/cles.md),
 [`cliff_delta()`](https://yelleknek.github.io/DMAR/reference/cliff_delta.md),
+[`cohen_f()`](https://yelleknek.github.io/DMAR/reference/cohen_f.md),
+[`cohen_h()`](https://yelleknek.github.io/DMAR/reference/cohen_h.md),
 [`correction_for_attenuation()`](https://yelleknek.github.io/DMAR/reference/correction_for_attenuation.md),
 [`eta_squared()`](https://yelleknek.github.io/DMAR/reference/eta_squared.md),
 [`eta_squared_generalized()`](https://yelleknek.github.io/DMAR/reference/eta_squared_generalized.md),
@@ -361,7 +369,9 @@ Other effect size estimates:
 [`probability_of_superiority_paired()`](https://yelleknek.github.io/DMAR/reference/probability_of_superiority_paired.md),
 [`proportion_of_superiority()`](https://yelleknek.github.io/DMAR/reference/proportion_of_superiority.md),
 [`responder_analysis()`](https://yelleknek.github.io/DMAR/reference/responder_analysis.md),
-[`smd_trimmed()`](https://yelleknek.github.io/DMAR/reference/smd_trimmed.md)
+[`smd_trimmed()`](https://yelleknek.github.io/DMAR/reference/smd_trimmed.md),
+[`unbiased_R2()`](https://yelleknek.github.io/DMAR/reference/unbiased_R2.md),
+[`vargha_delaney_A()`](https://yelleknek.github.io/DMAR/reference/vargha_delaney_A.md)
 
 ## Author
 

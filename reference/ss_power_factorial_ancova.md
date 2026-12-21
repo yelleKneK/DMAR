@@ -20,7 +20,7 @@ ss_power_factorial_ancova(
   true_f = NULL,
   true_eta_squared_partial = NULL,
   true_covariate_R2 = 0,
-  n_covariates = 0,
+  n_covariates = 0L,
   desired_power = 0.85,
   alpha_level = 0.05,
   specified_n_per_cell = NULL
@@ -89,6 +89,11 @@ result carries the `dmar_ss_power` class, so
 [`tidy`](https://generics.r-lib.org/reference/tidy.html) and
 [`glance`](https://generics.r-lib.org/reference/glance.html) summarize
 it in broom convention (the reported size is the per-cell count).
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -176,9 +181,11 @@ Ken Kelley <kkelley@nd.edu>
 # A 2 x 4 x 3 design, planning the f = .10 main effect of the
 # two-level factor A. Two baseline covariates with a modest joint
 # R^2 = .25 cut the required total N by roughly a quarter:
-ss_power_factorial_ancova(factor_levels = c(2, 4, 3), effect_indices = 1,
-                          true_f = 0.10, true_covariate_R2 = 0,    n_covariates = 0,
-                          desired_power = 0.80)
+ss_power_factorial_ancova(
+  factor_levels = c(2, 4, 3), effect_indices = 1,
+  true_f = 0.10, true_covariate_R2 = 0, n_covariates = 0,
+  desired_power = 0.80
+)
 #>  term                 value
 #>  necessary_n_per_cell 33   
 #>  total_N              792  
@@ -191,9 +198,11 @@ ss_power_factorial_ancova(factor_levels = c(2, 4, 3), effect_indices = 1,
 #>  n_covariates         0    
 #>  noncentral_f_parm    7.920
 #>  alpha_level          0.050
-ss_power_factorial_ancova(factor_levels = c(2, 4, 3), effect_indices = 1,
-                          true_f = 0.10, true_covariate_R2 = 0.25, n_covariates = 2,
-                          desired_power = 0.80)
+ss_power_factorial_ancova(
+  factor_levels = c(2, 4, 3), effect_indices = 1,
+  true_f = 0.10, true_covariate_R2 = 0.25, n_covariates = 2,
+  desired_power = 0.80
+)
 #>  term                 value
 #>  necessary_n_per_cell 25   
 #>  total_N              600  
@@ -208,10 +217,12 @@ ss_power_factorial_ancova(factor_levels = c(2, 4, 3), effect_indices = 1,
 #>  alpha_level          0.050
 
 # Realized power for the three-way interaction at 6 per cell.
-ss_power_factorial_ancova(factor_levels = c(2, 4, 3),
-                          effect_indices = c(1, 2, 3), true_f = 0.15,
-                          true_covariate_R2 = 0.25, n_covariates = 2,
-                          specified_n_per_cell = 6)
+ss_power_factorial_ancova(
+  factor_levels = c(2, 4, 3),
+  effect_indices = c(1, 2, 3), true_f = 0.15,
+  true_covariate_R2 = 0.25, n_covariates = 2,
+  specified_n_per_cell = 6
+)
 #>  term                 value
 #>  specified_n_per_cell 6    
 #>  total_N              144  

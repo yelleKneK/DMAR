@@ -42,9 +42,9 @@ ci_rmsea(
 
 - conf_level:
 
-  Desired confidence level, between 0 and 1. The default, 0.90, gives
-  the conventional interval for the RMSEA, whose two limits decide the
-  tests of close and not close fit at .05 (see Details).
+  Nominal confidence level, strictly between 0 and 1. The default, 0.90,
+  gives the conventional interval for the RMSEA, whose two limits decide
+  the tests of close and not close fit at .05 (see Details).
 
 - alpha_lower:
 
@@ -52,9 +52,9 @@ ci_rmsea(
 
 - alpha_upper:
 
-  The Type I error rate for the upper tail. The table records the
-  coverage, `1 - alpha_lower - alpha_upper`, as its level and, when the
-  two tail areas differ, the areas themselves, which the line beneath
+  The Type I error rate for the upper tail. The table records
+  `1 - alpha_lower - alpha_upper` as the nominal level. When the two
+  tail areas differ, it also records both areas, which the line beneath
   the printed table,
   [`results_sentence`](https://yelleknek.github.io/DMAR/reference/dmar_output_helpers.md),
   and the `alpha_lower` and `alpha_upper` columns of `tidy()` state;
@@ -74,7 +74,14 @@ ci_rmsea(
 A 3-row `data.frame` with columns `term` and `value`. The `term` values
 are `"ci_lower"` (the lower bound of the confidence interval on the
 population RMSEA, truncated at zero by definition), `"rmsea"` (the
-observed point estimate), and `"ci_upper"` (the upper bound).
+observed point estimate), and `"ci_upper"` (the upper bound). When the
+lower limit reaches zero, the result records the boundary in
+`analysis_notes` and prints it below the table.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -156,6 +163,9 @@ of the Psychometric Society, Iowa City, IA.
 [`sem_fit_measures`](https://yelleknek.github.io/DMAR/reference/sem_fit_measures.md),
 [`equivalence_rmsea`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md),
 [`ss_aipe_rmsea`](https://yelleknek.github.io/DMAR/reference/ss_aipe_rmsea.md)
+and
+[`sem_fit_growth_ci`](https://yelleknek.github.io/DMAR/reference/sem_fit_growth_ci.md)
+for an interval from the empirical moments of a fitted growth model.
 
 Other confidence intervals for effect sizes:
 [`ci_R2()`](https://yelleknek.github.io/DMAR/reference/ci_R2.md),
@@ -195,7 +205,7 @@ Ken Kelley <kkelley@nd.edu>
 #    limit, 0.052, lies just above 0.05, so the test of not close fit at
 #    .05 does not reject an RMSEA of 0.05 or more, and fit within 0.05 is
 #    not established even though the point estimate sits well below it.
-ci_rmsea(rmsea = .035, df = 40, N = 425)
+ci_rmsea(rmsea = 0.035, df = 40, N = 425)
 #>  term     value
 #>  ci_lower 0.015
 #>  rmsea    0.035
@@ -204,7 +214,7 @@ ci_rmsea(rmsea = .035, df = 40, N = 425)
 #> Confidence level: 90%
 
 # 2. The 95 percent CI is wider.
-ci_rmsea(rmsea = .035, df = 40, N = 425, conf_level = .95)
+ci_rmsea(rmsea = 0.035, df = 40, N = 425, conf_level = 0.95)
 #>  term     value
 #>  ci_lower 0.008
 #>  rmsea    0.035
@@ -214,7 +224,7 @@ ci_rmsea(rmsea = .035, df = 40, N = 425, conf_level = .95)
 
 # 3. An RMSEA reported by lavaan under its default likelihood, which
 #    forms the statistic with N.
-ci_rmsea(rmsea = .0921, df = 24, N = 301, sample_size_convention = "N")
+ci_rmsea(rmsea = 0.0921, df = 24, N = 301, sample_size_convention = "N")
 #>  term     value
 #>  ci_lower 0.071
 #>  rmsea    0.092
@@ -223,12 +233,13 @@ ci_rmsea(rmsea = .0921, df = 24, N = 301, sample_size_convention = "N")
 #> Confidence level: 90%
 
 # 4. Fewer degrees of freedom and a smaller N: a wider CI.
-ci_rmsea(rmsea = .055, df = 10, N = 100)
-#> Note: The lower confidence limit of the noncentrality parameter is at its lower bound, so the lower RMSEA limit is set to 0 based on RMSEA's definition.
+ci_rmsea(rmsea = 0.055, df = 10, N = 100)
 #>  term     value
 #>  ci_lower 0.000
 #>  rmsea    0.055
 #>  ci_upper 0.129
+#> 
+#> The lower confidence limit for RMSEA is zero because the noncentrality parameter is bounded below by zero.
 #> 
 #> Confidence level: 90%
 ```

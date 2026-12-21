@@ -18,7 +18,9 @@ ss_aipe_sc(
   alpha_lower = NULL,
   alpha_upper = NULL,
   assurance = NULL,
-  assurance_method = "analytic"
+  method = "analytic",
+  G = 1000L,
+  seed = NULL
 )
 ```
 
@@ -48,11 +50,11 @@ ss_aipe_sc(
 
 - conf_level:
 
-  The desired confidence interval coverage (i.e., 1 - Type I error
-  rate). Default is `.95`, which gives a symmetric two-sided interval.
-  Specify either `conf_level` or both of `alpha_lower` and
-  `alpha_upper`, not both. A level above .999999998, whose tail areas
-  are below 1e-9, is refused.
+  Nominal confidence level. Default is `.95`, which gives a symmetric
+  two-sided interval. Specify either `conf_level` or both of
+  `alpha_lower` and `alpha_upper`, not both. A level above .999999998,
+  whose tail areas are below 1e-9, is refused. A numeric level must be
+  greater than 0 and less than 1.
 
 - alpha_lower:
 
@@ -80,23 +82,25 @@ ss_aipe_sc(
   [`ci_nc_t`](https://yelleknek.github.io/DMAR/reference/ci_nc_t.md))
   applies to `(1 - assurance) / 2`.
 
-- assurance_method:
+- method:
 
-  How the probability that the
-  [`ci_sc`](https://yelleknek.github.io/DMAR/reference/ci_sc.md)
-  interval is no wider than `width` is found, used only with
-  `assurance`. Only `"analytic"` (the default) is offered here: the
-  probability is computed exactly, and the plan is the smallest sample
-  size per group, not below the plan without `assurance`, at which it
-  reaches `assurance`. `"simulation"`, which
-  [`ss_aipe_sc_ancova`](https://yelleknek.github.io/DMAR/reference/ss_aipe_sc_ancova.md),
-  [`ss_aipe_reg_coef`](https://yelleknek.github.io/DMAR/reference/ss_aipe_reg_coef.md)
-  with `noncentral = TRUE`, and
-  [`ss_aipe_src`](https://yelleknek.github.io/DMAR/reference/ss_aipe_src.md)
-  offer, where the probability has no exact form, is refused with a
-  condition of class `dmar_argument_invalid`, whether or not `assurance`
-  is given, since a simulated estimate of an exact probability would
-  only add Monte Carlo error.
+  How to select the sample size. The default, `"analytic"`, approximates
+  mean width by evaluating the interval at the population planning value
+  and computes the assurance probability exactly under the model. With
+  `"simulation"`, the planner estimates mean width or assurance from
+  realized intervals in repeated studies.
+
+- G:
+
+  Number of simulated studies at each candidate size, at least 100.
+  Supply this argument only with `method = "simulation"`.
+
+- seed:
+
+  `NULL` (the default) to draw from the current random number stream, or
+  a single number that makes the call reproducible; a supplied seed is
+  set for this call only, and the caller's random number state is
+  restored when the function returns.
 
 ## Value
 
@@ -106,43 +110,66 @@ ss_aipe_sc(
 
 - assurance, assurance_attained:
 
-  With `assurance` only: the request, and the exact probability at
-  `necessary_n_per_group` that the
-  [`ci_sc`](https://yelleknek.github.io/DMAR/reference/ci_sc.md)
-  interval is no wider than `width` (at least `assurance`). The printed
-  footer names the assurance method, which the attribute
-  `assurance_method` records, with `assurance_probability` `"exact"`.
+  With assurance, the request and the exact or simulated probability
+  that the interval at the selected size is no wider than `width`. The
+  attributes `assurance_method` and `assurance_probability` record how
+  this probability was found. The latter is `"exact"` or `"simulation"`.
+
+- G, mean_ci_width:
+
+  Simulation plans report the number of generated studies. Mean-width
+  plans also report the estimated mean width and its Monte Carlo
+  standard error as the attribute `mean_width_mc_se`. Assurance plans
+  report the Monte Carlo standard error of the estimated proportion as
+  the attribute `assurance_mc_se`.
+
+The `planning_method` attribute identifies the calculation.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
+
+With `method = "simulation"`, independent normal groups have equal sizes
+and a common variance. The planner draws the normal numerator and
+independent chi-square denominator of the observed *t* statistic, then
+evaluates the width of the same noncentral *t* interval. The same random
+draws are used across candidate sizes. Without assurance, the criterion
+is the mean full width at or below `width`. With assurance, the search
+starts at that simulated mean-width plan and finds the first size whose
+estimated qualifying proportion reaches the request. A fresh seed gives
+an independent check on Monte Carlo uncertainty.
 
 The plan is for the interval of
 [`ci_sc`](https://yelleknek.github.io/DMAR/reference/ci_sc.md), the
 limits for the noncentrality parameter of a noncentral *t* on \\J(n -
 1)\\ degrees of freedom at the observed *t* times \\\sqrt{\sum_j c_j^2 /
-n}\\. Without `assurance` it is the smallest *n* per group, and at least
-4, at which that interval, evaluated at the planning value, is no wider
-than `width`; a `width` that would need more than \\2^{53}\\ (about
-\\9.0 \times 10^{15}\\, the largest number up to which R holds every
-whole number exactly) per group is refused with a condition of class
-`dmar_argument_invalid`.
+n}\\. With the analytic method and no assurance, it is the smallest *n*
+per group, at least 4, at which that interval, evaluated at the planning
+value, is no wider than `width`; a `width` that would need more than
+\\2^{53}\\ (about \\9.0 \times 10^{15}\\, the largest number up to which
+R holds every whole number exactly) per group is refused with a
+condition of class `dmar_argument_invalid`.
 
 With `assurance` the plan is the smallest sample size per group, not
 below the plan without assurance, at which the probability that the
 interval is no wider than `width` is at least `assurance`
-(`assurance_method = "analytic"`), and that probability, computed
-exactly, is `assurance_attained`. The observed *t* is noncentral *t* on
-\\J(n - 1)\\ degrees of freedom with noncentrality \\\delta /
-\sqrt{\sum_j c_j^2 / n}\\, the width is smallest at \\t = 0\\ and rises
-on either side, so the event is \\t_L \le T \le t_U\\ for the two values
-at which the width equals the target, and its probability is that of the
-noncentral *t*. The plan is found by doubling a step upward from the
-plan without assurance and then bisecting, which assumes that the
-probability does not decrease as *n* grows from there. In 96 planning
-sets (contrasts of 0, .5, -1, and 2; weights for two, three, and five
-groups; widths of .5 and 1; assurances of .80 and .99; and tail areas of
-.025 and .025 or .01 and .04) it did not decrease at any *n* from the
-plan without assurance to ten past the plan, and the plan was the
-smallest *n* found by raising *n* one at a time.
+(`method = "analytic"`), and that probability, computed exactly, is
+`assurance_attained`. The observed *t* is noncentral *t* on \\J(n - 1)\\
+degrees of freedom with noncentrality \\\delta / \sqrt{\sum_j c_j^2 /
+n}\\, the width is smallest at \\t = 0\\ and rises on either side, so
+the event is \\t_L \le T \le t_U\\ for the two values at which the width
+equals the target, and its probability is that of the noncentral *t*.
+The plan is found by doubling a step upward from the plan without
+assurance and then bisecting, which assumes that the probability does
+not decrease as *n* grows from there. In 96 planning sets (contrasts of
+0, .5, -1, and 2; weights for two, three, and five groups; widths of .5
+and 1; assurances of .80 and .99; and tail areas of .025 and .025 or .01
+and .04) it did not decrease at any *n* from the plan without assurance
+to ten past the plan, and the plan was the smallest *n* found by raising
+*n* one at a time.
 
 The step of Kelley and Rausch (2006), as Lai and Kelley (2012, pp.
 358–359 and 361) apply it to a standardized contrast, plans without
@@ -256,7 +283,10 @@ Ken Kelley <kkelley@nd.edu>
 # contrast is, with 90 percent assurance, no wider than .4 (the last row
 # is the exact probability at that sample size):
 
-ss_aipe_sc(true_std_contrast=.6, c_weights=c(.5, .5, -.5, -.5, 0), width=.4, assurance=.90)
+ss_aipe_sc(
+  true_std_contrast = 0.6, c_weights = c(0.5, 0.5, -0.5, -0.5, 0),
+  width = 0.4, assurance = 0.90
+)
 #>  term                  value
 #>  necessary_n_per_group 102  
 #>  assurance             0.900
@@ -269,8 +299,13 @@ ss_aipe_sc(true_std_contrast=.6, c_weights=c(.5, .5, -.5, -.5, 0), width=.4, ass
 # Asymmetric confidence interval: most of the alpha goes in the upper tail
 # (e.g., when a one-sided concern dominates). Pass alpha_lower and
 # alpha_upper instead of conf_level.
-ss_aipe_sc(true_std_contrast = .6, c_weights = c(.5, .5, -.5, -.5, 0), width = .4,
-           conf_level = NULL, alpha_lower = .01, alpha_upper = .04)
+ss_aipe_sc(
+  true_std_contrast = 0.6, c_weights = c(0.5, 0.5, -0.5, -0.5, 0),
+  width = 0.4,
+  conf_level = NULL, alpha_lower = 0.01, alpha_upper = 0.04
+)
 #>  term                  value
 #>  necessary_n_per_group 108  
+#> 
+#> Confidence level: 95%
 ```

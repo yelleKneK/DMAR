@@ -54,9 +54,9 @@ matrix) on 6 variables.
 
 ## Source
 
-Cohen, J. (1968). Weighted kappa: Nominal scale agreement provision for
-scaled disagreement or partial credit. *Psychological Bulletin, 70*(4),
-213–220 (Table 1, p. 214).
+Cohen, J. (1968). Weighted kappa: Nominal scale agreement with provision
+for scaled disagreement or partial credit. *Psychological Bulletin,
+70*(4), 213–220 (Table 1, p. 214).
 
 ## Details
 
@@ -69,12 +69,11 @@ chance level in the heavily weighted neurosis-psychosis cells, so
 it matters least. Interchanging the 6 and 1 weights reverses the
 conclusion (\\\kappa_W = .574\\).
 
-The reconstruction was verified against every quantity Cohen computes
-from the table: the marginals (.50/.30/.20 for Judge B, .60/.30/.10 for
-Judge A), the chance-expected cell proportions, the weighted
-disagreement sums \\q'\_o = .90\\ and \\q'\_c = 1.38\\, \\\kappa =
-.492\\, \\\kappa_W = .348\\, and his Formula 10 and 13 standard errors
-(.0901 and .0916). The
+Cohen's printed table gives the marginals (.60/.30/.10 for Judge B,
+.50/.30/.20 for Judge A), the chance-expected cell proportions, the
+weighted disagreement sums \\q'\_o = .90\\ and \\q'\_c = 1.38\\,
+\\\kappa = .492\\, \\\kappa_W = .348\\, and his Formula 10 and 13
+standard errors (.0901 and .0916). The
 [`cohen_kappa`](https://yelleknek.github.io/DMAR/reference/cohen_kappa.md)
 help page replicates the full set of analyses, and the weighted kappa
 vignette works the illustration end to end, including the orientation of
@@ -83,9 +82,10 @@ reinterpretation.
 
 ## References
 
-Cohen, J. (1968). Weighted kappa: Nominal scale agreement provision for
-scaled disagreement or partial credit. *Psychological Bulletin, 70*(4),
-213–220. [doi:10.1037/h0026256](https://doi.org/10.1037/h0026256)
+Cohen, J. (1968). Weighted kappa: Nominal scale agreement with provision
+for scaled disagreement or partial credit. *Psychological Bulletin,
+70*(4), 213–220.
+[doi:10.1037/h0026256](https://doi.org/10.1037/h0026256)
 
 ## See also
 
@@ -116,32 +116,39 @@ data(diagnosis_agreement)
 xtabs(frequency ~ judge_b + judge_a, data = diagnosis_agreement)
 #>                       judge_a
 #> judge_b                Personality disorder Neurosis Psychosis
-#>   Personality disorder                   88       10         2
-#>   Neurosis                               14       40         6
-#>   Psychosis                              18       10        12
+#>   Personality disorder                   88       14        18
+#>   Neurosis                               10       40        10
+#>   Psychosis                               2        6        12
 
 # Unweighted and weighted kappa, reproducing kappa = .492 and
 # kappa_w = .348.
 tab <- xtabs(frequency ~ judge_b + judge_a, data = diagnosis_agreement)
-v   <- xtabs(disagreement_weight ~ judge_b + judge_a,
-             data = diagnosis_agreement)
+v <- xtabs(disagreement_weight ~ judge_b + judge_a,
+  data = diagnosis_agreement
+)
 cohen_kappa(table = tab)
 #>  weights    kappa se    ci_lower ci_upper z_value p_value  N   n_categories
 #>  unweighted 0.492 0.051 0.392    0.591    9.637   < 0.0001 200 3           
+#>  ci_method
+#>  wald     
 #> 
 #> Confidence level: 95%
-cohen_kappa(table = tab, weights = unclass(v),
-            weight_scaling = "disagreement")
+cohen_kappa(
+  table = tab, weights = unclass(v),
+  weight_scaling = "disagreement"
+)
 #>  weights             kappa se    ci_lower ci_upper z_value p_value  N  
 #>  custom_disagreement 0.348 0.076 0.200    0.496    4.607   < 0.0001 200
-#>  n_categories
-#>  3           
+#>  n_categories ci_method
+#>  3            wald     
 #> 
 #> Confidence level: 95%
 
 # Cohen's Formula 8 directly from the per-cell quantities.
-with(diagnosis_agreement,
-     1 - sum(disagreement_weight * observed_proportion) /
-         sum(disagreement_weight * expected_proportion))
+with(
+  diagnosis_agreement,
+  1 - sum(disagreement_weight*observed_proportion)/
+    sum(disagreement_weight*expected_proportion)
+)
 #> [1] 0.3478261
 ```

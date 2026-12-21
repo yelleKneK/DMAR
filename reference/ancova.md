@@ -12,7 +12,16 @@ check, returned in one `data.frame`.
 ## Usage
 
 ``` r
-ancova(data, outcome, treatment, covariates, conf_level = 0.95)
+ancova(
+  data,
+  outcome,
+  treatment,
+  covariates = character(),
+  conf_level = 0.95,
+  categorical_covariates = character(),
+  target_proportions = NULL,
+  retain_fit = FALSE
+)
 ```
 
 ## Arguments
@@ -37,7 +46,27 @@ ancova(data, outcome, treatment, covariates, conf_level = 0.95)
 
 - conf_level:
 
-  Confidence level for the effect size CIs. Default `0.95`.
+  Nominal confidence level for the effect size CIs. Default `0.95`. A
+  numeric level must be greater than 0 and less than 1.
+
+- categorical_covariates:
+
+  Names of additional categorical covariates. Their levels enter the
+  common additive model as factors. Treatment means use equal target
+  weights over their joint combinations unless `target_proportions`
+  supplies the joint target distribution.
+
+- target_proportions:
+
+  A data frame of joint categorical-covariate levels and their target
+  probabilities; see
+  [`adjusted_means`](https://yelleknek.github.io/DMAR/reference/adjusted_means.md).
+
+- retain_fit:
+
+  Store the fitted additive linear model in the result for
+  [`dmar_emmeans`](https://yelleknek.github.io/DMAR/reference/dmar_emmeans.md).
+  The default is `FALSE`.
 
 ## Value
 
@@ -56,6 +85,9 @@ decimal places (a *p*-value below 0.0001 prints as “\< 0.0001”); the
 stored values keep full precision. Control the display with
 `print(x, digits = )` or globally with `options(dmar.digits = )` (see
 [`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)).
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -99,6 +131,13 @@ and
 [`ci_omega_squared`](https://yelleknek.github.io/DMAR/reference/ci_omega_squared.md)
 with `estimand = "partial"`).
 
+## Slope diagnostic
+
+The `slope_diagnostic` attribute is `"estimable"`, `"not_estimable"`, or
+`"not_applicable"`. An incomplete interaction test has missing
+diagnostic entries. Treatment inference always refers to the
+prespecified common-slope model.
+
 ## References
 
 Huitema, B. E. (2011). *The analysis of covariance and alternatives*
@@ -127,6 +166,7 @@ Other hypothesis tests:
 [`compare_cov_structures()`](https://yelleknek.github.io/DMAR/reference/compare_cov_structures.md),
 [`contrast_test()`](https://yelleknek.github.io/DMAR/reference/contrast_test.md),
 [`correlations_test()`](https://yelleknek.github.io/DMAR/reference/correlations_test.md),
+[`dunn_test()`](https://yelleknek.github.io/DMAR/reference/dunn_test.md),
 [`equivalence_proportion_paired()`](https://yelleknek.github.io/DMAR/reference/equivalence_proportion_paired.md),
 [`equivalence_r()`](https://yelleknek.github.io/DMAR/reference/equivalence_r.md),
 [`equivalence_rmsea()`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md),
@@ -153,8 +193,10 @@ Ken Kelley <kkelley@nd.edu>
 ``` r
 # 1. Compare the two groups in the Pygmalion data on eighth-grade IQ,
 #    adjusting for pre-test IQ.
-ancova(outcome = "iq_8", treatment = "treatment",
-       covariates = "iq_pre", data = pygmalion)
+ancova(
+  outcome = "iq_8", treatment = "treatment",
+  covariates = "iq_pre", data = pygmalion
+)
 #>  term                           value  
 #>  F_value                        5.383  
 #>  df_1                           1      
@@ -179,8 +221,10 @@ ancova(outcome = "iq_8", treatment = "treatment",
 
 # 2. The same comparison adjusting for two covariates (pre-test IQ and
 #    grade).
-ancova(outcome = "iq_8", treatment = "treatment",
-       covariates = c("iq_pre", "grade"), data = pygmalion)
+ancova(
+  outcome = "iq_8", treatment = "treatment",
+  covariates = c("iq_pre", "grade"), data = pygmalion
+)
 #>  term                           value  
 #>  F_value                        5.271  
 #>  df_1                           1      

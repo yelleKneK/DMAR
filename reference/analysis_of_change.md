@@ -137,6 +137,11 @@ the separate unit-level estimates under two-stage, or the unit-level
 predictions [`coef()`](https://rdrr.io/r/stats/coef.html) under mixed,
 which are shrunken toward the fixed effects).
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
 
 **Choosing between the methods.** The two-stage (curve-by-curve) route
@@ -217,6 +222,14 @@ for plotting the data being fit;
 [`nlme::nlme()`](https://rdrr.io/pkg/nlme/man/nlme.html) for the engines
 and their generalizations.
 
+Other within-subjects analysis:
+[`anova_within()`](https://yelleknek.github.io/DMAR/reference/anova_within.md),
+[`anova_within_two_way()`](https://yelleknek.github.io/DMAR/reference/anova_within_two_way.md),
+[`epsilon_corrections()`](https://yelleknek.github.io/DMAR/reference/epsilon_corrections.md),
+[`mauchly_test()`](https://yelleknek.github.io/DMAR/reference/mauchly_test.md),
+[`pairwise_within()`](https://yelleknek.github.io/DMAR/reference/pairwise_within.md),
+[`plot_trajectories_fitted()`](https://yelleknek.github.io/DMAR/reference/plot_trajectories_fitted.md)
+
 ## Author
 
 Ken Kelley <kkelley@nd.edu>
@@ -233,8 +246,10 @@ d <- simulate_longitudinal_gompertz(
   random_variances = c(alpha = 25, beta = 0.4, gamma = 0.005, zeta = 4),
   error_variance = 4
 )
-analysis_of_change(d, id = "id", time = "time", outcome = "y",
-                   model = "gompertz")
+analysis_of_change(d,
+  id = "id", time = "time", outcome = "y",
+  model = "gompertz"
+)
 #>  term  estimate se    sd_units var_units
 #>  alpha 75.041   1.061 6.709    45.007   
 #>  beta  3.082    0.107 0.674    0.454    
@@ -243,8 +258,10 @@ analysis_of_change(d, id = "id", time = "time", outcome = "y",
 
 # The same data as a straight-line (order 1) polynomial: the linear
 # model has nothing to say about floors, ceilings, or timing.
-analysis_of_change(d, id = "id", time = "time", outcome = "y",
-                   model = "polynomial", order = 1)
+analysis_of_change(d,
+  id = "id", time = "time", outcome = "y",
+  model = "polynomial", order = 1
+)
 #>  term estimate se    sd_units var_units
 #>  b0   12.917   1.243 7.861    61.795   
 #>  b1   8.134    0.140 0.887    0.787    
@@ -252,8 +269,10 @@ analysis_of_change(d, id = "id", time = "time", outcome = "y",
 # A single unit's trajectory: N = 1 is one fit, with asymptotic
 # standard errors in place of between-unit spread.
 one <- d[d$id == levels(d$id)[1], ]
-analysis_of_change(one, id = NULL, time = "time", outcome = "y",
-                   model = "gompertz")
+analysis_of_change(one,
+  id = NULL, time = "time", outcome = "y",
+  model = "gompertz"
+)
 #>  term  estimate se    sd_units var_units
 #>  alpha 73.757   2.652 <NA>     <NA>     
 #>  beta  3.111    0.116 <NA>     <NA>     
@@ -263,16 +282,20 @@ analysis_of_change(one, id = NULL, time = "time", outcome = "y",
 # The proper mixed-effects model, fit simultaneously across units:
 # nlme::nlme() for a nonlinear curve, lme4::lmer() for the polynomial
 # (the latter requires lme4 to be installed).
-analysis_of_change(d, id = "id", time = "time", outcome = "y",
-                   model = "gompertz", method = "mixed")
+analysis_of_change(d,
+  id = "id", time = "time", outcome = "y",
+  model = "gompertz", method = "mixed"
+)
 #>  term  estimate se    sd_units var_units
 #>  alpha 75.086   1.028 5.636    31.767   
 #>  beta  3.063    0.113 0.698    0.487    
 #>  gamma 0.549    0.013 0.065    0.004    
 #>  zeta  9.804    0.448 1.874    3.512    
-analysis_of_change(d, id = "id", time = "time", outcome = "y",
-                   model = "polynomial", order = 1,
-                   method = "mixed")
+analysis_of_change(d,
+  id = "id", time = "time", outcome = "y",
+  model = "polynomial", order = 1,
+  method = "mixed"
+)
 #>  term estimate se    sd_units var_units
 #>  b0   12.917   1.193 5.966    35.593   
 #>  b1   8.134    0.135 0.339    0.115    

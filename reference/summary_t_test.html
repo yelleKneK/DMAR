@@ -17,7 +17,7 @@ papers that report only the summary numbers."><meta property="og:image" content=
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -110,8 +110,9 @@ spelling <code>"two.sided"</code> is accepted as an alias),
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence level for the CI on the mean
-difference. Default <code>0.95</code>.</p></dd>
+<dd><p>Nominal confidence level for the CI on the mean difference.
+Default <code>0.95</code>.
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -119,6 +120,8 @@ difference. Default <code>0.95</code>.</p></dd>
     <p>A <code>data.frame</code> with rows for the mean difference,
   the <em>t</em> statistic, degrees of freedom, <em>p</em>-value, and
   the CI lower and upper limits on the mean difference.</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -171,6 +174,7 @@ for reproducing analyses from older sources that used it.</p>
 <code><a href="compare_cov_structures.html">compare_cov_structures()</a></code>,
 <code><a href="contrast_test.html">contrast_test()</a></code>,
 <code><a href="correlations_test.html">correlations_test()</a></code>,
+<code><a href="dunn_test.html">dunn_test()</a></code>,
 <code><a href="equivalence_proportion_paired.html">equivalence_proportion_paired()</a></code>,
 <code><a href="equivalence_r.html">equivalence_r()</a></code>,
 <code><a href="equivalence_rmsea.html">equivalence_rmsea()</a></code>,
@@ -197,8 +201,10 @@ for reproducing analyses from older sources that used it.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># 1. Re-analysis from published summary statistics:</span></span></span>
 <span class="r-in"><span><span class="co">#        Group A: M = 100, SD = 15, n = 30</span></span></span>
 <span class="r-in"><span><span class="co">#        Group B: M = 108, SD = 18, n = 25</span></span></span>
-<span class="r-in"><span><span class="fu">summary_t_test</span><span class="op">(</span>mean_1 <span class="op">=</span> <span class="fl">100</span>, sd_1 <span class="op">=</span> <span class="fl">15</span>, n_1 <span class="op">=</span> <span class="fl">30</span>,</span></span>
-<span class="r-in"><span>               mean_2 <span class="op">=</span> <span class="fl">108</span>, sd_2 <span class="op">=</span> <span class="fl">18</span>, n_2 <span class="op">=</span> <span class="fl">25</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">summary_t_test</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  mean_1 <span class="op">=</span> <span class="fl">100</span>, sd_1 <span class="op">=</span> <span class="fl">15</span>, n_1 <span class="op">=</span> <span class="fl">30</span>,</span></span>
+<span class="r-in"><span>  mean_2 <span class="op">=</span> <span class="fl">108</span>, sd_2 <span class="op">=</span> <span class="fl">18</span>, n_2 <span class="op">=</span> <span class="fl">25</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term            value  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  mean_difference -8.000 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  t_value         -1.798 </span>
@@ -210,9 +216,11 @@ for reproducing analyses from older sources that used it.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 95%</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># 2. Welch version for the same data:</span></span></span>
-<span class="r-in"><span><span class="fu">summary_t_test</span><span class="op">(</span>mean_1 <span class="op">=</span> <span class="fl">100</span>, sd_1 <span class="op">=</span> <span class="fl">15</span>, n_1 <span class="op">=</span> <span class="fl">30</span>,</span></span>
-<span class="r-in"><span>               mean_2 <span class="op">=</span> <span class="fl">108</span>, sd_2 <span class="op">=</span> <span class="fl">18</span>, n_2 <span class="op">=</span> <span class="fl">25</span>,</span></span>
-<span class="r-in"><span>               var_equal <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">summary_t_test</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  mean_1 <span class="op">=</span> <span class="fl">100</span>, sd_1 <span class="op">=</span> <span class="fl">15</span>, n_1 <span class="op">=</span> <span class="fl">30</span>,</span></span>
+<span class="r-in"><span>  mean_2 <span class="op">=</span> <span class="fl">108</span>, sd_2 <span class="op">=</span> <span class="fl">18</span>, n_2 <span class="op">=</span> <span class="fl">25</span>,</span></span>
+<span class="r-in"><span>  var_equal <span class="op">=</span> <span class="cn">FALSE</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term            value  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  mean_difference -8.000 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  t_value         -1.769 </span>

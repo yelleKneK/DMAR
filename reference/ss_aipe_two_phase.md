@@ -51,7 +51,8 @@ ss_aipe_two_phase(
 
 - conf_level:
 
-  Confidence level (default `0.95`).
+  Nominal confidence level (default `0.95`). A numeric level must be
+  greater than 0 and less than 1.
 
 - assurance:
 
@@ -69,7 +70,9 @@ ss_aipe_two_phase(
 
 ## Value
 
-A `data.frame` (classes `dmar_ss_aipe` and `dmar_tbl`) with rows
+A `data.frame` (classes `dmar_ss_aipe` and
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with rows
 
 - necessary_n_labeled:
 
@@ -100,6 +103,9 @@ A `data.frame` (classes `dmar_ss_aipe` and `dmar_tbl`) with rows
 - assurance, true_kurtosis:
 
   the inputs, present only when an assurance was supplied.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -217,6 +223,7 @@ Other AIPE sample size planning:
 [`ss_aipe_composite_sem()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_composite_sem.md),
 [`ss_aipe_crossed()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_crossed.md),
 [`ss_aipe_crossed_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_crossed_sensitivity.md),
+[`ss_aipe_cv_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_cv_sensitivity.md),
 [`ss_aipe_equivalence_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_r.md),
 [`ss_aipe_equivalence_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_r_sensitivity.md),
 [`ss_aipe_equivalence_smd()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_smd.md),
@@ -236,6 +243,7 @@ Other AIPE sample size planning:
 [`ss_aipe_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_r.md),
 [`ss_aipe_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_r_sensitivity.md),
 [`ss_aipe_reliability_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_reliability_sensitivity.md),
+[`ss_aipe_rmsea_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_rmsea_sensitivity.md),
 [`ss_aipe_semipartial_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_semipartial_r.md),
 [`ss_aipe_semipartial_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_semipartial_r_sensitivity.md),
 [`ss_aipe_two_phase_cost()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_two_phase_cost.md),
@@ -251,9 +259,11 @@ Ken Kelley <kkelley@nd.edu>
 # Planning values from a pilot: a target standard deviation of 0.43 and
 # a correlation of 0.55 with the proxy, which is available on a pool of
 # 20,000 units. A 90% interval no wider than 0.10:
-ss_aipe_two_phase(true_sd_Y = 0.43, true_cor = 0.55, width = 0.10,
-                  n_pool = 20000,
-                  conf_level = 0.90)
+ss_aipe_two_phase(
+  true_sd_Y = 0.43, true_cor = 0.55, width = 0.10,
+  n_pool = 20000,
+  conf_level = 0.90
+)
 #>  term                    value
 #>  necessary_n_labeled     142  
 #>  necessary_n_target_only 202  
@@ -270,9 +280,11 @@ ss_aipe_two_phase(true_sd_Y = 0.43, true_cor = 0.55, width = 0.10,
 
 # The same goal with 80% assurance that the realized interval is no
 # wider than 0.10:
-ss_aipe_two_phase(true_sd_Y = 0.43, true_cor = 0.55, width = 0.10,
-                  n_pool = 20000,
-                  conf_level = 0.90, assurance = 0.80)
+ss_aipe_two_phase(
+  true_sd_Y = 0.43, true_cor = 0.55, width = 0.10,
+  n_pool = 20000,
+  conf_level = 0.90, assurance = 0.80
+)
 #>  term                    value
 #>  necessary_n_labeled     156  
 #>  necessary_n_target_only 218  
@@ -290,9 +302,11 @@ ss_aipe_two_phase(true_sd_Y = 0.43, true_cor = 0.55, width = 0.10,
 #> Confidence level: 90%
 
 # A smaller pool raises the floor and the number of labeled units.
-ss_aipe_two_phase(true_sd_Y = 0.43, true_cor = 0.55, width = 0.10,
-                  n_pool = 1000,
-                  conf_level = 0.90, assurance = 0.80)
+ss_aipe_two_phase(
+  true_sd_Y = 0.43, true_cor = 0.55, width = 0.10,
+  n_pool = 1000,
+  conf_level = 0.90, assurance = 0.80
+)
 #>  term                    value
 #>  necessary_n_labeled     165  
 #>  necessary_n_target_only 218  

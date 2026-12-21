@@ -10,9 +10,7 @@
 > So that a reader can see both the method and the answer, every
 > simulated quantity is reported beside the same quantity computed from
 > **10,000 replications**, which is the column to read. Those reference
-> values were produced by `tools/composite_power_reference.R`, which
-> runs the identical code at `reps = 10000`; the script is in the
-> maintained repository and is not shipped with the package. **Raise
+> values come from running the identical code at `reps = 10000`. **Raise
 > `reps` to 10,000 or more before using any of this to plan a study.**
 >
 > The closed form results elsewhere in the vignette, which come from
@@ -62,18 +60,30 @@ the marginal (main effect) means in the margins:
 
 ``` r
 
-mu     <- c(6, 4, 3.1, 2.9)      # Agent varies fastest: HC, MC, HT, MT
+mu <- c(6, 4, 3.1, 2.9) # Agent varies fastest: HC, MC, HT, MT
 sigma2 <- 2
-sigma  <- sqrt(sigma2)
+sigma <- sqrt(sigma2)
 
-m <- matrix(mu, nrow = 2,
-            dimnames = list(Agent = c("Human", "Machine"),
-                            Condition = c("Control", "Treatment")))
+m <- matrix(mu,
+  nrow = 2,
+  dimnames = list(
+    Agent = c("Human", "Machine"),
+    Condition = c("Control", "Treatment")
+  )
+)
 layout_2x2 <- cbind(m, "Row mean" = rowMeans(m))
 layout_2x2 <- rbind(layout_2x2,
-                    "Column mean" = colMeans(layout_2x2))
-knitr::kable(layout_2x2, digits = 2,
-             caption = "Population cell means, with marginal means. Higher scores are better; the common within-cell variance is 2.")
+  "Column mean" = colMeans(layout_2x2)
+)
+knitr::kable(layout_2x2,
+  digits = 2,
+  caption =
+    paste0(
+      "Population cell means, with marginal means. Higher ",
+      "scores are better; the common within-cell variance is ",
+      "2."
+    )
+)
 ```
 
 |             | Control | Treatment | Row mean |
@@ -91,39 +101,59 @@ in gray:
 ``` r
 
 base <- data.frame(
-  Agent     = rep(c("Human", "Machine"), 2),
+  Agent = rep(c("Human", "Machine"), 2),
   Condition = rep(c("Control", "Treatment"), each = 2),
-  mu = mu, stringsAsFactors = FALSE)
+  mu = mu, stringsAsFactors = FALSE
+)
 margins <- rbind(
-  data.frame(Agent = c("Human", "Machine"), Condition = "Row mean",
-             mu = c(mean(mu[c(1, 3)]), mean(mu[c(2, 4)])), stringsAsFactors = FALSE),
-  data.frame(Agent = "Column mean", Condition = c("Control", "Treatment"),
-             mu = c(mean(mu[1:2]), mean(mu[3:4])), stringsAsFactors = FALSE),
-  data.frame(Agent = "Column mean", Condition = "Row mean",
-             mu = mean(mu), stringsAsFactors = FALSE))
+  data.frame(
+    Agent = c("Human", "Machine"), Condition = "Row mean",
+    mu = c(mean(mu[c(1, 3)]), mean(mu[c(2, 4)])), stringsAsFactors = FALSE
+  ),
+  data.frame(
+    Agent = "Column mean", Condition = c("Control", "Treatment"),
+    mu = c(mean(mu[1:2]), mean(mu[3:4])), stringsAsFactors = FALSE
+  ),
+  data.frame(
+    Agent = "Column mean", Condition = "Row mean",
+    mu = mean(mu), stringsAsFactors = FALSE
+  )
+)
 grid_all <- rbind(base, margins)
 grid_all$type <- ifelse(grid_all$Agent == "Column mean" |
-                        grid_all$Condition == "Row mean", "margin", "cell")
-grid_all$Agent     <- factor(grid_all$Agent,
-                             levels = rev(c("Human", "Machine", "Column mean")))
+                          grid_all$Condition == "Row mean", "margin", "cell")
+grid_all$Agent <- factor(grid_all$Agent,
+  levels = rev(c("Human", "Machine", "Column mean"))
+)
 grid_all$Condition <- factor(grid_all$Condition,
-                             levels = c("Control", "Treatment", "Row mean"))
+  levels = c("Control", "Treatment", "Row mean")
+)
 
 ggplot(grid_all, aes(Condition, Agent, fill = type)) +
   geom_tile(color = "white", linewidth = 1.6) +
-  geom_text(aes(label = sprintf("%.2f", mu)), size = 5,
-            color = ifelse(grid_all$type == "cell", "white", "grey15")) +
-  scale_fill_manual(values = c(cell = agent_cols[["Machine"]], margin = "grey85"),
-                    guide = "none") +
-  labs(title = "The 2 × 2 design with population cell means",
-       subtitle = "Grey margins are the marginal (main-effect) means",
-       x = "Condition", y = "Agent")
+  geom_text(aes(label = sprintf("%.2f", mu)),
+    size = 5,
+    color = ifelse(grid_all$type == "cell", "white", "grey15")
+  ) +
+  scale_fill_manual(
+    values = c(cell = agent_cols[["Machine"]], margin = "grey85"),
+    guide = "none"
+  ) +
+  labs(
+    title = "The 2 × 2 design with population cell means",
+    subtitle = "Gray margins are the marginal (main-effect) means",
+    x = "Condition", y = "Agent"
+  )
 ```
 
-![plot of chunk
-design-figure](composite_power_ancova-fig-design-figure-1.png)
+![Grid of population means, with Agent in the rows and Condition in the
+columns. Human: Control 6.00, Treatment 3.10, row mean 4.55. Machine:
+Control 4.00, Treatment 2.90, row mean 3.45. Column means: Control 5.00,
+Treatment 3.00. Grand mean
+4.00.](composite_power_ancova-fig-design-figure-1.png)
 
-plot of chunk design-figure
+Population cell means of the 2 × 2 design, with the marginal means in
+gray.
 
 ### Viewing the Population
 
@@ -136,45 +166,69 @@ right are the marginal means that the two main effects compare.
 
 ``` r
 
-pop <- expand.grid(Agent = c("Human", "Machine"),
-                   Condition = c("Control", "Treatment"))
+pop <- expand.grid(
+  Agent = c("Human", "Machine"),
+  Condition = c("Control", "Treatment")
+)
 pop$mu <- mu
 pop$sd <- sigma
 pop$Condition <- factor(pop$Condition, levels = c("Control", "Treatment"))
 
+dodge <- position_dodge(width = 0.15)
 p_interaction <- ggplot(pop, aes(Condition, mu, color = Agent, group = Agent)) +
   geom_errorbar(aes(ymin = mu - sd, ymax = mu + sd),
-                width = 0.08, linewidth = 0.5, alpha = 0.8) +
-  geom_line(linewidth = 1) +
-  geom_point(size = 3) +
-  geom_text(aes(label = mu), vjust = -0.9, size = 3.4, show.legend = FALSE) +
+    width = 0.08, linewidth = 0.5, alpha = 0.8, position = dodge
+  ) +
+  geom_line(linewidth = 1, position = dodge) +
+  geom_point(size = 3, position = dodge) +
+  geom_text(
+    aes(
+      label = ifelse(Agent == "Human", paste0(mu, "   "), paste0("   ", mu)),
+      hjust = ifelse(Agent == "Human", 1, 0)
+    ),
+    position = dodge, vjust = 1.9, size = 3.4, show.legend = FALSE
+  ) +
   scale_color_manual(values = agent_cols) +
-  labs(title = "Population cell means",
-       subtitle = "cell means with ±1 within-cell SD",
-       y = "Performance score (higher is better)") +
-  ylim(2, 7.5)
+  labs(
+    title = "Population cell means",
+    subtitle = "cell means with ±1 within-cell SD",
+    y = "Performance score (higher is better)"
+  ) +
+  ylim(1, 8)
 
 marg <- data.frame(
   label = factor(c("Control", "Treatment", "Human", "Machine"),
-                 levels = c("Control", "Treatment", "Human", "Machine")),
-  kind  = c("Condition", "Condition", "Agent", "Agent"),
-  value = c(mean(mu[1:2]), mean(mu[3:4]), mean(mu[c(1,3)]), mean(mu[c(2,4)])))
+    levels = c("Control", "Treatment", "Human", "Machine")
+  ),
+  kind = c("Condition", "Condition", "Agent", "Agent"),
+  value = c(mean(mu[1:2]), mean(mu[3:4]), mean(mu[c(1, 3)]), mean(mu[c(2, 4)]))
+)
 p_marginals <- ggplot(marg, aes(label, value, fill = kind)) +
   geom_col(width = 0.65, alpha = 0.9) +
   geom_text(aes(label = round(value, 2)), vjust = -0.5, size = 3.4) +
-  scale_fill_manual(values = c(Agent = agent_cols[["Human"]],
-                               Condition = unname(grDevices::palette.colors(3))[3]), name = NULL) +
-  labs(title = "Marginal means", subtitle = "what the two main effects compare",
-       x = NULL, y = "Population marginal mean") +
+  scale_fill_manual(values = c(
+    Agent = agent_cols[["Human"]],
+    Condition = unname(grDevices::palette.colors(3))[3]
+  ), name = NULL) +
+  labs(
+    title = "Marginal means", subtitle = "what the two main effects compare",
+    x = NULL, y = "Population marginal mean"
+  ) +
   ylim(0, 6.5)
 
 if (has_patchwork) p_interaction + p_marginals else p_interaction
 ```
 
-![plot of chunk
-population-figure](composite_power_ancova-fig-population-figure-1.png)
+![Two panels. Left: lines of the cell means from Control to Treatment.
+The Human line falls from 6 to 3.1 and the Machine line falls from 4 to
+2.9, so the lines nearly meet under Treatment; error bars of one
+standard deviation overlap there. Right: bars of the marginal means,
+Control 5, Treatment 3, Human 4.55, and Machine
+3.45.](composite_power_ancova-fig-population-figure-1.png)
 
-plot of chunk population-figure
+Population cell means with one within-cell standard deviation on each
+side (left), and the marginal means that the two main effects compare
+(right).
 
 The substantive pattern is visible before any arithmetic. Under the
 Control protocol, humans (6.0) outperform machines (4.0). The Treatment
@@ -237,27 +291,41 @@ directly on the population means.
 ggplot(pop, aes(Condition, mu, color = Agent, group = Agent)) +
   geom_line(linewidth = 1.1) +
   geom_point(size = 3) +
-  annotate("segment", x = 2.06, xend = 2.06, y = mu[3], yend = mu[1],
-           color = agent_cols[["Human"]], linewidth = 0.7,
-           arrow = arrow(ends = "both", length = unit(0.10, "in"))) +
-  annotate("segment", x = 2.14, xend = 2.14, y = mu[4], yend = mu[2],
-           color = agent_cols[["Machine"]], linewidth = 0.7,
-           arrow = arrow(ends = "both", length = unit(0.10, "in"))) +
-  annotate("text", x = 2.06, y = mean(mu[c(1,3)]), hjust = -0.15, size = 3.3,
-           color = agent_cols[["Human"]],  label = "psi[1]==2.9", parse = TRUE) +
-  annotate("text", x = 2.16, y = mean(mu[c(2,4)]), hjust = -0.15, size = 3.3,
-           color = agent_cols[["Machine"]], label = "psi[2]==1.1", parse = TRUE) +
+  annotate("segment",
+    x = 2.06, xend = 2.06, y = mu[3], yend = mu[1],
+    color = agent_cols[["Human"]], linewidth = 0.7,
+    arrow = arrow(ends = "both", length = unit(0.10, "in"))
+  ) +
+  annotate("segment",
+    x = 2.14, xend = 2.14, y = mu[4], yend = mu[2],
+    color = agent_cols[["Machine"]], linewidth = 0.7,
+    arrow = arrow(ends = "both", length = unit(0.10, "in"))
+  ) +
+  annotate("text",
+    x = 2.06, y = mean(mu[c(1, 3)]), hjust = -0.15, size = 3.3,
+    color = agent_cols[["Human"]], label = "psi[1]==2.9", parse = TRUE
+  ) +
+  annotate("text",
+    x = 2.16, y = mean(mu[c(2, 4)]), hjust = -0.15, size = 3.3,
+    color = agent_cols[["Machine"]], label = "psi[2]==1.1", parse = TRUE
+  ) +
   scale_color_manual(values = agent_cols) +
-  labs(title = "The interaction as a difference between simple effects",
-       subtitle = "psi_AB = (psi_1 - psi_2)/2 = (2.9 - 1.1)/2 = 0.9",
-       y = "Performance score") +
+  labs(
+    title = "The interaction as a difference between simple effects",
+    subtitle = "psi_AB = (psi_1 - psi_2)/2 = (2.9 - 1.1)/2 = 0.9",
+    y = "Performance score"
+  ) +
   coord_cartesian(xlim = c(1, 2.5), ylim = c(2.5, 6.5))
 ```
 
-![plot of chunk
-decomposition-figure](composite_power_ancova-fig-decomposition-figure-1.png)
+![Lines of the population means from Control to Treatment. An arrow
+beside the Human line marks its drop from 6.0 to 3.1, psi 1 = 2.9. An
+arrow beside the Machine line marks its smaller drop from 4.0 to 2.9,
+psi 2 = 1.1. The interaction contrast is half the difference,
+0.9.](composite_power_ancova-fig-decomposition-figure-1.png)
 
-plot of chunk decomposition-figure
+The two Treatment-cost simple effects marked on the population means.
+Half of their difference is the interaction.
 
 ### Contrast Weights
 
@@ -271,19 +339,32 @@ means, and effects expressed on different slices remain comparable.
 ``` r
 
 contrasts_list <- list(
-  "Treatment cost | Human"   = c(  1,   0,  -1,   0),
-  "Treatment cost | Machine" = c(  0,   1,   0,  -1),
-  "Human adv. | Control"     = c(  1,  -1,   0,   0),
-  "Human adv. | Treatment"   = c(  0,   0,   1,  -1),
-  "Interaction"              = c( .5,  -.5, -.5,  .5))
+  "Treatment cost | Human"   = c(1, 0, -1, 0),
+  "Treatment cost | Machine" = c(0, 1, 0, -1),
+  "Human adv. | Control"     = c(1, -1, 0, 0),
+  "Human adv. | Treatment"   = c(0, 0, 1, -1),
+  "Interaction"              = c(0.5, -0.5, -0.5, 0.5)
+)
 
 wt <- as.data.frame(do.call(rbind, contrasts_list))
 names(wt) <- c("H,C", "M,C", "H,T", "M,T")
-wt$`sum +` <- sapply(contrasts_list, function(w) sum(w[w > 0]))
-wt$`sum -` <- sapply(contrasts_list, function(w) sum(w[w < 0]))
-wt$`psi`   <- sapply(contrasts_list, function(w) sum(w * mu))
-knitr::kable(wt, digits = 2,
-             caption = "Contrast weights in normalized form. Positive weights sum to 1, negative weights to -1.")
+wt$`sum +` <- vapply(contrasts_list, function(w) sum(w[w > 0]),
+  FUN.VALUE = numeric(1L)
+)
+wt$`sum -` <- vapply(contrasts_list, function(w) sum(w[w < 0]),
+  FUN.VALUE = numeric(1L)
+)
+wt$`psi` <- vapply(contrasts_list, function(w) sum(w*mu),
+  FUN.VALUE = numeric(1L)
+)
+knitr::kable(wt,
+  digits = 2,
+  caption =
+    paste0(
+      "Contrast weights in normalized form. Positive weights ",
+      "sum to 1, negative weights to -1."
+    )
+)
 ```
 
 |                           | H,C |  M,C |  H,T |  M,T | sum + | sum - | psi |
@@ -350,17 +431,29 @@ lambda_target <- 2.80
 
 hand <- data.frame(
   effect = names(contrasts_list),
-  psi    = sapply(contrasts_list, function(w) sum(w * mu)),
-  sum_c2 = sapply(contrasts_list, function(w) sum(w^2)))
-hand$n_approx <- ceiling(lambda_target^2 * sigma2 * hand$sum_c2 / hand$psi^2)
+  psi = vapply(contrasts_list, function(w) sum(w*mu),
+    FUN.VALUE = numeric(1L)
+  ),
+  sum_c2 = vapply(contrasts_list, function(w) sum(w^2), FUN.VALUE = numeric(1L))
+)
+hand$n_approx <- ceiling((lambda_target^2)*sigma2*hand$sum_c2/(hand$psi^2))
 
-exact <- t(sapply(contrasts_list, function(w) {
-  r <- ss_power_contrast(w, true_means = mu, true_var_error = sigma2, desired_power = .80)
-  c(n_exact = r$value[1], total_N = r$value[2], f = r$value[5])
-}))
+exact <- t(vapply(contrasts_list, function(w) {
+  r <- ss_power_contrast(w,
+    true_means = mu, true_var_error = sigma2,
+    desired_power = 0.80
+  )
+  c(n_exact = r[["value"]][1], total_N = r[["value"]][2], f = r[["value"]][5])
+}, FUN.VALUE = numeric(3L)))
 hand <- cbind(hand, exact)
-knitr::kable(hand, digits = 3, row.names = FALSE,
-             caption = "Approximate n (from lambda = 2.80) and DMAR's exact search, for each contrast planned alone to power .80.")
+knitr::kable(hand,
+  digits = 3, row.names = FALSE,
+  caption =
+    paste0(
+      "Approximate n (from lambda = 2.80) and DMAR's exact ",
+      "search, for each contrast planned alone to power .80."
+    )
+)
 ```
 
 | effect                    | psi | sum_c2 | n_approx | n_exact | total_N |     f |
@@ -389,10 +482,13 @@ Treatment costs and the interaction.
 
 ``` r
 
-targets <- contrasts_list[c("Treatment cost | Human",
-                            "Treatment cost | Machine", "Interaction")]
+targets <- contrasts_list[c(
+  "Treatment cost | Human",
+  "Treatment cost | Machine", "Interaction"
+)]
 ss_power_contrast(targets[["Treatment cost | Machine"]],
-                  true_means = mu, true_var_error = sigma2, desired_power = .80)
+  true_means = mu, true_var_error = sigma2, desired_power = 0.80
+)
 ```
 
 | term                  | value |
@@ -417,38 +513,63 @@ beyond the critical value.
 ``` r
 
 w_mach <- contrasts_list[["Treatment cost | Machine"]]
-n_m  <- ss_power_contrast(w_mach, true_means = mu, true_var_error = sigma2,
-                          desired_power = .80)$value[1]
-N_m  <- 4 * n_m; df_m <- N_m - 4
-SE_m <- sqrt(sigma2 * sum(w_mach^2) / n_m)
-lam  <- sum(w_mach * mu) / SE_m
-tcrit <- qt(.975, df_m)
+n_m <- ss_power_contrast(w_mach,
+  true_means = mu, true_var_error = sigma2,
+  desired_power = 0.80
+)$value[1]
+N_m <- 4*n_m
+df_m <- N_m - 4
+SE_m <- sqrt(sigma2*sum(w_mach^2)/n_m)
+lam <- sum(w_mach*mu)/SE_m
+tcrit <- qt(0.975, df_m)
 power_m <- pt(tcrit, df_m, ncp = lam, lower.tail = FALSE) +
-           pt(-tcrit, df_m, ncp = lam)
+  pt(-tcrit, df_m, ncp = lam)
 
-tg  <- seq(-4, 8, length.out = 700)
+tg <- seq(-4, 8, length.out = 700)
 den <- data.frame(t = tg, Null = dt(tg, df_m), Alt = dt(tg, df_m, ncp = lam))
 
 ggplot(den, aes(t)) +
-  geom_area(data = subset(den, t > tcrit), aes(y = Alt), fill = accent, alpha = 0.35) +
+  geom_area(
+    data = subset(den, t > tcrit), aes(y = Alt), fill = accent,
+    alpha = 0.35
+  ) +
   geom_line(aes(y = Null), color = "grey45", linewidth = 0.8) +
-  geom_line(aes(y = Alt),  color = agent_cols[["Machine"]], linewidth = 1) +
+  geom_line(aes(y = Alt), color = agent_cols[["Machine"]], linewidth = 1) +
   geom_vline(xintercept = tcrit, linetype = "dashed", color = "grey30") +
-  annotate("text", x = 0,   y = 0.42, label = "Null distribution", size = 3.2, color = "grey35") +
-  annotate("text", x = lam, y = 0.42, label = "Alternative\n(noncentral)",
-           size = 3.2, color = agent_cols[["Machine"]]) +
-  annotate("text", x = tcrit + 1.7, y = 0.11,
-           label = sprintf("power = %.2f", power_m), size = 3.6, color = "grey15") +
-  labs(title = "Power for a single contrast",
-       subtitle = sprintf("Treatment cost among Machines: n = %d per cell, lambda = %.2f, critical t = %.2f",
-                           n_m, lam, tcrit),
-       x = "t statistic", y = "Density")
+  annotate("text",
+    x = 0, y = 0.42, label = "Null distribution", size = 3.2,
+    color = "grey35"
+  ) +
+  annotate("text",
+    x = lam, y = 0.42, label = "Alternative\n(noncentral)",
+    size = 3.2, color = agent_cols[["Machine"]]
+  ) +
+  annotate("text",
+    x = tcrit + 1.2, y = 0.11,
+    label = sprintf("power = %.2f", power_m), size = 3.6, color = "grey15"
+  ) +
+  expand_limits(y = 0.45) +
+  labs(
+    title = "Power for a single contrast",
+    subtitle = sprintf(
+      paste0(
+        "Treatment cost among Machines: n = %d per cell, lambda ",
+        "= %.2f, critical t = %.2f"
+      ),
+      n_m, lam, tcrit
+    ),
+    x = "t statistic", y = "Density"
+  )
 ```
 
-![plot of chunk
-noncentral-figure](composite_power_ancova-fig-noncentral-figure-1.png)
+![Two density curves on the t axis. The null distribution is centered at
+0 and the alternative, a noncentral t distribution, peaks near 2.9. A
+dashed vertical line marks the critical value 1.98. The shaded area of
+the alternative to the right of that line is the power,
+0.81.](composite_power_ancova-fig-noncentral-figure-1.png)
 
-plot of chunk noncentral-figure
+Power for the Treatment cost among Machines: the area of the noncentral
+$`t`$ distribution beyond the critical value.
 
 ### The Shared Design
 
@@ -458,10 +579,14 @@ largest:
 
 ``` r
 
-per_cell <- sapply(targets, function(w)
-  ss_power_contrast(w, true_means = mu, true_var_error = sigma2, desired_power = .80)$value[1])
+per_cell <- vapply(targets, function(w) {
+  ss_power_contrast(w,
+    true_means = mu, true_var_error = sigma2,
+    desired_power = 0.80
+  )[["value"]][1]
+}, FUN.VALUE = numeric(1L))
 n_design <- max(per_cell)
-c(per_cell, chosen_n = n_design, total_N = 4 * n_design)
+c(per_cell, chosen_n = n_design, total_N = 4*n_design)
 #>   Treatment cost | Human Treatment cost | Machine              Interaction 
 #>                        5                       27                       20 
 #>                 chosen_n                  total_N 
@@ -474,9 +599,12 @@ power of that effect considered on its own:
 
 ``` r
 
-marg_pow <- sapply(targets, function(w)
-  ss_power_contrast(w, true_means = mu, true_var_error = sigma2,
-                    specified_n_per_group = n_design)$value[3])
+marg_pow <- vapply(targets, function(w) {
+  ss_power_contrast(w,
+    true_means = mu, true_var_error = sigma2,
+    specified_n_per_group = n_design
+  )[["value"]][3]
+}, FUN.VALUE = numeric(1L))
 round(marg_pow, 3)
 #>   Treatment cost | Human Treatment cost | Machine              Interaction 
 #>                    1.000                    0.808                    0.906
@@ -492,10 +620,15 @@ level throughout this range.
 
 n_grid <- 3:45
 curve_df <- do.call(rbind, Map(function(w, nm) {
-  data.frame(effect = nm, n = n_grid,
-             power = sapply(n_grid, function(nn)
-               ss_power_contrast(w, true_means = mu, true_var_error = sigma2,
-                                 specified_n_per_group = nn)$value[3]))
+  data.frame(
+    effect = nm, n = n_grid,
+    power = vapply(n_grid, function(nn) {
+      ss_power_contrast(w,
+        true_means = mu, true_var_error = sigma2,
+        specified_n_per_group = nn
+      )[["value"]][3]
+    }, FUN.VALUE = numeric(1L))
+  )
 }, contrasts_list, names(contrasts_list)))
 curve_df$effect <- factor(curve_df$effect, levels = names(contrasts_list))
 
@@ -503,20 +636,37 @@ ggplot(curve_df, aes(n, power, color = effect)) +
   geom_hline(yintercept = 0.80, linetype = "dashed", color = "grey40") +
   geom_vline(xintercept = n_design, linetype = "dotted", color = "grey40") +
   geom_line(linewidth = 1) +
-  scale_color_manual(values = unname(grDevices::palette.colors(8))[c(1, 2, 3, 4, 7)], name = NULL) +
-  annotate("text", x = n_design + 0.7, y = 0.15, hjust = 0, size = 3.2,
-           color = "grey30", label = sprintf("design: n = %d per cell", n_design)) +
+  scale_color_manual(values = unname(grDevices::palette.colors(8))[c(
+    1, 2, 3,
+    4, 7
+  )], name = NULL) +
+  annotate("text",
+    x = n_design + 0.7, y = 0.15, hjust = 0, size = 3.2,
+    color = "grey30", label = sprintf("design: n = %d per cell", n_design)
+  ) +
   guides(color = guide_legend(nrow = 2)) +
-  labs(title = "Power curves for all five contrasts",
-       subtitle = "Among the targeted effects, the Treatment cost for Machines reaches .80 last",
-       x = "n per cell", y = "Marginal power (analytic)") +
+  labs(
+    title = "Power curves for all five contrasts",
+    subtitle =
+      paste0(
+        "Among the targeted effects, the Treatment cost for ",
+        "Machines reaches .80 last"
+      ),
+    x = "n per cell", y = "Marginal power (analytic)"
+  ) +
   ylim(0, 1)
 ```
 
-![plot of chunk
-power-curves](composite_power_ancova-fig-power-curves-1.png)
+![Five power curves for 3 to 45 participants per cell. The Treatment
+cost for Humans passes .80 first, at about 5 per cell, followed by the
+human advantage under Control at about 9, the interaction at 20, and the
+Treatment cost for Machines at 27, where a dotted line marks the design.
+The human advantage under Treatment stays near .05 to .10
+throughout.](composite_power_ancova-fig-power-curves-1.png)
 
-plot of chunk power-curves
+Marginal power of the five contrasts as a function of the sample size
+per cell. The dashed line marks power of .80 and the dotted line the
+chosen design.
 
 ## Composite Power: Detecting Every Effect in One Study
 
@@ -551,53 +701,63 @@ the same computation at `reps = 10000`.
 
 ``` r
 
-# Computed by tools/composite_power_reference.R, which runs the code in this
-# vignette at reps = 10000. Kept as literals because a 10,000-replication
-# sweep is far too slow to run while the document is being knitted.
+# Computed by running the code in this vignette at reps = 10000. Kept as
+# literals because a 10,000-replication sweep is far too slow to run while
+# the document is being knitted.
 ref <- list(
-  marginal   = c(1.0000, 0.8056, 0.9070),
-  composite  = 0.7126,
-  product    = 0.7307,
-  n_seq      = seq(20, 40, by = 2),
-  comp_seq   = c(0.4837, 0.5695, 0.6251, 0.6909, 0.7310, 0.7734,
-                 0.8142, 0.8454, 0.8730, 0.8920, 0.9098),
-  n_comp80   = 32,
-  threeway   = c(three_way = 0.7909, two_way = 1.0000),
-  N_try      = c(395, 420, 440, 460),
-  tw_by_N    = c(0.7909, 0.8161, 0.8298, 0.8479),
-  N_mc80     = 420
+  marginal = c(1.0000, 0.8056, 0.9070),
+  composite = 0.7126,
+  product = 0.7307,
+  n_seq = seq(20, 40, by = 2),
+  comp_seq = c(
+    0.4837, 0.5695, 0.6251, 0.6909, 0.7310, 0.7734,
+    0.8142, 0.8454, 0.8730, 0.8920, 0.9098
+  ),
+  n_comp80 = 32,
+  threeway = c(three_way = 0.7909, two_way = 1.0000),
+  N_try = c(395, 420, 440, 460),
+  tw_by_N = c(0.7909, 0.8161, 0.8298, 0.8479),
+  N_mc80 = 420
 )
 ```
 
 ``` r
 
-composite_power <- function(n, mu, sigma2, reps = 25, alpha = 0.05, seed = 113) {
+composite_power <- function(
+  n, mu, sigma2, reps = 25, alpha = 0.05,
+  seed = 113
+) {
   set.seed(seed)
-  a <- length(mu); N <- a * n; df <- N - a
-  tcrit <- qt(1 - alpha / 2, df)
-  W   <- do.call(cbind, targets)          # the three targeted contrasts
+  a <- length(mu)
+  N <- a*n
+  df <- N - a
+  tcrit <- qt(1 - alpha/2, df)
+  W <- do.call(cbind, targets) # the three targeted contrasts
   ssq <- colSums(W^2)
   cellmeans <- matrix(rep(mu, each = n), nrow = n)
   reject <- matrix(FALSE, reps, ncol(W))
   for (r in seq_len(reps)) {
-    y    <- cellmeans + matrix(rnorm(N, 0, sqrt(sigma2)), nrow = n)
+    y <- cellmeans + matrix(rnorm(N, 0, sqrt(sigma2)), nrow = n)
     ybar <- colMeans(y)
-    mse  <- sum(sweep(y, 2, ybar)^2) / df          # pooled error variance
-    psi  <- as.numeric(t(W) %*% ybar)              # contrast estimates
-    reject[r, ] <- abs(psi / sqrt(mse * ssq / n)) > tcrit
+    mse <- sum(sweep(y, 2, ybar)^2)/df # pooled error variance
+    psi <- as.numeric(t(W) %*% ybar) # contrast estimates
+    reject[r, ] <- abs(psi/sqrt(mse*ssq/n)) > tcrit
   }
-  list(marginal  = colMeans(reject),
-       composite = mean(rowSums(reject) == ncol(W)),
-       product   = prod(colMeans(reject)))
+  list(
+    marginal = colMeans(reject),
+    composite = mean(rowSums(reject) == ncol(W)),
+    product = prod(colMeans(reject))
+  )
 }
 
 mc <- composite_power(n_design, mu, sigma2)
 
 data.frame(
   row.names = c("smallest_marginal", "product_if_independent", "composite"),
-  `reps = 25`    = round(c(min(mc$marginal), mc$product, mc$composite), 3),
+  `reps = 25` = round(c(min(mc$marginal), mc$product, mc$composite), 3),
   `reps = 10000` = round(c(min(ref$marginal), ref$product, ref$composite), 3),
-  check.names = FALSE)
+  check.names = FALSE
+)
 #>                        reps = 25 reps = 10000
 #> smallest_marginal          0.840        0.806
 #> product_if_independent     0.806        0.731
@@ -619,31 +779,51 @@ exists.
 ``` r
 
 bar_df <- data.frame(
-  quantity = factor(c("Treatment | Human", "Treatment | Machine", "Interaction",
-                      "Product (independence)", "Composite (all three)"),
-                    levels = c("Treatment | Human", "Treatment | Machine", "Interaction",
-                               "Product (independence)", "Composite (all three)")),
-  power = c(mc$marginal, mc$product, mc$composite),
-  kind  = c("marginal", "marginal", "marginal", "reference", "composite"))
+  quantity = factor(
+    c(
+      "Treatment | Human", "Treatment | Machine", "Interaction",
+      "Product (independence)", "Composite (all three)"
+    ),
+    levels = c(
+      "Treatment | Human", "Treatment | Machine", "Interaction",
+      "Product (independence)", "Composite (all three)"
+    )
+  ),
+  power = c(ref$marginal, ref$product, ref$composite),
+  kind = c("marginal", "marginal", "marginal", "reference", "composite")
+)
 
 ggplot(bar_df, aes(quantity, power, fill = kind)) +
   geom_col(width = 0.68) +
   geom_hline(yintercept = 0.80, linetype = "dashed", color = "grey35") +
   geom_text(aes(label = sprintf("%.2f", power)), vjust = -0.4, size = 3.4) +
-  scale_fill_manual(values = c(marginal = agent_cols[["Machine"]],
-                               reference = "grey65", composite = accent),
-                    guide = "none") +
-  labs(title = "Each targeted effect reaches .80, but not all three jointly",
-       subtitle = sprintf("At n = %d per cell (N = %d)", n_design, 4 * n_design),
-       x = NULL, y = "Power") +
+  scale_fill_manual(
+    values = c(
+      marginal = agent_cols[["Machine"]],
+      reference = "grey65", composite = accent
+    ),
+    guide = "none"
+  ) +
+  labs(
+    title = "Each targeted effect reaches .80, but not all three jointly",
+    subtitle = sprintf(
+      "At n = %d per cell (N = %d), from 10000 replications",
+      n_design, 4*n_design
+    ),
+    x = NULL, y = "Power"
+  ) +
   ylim(0, 1.05) +
   theme(axis.text.x = element_text(size = 8.5))
 ```
 
-![plot of chunk
-composite-bar](composite_power_ancova-fig-composite-bar-1.png)
+![Bar chart of power at 27 per cell. Treatment cost for Humans 1.00,
+Treatment cost for Machines 0.81, and interaction 0.91 are all above the
+dashed line at .80. The product of the three, 0.73, and the composite
+power, 0.71, are below
+it.](composite_power_ancova-fig-composite-bar-1.png)
 
-plot of chunk composite-bar
+Marginal power of the three targeted effects and the composite power of
+detecting all three, at the sample size chosen for marginal power.
 
 ### Sizing the Study for Composite Power
 
@@ -653,39 +833,68 @@ increase until the simulation reaches that value.
 
 ``` r
 
-n_seq    <- ref$n_seq
-comp_seq <- sapply(n_seq, function(nn) composite_power(nn, mu, sigma2)$composite)
-weakest  <- sapply(n_seq, function(nn)
-  ss_power_contrast(targets[["Treatment cost | Machine"]], true_means = mu,
-                    true_var_error = sigma2, specified_n_per_group = nn)$value[3])
+n_seq <- ref$n_seq
+comp_seq <- vapply(n_seq, function(nn) {
+  composite_power(
+    nn, mu,
+    sigma2
+  )[["composite"]]
+}, FUN.VALUE = numeric(1L))
+weakest <- vapply(n_seq, function(nn) {
+  ss_power_contrast(targets[["Treatment cost | Machine"]],
+    true_means = mu,
+    true_var_error = sigma2, specified_n_per_group = nn
+  )[["value"]][3]
+}, FUN.VALUE = numeric(1L))
 n_comp80 <- ref$n_comp80
 
 comp_plot <- rbind(
-  data.frame(n = n_seq, power = weakest,       curve = "Smallest marginal power"),
-  data.frame(n = n_seq, power = ref$comp_seq,  curve = "Composite power, 10000 replications"),
-  data.frame(n = n_seq, power = comp_seq,      curve = "Composite power, 25 replications"))
+  data.frame(n = n_seq, power = weakest, curve = "Smallest marginal power"),
+  data.frame(
+    n = n_seq, power = ref$comp_seq,
+    curve = "Composite power, 10000 replications"
+  ),
+  data.frame(
+    n = n_seq, power = comp_seq,
+    curve = "Composite power, 25 replications"
+  )
+)
 
 ggplot(comp_plot, aes(n, power, color = curve)) +
   geom_hline(yintercept = 0.80, linetype = "dashed", color = "grey40") +
-  geom_line(linewidth = 1) + geom_point(size = 1.6) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 1.6) +
   geom_vline(xintercept = n_design, linetype = "dotted", color = "grey55") +
   geom_vline(xintercept = n_comp80, linetype = "dotted", color = accent) +
   scale_color_manual(
-    values = c("Smallest marginal power" = agent_cols[["Machine"]],
-               "Composite power, 10000 replications" = accent,
-               "Composite power, 25 replications" = "grey65"), name = NULL) +
-  labs(title = "The additional cost of requiring all three effects jointly",
-       subtitle = sprintf("Marginal design: n = %d per cell. Composite design: n = %d per cell.",
-                          n_design, n_comp80),
-       x = "n per cell", y = "Power") +
+    values = c(
+      "Smallest marginal power" = agent_cols[["Machine"]],
+      "Composite power, 10000 replications" = accent,
+      "Composite power, 25 replications" = "grey65"
+    ), name = NULL
+  ) +
+  labs(
+    title = "The additional cost of requiring all three effects jointly",
+    subtitle = sprintf(
+      "Marginal design: n = %d per cell. Composite design: n = %d per cell.",
+      n_design, n_comp80
+    ),
+    x = "n per cell", y = "Power"
+  ) +
   ylim(0, 1) +
   theme(legend.text = element_text(size = 9))
 ```
 
-![plot of chunk
-composite-curve](composite_power_ancova-fig-composite-curve-1.png)
+![Three curves of power for 20 to 40 participants per cell. The smallest
+marginal power rises smoothly from .68 to .93 and passes .80 at 27 per
+cell. Composite power from 10000 replications lies below it, rises from
+.48 to .91, and passes .80 at 32 per cell. Composite power from 25
+replications jumps up and down around that
+curve.](composite_power_ancova-fig-composite-curve-1.png)
 
-plot of chunk composite-curve
+Composite power and the smallest marginal power as functions of the
+sample size per cell. Composite power reaches .80 at a larger sample
+size.
 
 The gray curve is what 25 replications produce: it wanders around the
 converged curve and is not monotone, even though composite power must
@@ -762,11 +971,15 @@ covariate:
 ``` r
 
 rho <- 0.2
-R2  <- rho^2
-f_int <- ss_power_contrast(contrasts_list[["Interaction"]], true_means = mu,
-                           true_var_error = sigma2, desired_power = .80)$value[5]
-c(R2 = R2, variance_retained = 1 - R2,
-  f_unadjusted = f_int, f_adjusted = f_int / sqrt(1 - R2))
+R2 <- rho^2
+f_int <- ss_power_contrast(contrasts_list[["Interaction"]],
+  true_means = mu,
+  true_var_error = sigma2, desired_power = 0.80
+)$value[5]
+c(
+  R2 = R2, variance_retained = 1 - R2,
+  f_unadjusted = f_int, f_adjusted = f_int/sqrt(1 - R2)
+)
 #>                R2 variance_retained      f_unadjusted        f_adjusted 
 #>         0.0400000         0.9600000         0.3181981         0.3247595
 ```
@@ -777,9 +990,11 @@ $`f`$ increases from $`0.318`$ to about $`0.325`$:
 
 ``` r
 
-ss_power_factorial_ancova(factor_levels = c(2, 2), effect_indices = c(1, 2),
-                          true_f = f_int, true_covariate_R2 = 0, n_covariates = 0,
-                          desired_power = .80)
+ss_power_factorial_ancova(
+  factor_levels = c(2, 2), effect_indices = c(1, 2),
+  true_f = f_int, true_covariate_R2 = 0, n_covariates = 0,
+  desired_power = 0.80
+)
 ```
 
 | term                 | value |
@@ -798,9 +1013,11 @@ ss_power_factorial_ancova(factor_levels = c(2, 2), effect_indices = c(1, 2),
 
 ``` r
 
-ss_power_factorial_ancova(factor_levels = c(2, 2), effect_indices = c(1, 2),
-                          true_f = f_int, true_covariate_R2 = R2, n_covariates = 1,
-                          desired_power = .80)
+ss_power_factorial_ancova(
+  factor_levels = c(2, 2), effect_indices = c(1, 2),
+  true_f = f_int, true_covariate_R2 = R2, n_covariates = 1,
+  desired_power = 0.80
+)
 ```
 
 | term                 | value |
@@ -828,28 +1045,39 @@ improvement is negligible relative to the degree of freedom expended.
 ``` r
 
 rho_grid <- seq(0, 0.7, by = 0.025)
-cov_pow  <- sapply(rho_grid, function(rr)
-  ss_power_factorial_ancova(factor_levels = c(2, 2), effect_indices = c(1, 2),
-                            true_f = f_int, true_covariate_R2 = rr^2, n_covariates = 1,
-                            specified_n_per_cell = 20)$value[2])
+cov_pow <- vapply(rho_grid, function(rr) {
+  plan <- ss_power_factorial_ancova(
+    factor_levels = c(2, 2), effect_indices = c(1, 2),
+    true_f = f_int, true_covariate_R2 = rr^2, n_covariates = 1,
+    specified_n_per_cell = 20
+  )
+  plan$value[plan$term == "actual_power"]
+}, FUN.VALUE = numeric(1L))
 pow_at_02 <- cov_pow[which.min(abs(rho_grid - 0.2))]
 
 ggplot(data.frame(rho = rho_grid, power = cov_pow), aes(rho, power)) +
   geom_line(linewidth = 1, color = agent_cols[["Machine"]]) +
   geom_vline(xintercept = 0.2, linetype = "dashed", color = "grey40") +
   annotate("point", x = 0.2, y = pow_at_02, size = 3, color = accent) +
-  annotate("text", x = 0.22, y = pow_at_02, hjust = 0, vjust = 1.6, size = 3.2,
-           color = "grey20",
-           label = sprintf("rho = .2 gives power %.2f", pow_at_02)) +
-  labs(title = "Power gain as a function of covariate strength",
-       subtitle = "Interaction power at n = 20 per cell, with one covariate",
-       x = "Covariate correlation with the outcome", y = "Interaction power")
+  annotate("text",
+    x = 0.22, y = pow_at_02, hjust = 0, vjust = 1.6, size = 3.2,
+    color = "grey20",
+    label = sprintf("rho = .2 gives power %.2f", pow_at_02)
+  ) +
+  labs(
+    title = "Power gain as a function of covariate strength",
+    subtitle = "Interaction power at n = 20 per cell, with one covariate",
+    x = "Covariate correlation with the outcome", y = "Interaction power"
+  )
 ```
 
-![plot of chunk
-covariate-curve](composite_power_ancova-fig-covariate-curve-1.png)
+![One rising curve. Power is .80 when the covariate is uncorrelated with
+the outcome, .82 at a correlation of .2, which a dot and a dashed line
+mark, about .87 at .4, and about .98 at
+.7.](composite_power_ancova-fig-covariate-curve-1.png)
 
-plot of chunk covariate-curve
+Power of the interaction at 20 participants per cell as a function of
+the correlation between the covariate and the outcome.
 
 ## The Moderator as a Three-Way Interaction
 
@@ -889,44 +1117,71 @@ The clearest way to specify $`\gamma`$ is to display it. The top row
 shows the population interaction plots at $`M = -1`$, $`0`$, and $`+1`$
 standard deviation for the small three-way interaction used in the plan.
 The bottom row shows a larger three-way interaction, included only to
-calibrate the eye. The separation between the two lines at the Treatment
-level increases with $`M`$, and it does so gradually when the three-way
+calibrate the eye. As $`M`$ increases, the separation between the two
+lines grows at the Control level, while at the Treatment level it
+shrinks and then reverses. Both changes are gradual when the three-way
 interaction is small.
 
 ``` r
 
-b0 <- 4; bA <- 1.1; bB <- 2.0; bAB <- 1.8; bM <- 0.38
+b0 <- 4
+b_a <- 1.1
+b_b <- 2.0
+b_ab <- 1.8
+b_m <- 0.38
 
 cell_mean <- function(agent, cond, m, gamma) {
   A <- ifelse(agent == "Human", 0.5, -0.5)
-  B <- ifelse(cond  == "Control", 0.5, -0.5)
-  b0 + bA*A + bB*B + bAB*A*B + bM*m + gamma*A*B*m
+  B <- ifelse(cond == "Control", 0.5, -0.5)
+  b0 + b_a*A + b_b*B + b_ab*A*B + b_m*m + gamma*A*B*m
 }
 
-grid3 <- expand.grid(Agent = c("Human", "Machine"),
-                     Condition = c("Control", "Treatment"),
-                     m = c(-1, 0, 1), gamma = c(0.8, 1.6))
-grid3$mu <- mapply(cell_mean, grid3$Agent, grid3$Condition, grid3$m, grid3$gamma)
+grid3 <- expand.grid(
+  Agent = c("Human", "Machine"),
+  Condition = c("Control", "Treatment"),
+  m = c(-1, 0, 1), gamma = c(0.8, 1.6)
+)
+grid3$mu <- mapply(
+  cell_mean, grid3$Agent, grid3$Condition, grid3$m,
+  grid3$gamma
+)
 grid3$Condition <- factor(grid3$Condition, levels = c("Control", "Treatment"))
-grid3$Mlab <- factor(grid3$m, levels = c(-1, 0, 1),
-                     labels = c("M = -1 SD", "M = 0", "M = +1 SD"))
-grid3$Glab <- factor(grid3$gamma, levels = c(0.8, 1.6),
-                     labels = c("small (gamma = 0.8)", "larger (gamma = 1.6)"))
+grid3$Mlab <- factor(grid3$m,
+  levels = c(-1, 0, 1),
+  labels = c("M = -1 SD", "M = 0", "M = +1 SD")
+)
+grid3$Glab <- factor(grid3$gamma,
+  levels = c(0.8, 1.6),
+  labels = c("small (gamma = 0.8)", "larger (gamma = 1.6)")
+)
 
 ggplot(grid3, aes(Condition, mu, color = Agent, group = Agent)) +
-  geom_line(linewidth = 0.9) + geom_point(size = 2.3) +
+  geom_line(linewidth = 0.9) +
+  geom_point(size = 2.3) +
   facet_grid(Glab ~ Mlab) +
   scale_color_manual(values = agent_cols) +
-  labs(title = "The three-way interaction displayed",
-       subtitle = "The Agent × Condition interaction changes across levels of the moderator",
-       y = "Performance score") +
+  labs(
+    title = "The three-way interaction displayed",
+    subtitle =
+      paste0(
+        "The Agent × Condition interaction changes across ",
+        "levels of the moderator"
+      ),
+    y = "Performance score"
+  ) +
   theme(panel.spacing = unit(0.9, "lines"))
 ```
 
-![plot of chunk
-threeway-figure](composite_power_ancova-fig-threeway-figure-1.png)
+![Six panels of the Human and Machine lines from Control to Treatment:
+the moderator at 1 SD below its mean, at its mean, and 1 SD above, for
+gamma = 0.8 (top) and 1.6 (bottom). From left to right the human
+advantage under Control grows, from 1.6 to 2.4 in the top row and from
+1.2 to 2.8 in the bottom row. Under Treatment it shrinks and reverses,
+from 0.6 to -0.2 in the top row and from 1.0 to -0.6 in the bottom
+row.](composite_power_ancova-fig-threeway-figure-1.png)
 
-plot of chunk threeway-figure
+The Agent × Condition interaction at three values of the moderator, for
+a small (top row) and a larger (bottom row) three-way interaction.
 
 ### Effect Sizes for the Moderated Model
 
@@ -950,8 +1205,8 @@ f^{2}_{\text{3-way}}
 
 ``` r
 
-f2_2way <- bAB^2 * 0.0625 / sigma2
-f2_3way <- function(gamma) 0.03125 * gamma^2
+f2_2way <- (b_ab^2)*0.0625/sigma2
+f2_3way <- function(gamma) 0.03125*(gamma^2)
 gamma_small <- 0.8
 c(f2_2way = f2_2way, f2_3way_small = f2_3way(gamma_small))
 #>       f2_2way f2_3way_small 
@@ -969,10 +1224,22 @@ full model ($`A`$, $`B`$, $`M`$, $`AB`$, $`AM`$, $`BM`$, $`ABM`$):
 
 ``` r
 
-getN <- function(res) res$value[res$term == "necessary_N"]
-N_2way <- getN(ss_power_reg_coef(true_f2 = f2_2way, p = 7, desired_power = .80))
-N_3way <- getN(ss_power_reg_coef(true_f2 = f2_3way(gamma_small), p = 7,
-                                 desired_power = .80))
+plan_n <- function(res) {
+  columns <- c("term", "value")
+  stopifnot(all(columns %in% names(res)),
+            !anyDuplicated(names(res)[names(res) %in% columns]))
+  labels <- res[["term"]]
+  stopifnot(sum(labels %in% "necessary_N") == 1L)
+  res[["value"]][match("necessary_N", labels)]
+}
+N_2way <- plan_n(ss_power_reg_coef(
+  true_f2 = f2_2way, p = 7,
+  desired_power = 0.80
+))
+N_3way <- plan_n(ss_power_reg_coef(
+  true_f2 = f2_3way(gamma_small), p = 7,
+  desired_power = 0.80
+))
 c(two_way = N_2way, three_way_small = N_3way)
 #>         two_way three_way_small 
 #>              80             395
@@ -987,26 +1254,35 @@ here.
 ``` r
 
 g_grid <- seq(0.5, 2.0, by = 0.05)
-N_grid <- sapply(g_grid, function(g)
-  getN(ss_power_reg_coef(true_f2 = f2_3way(g), p = 7, desired_power = .80)))
+N_grid <- vapply(g_grid, function(g) {
+  plan_n(ss_power_reg_coef(true_f2 = f2_3way(g), p = 7, desired_power = 0.80))
+}, FUN.VALUE = numeric(1L))
 
 ggplot(data.frame(gamma = g_grid, N = N_grid), aes(gamma, N)) +
   geom_line(linewidth = 1, color = agent_cols[["Machine"]]) +
   geom_vline(xintercept = gamma_small, linetype = "dashed", color = "grey40") +
   annotate("point", x = gamma_small, y = N_3way, size = 3, color = accent) +
-  annotate("text", x = gamma_small + 0.05, y = N_3way, hjust = 0, vjust = -0.6,
-           size = 3.3, color = "grey20",
-           label = sprintf("gamma = 0.8 (f2 = .02): N = %d", N_3way)) +
-  labs(title = "Sample size required for the three-way interaction",
-       subtitle = "Total N for power of .80, as a function of the three-way coefficient",
-       x = "gamma (change in the interaction per SD of the moderator)",
-       y = "Total N required")
+  annotate("text",
+    x = gamma_small + 0.05, y = N_3way, hjust = 0, vjust = -0.6,
+    size = 3.3, color = "grey20",
+    label = sprintf("gamma = 0.8 (f2 = .02): N = %d", N_3way)
+  ) +
+  labs(
+    title = "Sample size required for the three-way interaction",
+    subtitle =
+      "Total N for power of .80, as a function of the three-way coefficient",
+    x = "gamma (change in the interaction per SD of the moderator)",
+    y = "Total N required"
+  )
 ```
 
-![plot of chunk
-gamma-curve](composite_power_ancova-fig-gamma-curve-1.png)
+![One falling curve of the total sample size against gamma. About 1000
+participants are needed at gamma = 0.5, 395 at gamma = 0.8, which a dot
+and a dashed line mark, about 250 at 1.0, and fewer than 100 at
+2.0.](composite_power_ancova-fig-gamma-curve-1.png)
 
-plot of chunk gamma-curve
+Total sample size for power of .80 as a function of the three-way
+coefficient, with the planning value marked.
 
 ### Confirming the Plan by Simulation
 
@@ -1019,28 +1295,38 @@ and the model `lm(y ~ A*B*M)` is fitted to each generated sample:
 
 ``` r
 
-simulate_threeway_power <- function(N, gamma, rho = .2, reps = 25, seed = 113) {
+simulate_threeway_power <- function(
+  N, gamma, rho = 0.2, reps = 25,
+  seed = 113
+) {
   sigma_e <- sqrt(2)
-  varY_less_M <- bA^2*.25 + bB^2*.25 + bAB^2*.0625 + gamma^2*.0625 + sigma_e^2
-  betaM <- sqrt(rho^2 * varY_less_M / (1 - rho^2))
+  var_without_m <- (b_a^2)*0.25 + (b_b^2)*0.25 + (b_ab^2)*0.0625 +
+    (gamma^2)*0.0625 + sigma_e^2
+  covariate_slope <- sqrt((rho^2)*var_without_m/(1 - rho^2))
   set.seed(seed)
   hit3 <- hit2 <- logical(reps)
   for (r in seq_len(reps)) {
-    A <- sample(c(-.5, .5), N, TRUE); B <- sample(c(-.5, .5), N, TRUE); M <- rnorm(N)
-    y <- b0 + bA*A + bB*B + bAB*A*B + betaM*M + gamma*A*B*M + rnorm(N, 0, sigma_e)
-    cf <- summary(lm(y ~ A * B * M))$coefficients
-    hit3[r] <- cf["A:B:M", "Pr(>|t|)"] < .05
-    hit2[r] <- cf["A:B",   "Pr(>|t|)"] < .05
+    A <- sample(c(-0.5, 0.5), N, TRUE)
+    B <- sample(c(-0.5, 0.5), N, TRUE)
+    M <- rnorm(N)
+    y <- b0 + b_a*A + b_b*B + b_ab*A*B + covariate_slope*M + gamma*A*B*M +
+      rnorm(N, 0, sigma_e)
+    simulated <- data.frame(y = y, A = A, B = B, M = M)
+    cf <- summary(lm(y ~ A*B*M, data = simulated))[["coefficients"]]
+    hit3[r] <- cf["A:B:M", "Pr(>|t|)"] < 0.05
+    hit2[r] <- cf["A:B", "Pr(>|t|)"] < 0.05
   }
   c(three_way = mean(hit3), two_way = mean(hit2))
 }
 
 mc_small <- simulate_threeway_power(N_3way, gamma = gamma_small)
 
-data.frame(row.names = names(ref$threeway),
-           `reps = 25`    = round(mc_small, 3),
-           `reps = 10000` = round(ref$threeway, 3),
-           check.names = FALSE)
+data.frame(
+  row.names = names(ref$threeway),
+  `reps = 25` = round(mc_small, 3),
+  `reps = 10000` = round(ref$threeway, 3),
+  check.names = FALSE
+)
 #>           reps = 25 reps = 10000
 #> three_way      0.88        0.791
 #> two_way        1.00        1.000
@@ -1056,37 +1342,52 @@ case:
 
 ``` r
 
-N_try   <- ref$N_try
-mc_by_N <- sapply(N_try, function(NN)
-  simulate_threeway_power(NN, gamma = gamma_small)["three_way"])
-N_mc80  <- ref$N_mc80
+N_try <- ref$N_try
+mc_by_N <- vapply(N_try, function(NN) {
+  simulate_threeway_power(NN, gamma = gamma_small)["three_way"]
+}, FUN.VALUE = numeric(1L))
+N_mc80 <- ref$N_mc80
 
 tw_plot <- rbind(
   data.frame(N = N_try, power = ref$tw_by_N, reps = "10000 replications"),
-  data.frame(N = N_try, power = mc_by_N,     reps = "25 replications"))
+  data.frame(N = N_try, power = mc_by_N, reps = "25 replications")
+)
 
 ggplot(tw_plot, aes(N, power, color = reps)) +
   geom_hline(yintercept = 0.80, linetype = "dashed", color = "grey40") +
   geom_vline(xintercept = N_3way, linetype = "dotted", color = "grey55") +
   geom_line(linewidth = 1) +
   geom_point(size = 2.6) +
-  scale_color_manual(values = c("10000 replications" = accent,
-                                "25 replications" = "grey65"), name = NULL) +
-  geom_text(data = subset(tw_plot, reps == "10000 replications"),
-            aes(label = sprintf("%.2f", power)), vjust = -0.9, size = 3.3,
-            show.legend = FALSE) +
-  annotate("text", x = N_3way, y = 0.755, angle = 90, vjust = -0.4, size = 3,
-           color = "grey40", label = sprintf("analytic N = %d", N_3way)) +
-  labs(title = "Random predictors require a larger sample",
-       subtitle = "Monte Carlo power for the small three-way interaction (gamma = 0.8)",
-       x = "Total N", y = "Three-way power (Monte Carlo)") +
+  scale_color_manual(values = c(
+    "10000 replications" = accent,
+    "25 replications" = "grey65"
+  ), name = NULL) +
+  geom_text(
+    data = subset(tw_plot, reps == "10000 replications"),
+    aes(label = sprintf("%.2f", power)), vjust = -0.9, size = 3.3,
+    show.legend = FALSE
+  ) +
+  annotate("text",
+    x = N_3way, y = 0.755, angle = 90, vjust = -0.4, size = 3,
+    color = "grey40", label = sprintf("analytic N = %d", N_3way)
+  ) +
+  labs(
+    title = "Random predictors require a larger sample",
+    subtitle =
+      "Monte Carlo power for the small three-way interaction (gamma = 0.8)",
+    x = "Total N", y = "Three-way power (Monte Carlo)"
+  ) +
   ylim(0.72, 0.90)
 ```
 
-![plot of chunk
-threeway-mc-curve](composite_power_ancova-fig-threeway-mc-curve-1.png)
+![Two lines of power at total sample sizes of 395, 420, 440, and 460.
+With 10000 replications power rises steadily: .79, .82, .83, and .85,
+passing the dashed line at .80 between 395 and 420. With 25 replications
+it is .88, .88, .76, and .88, with no clear
+trend.](composite_power_ancova-fig-threeway-mc-curve-1.png)
 
-plot of chunk threeway-mc-curve
+Monte Carlo power for the small three-way interaction when the
+predictors are random, by total sample size.
 
 Power of $`.80`$ is reached near $`N =`$ 420, above the fixed-predictor
 value of 395. A design required to detect both the two-way interaction
@@ -1099,27 +1400,38 @@ only 80, is then powered well beyond $`.80`$.
 ``` r
 
 ladder <- data.frame(
-  plan = c("Each targeted effect alone (.80)",
-           "Composite: all three jointly (.80)",
-           "Two-way interaction in the moderated model",
-           "Small three-way interaction (analytic)",
-           "Small three-way interaction (Monte Carlo)"),
-  N = c(4 * n_design, 4 * n_comp80, N_2way, N_3way, N_mc80))
+  plan = c(
+    "Each targeted effect alone (.80)",
+    "Composite: all three jointly (.80)",
+    "Two-way interaction in the moderated model",
+    "Small three-way interaction (analytic)",
+    "Small three-way interaction (Monte Carlo)"
+  ),
+  N = c(4*n_design, 4*n_comp80, N_2way, N_3way, N_mc80)
+)
 ladder$plan <- factor(ladder$plan, levels = rev(ladder$plan))
 
 ggplot(ladder, aes(N, plan, fill = N)) +
   geom_col(width = 0.62, show.legend = FALSE) +
   geom_text(aes(label = N), hjust = -0.2, size = 3.6) +
-  scale_fill_gradient(low = unname(grDevices::palette.colors(3))[2], high = unname(grDevices::palette.colors(3))[1]) +
-  labs(title = "Total sample size by planning objective",
-       x = "Total N", y = NULL) +
-  xlim(0, max(ladder$N) * 1.18)
+  scale_fill_gradient(
+    low = unname(grDevices::palette.colors(3))[2],
+    high = unname(grDevices::palette.colors(3))[1]
+  ) +
+  labs(
+    title = "Total sample size by planning objective",
+    x = "Total N", y = NULL
+  ) +
+  xlim(0, max(ladder$N)*1.18)
 ```
 
-![plot of chunk
-final-ladder](composite_power_ancova-fig-final-ladder-1.png)
+![Horizontal bars of the total sample size. Each targeted effect alone
+at .80: 108. All three effects jointly at .80: 128. Two-way interaction
+in the moderated model: 80. Small three-way interaction: 395 by the
+analytic calculation and 420 by Monte
+Carlo.](composite_power_ancova-fig-final-ladder-1.png)
 
-plot of chunk final-ladder
+Total sample size for each planning objective in this vignette.
 
 | Planning objective | Function | Method | Total $`N`$ |
 |----|----|----|:--:|

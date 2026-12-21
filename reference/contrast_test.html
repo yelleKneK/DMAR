@@ -4,13 +4,15 @@ object and a set of contrast weights, computes for every contrast the
 estimate \(\hat{\psi} = \sum_i c_i \bar{Y}_i\), its standard error,
 t-statistic, degrees of freedom, two-sided p-value, and
 confidence interval. Supports several common multiple-comparison
-adjustments and either equal-variance (pooled) or Welch-style unequal-variance
+adjustments and either equal-variance (pooled) or Welch-style
+unequal-variance
 inference."><meta property="og:description" content="Given a fitted one-way aov or lm
 object and a set of contrast weights, computes for every contrast the
 estimate \(\hat{\psi} = \sum_i c_i \bar{Y}_i\), its standard error,
 t-statistic, degrees of freedom, two-sided p-value, and
 confidence interval. Supports several common multiple-comparison
-adjustments and either equal-variance (pooled) or Welch-style unequal-variance
+adjustments and either equal-variance (pooled) or Welch-style
+unequal-variance
 inference."><meta property="og:image" content="https://yelleknek.github.io/DMAR/logo.svg"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
@@ -19,7 +21,7 @@ inference."><meta property="og:image" content="https://yelleknek.github.io/DMAR/
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -58,7 +60,8 @@ object and a set of contrast weights, computes for every contrast the
 estimate \(\hat{\psi} = \sum_i c_i \bar{Y}_i\), its standard error,
 <em>t</em>-statistic, degrees of freedom, two-sided <em>p</em>-value, and
 confidence interval. Supports several common multiple-comparison
-adjustments and either equal-variance (pooled) or Welch-style unequal-variance
+adjustments and either equal-variance (pooled) or Welch-style
+unequal-variance
 inference.</p>
     </div>
 
@@ -113,14 +116,16 @@ contrasts only), or any of the sequential methods supported by
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence level for the interval (default <code>0.95</code>).</p></dd>
+<dd><p>Nominal confidence level for the interval (default
+<code>0.95</code>).
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-var-equal">var_equal<a class="anchor" aria-label="anchor" href="#arg-var-equal"></a></dt>
 <dd><p>Logical. If <code>TRUE</code> (default), uses the pooled
 error variance \(\mathit{MS}_{\text{error}}\) and the residual degrees
 of freedom from <code>object</code>. If <code>FALSE</code>, uses each group's own
-sample variance and a Welch-Satterthwaite approximate \(df\) per
+sample variance and a Welch–Satterthwaite approximate \(df\) per
 contrast.</p></dd>
 
 </dl></div>
@@ -138,19 +143,26 @@ contrast.</p></dd>
   post hoc intervals and of <code><a href="pairwise_within.html">pairwise_within</a></code> with
   <code>bonferroni_ci = TRUE</code>; under Bonferroni the line beneath the
   table also names the level of each interval, \(1 - \alpha / m\).
-  The table prints through the <code><a href="dmar_tbl.html">dmar_tbl</a></code> display layer and works with
+  The table prints through the <code><a href="dmar_tbl.html">dmar_tbl</a></code> display layer and works
+  with
   <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></code> and <code><a href="https://generics.r-lib.org/reference/glance.html" class="external-link">glance</a></code> (see
   <code><a href="dmar_tidiers.html">dmar_tidiers</a></code>).</p>
+<p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p><strong>Test statistic.</strong> For a contrast with weights \(c_1, \ldots, c_k\)
+    <p>Studentized-range quantiles obtained by numerical integration require both
+tail areas to exceed <code>1e-13</code>, the mass truncated by the quadrature.
+The ordinary two-group range has a closed form and needs no such cutoff.</p>
+<p><strong>Test statistic.</strong> For a contrast with weights \(c_1, \ldots, c_k\)
 (\(k\) = number of groups), the estimate is
 \(\hat{\psi} = \sum_i c_i \bar{Y}_i\). Under equal variances, the standard
 error is \(\sqrt{\mathit{MS}_{\text{error}} \sum_i c_i^2 / n_i}\) with
 \(df = N - k\); under unequal variances, the standard error is
-\(\sqrt{\sum_i c_i^2 s_i^2 / n_i}\) with the Welch-Satterthwaite df,
-$$df_{\text{Welch}} = \frac{\left(\sum_i c_i^2 s_i^2 / n_i\right)^2}{\sum_i (c_i^2 s_i^2 / n_i)^2 / (n_i - 1)}.$$
+\(\sqrt{\sum_i c_i^2 s_i^2 / n_i}\) with the Welch–Satterthwaite df,
+$$df_{\text{Welch}} = \frac{\left(\sum_i c_i^2 s_i^2 /
+n_i\right)^2}{\sum_i (c_i^2 s_i^2 / n_i)^2 / (n_i - 1)}.$$
 The unadjusted <em>p</em>-value is two-sided based on the <em>t</em> reference
 distribution.</p>
 <p><strong>Adjustments.</strong> The <code>p_adjusted</code> and confidence interval critical
@@ -181,11 +193,13 @@ value are computed as follows.</p><ul><li><p><code>"none"</code>: no adjustment;
     <code><a href="https://rdrr.io/r/stats/p.adjust.html" class="external-link">p.adjust</a></code> is applied to the unadjusted
     <em>p</em>-values; the CI uses the unadjusted \(t\)-critical value
     because these methods do not give simultaneous CIs in closed form.</p></li>
-</ul><p><strong>Variance assumption with adjustments.</strong> The Tukey and Scheffé
+</ul><p><strong>Variance assumption with adjustments.</strong> The Tukey and
+Scheffé
 procedures assume equal variances; combining them with
 <code>var_equal = FALSE</code> is at the user's risk (the resulting Type I error
 rate is no longer guaranteed). For unequal variances, common alternatives
-are Games-Howell (Tukey-style) and Brown-Forsythe (Scheffé-style); these
+are Games–Howell (Tukey-style) and Brown–Forsythe
+(Scheffé-style); these
 are not currently supported here.</p>
 <p><strong>Scope.</strong> Only one-way designs are supported in v1 (one outcome,
 one grouping factor). Multi-way designs throw an informative error.</p>
@@ -197,7 +211,8 @@ Chapman &amp; Hall.</p>
 <p>Maxwell, S. E., Delaney, H. D., &amp; Kelley, K. (2027).
 <em>Designing experiments and analyzing data: A model comparison
 perspective</em> (4th ed.). Routledge.</p>
-<p>Scheffe, H. (1953). A method for judging all contrasts in the analysis of
+<p>Scheffé, H. (1953). A method for judging all contrasts in the
+analysis of
 variance. <em>Biometrika, 40</em>, 87–104.</p>
 <p>Smith, J. E., Meyers, R. J., &amp; Delaney, H. D. (1998). The community
   reinforcement approach with homeless alcohol-dependent individuals.
@@ -221,6 +236,7 @@ manuscript, Princeton University.</p>
 <code><a href="ci_tukey_kramer.html">ci_tukey_kramer()</a></code>,
 <code><a href="compare_cov_structures.html">compare_cov_structures()</a></code>,
 <code><a href="correlations_test.html">correlations_test()</a></code>,
+<code><a href="dunn_test.html">dunn_test()</a></code>,
 <code><a href="equivalence_proportion_paired.html">equivalence_proportion_paired()</a></code>,
 <code><a href="equivalence_r.html">equivalence_r()</a></code>,
 <code><a href="equivalence_rmsea.html">equivalence_rmsea()</a></code>,
@@ -286,7 +302,7 @@ manuscript, Princeton University.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  ci_upper</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  0.514   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 95%, simultaneous interval (Scheffe)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 95%, simultaneous interval (Scheffé)</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Welch-style inference: the wait list variance is about twice the</span></span></span>
 <span class="r-in"><span><span class="co"># SSRI variance, so the pooled error term is worth questioning.</span></span></span>

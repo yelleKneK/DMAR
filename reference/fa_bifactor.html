@@ -39,7 +39,7 @@ of uncontaminated correlations (PUC); and the fit of the model."><meta property=
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -236,13 +236,14 @@ point estimates only.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence level of the intervals for the parameters
-and the indices. Defaults to 0.95. It does not reach the RMSEA
-interval, whose level is <code>rmsea_conf_level</code>.</p></dd>
+<dd><p>Nominal confidence level of the intervals for the
+parameters and the indices. Defaults to 0.95. It does not reach the RMSEA
+interval, whose level is <code>rmsea_conf_level</code>.
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-rmsea-conf-level">rmsea_conf_level<a class="anchor" aria-label="anchor" href="#arg-rmsea-conf-level"></a></dt>
-<dd><p>Confidence level of the RMSEA interval of the
+<dd><p>Nominal confidence level of the RMSEA interval of the
 fit rows, which the <code>rmsea_ci_level</code> row records. Defaults to
 0.90, the conventional level, whose limits decide the tests of close
 and not close fit at .05 (see <code><a href="sem_fit_measures.html">sem_fit_measures</a></code>);
@@ -310,7 +311,7 @@ loadings of a bifactor model or for its indices. It follows
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>For <code>output = "verbose"</code> (default) and <code>"measurement"</code>, a
-<code>data.frame</code> (classes <code>dmar_fa_bifactor</code>, <code>dmar_tbl</code>)
+<code>data.frame</code> (classes <code>dmar_fa_bifactor</code>, <code><a href="dmar_tbl.html">dmar_tbl</a></code>)
 with columns <code>syntax</code>, <code>term</code>, <code>estimate</code>, <code>se</code>,
 <code>test_statistic</code>, <code>p_value</code>, <code>ci_lower</code>, and <code>ci_upper</code>.
 Its attributes record the model: <code>general</code>, <code>factors</code>, and
@@ -328,6 +329,8 @@ indices describe. For <code>"summary"</code>, the <span class="pkg">lavaan</span
 <code>tidy()</code> gives the parameter and index rows and <code>glance()</code>
 one row of the fit rows and what produced them, as for
 <code><a href="fa_confirmatory.html">fa_confirmatory</a></code>.</p>
+<p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -530,7 +533,8 @@ confidence interval transformation principle of Kelley, 2007), as
 they lie within (0, 1); the <code>se</code> column is the standard error of
 the index itself. The sample values of <em>H</em> and of the maximal
 reliability overstate their population values on average, the more so
-for a weakly determined factor (Aguirre-Urreta, Rönkkö, &amp; McIntosh,
+for a weakly determined factor (Aguirre-Urreta, Rönkkö, &amp;
+McIntosh,
 2019); <code><a href="ci_bifactor_indices.html">ci_bifactor_indices</a></code> on the fit of
 <code>output = "fit"</code> gives bootstrap intervals for the indices of
 <code><a href="bifactor_indices.html">bifactor_indices</a></code> and the bootstrap estimate of that bias.</p>
@@ -617,7 +621,8 @@ under the table are as there.</p>
   Measurement, 78</em>(5), 717–736. <a href="https://doi.org/10.1177/0013164417719947" class="external-link">doi:10.1177/0013164417719947</a></p>
 <p>Hancock, G. R., &amp; Mueller, R. O. (2001). Rethinking construct
   reliability within latent variable systems. In R. Cudeck, S. du Toit,
-  &amp; D. Sörbom (Eds.), <em>Structural equation modeling: Present and
+  &amp; D. Sörbom (Eds.), <em>Structural equation modeling:
+  Present and
   future</em> (pp. 195–216). Scientific Software International.</p>
 <p>Holzinger, K. J., &amp; Swineford, F. (1937). The bi-factor method.
   <em>Psychometrika, 2</em>(1), 41–54. <a href="https://doi.org/10.1007/BF02287965" class="external-link">doi:10.1007/BF02287965</a></p>
@@ -656,23 +661,30 @@ under the table are as there.</p>
 <code><a href="common_method_marker.html">common_method_marker()</a></code>,
 <code><a href="common_method_single_factor.html">common_method_single_factor()</a></code>,
 <code><a href="compare_sem.html">compare_sem()</a></code>,
+<code><a href="cov_sem.html">cov_sem()</a></code>,
 <code><a href="dmacs.html">dmacs()</a></code>,
 <code><a href="ecvi.html">ecvi()</a></code>,
 <code><a href="equivalence_rmsea.html">equivalence_rmsea()</a></code>,
+<code><a href="fa_compare_loadings.html">fa_compare_loadings()</a></code>,
 <code><a href="fa_confirmatory.html">fa_confirmatory()</a></code>,
+<code><a href="fa_exploratory.html">fa_exploratory()</a></code>,
 <code><a href="fa_second_order.html">fa_second_order()</a></code>,
 <code><a href="factor_congruence.html">factor_congruence()</a></code>,
+<code><a href="factor_count.html">factor_count()</a></code>,
 <code><a href="factor_scores.html">factor_scores()</a></code>,
 <code><a href="htmt.html">htmt()</a></code>,
 <code><a href="irt_grm.html">irt_grm()</a></code>,
 <code><a href="irt_information.html">irt_information()</a></code>,
 <code><a href="measurement_alignment.html">measurement_alignment()</a></code>,
 <code><a href="measurement_invariance.html">measurement_invariance()</a></code>,
+<code><a href="parallel_analysis.html">parallel_analysis()</a></code>,
 <code><a href="procrustes_phi.html">procrustes_phi()</a></code>,
 <code><a href="sem_exact_fit_bootstrap.html">sem_exact_fit_bootstrap()</a></code>,
+<code><a href="sem_fiml_information.html">sem_fiml_information()</a></code>,
 <code><a href="sem_fit_measures.html">sem_fit_measures()</a></code>,
 <code><a href="sem_information_criteria.html">sem_information_criteria()</a></code>,
 <code><a href="sem_residual_fit.html">sem_residual_fit()</a></code>,
+<code><a href="sem_sam.html">sem_sam()</a></code>,
 <code><a href="simple_structure.html">simple_structure()</a></code></p></div>
     </div>
     <div class="section level2">
@@ -684,13 +696,20 @@ under the table are as there.</p>
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">holzinger_swineford</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">hs_groups</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>  spatial <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"t1_visual_perception"</span>, <span class="st">"t2_cubes"</span>, <span class="st">"t3_paper_form_board"</span>,</span></span>
-<span class="r-in"><span>              <span class="st">"t4_lozenges"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  verbal  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"t5_general_information"</span>, <span class="st">"t6_paragraph_comprehension"</span>,</span></span>
-<span class="r-in"><span>              <span class="st">"t7_sentence"</span>, <span class="st">"t8_word_classification"</span>, <span class="st">"t9_word_meaning"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  memory  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"t14_word_recognition"</span>, <span class="st">"t15_number_recognition"</span>,</span></span>
-<span class="r-in"><span>              <span class="st">"t16_figure_recognition"</span>, <span class="st">"t17_object_number"</span>,</span></span>
-<span class="r-in"><span>              <span class="st">"t18_number_figure"</span>, <span class="st">"t19_figure_word"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  spatial <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="st">"t1_visual_perception"</span>, <span class="st">"t2_cubes"</span>, <span class="st">"t3_paper_form_board"</span>,</span></span>
+<span class="r-in"><span>    <span class="st">"t4_lozenges"</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span>,</span></span>
+<span class="r-in"><span>  verbal <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="st">"t5_general_information"</span>, <span class="st">"t6_paragraph_comprehension"</span>,</span></span>
+<span class="r-in"><span>    <span class="st">"t7_sentence"</span>, <span class="st">"t8_word_classification"</span>, <span class="st">"t9_word_meaning"</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span>,</span></span>
+<span class="r-in"><span>  memory <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="st">"t14_word_recognition"</span>, <span class="st">"t15_number_recognition"</span>,</span></span>
+<span class="r-in"><span>    <span class="st">"t16_figure_recognition"</span>, <span class="st">"t17_object_number"</span>,</span></span>
+<span class="r-in"><span>    <span class="st">"t18_number_figure"</span>, <span class="st">"t19_figure_word"</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># A general factor on the 15 tests and three group factors: the</span></span></span>
 <span class="r-in"><span><span class="co"># indices, each with a delta method interval.</span></span></span>

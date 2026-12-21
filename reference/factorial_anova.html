@@ -19,7 +19,7 @@ three types coincide and the choice is immaterial."><meta property="og:image" co
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,7 +64,13 @@ three types coincide and the choice is immaterial.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">factorial_anova</span><span class="op">(</span><span class="va">formula</span>, <span class="va">data</span>, ss_type <span class="op">=</span> <span class="fl">3L</span>, conf_level <span class="op">=</span> <span class="fl">0.95</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">factorial_anova</span><span class="op">(</span></span>
+<span>  <span class="va">formula</span>,</span>
+<span>  <span class="va">data</span>,</span>
+<span>  ss_type <span class="op">=</span> <span class="fl">3L</span>,</span>
+<span>  conf_level <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  observed <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -75,7 +81,10 @@ three types coincide and the choice is immaterial.</p>
 <dd><p>A two-sided <code><a href="https://rdrr.io/r/stats/formula.html" class="external-link">formula</a></code> naming the numeric
 response and the crossed factors, for example <code>y ~ A * B</code> or
 <code>y ~ A * B * C</code>. Predictors are coerced to factors. Write the full
-crossing you want tested; <code>A * B</code> expands to <code>A + B + A:B</code>.</p></dd>
+crossing you want tested; <code>A * B</code> expands to <code>A + B + A:B</code>.
+Keep the intercept so the factor tests compare levels. With cell means
+coded through <code>0 + A</code>, removing the whole first factor can instead
+test its means against zero.</p></dd>
 
 
 <dt id="arg-data">data<a class="anchor" aria-label="anchor" href="#arg-data"></a></dt>
@@ -90,8 +99,18 @@ tests.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence level for the effect size confidence intervals.
-Default <code>0.95</code>.</p></dd>
+<dd><p>Nominal confidence level for the effect size confidence
+intervals. Default <code>0.95</code>.
+A numeric level must be greater than 0 and less than 1.</p></dd>
+
+
+<dt id="arg-observed">observed<a class="anchor" aria-label="anchor" href="#arg-observed"></a></dt>
+<dd><p>Optional character vector of measured factors. Supply their
+effect labels to add generalized eta squared, or <code>character(0)</code> for
+an experiment with all factors manipulated. The default <code>NULL</code> omits
+this additional column. As in <code><a href="eta_squared_generalized.html">eta_squared_generalized</a></code>, a
+measured factor includes every interaction containing it. Specifying an
+interaction label alone includes that term.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -103,10 +122,16 @@ Default <code>0.95</code>.</p></dd>
   (<code>p_value</code>), and partial \(\eta^2\) and partial \(\omega^2\) with
   their lower and upper confidence limits (<code>eta_squared_partial</code>,
   <code>eta_squared_partial_ci_lower</code>, <code>eta_squared_partial_ci_upper</code>,
-  and the same three columns for <code>omega_squared_partial</code>). The chosen sum-of-squares type is
+  and the same three columns for <code>omega_squared_partial</code>). The chosen
+  sum-of-squares type is
   recorded on the object (<code>attr(x, "ss_type")</code>) and printed beneath the
-  table. The residual row carries only <code>SS</code> and <code>df</code>. Stored
-  values keep full precision; the display rounds (see <code><a href="dmar_tbl.html">dmar_tbl</a></code>).</p>
+  table. If requested, <code>eta_squared_generalized</code> gives the generalized
+  point estimate and the <code>observed</code> attribute records the declaration.
+  The residual row carries only <code>SS</code> and <code>df</code>. Stored
+  values keep full precision; the display rounds (see
+  <code><a href="dmar_tbl.html">dmar_tbl</a></code>).</p>
+<p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -135,7 +160,8 @@ Chapter 7; Overall and Spiegel, 1969):</p><ul><li><p><strong>Type I (sequential)
 <li><p><strong>Type III.</strong> Each effect is adjusted for all other effects,
     including the higher order interactions that contain it. This tests each
     main effect as a contrast on the unweighted marginal means, so it is
-    computed here with sum-to-zero contrasts (<code><a href="https://rdrr.io/r/stats/contrast.html" class="external-link">contr.sum</a></code>),
+    computed here with sum-to-zero contrasts
+    (<code><a href="https://rdrr.io/r/stats/contrast.html" class="external-link">contr.sum</a></code>),
     which is what makes the Type III main-effect test the intended one. It is
     the default reported by many programs.</p></li>
 </ul><p>For a balanced design the effects are orthogonal and the three types are
@@ -154,6 +180,13 @@ variance the effect accounts for (Kelley, 2007). Partial \(\eta^2\) and
 partial \(\omega^2\) are two point estimators of that same population
 quantity, partial \(\omega^2\) correcting the upward bias of partial
 \(\eta^2\), so the two estimators differ but share the interval.</p>
+<p>Generalized eta squared divides the focal sum of squares by its sum with
+residual SS and all other measured-source SS. Each effect appears once in
+that denominator. The function uses the selected SS type throughout.
+Adjusted SS in an unbalanced design generally do not partition total SS.
+Partial-effect intervals apply to partial effects. See
+<code><a href="ci_eta_squared_generalized.html">ci_eta_squared_generalized</a></code> for interval methods and their
+design assumptions.</p>
 <p><strong>Estimability.</strong> All cells must be filled. If a factor combination is
 empty the design is rank deficient and the factorial effects are not all
 estimable; the function stops with a message rather than return a value that
@@ -176,7 +209,8 @@ depends on an arbitrary choice.</p>
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="ancova.html">ancova</a></code> for a covariate-adjusted one-way design,
   <code><a href="mixed_anova.html">mixed_anova</a></code> for mixed-model (fixed and random) <em>F</em>
-  ratios, <code><a href="manova_split_plot.html">manova_split_plot</a></code> for the multivariate mixed design, and
+  ratios, <code><a href="manova_split_plot.html">manova_split_plot</a></code> for the multivariate mixed design,
+  and
   <code><a href="ci_eta_squared.html">ci_eta_squared</a></code> / <code><a href="ci_omega_squared.html">ci_omega_squared</a></code> for
   the effect size intervals.</p>
 <p>Other hypothesis tests:
@@ -191,6 +225,7 @@ depends on an arbitrary choice.</p>
 <code><a href="compare_cov_structures.html">compare_cov_structures()</a></code>,
 <code><a href="contrast_test.html">contrast_test()</a></code>,
 <code><a href="correlations_test.html">correlations_test()</a></code>,
+<code><a href="dunn_test.html">dunn_test()</a></code>,
 <code><a href="equivalence_proportion_paired.html">equivalence_proportion_paired()</a></code>,
 <code><a href="equivalence_r.html">equivalence_r()</a></code>,
 <code><a href="equivalence_rmsea.html">equivalence_rmsea()</a></code>,
@@ -220,7 +255,7 @@ depends on an arbitrary choice.</p>
 <span class="r-in"><span><span class="co"># in the lower grades. The cell sizes are unequal, so the Types differ.</span></span></span>
 <span class="r-in"><span><span class="va">pyg</span> <span class="op">&lt;-</span> <span class="va">pygmalion</span></span></span>
 <span class="r-in"><span><span class="va">pyg</span><span class="op">$</span><span class="va">grade_band</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">pyg</span><span class="op">$</span><span class="va">grade</span> <span class="op">&lt;=</span> <span class="fl">2</span>, <span class="st">"lower"</span>, <span class="st">"upper"</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">factorial_anova</span><span class="op">(</span><span class="va">iq_gain</span> <span class="op">~</span> <span class="va">treatment</span> <span class="op">*</span> <span class="va">grade_band</span>, data <span class="op">=</span> <span class="va">pyg</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">factorial_anova</span><span class="op">(</span><span class="va">iq_gain</span> <span class="op">~</span> <span class="va">treatment</span><span class="op">*</span><span class="va">grade_band</span>, data <span class="op">=</span> <span class="va">pyg</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  effect               SS        df  F_value p_value eta_squared_partial</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  treatment            1505.059  1   8.244   0.0044  0.026              </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  grade_band           1829.890  1   10.023  0.0017  0.032              </span>
@@ -245,12 +280,40 @@ depends on an arbitrary choice.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Sum of squares: Type III</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 95%</span>
+<span class="r-in"><span><span class="co"># Grade is measured. Include grade and its interaction in the generalized</span></span></span>
+<span class="r-in"><span><span class="co"># denominator for the treatment effect.</span></span></span>
+<span class="r-in"><span><span class="fu">factorial_anova</span><span class="op">(</span><span class="va">iq_gain</span> <span class="op">~</span> <span class="va">treatment</span><span class="op">*</span><span class="va">grade_band</span>, data <span class="op">=</span> <span class="va">pyg</span>,</span></span>
+<span class="r-in"><span>                observed <span class="op">=</span> <span class="st">"grade_band"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  effect               SS        df  F_value p_value eta_squared_partial</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  treatment            1505.059  1   8.244   0.0044  0.026              </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  grade_band           1829.890  1   10.023  0.0017  0.032              </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  treatment:grade_band 1115.315  1   6.109   0.0140  0.020              </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Residuals            55867.220 306 &lt;NA&gt;    &lt;NA&gt;    &lt;NA&gt;               </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  eta_squared_partial_ci_lower eta_squared_partial_ci_upper</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.003                        0.070                       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.005                        0.079                       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.001                        0.060                       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  &lt;NA&gt;                         &lt;NA&gt;                        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  omega_squared_partial omega_squared_partial_ci_lower</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.023                 0.003                         </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.028                 0.005                         </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.016                 0.001                         </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  &lt;NA&gt;                  &lt;NA&gt;                          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  omega_squared_partial_ci_upper eta_squared_generalized</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.070                          0.025                  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.079                          0.031                  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.060                          0.019                  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  &lt;NA&gt;                           &lt;NA&gt;                   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Sum of squares: Type III</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 95%</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># The same design under Type II (adjusts each main effect for the other</span></span></span>
 <span class="r-in"><span><span class="co"># main effect, but not for the interaction). Here the main effect F</span></span></span>
 <span class="r-in"><span><span class="co"># statistics drop, and a warning reports that the affected noncentral F</span></span></span>
 <span class="r-in"><span><span class="co"># lower limits are clamped to 0.</span></span></span>
-<span class="r-in"><span><span class="fu">factorial_anova</span><span class="op">(</span><span class="va">iq_gain</span> <span class="op">~</span> <span class="va">treatment</span> <span class="op">*</span> <span class="va">grade_band</span>, data <span class="op">=</span> <span class="va">pyg</span>, ss_type <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">factorial_anova</span><span class="op">(</span><span class="va">iq_gain</span> <span class="op">~</span> <span class="va">treatment</span><span class="op">*</span><span class="va">grade_band</span>, data <span class="op">=</span> <span class="va">pyg</span>, ss_type <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>The noncentral F lower-limit clamp in ci_nc_F() fired for 4 of the effect size confidence intervals; the affected lower limits were clamped to 0. See ?ci_nc_F for the meaning of the clamp.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  effect               SS        df  F_value p_value eta_squared_partial</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  treatment            798.257   1   4.372   0.0374  0.014              </span>

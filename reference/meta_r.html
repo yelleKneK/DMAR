@@ -27,7 +27,7 @@ correlation, which the correction enlarges."><meta property="og:image" content="
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -83,7 +83,8 @@ correlation, which the correction enlarges.</p>
 <span>  reliability_y <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"reml"</span>, <span class="st">"pm"</span>, <span class="st">"dl"</span>, <span class="st">"fe"</span><span class="op">)</span>,</span>
 <span>  hartung_knapp <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  conf_level <span class="op">=</span> <span class="fl">0.95</span></span>
+<span>  conf_level <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  sampling_covariance <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -107,13 +108,12 @@ across studies. When either is supplied, each correlation is
 disattenuated by \(r_i / \sqrt{\rho_{xx,i}\, \rho_{yy,i}}\) before
 pooling (a reliability left <code>NULL</code> is treated as 1), and its
 sampling variance is that of the corrected correlation (see Details).
-The reliabilities are treated as known constants: the uncertainty of a
-reliability that was estimated is not carried into the results.</p></dd>
+By default the reliabilities are treated as known constants.</p></dd>
 
 
-<dt id="arg-method-hartung-knapp-conf-level">method, hartung_knapp, conf_level<a class="anchor" aria-label="anchor" href="#arg-method-hartung-knapp-conf-level"></a></dt>
+<dt id="arg-method-hartung-knapp">method, hartung_knapp<a class="anchor" aria-label="anchor" href="#arg-method-hartung-knapp"></a></dt>
 <dd><p>Passed to <code><a href="meta_es.html">meta_es</a></code>.
-Under the Hartung-Knapp adjustment, identical correlations give a zero
+Under the Hartung–Knapp adjustment, identical correlations give a zero
 adjusted standard error and a warning of class
 <code>dmar_meta_hk_zero_se</code>; see <code><a href="meta_es.html">?meta_es</a></code>. In that warning the
 degenerate limits and the conventional normal interval are in the
@@ -121,25 +121,42 @@ correlation metric, as the reported rows are, and the conventional
 standard error is on the Fisher's <em>Z</em> scale, where the model is
 fit, and is labeled so.</p></dd>
 
+
+<dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
+<dd><p>Nominal confidence level for all intervals. Defaults to
+0.95.
+A numeric level must be greater than 0 and less than 1.</p></dd>
+
+
+<dt id="arg-sampling-covariance">sampling_covariance<a class="anchor" aria-label="anchor" href="#arg-sampling-covariance"></a></dt>
+<dd><p>Optional list of one sampling covariance matrix
+per independent study, for its observed correlation and two reliability
+estimates on their original scales. Give both rows and columns the names
+<code>r</code>, <code>reliability_x</code>, and <code>reliability_y</code>. Enter a zero
+row and column for a known reliability. Common reliability estimates
+shared across studies induce dependence outside this model.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A <code>data.frame</code> (class <code>dmar_meta</code>, a
-  <code>dmar_tbl</code>) with the same
+  <code><a href="dmar_tbl.html">dmar_tbl</a></code>) with the same
   rows and attributes as <code><a href="meta_es.html">meta_es</a></code>: the <code>estimate</code>,
   <code>ci_lower</code> / <code>ci_upper</code>, and prediction interval rows
   in the correlation metric; the <code>se</code>, <code>test_statistic</code>, and
   heterogeneity rows on the Fisher's <em>Z</em> scale where the model lives.
   The reference distribution of <code>test_statistic</code> is in the
   <code>test_distribution</code> and <code>test_df</code> attributes (Student's
-  <em>t</em> on \(k - 1\) degrees of freedom under the Hartung-Knapp
+  <em>t</em> on \(k - 1\) degrees of freedom under the Hartung–Knapp
   adjustment, the standard normal without it).
   With reliabilities supplied, every row describes the corrected
   correlations, with the sampling variances given in Details.
-  When the Hartung-Knapp adjustment is applied, the attributes
+  When the Hartung–Knapp adjustment is applied, the attributes
   <code>hartung_knapp_q</code> and <code>se_conventional</code> hold the weighted
   residual mean square and the conventional standard error, both on the
   Fisher's <em>Z</em> scale.</p>
+<p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -179,7 +196,13 @@ with \(r = 0.40\), \(n = 100\), and both reliabilities 0.80, each
 corrected correlation is 0.50 and each \(v_i\) is 1.96 times
 \(1 / (n_i - 3)\); the fixed effect interval for the correlation
 between the constructs is 0.401 to 0.588.</p>
-<p>The reliabilities are treated as known constants. When they are
+<p>With <code>sampling_covariance</code>, the first-order delta method propagates
+the full study covariance through the Fisher transformation of the corrected
+correlation. The covariance includes the sampling variance of the observed
+correlation. Supply the actual covariances among estimates from shared
+observations. The fitted table records the Fisher-scale sampling variances
+in the <code>sampling_variances</code> attribute.</p>
+<p>The default treats reliabilities as known constants. When they are
 estimates, from the same samples or from other sources, their sampling
 error is a further source of uncertainty in each corrected correlation
 that \(v_i\) does not include, and the intervals are then narrower than
@@ -200,7 +223,7 @@ of an uncorrected correlation). With heterogeneous effects (a
 between-study standard deviation of 0.15 on the Fisher's <em>Z</em> scale
 of the construct correlations), the interval for tau-squared covered at
 0.95 to 0.97 (0.79 to 0.85 with the variance of an uncorrected
-correlation) and the Hartung-Knapp interval at 0.93 to 0.95. The delta
+correlation) and the Hartung–Knapp interval at 0.93 to 0.95. The delta
 method approximation is poorer when \(n_i\) is small or a corrected
 correlation is near 1 in magnitude: for a correlation of 0.7 between the
 constructs, reliabilities of 0.7, and 60 observations per study, a
@@ -243,7 +266,7 @@ there.</p>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Five validity studies of the same selection instrument.</span></span></span>
-<span class="r-in"><span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.28</span>, <span class="fl">.35</span>, <span class="fl">.22</span>, <span class="fl">.40</span>, <span class="fl">.31</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.28</span>, <span class="fl">0.35</span>, <span class="fl">0.22</span>, <span class="fl">0.40</span>, <span class="fl">0.31</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">120</span>, <span class="fl">85</span>, <span class="fl">200</span>, <span class="fl">60</span>, <span class="fl">150</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">meta_r</span><span class="op">(</span><span class="va">r</span>, <span class="va">n</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term             value </span>

@@ -26,36 +26,35 @@ effectiveness, longitudinal achievement gains), sociology (program
 evaluation, attitudinal surveys), and the methodological literature
 itself share the same three tasks: estimating effect sizes, constructing
 confidence intervals for them, and planning the sample size of future
-studies, for power or for the precision of an estimate.
+studies for power or for accuracy in parameter estimation.
 
 What DMAR keeps from MBESS is the philosophy, that is, the same
 insistence on *effect sizes with uncertainty quantified*, and on
 planning studies for *accurate estimation* rather than only for
 sufficient power. What DMAR changes is the implementation: a uniform
 `snake_case` interface, tidy `data.frame` returns with consistently
-named columns, native `ggplot2` visualization, heavier dependencies kept
-in Suggests and loaded only by the functions that use them, and a test
-suite that checks results against published values and reference
-implementations. The function families have also been broadened,
-particularly the `ss_power_*` family, which now covers between-subjects,
-within-subjects, mixed, and multilevel designs across the chapters of
-MDK.
+named columns, native `ggplot2` visualization, and heavier dependencies
+kept in Suggests and loaded only by the functions that use them. The
+README identifies the published values and reference implementations
+used for numerical comparisons. The function families have also been
+broadened, particularly the `ss_power_*` family, which now covers
+between-subjects, within-subjects, mixed, and multilevel designs across
+the chapters of MDK.
 
 ## Why Effect Size Confidence Intervals?
 
-A *p*-value tells you whether an effect is plausibly nonzero in the
-direction you tested. It does not tell you how *large* the effect is,
-and it does not tell you how *precisely* you have estimated it. Both of
-those questions matter scientifically: a study can produce a
-“significant” but trivially small effect, or a “nonsignificant” effect
-whose confidence interval is so wide that it is consistent with both a
-small and a large true value. Reporting an effect size *and* a
-confidence interval for it addresses both shortcomings. The *Publication
-Manual* of the American Psychological Association calls for effect sizes
-and confidence intervals, and the reporting standards of the American
-Educational Research Association call for effect sizes and an indication
-of their uncertainty, such as a confidence interval (see the review by
-Kelley & Preacher, 2012).
+A *p*-value measures the incompatibility of the observations with the
+null hypothesis under the model assumptions. An effect estimate and its
+interval address the magnitude. A study can produce a “significant” but
+trivially small effect, or a “nonsignificant” effect whose confidence
+interval is so wide that it is consistent with both a small and a large
+true value. Reporting an effect size *and* a confidence interval for it
+addresses both shortcomings. The *Publication Manual* of the American
+Psychological Association calls for effect sizes and confidence
+intervals, and the reporting standards of the American Educational
+Research Association call for effect sizes and an indication of their
+uncertainty, such as a confidence interval (see the review by Kelley &
+Preacher, 2012).
 
 For most standardized effect sizes, the sampling distribution is
 *noncentral* (e.g., the noncentral *t* underlying Cohen’s $`d`$, the
@@ -88,20 +87,20 @@ complementary perspectives:
   nonzero and the next study should pin down its magnitude rather than
   re-establish significance.
 
-*Accuracy* has a specific meaning in this framework, and the term is
-sometimes used loosely. Accuracy considers precision and bias together:
-an accurate estimator is one whose sampling distribution is concentrated
-*and* centered on the target parameter. Precision alone, in contrast,
-can always be improved by trading bias for precision. A trivial
-estimator that returns the same constant value for every sample has zero
-variance and is therefore arbitrarily “precise,” but it is biased unless
-the constant happens to equal the population parameter. The AIPE framing
-asks for sample sizes that buy narrow confidence intervals (a precision
-target) *without* trading bias to get there. The confidence interval
-width target $`w`$ in `ss_aipe_*` is shorthand for that joint accuracy
-goal: a CI that is informative because it is both narrow and centered on
-the parameter (Kelley & Rausch, 2006; Kelley & Maxwell, 2003; Maxwell,
-Kelley, & Rausch, 2008).
+At a specified confidence level, a narrower interval distinguishes
+population values that a wider interval would leave unresolved. AIPE
+uses this relationship to plan for accuracy in estimating the parameter.
+An estimator can vary little across studies and still be biased. An
+interval procedure that routinely misses the population value can yield
+short intervals with poor coverage. A researcher can target the expected
+full width or specify how often the realized full width must meet a
+target. For example, a study can aim for 95% confidence intervals whose
+full width is at most .20 in 80% of repeated studies. The 95% refers to
+coverage of the population parameter. The 80% refers to attaining the
+width target. When the analysis assumptions are uncertain, check both
+actual coverage and width under plausible alternative populations
+(Kelley & Maxwell, 2003; Kelley & Rausch, 2006; Maxwell, Kelley, &
+Rausch, 2008).
 
 The two perspectives often imply different sample sizes for the same
 study, and which is larger depends on the width chosen and on the size
@@ -122,8 +121,10 @@ Use the `ci_*` family.
 # Confidence interval for omega squared (proportion of variance accounted
 # for) from a one-way ANOVA with F = 11.221 on (4, 50) df, total N = 55.
 # F determines the partial value, which in a one-way design is the total.
-ci_omega_squared(F_value = 11.221, df_effect = 4, df_error = 50, N = 55,
-                 estimand = "partial")
+ci_omega_squared(
+  F_value = 11.221, df_effect = 4, df_error = 50, N = 55,
+  estimand = "partial"
+)
 ```
 
 | effect | omega_squared_partial | omega_squared_partial_ci_lower | omega_squared_partial_ci_upper | F_value | df_effect | df_error | N |
@@ -143,6 +144,8 @@ ci_omega_squared(fit)
 | effect | omega_squared_total | omega_squared_total_ci_lower | omega_squared_total_ci_upper | omega_squared_partial | omega_squared_partial_ci_lower | omega_squared_partial_ci_upper | F_value | df_effect | df_error | N |
 |:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|
 | treatment | 0.069 | 0.002 | 0.207 | 0.069 | 0.002 | 0.207 | 4.261 | 2 | 85 | 88 |
+
+Sum of squares: Type III
 
 Confidence level: 95%
 
@@ -197,8 +200,9 @@ for the RMSEA model-fit index; and others.
 
 ### 2. *I’m Planning a Study. How Many Subjects Do I Need?*
 
-Use `ss_power_*` for sufficient power, or `ss_aipe_*` for sufficient
-precision. The same effect can be approached from either angle.
+Use `ss_power_*` to plan for power or `ss_aipe_*` to plan for accuracy
+in parameter estimation. The same effect can be approached from either
+angle.
 
 ``` r
 
@@ -207,10 +211,10 @@ precision. The same effect can be approached from either angle.
 # variance 144. The contrast compares the average of the first three
 # groups against the fourth.
 ss_power_contrast(
-  c_weights           = c(1/3, 1/3, 1/3, -1),
-  true_means          = c(90, 92, 88, 81),
+  c_weights = c(1/3, 1/3, 1/3, -1),
+  true_means = c(90, 92, 88, 81),
   true_var_error = 144,
-  desired_power       = 0.90
+  desired_power = 0.90
 )
 ```
 
@@ -290,7 +294,7 @@ Start with
 [`anova_within()`](https://yelleknek.github.io/DMAR/reference/anova_within.md),
 which combines the univariate within-subjects *F* test with a sphericity
 diagnostic (Mauchly’s *W*) and the three standard
-$`\varepsilon`$-corrected *p*-values (Greenhouse-Geisser, Huynh-Feldt,
+$`\varepsilon`$-corrected *p*-values (Greenhouse–Geisser, Huynh–Feldt,
 lower-bound). The motivation is that an uncorrected within-subjects *F*
 test can be substantially anticonservative when the sphericity
 assumption fails, and
@@ -313,7 +317,7 @@ column that identifies the child:
 ``` r
 
 n_children <- nrow(pygmalion)
-occasions  <- c("pretest", "intermediate", "end_of_study")
+occasions <- c("pretest", "intermediate", "end_of_study")
 iq_long <- data.frame(
   id       = factor(rep(seq_len(n_children), times = 3)),
   occasion = factor(rep(occasions, each = n_children), levels = occasions),
@@ -341,7 +345,7 @@ attr(res, "mauchly")
 
 With 310 children, Mauchly’s test is sensitive to small departures from
 sphericity (*W* = 0.963, *p* = 0.0029), and the departure here is small:
-the Greenhouse-Geisser and Huynh-Feldt estimates of $`\varepsilon`$ are
+the Greenhouse–Geisser and Huynh–Feldt estimates of $`\varepsilon`$ are
 0.964 and 0.970, near their upper bound of 1, so the corrected tests
 differ little from the uncorrected one.
 
@@ -355,7 +359,7 @@ stratum that the row’s *F* was tested against:
 
 ``` r
 
-fit_rm <- aov(iq ~ occasion + Error(id / occasion), data = iq_long)
+fit_rm <- aov(iq ~ occasion + Error(id/occasion), data = iq_long)
 ci_occasion <- ci_eta_squared(fit_rm, estimand = "partial")
 ci_occasion
 ```
@@ -363,6 +367,8 @@ ci_occasion
 | effect | eta_squared_partial | eta_squared_partial_ci_lower | eta_squared_partial_ci_upper | stratum | F_value | df_effect | df_error | N |
 |:---|:---|:---|:---|:---|:---|:---|:---|:---|
 | occasion | 0.212 | 0.157 | 0.265 | id:occasion | 83.113 | 2 | 618 | 930 |
+
+Sum of squares: Type I
 
 Confidence level: 95%
 
@@ -376,7 +382,7 @@ variance in IQ that the occasions account for, since its denominator
 leaves out the variation due to stable differences among the children.
 
 Mean IQ rose from 98.5 at the pretest to 101.7 at the intermediate
-follow-up and 107.9 at the end of the study, Huynh-Feldt corrected
+follow-up and 107.9 at the end of the study, Huynh–Feldt corrected
 *F*(1.94, 599.48) = 83.11, *p* \< 0.0001, partial $`\eta^2`$ = 0.212,
 95% CI \[0.157, 0.265\].
 
@@ -409,9 +415,11 @@ the tests keep the correlation table below narrow.
 ``` r
 
 ability_tests <- setNames(
-  holzinger_swineford[, c("t1_visual_perception", "t2_cubes", "t4_lozenges",
-                          "t6_paragraph_comprehension", "t7_sentence",
-                          "t9_word_meaning")],
+  holzinger_swineford[, c(
+    "t1_visual_perception", "t2_cubes", "t4_lozenges",
+    "t6_paragraph_comprehension", "t7_sentence",
+    "t9_word_meaning"
+  )],
   c("visual", "cubes", "lozenges", "paragraph", "sentence", "word_meaning")
 )
 descriptives(ability_tests)$descriptives
@@ -510,10 +518,14 @@ estimated correlation matrix as a complete-data sample covariance.
 
 ``` r
 
-measurement_items <- c("t1_visual_perception", "t2_cubes", "t4_lozenges",
-  "t6_paragraph_comprehension", "t7_sentence", "t9_word_meaning")
-exploratory <- fa_exploratory(holzinger_swineford, nfactors = 2,
-                              items = measurement_items, seed = 113)
+measurement_items <- c(
+  "t1_visual_perception", "t2_cubes", "t4_lozenges",
+  "t6_paragraph_comprehension", "t7_sentence", "t9_word_meaning"
+)
+exploratory <- fa_exploratory(holzinger_swineford,
+  nfactors = 2,
+  items = measurement_items, seed = 113
+)
 exploratory
 ```
 
@@ -588,8 +600,10 @@ count, and the table applies no cutoff.
 
 ``` r
 
-factor_count(holzinger_swineford, items = measurement_items, B = 200,
-             seed = 113)
+factor_count(holzinger_swineford,
+  items = measurement_items, G = 200,
+  seed = 113
+)
 ```
 
 Factor counts 1 to 2 for 6 items, N = 301
@@ -597,10 +611,10 @@ Factor counts 1 to 2 for 6 items, N = 301
 Estimator: ML; missing data: FIML; unrotated solutions (the fit of a
 count does not depend on the rotation)
 
-| factors | solution | chi_square | df | p_value | rmsea | cfi | tli | srmr | bic | delta | weight | p_delta | eigenvalue | reference | map |
-|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|
-| 1 | proper | 103.230 | 9 | \< 0.0001 | 0.187 \[0.155, 0.220\] | 0.856 | 0.760 | 0.114 | 11054.5 | 72.6 | 0.000 | NA | 2.444 | 1.032 | 0.110 |
-| 2 | proper | 2.109 | 4 | 0.7157 | 0.000 \[0.000, 0.064\] | 1.000 | 1.011 | 0.008 | 10981.9 | 0.0 | 1.000 | \< 0.0001 | 0.568 | 0.170 | 0.102 |
+| factors | solution | chi_square | df | p_value | rmsea | cfi | tli | srmr | delta_rmsea | bic | delta | weight | p_delta | eigenvalue | reference | map |
+|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|
+| 1 | proper | 103.230 | 9 | \< 0.0001 | 0.187 \[0.155, 0.220\] | 0.856 | 0.760 | 0.114 | NA | 11054.5 | 72.6 | 0.000 | NA | 2.444 | 1.032 | 0.110 |
+| 2 | proper | 2.109 | 4 | 0.7157 | 0.000 \[0.000, 0.064\] | 1.000 | 1.011 | 0.008 | 0.187 | 10981.9 | 0.0 | 1.000 | \< 0.0001 | 0.568 | 0.170 | 0.102 |
 
 (each count’s model: chi square test, RMSEA with 90% interval, CFI, TLI,
 SRMR, BIC with delta (its gap from the lowest) and weight (its relative
@@ -609,6 +623,9 @@ count against this one; eigenvalue: of the reduced correlation matrix,
 with its parallel analysis 95th percentile; map: Velicer’s average
 squared partial correlation after this many components)
 
+RMSEA last decreased by at least .015 from 1 to 2 factors (descriptive
+last gain).
+
 Information criteria over the proper solutions: lowest AIC at 2 factors,
 lowest BIC at 2 factors, lowest SABIC at 2 factors.
 
@@ -616,7 +633,7 @@ BIC comparison over the proper solutions (compare_sem()): lowest at 2
 factors, weight 1.000; the nearest other count, 1 factor, is 72.6 higher
 (weight 0.000, log Bayes factor 36.3 for 2 factors over it).
 
-Parallel analysis (normal reference, B = 200, 95th percentile, reference
+Parallel analysis (normal reference, G = 200, 95th percentile, reference
 N = 301): the reduced eigenvalues exceed their reference through rank 2.
 
 Velicer’s MAP: the average squared partial correlation is smallest after
@@ -701,23 +718,28 @@ The package uses `snake_case` throughout. Capital letters in identifiers
 are reserved for two uses. The first is statistically meaningful
 symbols, for example `R2` for the squared multiple correlation, `N` for
 total sample size, `S` for a covariance matrix, `F_value` for an *F*
-statistic, `B` and `G` for the numbers of bootstrap and Monte Carlo
-replications, and `M` for item means. The second is the labels of
-variables, factors, and groups, for example `X`, `Y`, and `Z` (as in
-`true_mean_Y` and `true_cor_YX`), `A` and `B` for the factors of a
-two-factor design (as in `factor_A`), and `C` for a control group (as in
-`mean_C`). A population value given to a planner carries the prefix
-`true_` and an English name for the quantity, and the planning value a
-sensitivity function chooses its design under carries the prefix
-`supposed_`, so examples read consistently regardless of discipline:
+statistic, `B` for bootstrap replications, `R` for permutation
+replicates, `G` for generated data sets, `D` for Monte Carlo coefficient
+draws, and `M` for item means. The second is the labels of variables,
+factors, and groups, for example `X`, `Y`, and `Z` (as in `true_mean_Y`
+and `true_cor_YX`), `A` and `B` for the factors of a two-factor design
+(as in `factor_A`), and `C` for a control group (as in `mean_C`). A
+population value given to a planner carries the prefix `true_` and an
+English name for the quantity, and the planning value a sensitivity
+function chooses its design under carries the prefix `supposed_`, so
+examples read consistently regardless of discipline:
 
 ``` r
 
 ci_R2(R2 = 0.25, N = 100, p = 5, random_predictors = TRUE)
-ss_power_reg_coef(true_R2_Y_X = 0.78, true_R2_Y_X_without_j = 0.74,
-                  p = 5, desired_power = 0.85)
-ss_aipe_cv_sensitivity(true_cv = 0.25, supposed_cv = 0.25,
-                       width = 0.10, conf_level = 0.95, G = 200)
+ss_power_reg_coef(
+  true_R2_Y_X = 0.78, true_R2_Y_X_without_j = 0.74,
+  p = 5, desired_power = 0.85
+)
+ss_aipe_cv_sensitivity(
+  true_cv = 0.25, supposed_cv = 0.25,
+  width = 0.10, conf_level = 0.95, G = 200
+)
 ```
 
 DMAR does not accept the MBESS dot.case style (`conf.level`,

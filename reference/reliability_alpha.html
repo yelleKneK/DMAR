@@ -11,7 +11,7 @@ of several documented methods."><meta property="og:image" content="https://yelle
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -61,12 +61,13 @@ of several documented methods.</p>
 <span>  aux <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  ci_method <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  conf_level <span class="op">=</span> <span class="fl">0.95</span>,</span>
-<span>  B <span class="op">=</span> <span class="fl">10000</span>,</span>
+<span>  B <span class="op">=</span> <span class="fl">10000L</span>,</span>
 <span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  ncpus <span class="op">=</span> <span class="fl">1L</span>,</span>
 <span>  improper <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"keep"</span>, <span class="st">"drop"</span><span class="op">)</span>,</span>
 <span>  wald_df <span class="op">=</span> <span class="cn">Inf</span>,</span>
-<span>  progress <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  progress <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  cluster <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -105,7 +106,12 @@ them.</p></dd>
 
 
 <dt id="arg-s">S<a class="anchor" aria-label="anchor" href="#arg-s"></a></dt>
-<dd><p>A symmetric covariance matrix among the items. If <code>S</code> is
+<dd><p>An item-by-item sample covariance matrix on one common set of
+respondents, in the item order of the analysis. For complete data,
+<code>stats::cov(data)</code> uses divisor <code>N - 1</code>. A pairwise-complete
+matrix can use a different sample for every pair and need not be
+positive semidefinite. A single <code>N</code> does not account for those
+differences. If <code>S</code> is
 supplied, <code>N</code> must also be supplied; raw-data-only confidence
 interval methods (<code>"adf"</code>, <code>"bootstrap_*"</code>, <code>"percentile"</code>,
 <code>"bca"</code>) are then unavailable, as are <code>missing = "fiml"</code>
@@ -146,7 +152,8 @@ interval FIML cannot give, the call stops and names the choices. See
 two rows are complete, listwise deletion leaves nothing to analyze,
 and the function stops before any fit, says so, and names the
 treatment that uses the incomplete rows. The analytic estimator needs
-only the trace and the sum of the covariance matrix, which any two rows give, so it is computed from
+only the trace and the sum of the covariance matrix, which any two rows
+give, so it is computed from
 two or more complete rows. The model implied estimator fits the
 single-factor model by maximum likelihood, which needs the
 covariance matrix positive definite, and \(N\) complete rows give
@@ -194,12 +201,20 @@ data). Under FIML (the default of <code>missing</code> with incomplete
 items) and two-stage estimation the analytic default is
 <code>"ml"</code>, whose standard error comes from the information matrix
 of the saturated model; with complete data the default of
-<code>missing</code> keeps <code>"bonett"</code>.</p></dd>
+<code>missing</code> keeps <code>"bonett"</code>.
+For complete data and <code>estimator = "model_implied"</code>, matching
+<code>ci_method = "ml"</code> on both routes gives the same estimate and
+model-based standard error as supplying <code>S = stats::cov(data)</code>
+and <code>N = nrow(data)</code>. Under the raw-data default, the robust
+(sandwich) standard error uses case-level information that a sample
+covariance matrix does not retain. Thus the default standard
+errors can differ even when the coefficient estimates agree.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence level for the interval (1 - Type I error
-rate). Defaults to <code>0.95</code>.</p></dd>
+<dd><p>Nominal confidence level for the interval. Defaults to
+<code>0.95</code>.
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-b">B<a class="anchor" aria-label="anchor" href="#arg-b"></a></dt>
@@ -222,7 +237,9 @@ replications return a value, the interval is withheld (limits and
 bootstrap standard error <code>NA</code>) under a warning of class
 <code>dmar_bootstrap_insufficient</code>. See <code><a href="dmar_bootstrap.html">dmar_bootstrap</a></code>,
 which also describes <code>options(dmar.bootstrap_exploratory = TRUE)</code>
-for a first look with a smaller <code>B</code>.</p></dd>
+for a first look with a smaller <code>B</code>.
+Supplying a count for a method that draws no bootstrap samples gives a
+<code>dmar_argument_invalid</code> error.</p></dd>
 
 
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
@@ -237,15 +254,16 @@ function returns.</p></dd>
 <dt id="arg-ncpus">ncpus<a class="anchor" aria-label="anchor" href="#arg-ncpus"></a></dt>
 <dd><p>The number of processes over which the bootstrap
 replications are spread. The default <code>1</code> runs them in this R
-session; a larger number uses forked workers (<span class="pkg">boot</span>'s
-<code>parallel = "multicore"</code>) or, on Windows, which cannot fork, a
+session; a larger number uses forked workers or, on Windows, which cannot
+fork, a
 socket cluster (<code>"snow"</code>), whose workers load the installed
 <span class="pkg">DMAR</span>. <span class="pkg">boot</span> draws every resample before any replication
 runs, so a given <code>seed</code> returns the same interval, counts, and
 replicates whatever <code>ncpus</code> is. A session that forks workers and also
 starts background processes through <span class="pkg">callr</span> or <span class="pkg">processx</span>
 needs the environment variable <code>PROCESSX_NOTIFY_OLD_SIGCHLD</code> set
-before <span class="pkg">processx</span> is loaded (see <code><a href="sem_exact_fit_bootstrap.html">sem_exact_fit_bootstrap</a></code>). Ignored unless a bootstrap
+before <span class="pkg">processx</span> is loaded (see
+<code><a href="sem_exact_fit_bootstrap.html">sem_exact_fit_bootstrap</a></code>). Ignored unless a bootstrap
 method is selected.</p></dd>
 
 
@@ -315,6 +333,21 @@ callback that draws random numbers leaves the caller's stream as it
 found it. With <code>NULL</code> nothing is called. Ignored unless a
 bootstrap method is selected.</p></dd>
 
+
+<dt id="arg-cluster">cluster<a class="anchor" aria-label="anchor" href="#arg-cluster"></a></dt>
+<dd><p>Optional vector of cluster identifiers, one per input
+row (for a supplied fit, in the row order of
+<code>lavaan::lavInspect(fit, "data")</code>). Choose a bootstrap interval
+to resample independent clusters with replacement, retaining all
+analyzed rows in each selected cluster. BCa estimates influence at
+the cluster level, including any explicit leave-one-cluster-out refits.
+The point estimand uses the pooled item scores with each observation
+contributing once. The bootstrap attribute records the number and
+sizes of clusters. This design assumes exchangeable independent
+clusters and does not model stratification or survey weights. See
+Field and Welsh (2007), <a href="https://doi.org/10.1111/j.1467-9868.2007.00593.x" class="external-link">doi:10.1111/j.1467-9868.2007.00593.x</a>
+.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -358,6 +391,8 @@ as a fit that did not converge is, and as an improper one is under
 <code>improper = "drop"</code> even though its estimate is finite),
 <code>error_messages</code> (the
 distinct error messages with their counts, empty when none),
+<code>error_replicates</code> (present when a fit raises an error,
+with the replication number, original message and too-few-cases indicator),
 <code>undetermined</code> (the replications set aside because the
 resample left a polychoric correlation undetermined, which only
 <code><a href="reliability_omega_categorical.html">reliability_omega_categorical</a></code> counts; zero here),
@@ -392,7 +427,8 @@ the two bootstrap standard error methods at the 95 percent level; see
 (<code>"complete"</code>, <code>"dropped"</code>, <code>"exploratory"</code>,
 <code>"insufficient_count"</code>, or <code>"insufficient_share"</code>; under the
 last two the limits are <code>NA</code>), <code>B_used</code> (the smallest count
-any reported limit rests on), <code>target_returned</code> and <code>target_withheld</code> (counts
+any reported limit rests on), <code>target_returned</code> and
+<code>target_withheld</code> (counts
 and withholding flags for each target in a vector bootstrap),
 <code>acceleration</code> and <code>acceleration_method</code> (the BCa
 acceleration used and whether it came from the regression or the
@@ -415,7 +451,8 @@ factor giving the fate of every replication, with levels
 status is <code>"proper"</code> and, under
 <code>improper = "keep"</code>, those whose status is <code>"improper"</code>
 and whose <code>t</code> is finite. The attribute <code>B_used</code> is the
-number of replications the interval uses (<code>returned</code>). The attributes <code>n_dropped</code>
+number of replications the interval uses (<code>returned</code>). The attributes
+<code>n_dropped</code>
 (<code>B</code> minus <code>B_used</code>), <code>B_required</code>, and
 <code>bootstrap_status</code> repeat the counts in the names every bootstrap
 result of the package carries. The warning has class
@@ -427,6 +464,8 @@ A BCa interval is also withheld, with the second class, when fewer than
 acceleration place it (see <code><a href="dmar_bootstrap.html">dmar_bootstrap</a></code>).
 The printed table shows these counts in one line, and a warning states
 them whenever a replication was set aside or the caution applies.</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -439,7 +478,8 @@ literature increasingly refers to the coefficient simply as
 Zinbarg, 2009). DMAR follows that convention.</p>
 <p>For a \(J\)-item composite \(Y = \sum_j X_j\) the population
 coefficient is
-$$\alpha = \frac{J}{J-1}\left(1 - \frac{\sum_{j} \sigma_{j}^{2}}{\sigma_{Y}^{2}}\right),$$
+$$\alpha = \frac{J}{J-1}\left(1 - \frac{\sum_{j}
+\sigma_{j}^{2}}{\sigma_{Y}^{2}}\right),$$
 where \(\sigma_{j}^{2}\) is the variance of item <em>j</em> and
 \(\sigma_{Y}^{2}\) is the variance of the composite. The sample
 estimate substitutes sample variances. Under classical test theory,
@@ -462,11 +502,11 @@ warning that says so, and each confidence limit is clamped into
 [0, 1]; the interval around an estimate far enough below zero is then
 [0, 0], which says that the data support no positive reliability for
 the items as keyed.</p>
-<p><strong>Two estimators of the same coefficient.</strong> The argument
-<code>estimator</code> selects how \(\alpha\) is estimated from the data.
-Both target the same population quantity, and they agree in the
-population whenever the \(\tau\)-equivalent model holds; they differ
-in a finite sample because they take different routes to it.</p><dl><dt><code>"analytic"</code></dt>
+<p><strong>Analytic and model implied estimators.</strong> The two estimators
+agree in the population when the \(\tau\)-equivalent model holds.
+With unequal population loadings, the coefficient implied by the fitted
+equal-loadings model can differ from alpha of the population covariance
+matrix. Its robust interval targets the model implied coefficient.</p><dl><dt><code>"analytic"</code></dt>
 <dd><p>The default. The closed-form equation above,
   applied to the observed covariance matrix. This is the classical
   coefficient, the number a hand calculation produces, and it makes no
@@ -478,14 +518,14 @@ in a finite sample because they take different routes to it.</p><dl><dt><code>"a
   maximum likelihood. With a shared loading \(\lambda\) and error
   variances \(\psi_j^{2}\) the model implied reliability of the
   \(J\)-item composite is
-  $$\alpha = \frac{(J \lambda)^{2}}{(J \lambda)^{2} + \sum_{j} \psi_{j}^{2}},$$
+  $$\alpha = \frac{(J \lambda)^{2}}{(J \lambda)^{2} + \sum_{j}
+  \psi_{j}^{2}},$$
   with maximum likelihood estimates substituted. Estimating through the
   model brings inference the formula cannot provide: a delta method
-  standard error, a robust (Satorra-Bentler) variant under
-  nonnormality, the profile likelihood interval, and a fit assessment
-  of the \(\tau\)-equivalence claim itself. When the equal-loadings
-  claim is doubtful, the congeneric <code><a href="reliability_omega.html">reliability_omega</a></code> is
-  the appropriate coefficient rather than either \(\alpha\).</p></dd>
+  standard error, a robust sandwich standard error, a profile likelihood
+  interval, and a fit assessment of \(\tau\)-equivalence. When
+  loadings may differ, <code><a href="reliability_omega.html">reliability_omega</a></code> estimates the
+  reliability of the composite under the congeneric model.</p></dd>
 
 
 </dl><p>Users of <span class="pkg">MBESS</span> will recognize these as
@@ -513,7 +553,8 @@ complete data by FIML as well. The complete data analysis is used here
 because the closed-form intervals (<code>"bonett"</code>, <code>"feldt"</code>,
 <code>"fisher"</code>, <code>"hakstian_whalen"</code>), <code>"adf"</code>,
 <code>"adf_logistic"</code>, and <code>"likelihood"</code> need it, FIML giving
-none of them. When the default meets incomplete items and one of those intervals, the
+none of them. When the default meets incomplete items and one of those
+intervals, the
 call stops rather than deleting cases unasked, and names the two
 choices: <code>missing = "listwise"</code>, which computes the interval from
 the complete rows alone, or an interval FIML gives for the estimator
@@ -551,7 +592,7 @@ matrix it is computed from improves. Under
 <code>missing = "fiml"</code> the available intervals are <code>"ml"</code> and
 <code>"ml_logistic"</code> (both estimators; the standard error comes from
 the FIML information matrix), <code>"mlr"</code> and <code>"mlr_logistic"</code>
-(model implied estimator; the Yuan-Bentler robust standard error),
+(model implied estimator; the Yuan–Bentler robust standard error),
 and the bootstrap methods, which resample rows (including the
 partially observed ones) and refit by FIML on each replication. The
 complete-data closed forms (<code>"feldt"</code>, <code>"fisher"</code>,
@@ -578,7 +619,8 @@ auxiliaries.
 but leaves it out of its sample size, which would make its standard
 errors too large; the model implied fits go through
 <code><a href="fa_confirmatory.html">fa_confirmatory</a></code>, which computes them again with every case the
-first stage read, and a message counts such cases (when a fit cannot be
+first stage read, and a printed result note counts such cases (when a fit
+cannot be
 computed again, a warning says that the standard error is too large and
 that a bootstrap interval counts every case). The model
 implied coefficient comes
@@ -630,10 +672,12 @@ names the estimator to use instead:</p><dl><dt><code>"feldt"</code></dt>
 
   <dt><code>"mlr"</code>, <code>"mlr_logistic"</code></dt>
 <dd><p><em>Model implied estimator
-  only.</em> Wald interval using the robust (Satorra &amp; Bentler, 1994) standard error
-  from the fitted model. The default for that estimator; recommended
-  among the closed forms when item distributions deviate from normality
-  (Kelley &amp; Pornprasertmanit, 2016). Requires raw data.</p></dd>
+  only.</em> Wald interval using the Huber–White sandwich standard error
+  with observed information under maximum likelihood. Two-stage
+  estimation uses its own robust sandwich. The default is <code>"mlr"</code>
+  for raw data, as recommended among the closed forms when item
+  distributions deviate from normality (Kelley &amp; Pornprasertmanit,
+  2016). Both intervals require raw data.</p></dd>
 
   <dt><code>"likelihood"</code></dt>
 <dd><p><em>Model implied estimator only.</em> Profile
@@ -720,7 +764,8 @@ names the estimator to use instead:</p><dl><dt><code>"feldt"</code></dt>
   their spread understates the sampling variability of the
   coefficient, and at the bound itself each holds every distinct case
   and, without repeated rows, gives the estimate. Without repeated rows
-  that happens at fewer cases than about 1.65 times the count the rule compares them with (fewer than 14
+  that happens at fewer cases than about 1.65 times the count the rule
+  compares them with (fewer than 14
   for eight variables).
   The interval is computed from the replications that return a
   value, whose quantiles the percentile and BCa limits are; the
@@ -739,7 +784,8 @@ names the estimator to use instead:</p><dl><dt><code>"feldt"</code></dt>
   unchanged. Under <code>estimator = "model_implied"</code> each
   replication refits the tau-equivalent model by maximum likelihood,
   whose estimate robust maximum likelihood shares, and a replication
-  whose solution is improper is kept or set aside according to <code>improper</code>, as
+  whose solution is improper is kept or set aside according to
+  <code>improper</code>, as
   <code><a href="reliability_omega.html">reliability_omega</a></code> describes; an improper point
   estimate whose error variances sum below zero, so that the model
   implies a negative error variance for the composite, stops with a
@@ -762,11 +808,12 @@ estimate is a function of the difference between the two rows alone.
 Feldt's interval is exact for any <em>N</em> of at least 2 under
 multivariate normality and parallel items (for 0/1 items, as in
 <code><a href="reliability_kr20.html">reliability_kr20</a></code>, it is an approximation; Feldt, 1965),
-and it is the interval the refusals below name. The Hakstian-Whalen
+and it is the interval the refusals below name. The Hakstian–Whalen
 interval is defined there too, but at <em>N</em> = 2 its upper limit lies
 above one for every data set whose alpha is below one at any confidence
 level above about .90, and is clamped to one (at an alpha of one, which
-two rows can give, the interval is \([1, 1]\)). The rest are refused at <em>N</em> = 2, each for
+two rows can give, the interval is \([1, 1]\)). The rest are refused at
+<em>N</em> = 2, each for
 its own reason, as <code>"fisher"</code> is below <em>N</em> = 4: Bonett's
 variance, \(2J/((J-1)(N-2))\), is infinite; the <code>"ml"</code> and
 <code>"adf"</code> standard errors (and their <code>_logistic</code> variants),
@@ -791,10 +838,11 @@ finite value with any other interval is an error. A number is the analyst's
 own choice of degrees of freedom, a sensitivity check;
 <code><a href="reliability_omega.html">reliability_omega</a></code> discusses it further.</p>
 <p>The keyword <code>wald_df = "missing_information"</code>, which
-<code><a href="reliability_omega.html">reliability_omega</a></code> and <code><a href="fa_confirmatory.html">fa_confirmatory</a></code> accept, is an
-error here. The calibration study behind it (in the package's source
-repository, <code>methodology/missing_data</code>; <code><a href="fa_confirmatory.html">fa_confirmatory</a></code>
-describes its design) evaluated alpha's FIML interval (<code>missing =
+<code><a href="reliability_omega.html">reliability_omega</a></code> and <code><a href="fa_confirmatory.html">fa_confirmatory</a></code> accept, is
+an
+error here. The calibration study behind it
+(<code><a href="fa_confirmatory.html">fa_confirmatory</a></code> describes its design) evaluated alpha's FIML
+interval (<code>missing =
 "fiml"</code>, <code>ci_method = "ml"</code>) with normal data, one factor
 models of six items (<em>N</em> from 30 to 200) or 12 (<em>N</em> = 50
 and 100), and 15 or 30 percent of the values of half the items
@@ -830,8 +878,32 @@ confidence interval drawn from the methods compared in Kelley and
 Pornprasertmanit (2016).</p>
     </div>
     <div class="section level2">
+    <h2 id="coverage-when-bootstrap-resamples-fail">Coverage When Bootstrap Resamples Fail<a class="anchor" aria-label="anchor" href="#coverage-when-bootstrap-resamples-fail"></a></h2>
+
+
+<p>Percentile limits use the empirical distribution of the retained estimates.
+A bootstrap standard error uses their spread, and a BCa interval adjusts
+the percentile positions. Each calculation uses only the methods offered
+for the statistic. When all resamples yield an estimate, all contribute.
+When a failed fit or undefined estimate is dropped, the calculation
+describes the resampling distribution conditional on obtaining a usable
+estimate. If failures occur preferentially for small or large estimates,
+increasing the number requested can reduce Monte Carlo error while leaving
+that selection in place. The nominal confidence level alone gives no
+coverage guarantee for the unconditional target in this case.</p>
+<p>For a method that drops failed resamples, more than half of the requested
+replications lost for an estimate withholds its interval. At exactly half,
+this rule permits an interval. Other requirements of the selected method
+can still withhold or change it, as described on its help page. Inspect the
+returned counts and warnings along with the limits.</p>
+    </div>
+    <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>Bonett, D. G. (2002). Sample size requirements for testing and estimating
+    <p>Field, C. A., &amp; Welsh, A. H. (2007). Bootstrapping clustered data.
+<em>Journal of the Royal Statistical Society, Series B, 69</em>(3),
+369–390. <a href="https://doi.org/10.1111/j.1467-9868.2007.00593.x" class="external-link">doi:10.1111/j.1467-9868.2007.00593.x</a>
+.</p>
+<p>Bonett, D. G. (2002). Sample size requirements for testing and estimating
   coefficient alpha. <em>Journal of Educational and Behavioral
   Statistics, 27</em>(4), 335–340. <a href="https://doi.org/10.3102/10769986027004335" class="external-link">doi:10.3102/10769986027004335</a></p>
 <p>Browne, M. W. (1982). Covariance structures. In D. M. Hawkins (Ed.),
@@ -877,10 +949,6 @@ Pornprasertmanit (2016).</p>
   population reliability coefficients: Evaluation of methods,
   recommendations, and software for composite measures.
   <em>Psychological Methods, 21</em>, 69–92. <a href="https://doi.org/10.1037/a0040086" class="external-link">doi:10.1037/a0040086</a></p>
-<p>Satorra, A., &amp; Bentler, P. M. (1994). Corrections to test statistics
-  and standard errors in covariance structure analysis. In A. von Eye &amp;
-  C. C. Clogg (Eds.), <em>Latent variables analysis: Applications for
-  developmental research</em> (pp. 399–419). Thousand Oaks, CA: Sage.</p>
 <p>Savalei, V., &amp; Bentler, P. M. (2009). A two-stage approach to missing
   data: Theory and application to auxiliary variables. <em>Structural
   Equation Modeling, 16</em>, 477–497. <a href="https://doi.org/10.1080/10705510903008238" class="external-link">doi:10.1080/10705510903008238</a></p>
@@ -956,35 +1024,35 @@ coefficient),
 <span class="r-in"><span><span class="va">J</span> <span class="op">&lt;-</span> <span class="fl">6</span></span></span>
 <span class="r-in"><span><span class="va">loadings</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">0.6</span>, <span class="va">J</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">eta</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">200</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">errors</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">200</span> <span class="op">*</span> <span class="va">J</span>, sd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fl">0.6</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span>, <span class="fl">200</span>, <span class="va">J</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">errors</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">200</span><span class="op">*</span><span class="va">J</span>, sd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fl">0.6</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span>, <span class="fl">200</span>, <span class="va">J</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">items</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/outer.html" class="external-link">outer</a></span><span class="op">(</span><span class="va">eta</span>, <span class="va">loadings</span><span class="op">)</span> <span class="op">+</span> <span class="va">errors</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">items</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"y"</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">J</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Default (Bonett's transformation) CI from raw data.</span></span></span>
 <span class="r-in"><span><span class="fu">reliability_alpha</span><span class="op">(</span>data <span class="op">=</span> <span class="va">items</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  term           value</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  estimate       0.777</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  se             0.025</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  se_transformed 0.110</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower       0.723</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_upper       0.820</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  conf_level     0.950</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  N              200  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  N_complete     200  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  n_items        6    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  term           value ci_method</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  estimate       0.777 bonett   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  se             0.025 bonett   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  se_transformed 0.110 bonett   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower       0.723 bonett   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_upper       0.820 bonett   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  conf_level     0.950 bonett   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  N              200   bonett   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  N_complete     200   bonett   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  n_items        6     bonett   </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Same point estimate from a covariance matrix; CI requires N.</span></span></span>
 <span class="r-in"><span><span class="va">S</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cov</a></span><span class="op">(</span><span class="va">items</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">reliability_alpha</span><span class="op">(</span>S <span class="op">=</span> <span class="va">S</span>, N <span class="op">=</span> <span class="fl">200</span>, ci_method <span class="op">=</span> <span class="st">"feldt"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  term       value</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  estimate   0.777</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  se         &lt;NA&gt; </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower   0.725</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_upper   0.821</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  conf_level 0.950</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  N          200  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  N_complete 200  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  n_items    6    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  term       value ci_method</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  estimate   0.777 feldt    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  se         &lt;NA&gt;  feldt    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower   0.725 feldt    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_upper   0.821 feldt    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  conf_level 0.950 feldt    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  N          200   feldt    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  N_complete 200   feldt    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  n_items    6     feldt    </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># The bootstrap intervals resample the rows and recompute the</span></span></span>
 <span class="r-in"><span><span class="co"># coefficient on each replication. The percentile interval reads its</span></span></span>
@@ -992,17 +1060,19 @@ coefficient),
 <span class="r-in"><span><span class="co"># B = 500 keeps the example quick (a 95 percent percentile interval</span></span></span>
 <span class="r-in"><span><span class="co"># is reported from 400 or more); a reported interval deserves the</span></span></span>
 <span class="r-in"><span><span class="co"># default B = 10000, and seed makes the interval reproducible.</span></span></span>
-<span class="r-in"><span><span class="fu">reliability_alpha</span><span class="op">(</span>data <span class="op">=</span> <span class="va">items</span>, ci_method <span class="op">=</span> <span class="st">"percentile"</span>, B <span class="op">=</span> <span class="fl">500</span>,</span></span>
-<span class="r-in"><span>                  seed <span class="op">=</span> <span class="fl">113</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  term       value</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  estimate   0.777</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  se         0.023</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower   0.730</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_upper   0.815</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  conf_level 0.950</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  N          200  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  N_complete 200  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  n_items    6    </span>
+<span class="r-in"><span><span class="fu">reliability_alpha</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  data <span class="op">=</span> <span class="va">items</span>, ci_method <span class="op">=</span> <span class="st">"percentile"</span>, B <span class="op">=</span> <span class="fl">500</span>,</span></span>
+<span class="r-in"><span>  seed <span class="op">=</span> <span class="fl">113</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  term       value ci_method </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  estimate   0.777 percentile</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  se         0.023 percentile</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower   0.730 percentile</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_upper   0.815 percentile</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  conf_level 0.950 percentile</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  N          200   percentile</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  N_complete 200   percentile</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  n_items    6     percentile</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Bootstrap: 500 replications attempted, 500 returned a value</span>
 <span class="r-in"><span></span></span>
@@ -1014,15 +1084,15 @@ coefficient),
 <span class="r-in"><span><span class="co"># does (see Details). For the same reason B = 2000 is the fewest</span></span></span>
 <span class="r-in"><span><span class="co"># replications a 95 percent BCa interval is run with.</span></span></span>
 <span class="r-in"><span><span class="fu">reliability_alpha</span><span class="op">(</span>data <span class="op">=</span> <span class="va">items</span>, ci_method <span class="op">=</span> <span class="st">"bca"</span>, B <span class="op">=</span> <span class="fl">2000</span>, seed <span class="op">=</span> <span class="fl">113</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  term       value</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  estimate   0.777</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  se         0.024</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower   0.725</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_upper   0.819</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  conf_level 0.950</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  N          200  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  N_complete 200  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  n_items    6    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  term       value ci_method</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  estimate   0.777 bca      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  se         0.024 bca      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower   0.725 bca      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_upper   0.819 bca      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  conf_level 0.950 bca      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  N          200   bca      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  N_complete 200   bca      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  n_items    6     bca      </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Bootstrap: 2000 replications attempted, 2000 returned a value</span>
 <span class="r-in"><span></span></span>
@@ -1031,21 +1101,23 @@ coefficient),
 <span class="r-in"><span><span class="co"># replications attempted so far and B, and can stop it by returning</span></span></span>
 <span class="r-in"><span><span class="co"># FALSE. The callback changes no result: this is the percentile</span></span></span>
 <span class="r-in"><span><span class="co"># interval above.</span></span></span>
-<span class="r-in"><span><span class="fu">reliability_alpha</span><span class="op">(</span>data <span class="op">=</span> <span class="va">items</span>, ci_method <span class="op">=</span> <span class="st">"percentile"</span>, B <span class="op">=</span> <span class="fl">500</span>,</span></span>
-<span class="r-in"><span>                  seed <span class="op">=</span> <span class="fl">113</span>, progress <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">done</span>, <span class="va">total</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span>                    <span class="kw">if</span> <span class="op">(</span><span class="va">done</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html" class="external-link">%%</a></span> <span class="fl">250</span> <span class="op">==</span> <span class="fl">0</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/message.html" class="external-link">message</a></span><span class="op">(</span><span class="va">done</span>, <span class="st">" of "</span>, <span class="va">total</span><span class="op">)</span></span></span>
-<span class="r-in"><span>                  <span class="op">}</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">reliability_alpha</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  data <span class="op">=</span> <span class="va">items</span>, ci_method <span class="op">=</span> <span class="st">"percentile"</span>, B <span class="op">=</span> <span class="fl">500</span>,</span></span>
+<span class="r-in"><span>  seed <span class="op">=</span> <span class="fl">113</span>, progress <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">done</span>, <span class="va">total</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>    <span class="kw">if</span> <span class="op">(</span><span class="va">done</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html" class="external-link">%%</a></span> <span class="fl">250</span> <span class="op">==</span> <span class="fl">0</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/message.html" class="external-link">message</a></span><span class="op">(</span><span class="va">done</span>, <span class="st">" of "</span>, <span class="va">total</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="op">}</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> 250 of 500</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> 500 of 500</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  term       value</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  estimate   0.777</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  se         0.023</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower   0.730</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_upper   0.815</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  conf_level 0.950</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  N          200  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  N_complete 200  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  n_items    6    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  term       value ci_method </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  estimate   0.777 percentile</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  se         0.023 percentile</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower   0.730 percentile</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_upper   0.815 percentile</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  conf_level 0.950 percentile</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  N          200   percentile</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  N_complete 200   percentile</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  n_items    6     percentile</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Bootstrap: 500 replications attempted, 500 returned a value</span>
 <span class="r-in"><span></span></span>
@@ -1056,17 +1128,17 @@ coefficient),
 <span class="r-in"><span><span class="co"># rows listwise deletion would have kept.</span></span></span>
 <span class="r-in"><span><span class="va">z</span> <span class="op">&lt;-</span> <span class="va">eta</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">200</span>, sd <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span><span class="va">items</span>, z <span class="op">=</span> <span class="va">z</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">d</span><span class="op">$</span><span class="va">y2</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">200</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span> <span class="op">+</span> <span class="fl">1.5</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/scale.html" class="external-link">scale</a></span><span class="op">(</span><span class="va">z</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span></span>
+<span class="r-in"><span><span class="va">d</span><span class="op">$</span><span class="va">y2</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">200</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span> <span class="op">+</span> <span class="fl">1.5</span><span class="op">*</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/scale.html" class="external-link">scale</a></span><span class="op">(</span><span class="va">z</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span></span>
 <span class="r-in"><span><span class="fu">reliability_alpha</span><span class="op">(</span>data <span class="op">=</span> <span class="va">d</span>, aux <span class="op">=</span> <span class="st">"z"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  term       value</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  estimate   0.776</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  se         0.025</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower   0.727</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_upper   0.826</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  conf_level 0.950</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  N          200  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  N_complete 140  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  n_items    6    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  term       value ci_method</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  estimate   0.776 ml       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  se         0.025 ml       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_lower   0.727 ml       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ci_upper   0.826 ml       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  conf_level 0.950 ml       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  N          200   ml       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  N_complete 140   ml       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  n_items    6     ml       </span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

@@ -73,6 +73,9 @@ and `glance()` gives one row, the number of rows (`n_terms`) with
 the table as a plain `data.frame` with the same columns, values, and
 attribute.
 
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
+
 ## Details
 
 **One way design (only `factor_A`).**
@@ -145,6 +148,7 @@ Other hypothesis tests:
 [`compare_cov_structures()`](https://yelleknek.github.io/DMAR/reference/compare_cov_structures.md),
 [`contrast_test()`](https://yelleknek.github.io/DMAR/reference/contrast_test.md),
 [`correlations_test()`](https://yelleknek.github.io/DMAR/reference/correlations_test.md),
+[`dunn_test()`](https://yelleknek.github.io/DMAR/reference/dunn_test.md),
 [`equivalence_proportion_paired()`](https://yelleknek.github.io/DMAR/reference/equivalence_proportion_paired.md),
 [`equivalence_r()`](https://yelleknek.github.io/DMAR/reference/equivalence_r.md),
 [`equivalence_rmsea()`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md),
@@ -181,10 +185,14 @@ Ken Kelley <kkelley@nd.edu>
 # 1. Two-way mixed design: A fixed, B random.
 set.seed(113)
 grid <- expand.grid(A = factor(1:3), B = factor(1:5), rep = 1:4)
-grid$y <- with(grid, 0.8 * as.integer(A) + rep(rnorm(5, 0, 1.5), each = 1)[as.integer(B)] +
-                      rnorm(nrow(grid), 0, 1))
-mixed_anova(grid, outcome = "y", factor_A = "A", factor_B = "B",
-            A_type = "fixed", B_type = "random")
+grid$y <- with(grid, 0.8*as.integer(A) + rep(rnorm(5, 0, 1.5),
+  each = 1
+)[as.integer(B)] +
+  rnorm(nrow(grid), 0, 1))
+mixed_anova(grid,
+  outcome = "y", factor_A = "A", factor_B = "B",
+  A_type = "fixed", B_type = "random"
+)
 #>  effect ss      df ms     denominator F_value p_value 
 #>  A      42.288  2  21.144 MS_AB       54.751  < 0.0001
 #>  B      153.418 4  38.354 MS_within   31.236  < 0.0001

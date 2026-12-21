@@ -26,8 +26,8 @@ ss_aipe_mean_sensitivity(
   conf_level = 0.95,
   assurance = NULL,
   true_kurtosis = 0,
-  G = 1000,
-  print_iter = FALSE,
+  G = 1000L,
+  progress = FALSE,
   filename = NULL,
   seed = NULL
 )
@@ -76,7 +76,8 @@ ss_aipe_mean_sensitivity(
 
 - conf_level:
 
-  The confidence level of the interval (default `0.95`).
+  Nominal confidence level of the interval (default `0.95`). A numeric
+  level must be greater than 0 and less than 1.
 
 - assurance:
 
@@ -101,11 +102,11 @@ ss_aipe_mean_sensitivity(
 
 - G:
 
-  The number of Monte Carlo replications (default 1000).
+  The number of data sets generated for the run. The default is 1000.
 
-- print_iter:
+- progress:
 
-  Logical. Print the index of each replication as it runs, which is
+  Logical. Report the index of each replication as it runs, which is
   helpful in a long run; default `FALSE`.
 
 - filename:
@@ -142,6 +143,11 @@ supplied), `supposed_sd` (NA when `specified_N` was supplied instead),
 `width`, `conf_level`, and, when an assurance was supplied, `assurance`.
 The attribute `population` records whether the population was `"normal"`
 or `"resampled"`.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -217,7 +223,7 @@ read with `attr(x, "simulation")`:
 
 - `width_target_mc_ci`:
 
-  the exact binomial (Clopper-Pearson) limits for that proportion, at
+  the exact binomial (Clopper–Pearson) limits for that proportion, at
   the confidence level of the table. They describe the error of the
   simulation, which shrinks as `G` grows, and nothing else.
 
@@ -248,6 +254,7 @@ Other AIPE sample size planning:
 [`ss_aipe_composite_sem()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_composite_sem.md),
 [`ss_aipe_crossed()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_crossed.md),
 [`ss_aipe_crossed_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_crossed_sensitivity.md),
+[`ss_aipe_cv_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_cv_sensitivity.md),
 [`ss_aipe_equivalence_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_r.md),
 [`ss_aipe_equivalence_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_r_sensitivity.md),
 [`ss_aipe_equivalence_smd()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_smd.md),
@@ -266,6 +273,7 @@ Other AIPE sample size planning:
 [`ss_aipe_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_r.md),
 [`ss_aipe_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_r_sensitivity.md),
 [`ss_aipe_reliability_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_reliability_sensitivity.md),
+[`ss_aipe_rmsea_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_rmsea_sensitivity.md),
 [`ss_aipe_semipartial_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_semipartial_r.md),
 [`ss_aipe_semipartial_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_semipartial_r_sensitivity.md),
 [`ss_aipe_two_phase()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_two_phase.md),
@@ -287,8 +295,10 @@ gain <- pygmalion$iq_gain[pygmalion$treatment == "Control"]
 # resampling the pilot's own gains, whose tails are heavier than the
 # normal's: the share of intervals no wider than 4 points (the row
 # pct_ci_less_width) falls short of .90.
-ss_aipe_mean_sensitivity(supposed_sd = sd(gain), width = 4,
-                         population = gain, assurance = 0.90, seed = 113)
+ss_aipe_mean_sensitivity(
+  supposed_sd = sd(gain), width = 4,
+  population = gain, assurance = 0.90, seed = 113
+)
 #>  term               value 
 #>  mean_mean          8.660 
 #>  median_mean        8.687 
@@ -314,9 +324,11 @@ ss_aipe_mean_sensitivity(supposed_sd = sd(gain), width = 4,
 
 # The plan made with the pilot's excess kurtosis is six children larger,
 # and the share comes close to .90.
-ss_aipe_mean_sensitivity(supposed_sd = sd(gain), width = 4,
-                         population = gain, assurance = 0.90,
-                         true_kurtosis = kurtosis(gain), seed = 113)
+ss_aipe_mean_sensitivity(
+  supposed_sd = sd(gain), width = 4,
+  population = gain, assurance = 0.90,
+  true_kurtosis = kurtosis(gain), seed = 113
+)
 #>  term               value 
 #>  mean_mean          8.657 
 #>  median_mean        8.669 
@@ -342,8 +354,10 @@ ss_aipe_mean_sensitivity(supposed_sd = sd(gain), width = 4,
 
 # A normal population whose standard deviation is 15 when the plan
 # assumed 13.3: the realized intervals run wider than the target.
-ss_aipe_mean_sensitivity(true_sd = 15, supposed_sd = 13.3, width = 4,
-                         seed = 113)
+ss_aipe_mean_sensitivity(
+  true_sd = 15, supposed_sd = 13.3, width = 4,
+  seed = 113
+)
 #>  term               value 
 #>  mean_mean          -0.003
 #>  median_mean        0.023 

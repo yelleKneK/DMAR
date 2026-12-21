@@ -72,7 +72,19 @@ smd(
 ## Value
 
 A 1-row `data.frame` with columns `term` (`"smd"`) and `value` (the
-estimated standardized mean difference).
+estimated standardized mean difference). The pooled standard deviation
+the mean difference was divided by is the attribute `pooled_sd`:
+computed from the groups or from `s_1`, `s_2`, `n_1`, and `n_2`, or `s`
+itself when `s` is given. Its square is the pooled variance.
+
+At extreme input scales the calculation changes units by powers of two.
+A nonzero result outside the floating-point range raises
+`dmar_numeric_range`.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -154,31 +166,33 @@ Ken Kelley <kkelley@nd.edu>
 ``` r
 # Generate sample data.
 set.seed(113)
-g.1 <- rnorm(n = 25, mean = .5, sd = 1)
+g.1 <- rnorm(n = 25, mean = 0.5, sd = 1)
 g.2 <- rnorm(n = 25, mean = 0, sd = 1)
 smd(group_1 = g.1, group_2 = g.2)
 #>  term value
 #>  smd  0.399
 
-M.x <- .66745
-M.y <- .24878
+M.x <- 0.66745
+M.y <- 0.24878
 sd <- 1.048
 smd(mean_1 = M.x, mean_2 = M.y, s = sd)
 #>  term value
 #>  smd  0.399
 
-M.x <- .66745
-M.y <- .24878
+M.x <- 0.66745
+M.y <- 0.24878
 n1 <- 25
 n2 <- 25
-sd.1 <- .95817
+sd.1 <- 0.95817
 sd.2 <- 1.1311
 smd(mean_1 = M.x, mean_2 = M.y, s_1 = sd.1, s_2 = sd.2, n_1 = n1, n_2 = n2)
 #>  term value
 #>  smd  0.399
 
-smd(mean_1 = M.x, mean_2 = M.y, s_1 = sd.1, s_2 = sd.2, n_1 = n1, n_2 = n2,
-    unbiased = TRUE)
+smd(
+  mean_1 = M.x, mean_2 = M.y, s_1 = sd.1, s_2 = sd.2, n_1 = n1, n_2 = n2,
+  unbiased = TRUE
+)
 #>  term value
 #>  smd  0.393
 ```

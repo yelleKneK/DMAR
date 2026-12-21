@@ -1,10 +1,10 @@
-# Scheffe-Adjusted Simultaneous Confidence Intervals for Contrasts
+# Scheffé-Adjusted Simultaneous Confidence Intervals for Contrasts
 
-Computes the Scheffe (1953, 1959) simultaneous confidence intervals on
+Computes the Scheffé (1953, 1959) simultaneous confidence intervals on
 user-specified contrasts among the means of a one-way design. The
-Scheffe procedure controls the family-wise error rate for *any* set of
+Scheffé procedure controls the family-wise error rate for *any* set of
 contrasts, however many and however post-hoc, which makes it more
-conservative than Tukey-Kramer or Bonferroni for the specific case of
+conservative than Tukey–Kramer or Bonferroni for the specific case of
 all-pairwise comparisons but optimal for arbitrary post-hoc contrasts.
 
 ## Usage
@@ -35,35 +35,43 @@ ci_scheffe(x, group = NULL, contrasts = NULL, conf_level = 0.95)
 
 - conf_level:
 
-  Family-wise confidence level. Default `0.95`.
+  Nominal familywise confidence level for the set of comparisons,
+  strictly between 0 and 1 (default `0.95`).
 
 ## Value
 
 A `data.frame` with one row per contrast. Columns: `contrast` (a printed
 label), `estimate`, `se`, `F_value`, `ci_lower`, `ci_upper`,
-`p_adjusted`.
+`p_adjusted`. `F_value` is the squared contrast t divided by the number
+of group degrees of freedom. Its upper F tail gives the reported
+familywise adjusted p-value.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
 **Critical value.** For \\a\\ groups with \\\nu\\ error degrees of
-freedom, the Scheffe critical value is \$\$S \\=\\ \sqrt{(a - 1) F\_{1 -
+freedom, the Scheffé critical value is \$\$S \\=\\ \sqrt{(a - 1) F\_{1 -
 \alpha, a - 1, \nu}},\$\$ where \\F\_{1 - \alpha, a - 1, \nu}\\ is the
-upper \\\alpha\\ quantile of the central *F* distribution. The Scheffe
+upper \\\alpha\\ quantile of the central *F* distribution. The Scheffé
 simultaneous CI on a contrast \\\psi = \sum_i c_i \mu_i\\ is
 \$\$\hat\psi \\\pm\\ S \cdot \mathit{SE}(\hat\psi),\$\$ where
 \\\mathit{SE}(\hat\psi) = \sqrt{\mathit{MS}\_E \sum_i c_i^2 / n_i}\\.
 
-**Scope.** The Scheffe family-wise coverage holds for *any* number of
+**Scope.** The Scheffé family-wise coverage holds for *any* number of
 contrasts, pairwise, complex, or chosen after looking at the data. The
 trade-off is conservativeness: for all-pairwise comparisons,
-Tukey-Kramer is uniformly more powerful.
+Tukey–Kramer is uniformly more powerful.
 
 ## References
 
-Scheffe, H. (1953). A method for judging all contrasts in the analysis
+Scheffé, H. (1953). A method for judging all contrasts in the analysis
 of variance. *Biometrika, 40*(1/2), 87–104.
 
-Scheffe, H. (1959). *The analysis of variance*. Wiley.
+Scheffé, H. (1959). *The analysis of variance*. Wiley.
 
 ## See also
 
@@ -82,6 +90,7 @@ Other hypothesis tests:
 [`compare_cov_structures()`](https://yelleknek.github.io/DMAR/reference/compare_cov_structures.md),
 [`contrast_test()`](https://yelleknek.github.io/DMAR/reference/contrast_test.md),
 [`correlations_test()`](https://yelleknek.github.io/DMAR/reference/correlations_test.md),
+[`dunn_test()`](https://yelleknek.github.io/DMAR/reference/dunn_test.md),
 [`equivalence_proportion_paired()`](https://yelleknek.github.io/DMAR/reference/equivalence_proportion_paired.md),
 [`equivalence_r()`](https://yelleknek.github.io/DMAR/reference/equivalence_r.md),
 [`equivalence_rmsea()`](https://yelleknek.github.io/DMAR/reference/equivalence_rmsea.md),
@@ -127,19 +136,23 @@ ci_scheffe(fit)
 #>  6 - 4    0.425    0.380 0.250   -0.990   1.840    0.9342    
 #>  6 - 5    0.050    0.380 0.003   -1.365   1.465    1.0000    
 #> 
-#> Confidence level: 95%, simultaneous interval (Scheffe)
+#> Confidence level: 95%, simultaneous interval (Scheffé)
 
 # 2. A contrast chosen after inspecting the means: the two panels with
 #    the highest brand movement (5 and 6) against the two with the
-#    lowest (1 and 2). The Scheffe coverage holds for a contrast picked
+#    lowest (1 and 2). The Scheffé coverage holds for a contrast picked
 #    this way, and the interval still excludes zero even though none of
 #    the pairwise intervals above does.
-cmat <- matrix(c(-0.5, -0.5, 0, 0, 0.5, 0.5), nrow = 6,
-               dimnames = list(levels(test_market$panel),
-                               "panels 5,6 - panels 1,2"))
+cmat <- matrix(c(-0.5, -0.5, 0, 0, 0.5, 0.5),
+  nrow = 6,
+  dimnames = list(
+    levels(test_market$panel),
+    "panels 5,6 - panels 1,2"
+  )
+)
 ci_scheffe(fit, contrasts = cmat)
 #>  contrast                estimate se    F_value ci_lower ci_upper p_adjusted
 #>  panels 5,6 - panels 1,2 1.215    0.269 4.090   0.215    2.215    0.0117    
 #> 
-#> Confidence level: 95%, simultaneous interval (Scheffe)
+#> Confidence level: 95%, simultaneous interval (Scheffé)
 ```

@@ -73,8 +73,10 @@ with all $`X_j \sim \text{Normal}(0, 1)`$ mutually independent.
 ``` r
 
 sim_complete <- function(N) {
-  X1 <- rnorm(N); X2 <- rnorm(N); X3 <- rnorm(N)
-  Y  <- 1 + 0.5 * X1 - 0.3 * X2 + 0.2 * X3 + rnorm(N)
+  X1 <- rnorm(N)
+  X2 <- rnorm(N)
+  X3 <- rnorm(N)
+  Y <- 1 + 0.5*X1 - 0.3*X2 + 0.2*X3 + rnorm(N)
   data.frame(Y = Y, X1 = X1, X2 = X2, X3 = X3)
 }
 set.seed(113)
@@ -98,9 +100,11 @@ descriptives(d)
 #> $correlations
 #> NULL
 
-fit_lm   <- lm(Y ~ X1 + X2 + X3, data = d)
-fit_mlmr <- mlmr(Y ~ X1 + X2 + X3, data = d, ci_method = "wald",
-                 effect_sizes = FALSE)
+fit_lm <- lm(Y ~ X1 + X2 + X3, data = d)
+fit_mlmr <- mlmr(Y ~ X1 + X2 + X3,
+  data = d, ci_method = "wald",
+  effect_sizes = FALSE
+)
 
 cbind(lm = coef(fit_lm), mlmr = coef(fit_mlmr))
 #>                     lm       mlmr
@@ -117,11 +121,11 @@ maximum-likelihood-versus-unbiased divisor on the residual variance
 
 ``` r
 
-ml_div <- sqrt(N / (N - 3 - 1))
+ml_div <- sqrt(N/(N - 3 - 1))
 cbind(
   lm         = sqrt(diag(vcov(fit_lm))),
   mlmr       = sqrt(diag(vcov(fit_mlmr))),
-  mlmr_x_div = sqrt(diag(vcov(fit_mlmr))) * ml_div
+  mlmr_x_div = sqrt(diag(vcov(fit_mlmr)))*ml_div
 )
 #>                     lm       mlmr mlmr_x_div
 #> (Intercept) 0.07248673 0.07175820 0.07248673
@@ -149,14 +153,16 @@ data.frame(
 #> X3        X3   0.0193   0.0172
 ```
 
-The omnibus effect size $`R^2`$, with a noncentral $`F`$ confidence
-interval (Kelley, 2007), is identical from either fit (because the point
-estimate matches and the inversion is the same):
+The omnibus effect size $`R^2`$, with a confidence interval that treats
+the predictors as random (Kelley, 2007), is identical from either fit
+(because the point estimate matches and the inversion is the same):
 
 ``` r
 
-ci_R2(R2 = summary(fit_lm)$r.squared, N = N, p = 3, conf_level = 0.95,
-      random_predictors = TRUE)
+ci_R2(
+  R2 = summary(fit_lm)$r.squared, N = N, p = 3, conf_level = 0.95,
+  random_predictors = TRUE
+)
 ```
 
 | term     | value | prob_less | prob_greater |
@@ -198,19 +204,25 @@ values completely at random:
 
 set.seed(113)
 d_mcar <- d
-d_mcar$Y[sample.int(nrow(d_mcar), size = round(0.20 * nrow(d_mcar)))] <- NA
+d_mcar$Y[sample.int(nrow(d_mcar), size = round(0.20*nrow(d_mcar)))] <- NA
 
-fit_lm    <- lm(Y ~ X1 + X2 + X3, data = d_mcar)         # listwise
-fit_mlmr  <- mlmr(Y ~ X1 + X2 + X3, data = d_mcar,
-                  ci_method = "wald", effect_sizes = FALSE)
-fit_lwise <- mlmr(Y ~ X1 + X2 + X3, data = d_mcar,
-                  missing = "listwise", ci_method = "wald",
-                  effect_sizes = FALSE)
+fit_lm <- lm(Y ~ X1 + X2 + X3, data = d_mcar) # listwise
+fit_mlmr <- mlmr(Y ~ X1 + X2 + X3,
+  data = d_mcar,
+  ci_method = "wald", effect_sizes = FALSE
+)
+fit_lwise <- mlmr(Y ~ X1 + X2 + X3,
+  data = d_mcar,
+  missing = "listwise", ci_method = "wald",
+  effect_sizes = FALSE
+)
 
-cbind(true       = c(`(Intercept)` = 1, X1 = 0.5, X2 = -0.3, X3 = 0.2),
-      lm         = coef(fit_lm),
-      mlmr_fiml  = coef(fit_mlmr),
-      mlmr_lwise = coef(fit_lwise))
+cbind(
+  true = c(`(Intercept)` = 1, X1 = 0.5, X2 = -0.3, X3 = 0.2),
+  lm = coef(fit_lm),
+  mlmr_fiml = coef(fit_mlmr),
+  mlmr_lwise = coef(fit_lwise)
+)
 #>             true         lm  mlmr_fiml mlmr_lwise
 #> (Intercept)  1.0  1.1128103  1.1128103  1.1128103
 #> X1           0.5  0.5335531  0.5335531  0.5335531
@@ -225,8 +237,10 @@ story is in the standard errors:
 ``` r
 
 cbind(
-  N_used = c(lm = nobs(fit_lm), mlmr_fiml = nobs(fit_mlmr),
-             mlmr_lwise = nobs(fit_lwise)),
+  N_used = c(
+    lm = nobs(fit_lm), mlmr_fiml = nobs(fit_mlmr),
+    mlmr_lwise = nobs(fit_lwise)
+  ),
   rbind(
     lm        = sqrt(diag(vcov(fit_lm))),
     fiml      = sqrt(diag(vcov(fit_mlmr))),
@@ -289,14 +303,19 @@ MAR mechanism in Rubin’s (1976) sense:
 ``` r
 
 miss_x1_mar <- function(d, threshold = 1) {
-  p_miss <- plogis(1.5 * (d$Y - threshold))
-  d$X1[runif(nrow(d)) < p_miss] <- NA
+  columns <- c("Y", "X1")
+  stopifnot(all(columns %in% names(d)),
+            !anyDuplicated(names(d)[names(d) %in% columns]))
+  p_miss <- plogis(1.5*(d[["Y"]] - threshold))
+  d[["X1"]][runif(nrow(d)) < p_miss] <- NA
   d
 }
 set.seed(113)
 d_mar <- miss_x1_mar(d)
-cat("Rows with X1 missing:", sum(is.na(d_mar$X1)),
-    "/", nrow(d_mar), "\n")
+cat(
+  "Rows with X1 missing:", sum(is.na(d_mar$X1)),
+  "/", nrow(d_mar), "\n"
+)
 #> Rows with X1 missing: 100 / 200
 ```
 
@@ -304,13 +323,17 @@ Fit both estimators:
 
 ``` r
 
-fit_lm   <- lm(Y ~ X1 + X2 + X3, data = d_mar)
-fit_mlmr <- mlmr(Y ~ X1 + X2 + X3, data = d_mar,
-                 ci_method = "wald", effect_sizes = FALSE)
+fit_lm <- lm(Y ~ X1 + X2 + X3, data = d_mar)
+fit_mlmr <- mlmr(Y ~ X1 + X2 + X3,
+  data = d_mar,
+  ci_method = "wald", effect_sizes = FALSE
+)
 
-cbind(true       = c(`(Intercept)` = 1, X1 = 0.5, X2 = -0.3, X3 = 0.2),
-      lm_lwise   = coef(fit_lm),
-      mlmr_fiml  = coef(fit_mlmr))
+cbind(
+  true = c(`(Intercept)` = 1, X1 = 0.5, X2 = -0.3, X3 = 0.2),
+  lm_lwise = coef(fit_lm),
+  mlmr_fiml = coef(fit_mlmr)
+)
 #>             true   lm_lwise  mlmr_fiml
 #> (Intercept)  1.0  0.6798652  1.1242950
 #> X1           0.5  0.5183126  0.6211579
@@ -332,16 +355,21 @@ many simulated samples:
 ``` r
 
 mar_mc <- function(B, N) {
-  est_lm   <- est_mlmr <- matrix(NA, B, 4,
-                                 dimnames = list(NULL,
-                                                 c("Intercept", "X1", "X2", "X3")))
+  est_lm <- est_mlmr <- matrix(NA, B, 4,
+    dimnames = list(
+      NULL,
+      c("Intercept", "X1", "X2", "X3")
+    )
+  )
   for (b in seq_len(B)) {
     d <- sim_complete(N)
     d <- miss_x1_mar(d)
     f_lm <- lm(Y ~ X1 + X2 + X3, data = d)
-    f_ml <- mlmr(Y ~ X1 + X2 + X3, data = d,
-                 ci_method = "wald", effect_sizes = FALSE)
-    est_lm[b, ]   <- coef(f_lm)
+    f_ml <- mlmr(Y ~ X1 + X2 + X3,
+      data = d,
+      ci_method = "wald", effect_sizes = FALSE
+    )
+    est_lm[b, ] <- coef(f_lm)
     est_mlmr[b, ] <- coef(f_ml)
   }
   list(lm = est_lm, mlmr = est_mlmr)
@@ -351,7 +379,7 @@ mc <- mar_mc(B = 100, N = 300)
 truth <- c(1, 0.5, -0.3, 0.2)
 
 bias <- rbind(
-  bias_lm    = colMeans(mc$lm)   - truth,
+  bias_lm    = colMeans(mc$lm) - truth,
   bias_mlmr  = colMeans(mc$mlmr) - truth
 )
 round(bias, 3)
@@ -370,40 +398,49 @@ to the joint likelihood, recovers the conditional regression structure.
 
 The model implied effect size is less distorted than the coefficients,
 but the interval still pays for the lost rows. Compare the model implied
-$`R^2`$ from FIML to the listwise $`R^2`$ from OLS, with a 95%
-noncentral $`F`$ CI on each (the FIML interval uses the FIML estimate of
-the total $`Y`$ variance, the listwise interval uses the listwise
-estimate):
+$`R^2`$ from FIML to the listwise $`R^2`$ from OLS, with a 95% CI on
+each that treats the predictors as random (the FIML interval uses the
+FIML estimate of the total $`Y`$ variance, the listwise interval uses
+the listwise estimate):
 
 ``` r
 
-R2_lm   <- summary(fit_lm)$r.squared
-R2_fiml <- mlmr(Y ~ X1 + X2 + X3, data = d_mar,
-                ci_method = "wald", effect_sizes = TRUE)$R2
+R2_lm <- summary(fit_lm)$r.squared
+R2_fiml <- mlmr(Y ~ X1 + X2 + X3,
+  data = d_mar,
+  ci_method = "wald", effect_sizes = TRUE
+)$R2
 
-ci_lm   <- ci_R2(R2 = R2_lm,   N = nobs(fit_lm),  p = 3,
-                 conf_level = 0.95, random_predictors = TRUE)
-ci_fiml <- ci_R2(R2 = R2_fiml, N = nrow(d_mar),   p = 3,
-                 conf_level = 0.95, random_predictors = TRUE)
+ci_lm <- ci_R2(
+  R2 = R2_lm, N = nobs(fit_lm), p = 3,
+  conf_level = 0.95, random_predictors = TRUE
+)
+ci_fiml <- ci_R2(
+  R2 = R2_fiml, N = nrow(d_mar), p = 3,
+  conf_level = 0.95, random_predictors = TRUE
+)
 data.frame(
-  method  = c("lm (listwise)", "mlmr (FIML)"),
-  R2      = c(R2_lm,            R2_fiml),
-  ci_low  = c(ci_lm$value[ci_lm$term == "ci_lower"],
-              ci_fiml$value[ci_fiml$term == "ci_lower"]),
-  ci_high = c(ci_lm$value[ci_lm$term == "ci_upper"],
-              ci_fiml$value[ci_fiml$term == "ci_upper"])
+  method = c("lm (listwise)", "mlmr (FIML)"),
+  R2 = c(R2_lm, R2_fiml),
+  ci_low = c(
+    ci_lm$value[ci_lm$term == "ci_lower"],
+    ci_fiml$value[ci_fiml$term == "ci_lower"]
+  ),
+  ci_high = c(
+    ci_lm$value[ci_lm$term == "ci_upper"],
+    ci_fiml$value[ci_fiml$term == "ci_upper"]
+  )
 )
 #>          method        R2    ci_low   ci_high
-#> 1 lm (listwise) 0.3051160 0.1423347 0.4416810
-#> 2   mlmr (FIML) 0.3417592 0.2271124 0.4405671
+#> 1 lm (listwise) 0.3051160 0.1423274 0.4417256
+#> 2   mlmr (FIML) 0.3417592 0.2271105 0.4405742
 ```
 
 The two $`R^2`$ point estimates are close here. What differs is the
 interval: listwise deletion keeps only the rows with $`X_1`$ observed,
 so the listwise estimate rests on a fraction of the sample and its
-noncentral $`F`$ interval is correspondingly wider, while FIML uses
-every row’s contribution and yields a tighter interval on the full
-sample.
+interval is correspondingly wider, while FIML uses every row’s
+contribution and yields a tighter interval on the full sample.
 
 ## Scenario 4: Differential Missingness in a Treatment-Versus-Control Design
 
@@ -432,20 +469,25 @@ $`Y`$ itself, so this is MAR.
 set.seed(113)
 n_per <- 150
 sim_trial <- function(n_per, delta = 0.5) {
-  T  <- rep(c(0, 1), each = n_per)
-  X  <- rnorm(2 * n_per)
-  Y  <- 0.3 * X + delta * T + rnorm(2 * n_per)
-  data.frame(T = factor(T, levels = c(0, 1),
-                        labels = c("Control", "Treatment")),
-             X = X, Y = Y)
+  treatment_code <- rep(c(0, 1), each = n_per)
+  X <- rnorm(2*n_per)
+  Y <- 0.3*X + delta*treatment_code + rnorm(2*n_per)
+  data.frame(
+    T = factor(treatment_code,
+      levels = c(0, 1),
+      labels = c("Control", "Treatment")
+    ),
+    X = X, Y = Y
+  )
 }
 d_trial <- sim_trial(n_per)
 
 # Differential dropout: treatment-arm participants with high X are
 # missing on Y at a much higher rate than control-arm participants.
 p_miss <- ifelse(d_trial$T == "Treatment",
-                 plogis(2 * (d_trial$X - 0.5)),
-                 0.05)
+  plogis(2*(d_trial$X - 0.5)),
+  0.05
+)
 d_trial$Y[runif(nrow(d_trial)) < p_miss] <- NA
 table(d_trial$T, is.na(d_trial$Y))
 #>            
@@ -458,20 +500,31 @@ Now fit both estimators and contrast the implied treatment effect:
 
 ``` r
 
-fit_lm   <- lm(Y ~ T + X, data = d_trial)
-fit_mlmr <- mlmr(Y ~ T + X, data = d_trial,
-                 ci_method = "wald", effect_sizes = FALSE)
+fit_lm <- lm(Y ~ T + X, data = d_trial)
+fit_mlmr <- mlmr(Y ~ T + X,
+  data = d_trial,
+  ci_method = "wald", effect_sizes = FALSE
+)
 
 data.frame(
   estimator = c("lm (listwise)", "mlmr (FIML)"),
-  beta_T    = c(coef(fit_lm)["TTreatment"],
-                coef(fit_mlmr)["TTreatment"]),
-  se_T      = c(sqrt(vcov(fit_lm)["TTreatment", "TTreatment"]),
-                sqrt(vcov(fit_mlmr)["TTreatment", "TTreatment"])),
-  p_T       = format_p(c(summary(fit_lm)$coefficients["TTreatment",
-                                                      "Pr(>|t|)"],
-                         summary(fit_mlmr)$coef_table$p_value[
-                           summary(fit_mlmr)$coef_table$term == "TTreatment"]))
+  beta_T = c(
+    coef(fit_lm)["TTreatment"],
+    coef(fit_mlmr)["TTreatment"]
+  ),
+  se_T = c(
+    sqrt(vcov(fit_lm)["TTreatment", "TTreatment"]),
+    sqrt(vcov(fit_mlmr)["TTreatment", "TTreatment"])
+  ),
+  p_T = format_p(c(
+    summary(fit_lm)$coefficients[
+      "TTreatment",
+      "Pr(>|t|)"
+    ],
+    summary(fit_mlmr)$coef_table$p_value[
+      summary(fit_mlmr)$coef_table$term == "TTreatment"
+    ]
+  ))
 )
 #>       estimator  beta_T     se_T      p_T
 #> 1 lm (listwise) 0.58782 0.129351 < 0.0001
@@ -504,7 +557,7 @@ noncentral $`t`$ confidence interval (Maxwell, Delaney, & Kelley, 2027):
 # from the complete-case subset:
 d_complete <- d_trial[stats::complete.cases(d_trial), ]
 y_ctrl <- d_complete$Y[d_complete$T == "Control"]
-y_trt  <- d_complete$Y[d_complete$T == "Treatment"]
+y_trt <- d_complete$Y[d_complete$T == "Treatment"]
 smd_trial <- smd(group_1 = y_trt, group_2 = y_ctrl)
 smd_trial
 ```
@@ -517,10 +570,12 @@ smd_trial
 
 
 n_ctrl <- length(y_ctrl)
-n_trt  <- length(y_trt)
-ncp_t  <- smd_trial$value * sqrt(n_trt * n_ctrl / (n_trt + n_ctrl))
-ci_smd_trial <- ci_smd(ncp = ncp_t, n_1 = n_trt, n_2 = n_ctrl,
-                       conf_level = 0.95)
+n_trt <- length(y_trt)
+ncp_t <- smd_trial$value*sqrt(n_trt*n_ctrl/(n_trt + n_ctrl))
+ci_smd_trial <- ci_smd(
+  ncp = ncp_t, n_1 = n_trt, n_2 = n_ctrl,
+  conf_level = 0.95
+)
 ci_smd_trial
 ```
 
@@ -555,9 +610,11 @@ is still MAR.
 
 set.seed(113)
 d_covmiss <- sim_trial(n_per)
-d_covmiss$X[runif(nrow(d_covmiss)) < plogis(1.2 * (d_covmiss$Y - 0.5))] <- NA
-cat("Baseline X missing:", sum(is.na(d_covmiss$X)), "/",
-    nrow(d_covmiss), "\n")
+d_covmiss$X[runif(nrow(d_covmiss)) < plogis(1.2*(d_covmiss$Y - 0.5))] <- NA
+cat(
+  "Baseline X missing:", sum(is.na(d_covmiss$X)), "/",
+  nrow(d_covmiss), "\n"
+)
 #> Baseline X missing: 130 / 300
 ```
 
@@ -565,13 +622,17 @@ A single fit already shows the two estimators parting:
 
 ``` r
 
-fit_lm_cov   <- lm(Y ~ T + X, data = d_covmiss)
-fit_mlmr_cov <- mlmr(Y ~ T + X, data = d_covmiss,
-                     ci_method = "wald", effect_sizes = FALSE)
+fit_lm_cov <- lm(Y ~ T + X, data = d_covmiss)
+fit_mlmr_cov <- mlmr(Y ~ T + X,
+  data = d_covmiss,
+  ci_method = "wald", effect_sizes = FALSE
+)
 
-cbind(truth       = c(`(Intercept)` = 0, TTreatment = 0.5, X = 0.3),
-      lm_listwise = coef(fit_lm_cov),
-      mlmr_fiml   = coef(fit_mlmr_cov))
+cbind(
+  truth = c(`(Intercept)` = 0, TTreatment = 0.5, X = 0.3),
+  lm_listwise = coef(fit_lm_cov),
+  mlmr_fiml = coef(fit_mlmr_cov)
+)
 #>             truth lm_listwise mlmr_fiml
 #> (Intercept)   0.0  -0.2160726 0.1138746
 #> TTreatment    0.5   0.3903435 0.5092180
@@ -589,19 +650,24 @@ sampling noise:
 ``` r
 
 trial_mc <- function(B, n_per) {
-  bT <- bX <- matrix(NA, B, 2,
-                     dimnames = list(NULL, c("listwise", "fiml")))
+  treatment_estimates <- baseline_estimates <- matrix(NA, B, 2,
+    dimnames = list(NULL, c("listwise", "fiml"))
+  )
   for (b in seq_len(B)) {
     d <- sim_trial(n_per)
-    d$X[runif(nrow(d)) < plogis(1.2 * (d$Y - 0.5))] <- NA
+    d[["X"]][runif(nrow(d)) < plogis(1.2*(d[["Y"]] - 0.5))] <- NA
     cl <- coef(lm(Y ~ T + X, data = d))
-    cm <- coef(mlmr(Y ~ T + X, data = d,
-                    ci_method = "wald", effect_sizes = FALSE))
-    bT[b, ] <- c(cl["TTreatment"], cm["TTreatment"])
-    bX[b, ] <- c(cl["X"], cm["X"])
+    cm <- coef(mlmr(Y ~ T + X,
+      data = d,
+      ci_method = "wald", effect_sizes = FALSE
+    ))
+    treatment_estimates[b, ] <- c(cl["TTreatment"], cm["TTreatment"])
+    baseline_estimates[b, ] <- c(cl["X"], cm["X"])
   }
-  rbind(beta_T = colMeans(bT) - 0.5,
-        beta_X = colMeans(bX) - 0.3)
+  rbind(
+    beta_T = colMeans(treatment_estimates) - 0.5,
+    beta_X = colMeans(baseline_estimates) - 0.3
+  )
 }
 set.seed(113)
 round(trial_mc(B = 100, n_per = 150), 3)
@@ -631,16 +697,20 @@ $`Z`$.
 
 set.seed(113)
 sim_trial_aux <- function(n_per, delta = 0.5) {
-  T <- rep(c(0, 1), each = n_per)
-  X <- rnorm(2 * n_per)
-  Z <- rnorm(2 * n_per)               # baseline severity, balanced by arm
-  Y <- 0.3 * X + 0.6 * Z + delta * T + rnorm(2 * n_per)
-  data.frame(T = factor(T, levels = c(0, 1),
-                        labels = c("Control", "Treatment")),
-             X = X, Z = Z, Y = Y)
+  treatment_code <- rep(c(0, 1), each = n_per)
+  X <- rnorm(2*n_per)
+  Z <- rnorm(2*n_per) # baseline severity, balanced by arm
+  Y <- 0.3*X + 0.6*Z + delta*treatment_code + rnorm(2*n_per)
+  data.frame(
+    T = factor(treatment_code,
+      levels = c(0, 1),
+      labels = c("Control", "Treatment")
+    ),
+    X = X, Z = Z, Y = Y
+  )
 }
 d_aux <- sim_trial_aux(n_per)
-d_aux$Y[runif(nrow(d_aux)) < plogis(1.5 * (d_aux$Z - 0.3))] <- NA
+d_aux$Y[runif(nrow(d_aux)) < plogis(1.5*(d_aux$Z - 0.3))] <- NA
 table(d_aux$T, is.na(d_aux$Y))
 #>            
 #>             FALSE TRUE
@@ -662,26 +732,38 @@ value 0.5:
 ``` r
 
 aux_mc <- function(B, n_per) {
-  bT <- matrix(NA, B, 3, dimnames = list(NULL,
-              c("lm_naive", "fiml_naive", "fiml_aux")))
-  mY <- matrix(NA, B, 2, dimnames = list(NULL,
-              c("complete_case", "fiml_aux")))
-  se <- numeric(B)                    # fractional SE(beta_T) drop from Z
+  treatment_estimates <- matrix(NA, B, 3, dimnames = list(
+    NULL,
+    c("lm_naive", "fiml_naive", "fiml_aux")
+  ))
+  outcome_means <- matrix(NA, B, 2, dimnames = list(
+    NULL,
+    c("complete_case", "fiml_aux")
+  ))
+  se <- numeric(B) # fractional SE(beta_T) drop from Z
   for (b in seq_len(B)) {
     d <- sim_trial_aux(n_per)
-    d$Y[runif(nrow(d)) < plogis(1.5 * (d$Z - 0.3))] <- NA
-    f0 <- mlmr(Y ~ T + X, data = d, ci_method = "wald",
-               effect_sizes = FALSE)
-    fa <- mlmr(Y ~ T + X, data = d, ci_method = "wald",
-               effect_sizes = FALSE, auxiliary = "Z")
-    bT[b, ] <- c(coef(lm(Y ~ T + X, data = d))["TTreatment"],
-                 coef(f0)["TTreatment"], coef(fa)["TTreatment"])
-    mY[b, ] <- c(mean(d$Y, na.rm = TRUE), mean(predict(fa)))
-    se[b]   <- 1 - sqrt(vcov(fa)["TTreatment", "TTreatment"]) /
-                   sqrt(vcov(f0)["TTreatment", "TTreatment"])
+    d[["Y"]][runif(nrow(d)) < plogis(1.5*(d[["Z"]] - 0.3))] <- NA
+    f0 <- mlmr(Y ~ T + X,
+      data = d, ci_method = "wald",
+      effect_sizes = FALSE
+    )
+    fa <- mlmr(Y ~ T + X,
+      data = d, ci_method = "wald",
+      effect_sizes = FALSE, auxiliary = "Z"
+    )
+    treatment_estimates[b, ] <- c(
+      coef(lm(Y ~ T + X, data = d))["TTreatment"],
+      coef(f0)["TTreatment"], coef(fa)["TTreatment"]
+    )
+    outcome_means[b, ] <- c(mean(d[["Y"]], na.rm = TRUE), mean(predict(fa)))
+    se[b] <- 1 - sqrt(vcov(fa)["TTreatment", "TTreatment"])/
+      sqrt(vcov(f0)["TTreatment", "TTreatment"])
   }
-  list(beta_T = colMeans(bT), mean_Y = colMeans(mY),
-       se_reduction = mean(se))
+  list(
+    beta_T = colMeans(treatment_estimates), mean_Y = colMeans(outcome_means),
+    se_reduction = mean(se)
+  )
 }
 set.seed(113)
 aux <- aux_mc(B = 100, n_per = 150)
@@ -810,40 +892,56 @@ information that a separate regression for each outcome does not use.
 ``` r
 
 sim_mv <- function(N, rho = 0.7) {
-  X1 <- rnorm(N); X2 <- rnorm(N); X3 <- rnorm(N)
-  E  <- MASS::mvrnorm(N, mu = c(0, 0),
-                      Sigma = matrix(c(1, rho, rho, 1), 2))
-  Y1 <- 1 + 0.5 * X1 - 0.3 * X2 + 0.2 * X3 + E[, 1]
-  Y2 <- 0.5 + 0.4 * X1 + 0.1 * X2 - 0.5 * X3 + E[, 2]
+  X1 <- rnorm(N)
+  X2 <- rnorm(N)
+  X3 <- rnorm(N)
+  E <- MASS::mvrnorm(N,
+    mu = c(0, 0),
+    Sigma = matrix(c(1, rho, rho, 1), 2)
+  )
+  Y1 <- 1 + 0.5*X1 - 0.3*X2 + 0.2*X3 + E[, 1]
+  Y2 <- 0.5 + 0.4*X1 + 0.1*X2 - 0.5*X3 + E[, 2]
   data.frame(Y1 = Y1, Y2 = Y2, X1 = X1, X2 = X2, X3 = X3)
 }
 set.seed(113)
 d_mv <- sim_mv(N = 200, rho = 0.7)
-d_mv$Y2[sample.int(nrow(d_mv), 60)] <- NA  # 30% missing on Y2
+d_mv$Y2[sample.int(nrow(d_mv), 60)] <- NA # 30% missing on Y2
 
-fit_mv_fiml <- mlmr_mv(cbind(Y1, Y2) ~ X1 + X2 + X3, data = d_mv,
-                       ci_method = "wald", effect_sizes = FALSE)
-fit_mv_lwd  <- mlmr_mv(cbind(Y1, Y2) ~ X1 + X2 + X3, data = d_mv,
-                       missing = "listwise", ci_method = "wald",
-                       effect_sizes = FALSE)
+fit_mv_fiml <- mlmr_mv(cbind(Y1, Y2) ~ X1 + X2 + X3,
+  data = d_mv,
+  ci_method = "wald", effect_sizes = FALSE
+)
+fit_mv_lwd <- mlmr_mv(cbind(Y1, Y2) ~ X1 + X2 + X3,
+  data = d_mv,
+  missing = "listwise", ci_method = "wald",
+  effect_sizes = FALSE
+)
 
-cat("FIML N:", nobs(fit_mv_fiml),
-    " | listwise N:", nobs(fit_mv_lwd), "\n\n")
+cat(
+  "FIML N:", nobs(fit_mv_fiml),
+  " | listwise N:", nobs(fit_mv_lwd), "\n\n"
+)
 #> FIML N: 200  | listwise N: 140
 cat("Slopes on Y2 (the partly-missing outcome):\n")
 #> Slopes on Y2 (the partly-missing outcome):
-rbind(FIML     = fit_mv_fiml$coefficients[, "Y2"],
-      listwise = fit_mv_lwd$coefficients[,  "Y2"])
+rbind(
+  FIML = fit_mv_fiml$coefficients[, "Y2"],
+  listwise = fit_mv_lwd$coefficients[, "Y2"]
+)
 #>          (Intercept)        X1         X2         X3
 #> FIML       0.6276320 0.4406017 0.08928923 -0.5510653
 #> listwise   0.6351934 0.4464574 0.12758628 -0.5339337
 cat("\nStandard errors on the Y2 slopes:\n")
 #> 
 #> Standard errors on the Y2 slopes:
-rbind(FIML     = fit_mv_fiml$coef_table$se[
-                   fit_mv_fiml$coef_table$outcome == "Y2"],
-      listwise = fit_mv_lwd$coef_table$se[
-                   fit_mv_lwd$coef_table$outcome == "Y2"])
+rbind(
+  FIML = fit_mv_fiml$coef_table$se[
+    fit_mv_fiml$coef_table$outcome == "Y2"
+  ],
+  listwise = fit_mv_lwd$coef_table$se[
+    fit_mv_lwd$coef_table$outcome == "Y2"
+  ]
+)
 #>                [,1]       [,2]       [,3]       [,4]
 #> FIML     0.07170004 0.07167455 0.07173736 0.07052212
 #> listwise 0.07876478 0.07820730 0.07833589 0.07790830

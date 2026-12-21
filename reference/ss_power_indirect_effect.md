@@ -88,6 +88,11 @@ row `power_ab`), and
 [`glance`](https://generics.r-lib.org/reference/glance.html) adds the
 component powers and the planning inputs.
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
 
 With unit-variance variables, \\M = a X + e_M\\ and \\Y = c' X + b M +
@@ -106,7 +111,7 @@ on \\N - 2\\ degrees of freedom in every design, because \\M\\ is random
 given \\X\\; \\SS_X\\ is chi square on \\N - 1\\ with \\X\\ random, and
 \\N\\ with \\X\\ fixed at variance 1 (divisor \\N\\; two groups of equal
 size, for example). Each power averages the noncentral *t* power over
-these chi squares, by Gauss-Hermite sums on their normal scores.
+these chi squares, by Gauss–Hermite sums on their normal scores.
 
 \\SS\_{M \cdot X}\\ is the error sum of squares of one test and the
 predictor sum of squares of the other, so the tests are dependent:
@@ -138,9 +143,9 @@ against the normal critical value, since the Sobel statistic is at most
 the smaller of \\\|t_a\|\\ and \\\|t_b\|\\), which lets the search pass
 at once over a long range in which the power stays just below
 `desired_power`. It stops at \\N\\ = 10,000,000 with an error of class
-`dmar_computation_failed`. The tests check `power_ab` against raw-data
-simulation within Monte Carlo error at the plan for power .80 and at one
-case fewer.
+`dmar_computation_failed`. In a design with target power .80, `power_ab`
+agrees with raw-data simulation within Monte Carlo error at the planned
+sample size and one case below.
 
 Fixing each noncentrality at its population standard error and
 multiplying the two powers overstates the joint significance power: with
@@ -211,8 +216,10 @@ Ken Kelley <kkelley@nd.edu>
 
 ``` r
 # Fritz and MacKinnon's (2007) running scenario (a = b = .39), X random.
-ss_power_indirect_effect(true_std_reg_coef_a = .39,
-                         true_std_reg_coef_b = .39, desired_power = .80)
+ss_power_indirect_effect(
+  true_std_reg_coef_a = 0.39,
+  true_std_reg_coef_b = 0.39, desired_power = 0.80
+)
 #>  term                     value
 #>  necessary_N              69   
 #>  power_ab                 0.801
@@ -225,9 +232,11 @@ ss_power_indirect_effect(true_std_reg_coef_a = .39,
 #>  alpha_level              0.050
 
 # X fixed by design (two groups of equal size); the mediator is random.
-ss_power_indirect_effect(true_std_reg_coef_a = .39,
-                         true_std_reg_coef_b = .39, desired_power = .80,
-                         random_predictors = FALSE)
+ss_power_indirect_effect(
+  true_std_reg_coef_a = 0.39,
+  true_std_reg_coef_b = 0.39, desired_power = 0.80,
+  random_predictors = FALSE
+)
 #>  term                     value
 #>  necessary_N              68   
 #>  power_ab                 0.805
@@ -239,9 +248,12 @@ ss_power_indirect_effect(true_std_reg_coef_a = .39,
 #>  true_std_indirect_effect 0.152
 #>  alpha_level              0.050
 
-# A near-zero a path against a larger b: the weak link drives the requirement.
-ss_power_indirect_effect(true_std_reg_coef_a = .14,
-                         true_std_reg_coef_b = .39, desired_power = .80)
+# A near-zero a path against a larger b: the weak link drives the
+# requirement.
+ss_power_indirect_effect(
+  true_std_reg_coef_a = 0.14,
+  true_std_reg_coef_b = 0.39, desired_power = 0.80
+)
 #>  term                     value
 #>  necessary_N              398  
 #>  power_ab                 0.801
@@ -254,8 +266,10 @@ ss_power_indirect_effect(true_std_reg_coef_a = .14,
 #>  alpha_level              0.050
 
 # Realized power at a given N, and the Sobel test at the same N.
-ss_power_indirect_effect(true_std_reg_coef_a = .39,
-                         true_std_reg_coef_b = .39, specified_N = 75)
+ss_power_indirect_effect(
+  true_std_reg_coef_a = 0.39,
+  true_std_reg_coef_b = 0.39, specified_N = 75
+)
 #>  term                     value
 #>  specified_N              75   
 #>  power_ab                 0.844
@@ -266,9 +280,11 @@ ss_power_indirect_effect(true_std_reg_coef_a = .39,
 #>  true_std_reg_coef_direct 0    
 #>  true_std_indirect_effect 0.152
 #>  alpha_level              0.050
-ss_power_indirect_effect(true_std_reg_coef_a = .39,
-                         true_std_reg_coef_b = .39, specified_N = 75,
-                         method = "sobel")
+ss_power_indirect_effect(
+  true_std_reg_coef_a = 0.39,
+  true_std_reg_coef_b = 0.39, specified_N = 75,
+  method = "sobel"
+)
 #>  term                     value
 #>  specified_N              75   
 #>  power_ab                 0.727

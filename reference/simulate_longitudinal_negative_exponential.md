@@ -202,13 +202,16 @@ panel <- simulate_longitudinal_negative_exponential(
     c(alpha = 1, zeta = -1, gamma = 0.9),
     c(alpha = 1, zeta = -1, gamma = 0.4),
     c(alpha = 1, zeta = -1, gamma = 0.2),
-    c(alpha = 0, zeta =  1, gamma = 1.2),
-    c(alpha = 0, zeta =  1, gamma = 0.5),
-    c(alpha = 0, zeta =  1, gamma = 0.3)),
+    c(alpha = 0, zeta = 1, gamma = 1.2),
+    c(alpha = 0, zeta = 1, gamma = 0.5),
+    c(alpha = 0, zeta = 1, gamma = 0.3)
+  ),
   error_variance = 0
 )
-plot_trajectories(panel, id = "id", time = "time",
-                  outcome = "true_score", group = "population")
+plot_trajectories(panel,
+  id = "id", time = "time",
+  outcome = "true_score", group = "population"
+)
 
 
 # Individual differences in a single parameter: only the curvature
@@ -221,8 +224,10 @@ d_gamma <- simulate_longitudinal_negative_exponential(
   fixed_parameters = c(alpha = 100, zeta = -80, gamma = 0.5),
   random_variances = c(gamma = 0.02), error_variance = 0
 )
-plot_trajectories(d_gamma, id = "id", time = "time",
-                  outcome = "true_score")
+plot_trajectories(d_gamma,
+  id = "id", time = "time",
+  outcome = "true_score"
+)
 
 
 # Individual differences in every parameter, plus level-one error:

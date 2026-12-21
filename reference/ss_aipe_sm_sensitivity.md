@@ -14,8 +14,8 @@ ss_aipe_sm_sensitivity(
   specified_N = NULL,
   assurance = NULL,
   conf_level = 0.95,
-  G = 10000,
-  print_iter = TRUE,
+  G = 10000L,
+  progress = TRUE,
   filename = NULL,
   seed = NULL
 )
@@ -51,14 +51,14 @@ ss_aipe_sm_sensitivity(
 
 - conf_level:
 
-  the desired confidence interval coverage, (i.e., 1 - Type I error
-  rate)
+  Nominal confidence level (default `0.95`). A numeric level must be
+  greater than 0 and less than 1.
 
 - G:
 
-  number of generations (i.e., replications) of the simulation
+  The number of data sets generated for the run.
 
-- print_iter:
+- progress:
 
   to print the current value of the iterations
 
@@ -95,6 +95,11 @@ when `specified_N` was supplied instead), `width`, `conf_level`, and
 `assurance` (present only when an assurance was supplied). The
 proportion and Type I error rows are proportions on the 0 to 1 scale,
 not percentages.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## The record of the simulation
 
@@ -134,7 +139,7 @@ read with `attr(x, "simulation")`:
 
 - `width_target_mc_ci`:
 
-  the exact binomial (Clopper-Pearson) limits for that proportion, at
+  the exact binomial (Clopper–Pearson) limits for that proportion, at
   the confidence level of the table. They describe the error of the
   simulation, which shrinks as `G` grows, and nothing else.
 
@@ -200,9 +205,11 @@ Ken Kelley <kkelley@nd.edu>
 # keeps the example quick; a reported sensitivity study deserves the
 # default G = 10000.
 set.seed(113)
-res_correct <- ss_aipe_sm_sensitivity(true_sm = 1.5, supposed_sm = 1.5,
+res_correct <- ss_aipe_sm_sensitivity(
+  true_sm = 1.5, supposed_sm = 1.5,
   width = 0.5, assurance = 0.95, conf_level = 0.95, G = 10,
-  print_iter = FALSE)
+  progress = FALSE
+)
 res_correct
 #>  term                value
 #>  mean_sm             1.562
@@ -245,8 +252,10 @@ res_correct$value[res_correct$term == "pct_ci_less_width"]
 # planner sizes the study for a wider sampling distribution than the data
 # will show, and the realized intervals come in narrower than the target.
 set.seed(113)
-res_misspecified <- ss_aipe_sm_sensitivity(true_sm = 1.5, supposed_sm = 2,
-  width = 0.5, G = 20, print_iter = FALSE)
+res_misspecified <- ss_aipe_sm_sensitivity(
+  true_sm = 1.5, supposed_sm = 2,
+  width = 0.5, G = 20, progress = FALSE
+)
 
 # The effect of the misspecification on the mean interval width.
 res_misspecified$value[res_misspecified$term == "mean_ci_width"]

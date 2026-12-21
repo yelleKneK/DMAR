@@ -3,21 +3,8 @@
 Determines the sample size needed for the confidence interval on a
 mediated effect \\ab\\ (the product of the \\X \to M\\ and \\M \to Y\\
 coefficients in a simple three-variable mediation model) to have a
-desired full width. Two methods are available. `"closed_form"` (the
-default) plans for the symmetric Wald interval built on the delta method
-standard error of the product (Sobel, 1982) and answers instantly.
-`"monte_carlo"` plans for the Monte Carlo confidence interval
-(MacKinnon, Lockwood, & Williams, 2004; Tofighi & MacKinnon, 2011), the
-interval
-[`mediation_mbco`](https://yelleknek.github.io/DMAR/reference/mediation_mbco.md)
-reports under `ci_method = "monte_carlo"`, and it plans by a priori
-Monte Carlo simulation: at each candidate sample size the mediation
-model is fit to `G` simulated data sets and the realized interval widths
-are recorded. Because the Monte Carlo interval respects the skewness of
-the sampling distribution of a product, and because the simulation
-measures the widths that fitted models actually deliver,
-`method = "monte_carlo"` is the recommended way to settle on the final
-sample size; the closed form is its fast first approximation.
+desired mean full width. Choose the interval with `ci_method` and the
+sample-size computation with `method`.
 
 ## Usage
 
@@ -26,12 +13,13 @@ ss_aipe_indirect_effect(
   true_std_reg_coef_a,
   true_std_reg_coef_b,
   width,
-  method = c("closed_form", "monte_carlo"),
+  method = "analytic",
   conf_level = 0.95,
   max_N = 10000L,
-  B = 5000L,
+  D = 5000L,
   G = 1000L,
-  seed = NULL
+  seed = NULL,
+  ci_method = "wald"
 )
 ```
 
@@ -54,33 +42,37 @@ ss_aipe_indirect_effect(
 
 - method:
 
-  One of `"closed_form"` (default) or `"monte_carlo"`; see Details.
+  `"analytic"` evaluates the Wald width at the planning values.
+  `"simulation"` estimates mean width across fitted studies for either
+  interval. The default is analytic for the Wald interval and simulation
+  for the Monte Carlo interval.
 
 - conf_level:
 
-  Desired confidence level (default `0.95`).
+  Nominal confidence level (default `0.95`). A numeric level must be
+  greater than 0 and less than 1.
 
 - max_N:
 
   Upper bound on the search over the total sample size; default `10000`.
 
-- B:
+- D:
 
   Number of Monte Carlo draws forming the interval within each simulated
-  study when `method = "monte_carlo"`; default `5000`. This is the same
-  `B` the analysis-stage interval uses (see
+  study when `ci_method = "monte_carlo"`; default `5000`. This is the
+  same `D` the analysis-stage interval uses (see
   [`mediation_mbco`](https://yelleknek.github.io/DMAR/reference/mediation_mbco.md)),
   and it follows the same rule: at least 10 draws beyond each limit,
   which is 400 at the 95 percent level (see
   [`dmar_bootstrap`](https://yelleknek.github.io/DMAR/reference/dmar_bootstrap.md)).
   A smaller value is refused unless
-  `options(dmar.bootstrap_exploratory = TRUE)` is set. Not used by
-  `method = "closed_form"`.
+  `options(dmar.bootstrap_exploratory = TRUE)` is set. Used only for the
+  Monte Carlo interval.
 
 - G:
 
-  Number of simulated studies per candidate sample size when
-  `method = "monte_carlo"`; default `1000`. The mean simulated width
+  The number of data sets generated at each candidate sample size when
+  `method = "simulation"`; default `1000`. The mean simulated width
   carries a simulation error of about its standard deviation over
   \\\sqrt{G}\\; raise `G` for a sharper answer.
 
@@ -91,23 +83,28 @@ ss_aipe_indirect_effect(
   `NULL` draws the Monte Carlo replications from the current random
   number stream, which advances that stream.
 
+- ci_method:
+
+  `"wald"` (default) for the symmetric delta-method interval, or
+  `"monte_carlo"` for quantiles of products of draws from the estimated
+  path coefficient distributions.
+
 ## Value
 
 A `data.frame` with rows for the recommended sample size
 (`necessary_N`), the expected CI width at that size (`expected_width`),
 and the inputs echoed back: the planning values `true_std_reg_coef_a`
 and `true_std_reg_coef_b`, their product `true_std_indirect_effect` (the
-standardized indirect effect \\ab\\), `width`, and `conf_level`. Under
-`method = "closed_form"` the expected width is the delta method width
-evaluated at the returned sample size; under `method = "monte_carlo"` it
-is the mean simulated width there. The method is carried on the returned
-object as the `ci_method` attribute. Under `method = "monte_carlo"` the
-result also carries the attributes `B`, `B_used`, `n_dropped`,
-`B_required`, and `bootstrap_status` of
-[`dmar_bootstrap`](https://yelleknek.github.io/DMAR/reference/dmar_bootstrap.md);
-they record the request each simulated study ran (`B_used` equals `B`),
-and `bootstrap_status` is `"exploratory"` when `B` is below
-`B_required`.
+standardized indirect effect \\ab\\), `width`, and `conf_level`. The
+attributes `planning_method` and `ci_method` identify the computation
+and the interval. For a Monte Carlo interval the result also records the
+within-study draw count; see
+[`dmar_bootstrap`](https://yelleknek.github.io/DMAR/reference/dmar_bootstrap.md).
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -131,56 +128,18 @@ separate equations and are uncorrelated, so the delta method (Sobel,
 \\=\\ \sqrt{\\a^2 \mathrm{Var}(\hat b) + b^2 \mathrm{Var}(\hat
 a)\\},\$\$ and the closed form returns the smallest \\N\\ at which the
 Wald width \\2 z\_{1 - \alpha/2}\\ \mathrm{SE}(\hat a \hat b)\\ is at or
-below `width`. Two approximations remain. The Wald interval is symmetric
-while the sampling distribution of a product is skewed, so the Wald
-interval is not the interval an indirect effect should be reported with
-(Tofighi & Kelley, 2020). And the closed form evaluates the standard
-error at the planning values, while a fitted model evaluates it at the
-estimates, which leaves a discrepancy of a percent or two in realized
-width at moderate sample sizes. Both are reasons to treat the closed
-form as the first approximation and to verify the final plan with
-`method = "monte_carlo"`, which measures the realized widths directly.
+below `width`. This approximates mean width by using population planning
+values in the standard error.
 
-**Planning for the Monte Carlo interval.** With
-`method = "monte_carlo"`, each candidate \\N\\ is evaluated by a priori
-Monte Carlo simulation (Muthén & Muthén, 2002; Schoemann, Boulton, &
-Short, 2017): `G` data sets of size \\N\\ are drawn from the planning
-population, the two mediation regressions are fit to each, and the Monte
-Carlo interval is formed by drawing `B` pairs \\(\tilde a, \tilde b)\\
-from normal distributions centered at the estimates with the estimated
-standard errors, multiplying, and reading off the empirical \\(\alpha/2,
-1 - \alpha/2)\\ quantiles (MacKinnon, Lockwood, & Williams, 2004). Since
-\\\hat a\\ and \\\hat b\\ are uncorrelated here, the independent draws
-realize the joint normal approximation of the estimates, the same
-construction
+With `method = "simulation"`, each generated data set is fit with both
+mediation regressions. The Wald interval uses the fitted delta method
+standard error (Sobel, 1982). The Monte Carlo interval uses quantiles of
+products of draws from the fitted path distributions (MacKinnon,
+Lockwood, & Williams, 2004). For the latter interval, use
+`ci_method = "monte_carlo"` in
 [`mediation_mbco`](https://yelleknek.github.io/DMAR/reference/mediation_mbco.md)
-uses for its Monte Carlo interval. The necessary sample size is the
-smallest \\N\\ whose mean simulated width is at or below `width`; the
-search starts from the closed-form answer, brackets the crossing
-geometrically, and bisects. A planning call at the default `G` and `B`
-fits the mediation model several thousand times and takes a few seconds;
-the Monte Carlo example below lowers both to keep the page quick. The
-necessary sample size inherits the simulation error of the mean widths;
-raising `G` narrows it, and supplying `seed` makes a plan reproducible.
-
-**Relation to the MBCO procedure.** The model-based constrained
-optimization (MBCO) likelihood ratio test of Tofighi and Kelley (2020),
-implemented in
-[`mediation_mbco`](https://yelleknek.github.io/DMAR/reference/mediation_mbco.md),
-is the test they advocate for a hypothesis about an indirect effect,
-alongside a confidence interval, and the intervals that suit an indirect
-effect are the profile likelihood interval and the Monte Carlo interval,
-both of which accommodate the skewness of the product. This planner
-targets the Monte Carlo interval. Planning for the profile likelihood
-interval would require inverting a pair of constrained optimizations in
-every simulated study (two constrained OpenMx fits per interval, times
-`G`, times every candidate sample size), while the Monte Carlo interval
-costs `B` products of normal draws per study and is the inexpensive
-interval that also accommodates the skewness, the one Tofighi and Kelley
-(2020) report for their memory example. A study planned with
-`method = "monte_carlo"` and analyzed with
-`mediation_mbco(ci_method = "monte_carlo")` is therefore planned and
-analyzed on the same interval.
+at analysis. The search brackets the target mean width and refines the
+bracket at integer sample sizes. Its result varies with the draws.
 
 **Beyond the simple model.** The planning population assumes
 standardized observed variables, one mediator, no covariates, and no
@@ -274,6 +233,7 @@ Other AIPE sample size planning:
 [`ss_aipe_composite_sem()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_composite_sem.md),
 [`ss_aipe_crossed()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_crossed.md),
 [`ss_aipe_crossed_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_crossed_sensitivity.md),
+[`ss_aipe_cv_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_cv_sensitivity.md),
 [`ss_aipe_equivalence_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_r.md),
 [`ss_aipe_equivalence_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_r_sensitivity.md),
 [`ss_aipe_equivalence_smd()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_smd.md),
@@ -292,6 +252,7 @@ Other AIPE sample size planning:
 [`ss_aipe_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_r.md),
 [`ss_aipe_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_r_sensitivity.md),
 [`ss_aipe_reliability_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_reliability_sensitivity.md),
+[`ss_aipe_rmsea_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_rmsea_sensitivity.md),
 [`ss_aipe_semipartial_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_semipartial_r.md),
 [`ss_aipe_semipartial_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_semipartial_r_sensitivity.md),
 [`ss_aipe_two_phase()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_two_phase.md),
@@ -305,41 +266,30 @@ Ken Kelley <kkelley@nd.edu>
 ## Examples
 
 ``` r
-# 1. Plan N so the 95% CI on ab has full width <= 0.20, with
-#        anticipated standardized a = 0.40 and b = 0.40. The closed
-#        form answers instantly:
-ss_aipe_indirect_effect(true_std_reg_coef_a = 0.40,
-                        true_std_reg_coef_b = 0.40, width = 0.20)
-#>  term                     value
-#>  necessary_N              116  
-#>  expected_width           0.200
-#>  true_std_reg_coef_a      0.400
-#>  true_std_reg_coef_b      0.400
-#>  true_std_indirect_effect 0.160
-#>  width                    0.200
-#>  conf_level               0.950
+ss_aipe_indirect_effect(0.40, 0.40, width = 0.20)
+#>  term                     value ci_method
+#>  necessary_N              116   wald     
+#>  expected_width           0.200 wald     
+#>  true_std_reg_coef_a      0.400 wald     
+#>  true_std_reg_coef_b      0.400 wald     
+#>  true_std_indirect_effect 0.160 wald     
+#>  width                    0.200 wald     
+#>  conf_level               0.950 wald     
 #> 
 #> Confidence level: 95%
-
-# 2. The recommended plan targets the Monte Carlo interval directly:
-#        every candidate sample size fits the mediation model to G
-#        simulated data sets and measures the realized widths. G = 100
-#        and B = 1000 keep the example quick; a reported plan deserves
-#        the defaults G = 1000 and B = 5000. The answer sits a little
-#        above the closed form because the interval it plans for is a
-#        little wider than the Wald interval:
-ss_aipe_indirect_effect(true_std_reg_coef_a = 0.40,
-                        true_std_reg_coef_b = 0.40, width = 0.20,
-                        method = "monte_carlo", G = 100, B = 1000,
-                        seed = 113)
-#>  term                     value
-#>  necessary_N              125  
-#>  expected_width           0.195
-#>  true_std_reg_coef_a      0.400
-#>  true_std_reg_coef_b      0.400
-#>  true_std_indirect_effect 0.160
-#>  width                    0.200
-#>  conf_level               0.950
+# Plan for a product-quantile interval using reduced replication counts.
+ss_aipe_indirect_effect(
+  0.40, 0.40, width = 0.20, method = "simulation",
+  ci_method = "monte_carlo", G = 100, D = 1000, seed = 113
+)
+#>  term                     value ci_method  
+#>  necessary_N              125   monte_carlo
+#>  expected_width           0.195 monte_carlo
+#>  true_std_reg_coef_a      0.400 monte_carlo
+#>  true_std_reg_coef_b      0.400 monte_carlo
+#>  true_std_indirect_effect 0.160 monte_carlo
+#>  width                    0.200 monte_carlo
+#>  conf_level               0.950 monte_carlo
 #> 
 #> Confidence level: 95%
 ```

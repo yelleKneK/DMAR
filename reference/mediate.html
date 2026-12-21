@@ -29,7 +29,7 @@ ss_power_indirect_effect."><meta property="og:image" content="https://yelleknek.
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -86,9 +86,10 @@ planning functions <code><a href="ss_aipe_indirect_effect.html">ss_aipe_indirect
 <span>  <span class="va">y</span>,</span>
 <span>  covariates <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  ci_method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"boot_percentile"</span>, <span class="st">"boot_bca"</span>, <span class="st">"monte_carlo"</span>, <span class="st">"sobel"</span><span class="op">)</span>,</span>
-<span>  B <span class="op">=</span> <span class="fl">2000</span>,</span>
+<span>  B <span class="op">=</span> <span class="fl">2000L</span>,</span>
 <span>  conf_level <span class="op">=</span> <span class="fl">0.95</span>,</span>
-<span>  seed <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  D <span class="op">=</span> <span class="fl">2000L</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -145,7 +146,8 @@ computed (class <code>dmar_count_invalid</code>); see
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence level. Defaults to 0.95.</p></dd>
+<dd><p>Nominal confidence level. Defaults to 0.95.
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
@@ -154,10 +156,15 @@ caller's random number generator state is restored on exit). Default
 <code>NULL</code> draws the resamples from the current random number
 stream, which advances that stream.</p></dd>
 
+
+<dt id="arg-d">D<a class="anchor" aria-label="anchor" href="#arg-d"></a></dt>
+<dd><p>Number of Monte Carlo draws for <code>ci_method = "monte_carlo"</code>.
+Defaults to 2000.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A <code>data.frame</code> (class <code>dmar_tbl</code>) with rows
+    <p>A <code>data.frame</code> (class <code><a href="dmar_tbl.html">dmar_tbl</a></code>) with rows
   <code>indirect_effect</code> (with its <code>ci_method</code> interval),
   <code>direct_effect</code>, <code>total_effect</code>, the paths <code>a</code> and
   <code>b</code>, their standard errors (<code>se_indirect</code> per Sobel,
@@ -184,6 +191,8 @@ stream, which advances that stream.</p></dd>
   the indirect effect are <code>NA</code>). For the two bootstrap intervals
   <code>"n_covariate_redundant"</code> is the number of resamples kept in
   which a covariate column was redundant (see <em>Details</em>).</p>
+<p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -280,6 +289,26 @@ requires the usual no-unmeasured-confounding assumptions for both the
 computes; the design earns the interpretation.</p>
     </div>
     <div class="section level2">
+    <h2 id="coverage-when-bootstrap-resamples-fail">Coverage When Bootstrap Resamples Fail<a class="anchor" aria-label="anchor" href="#coverage-when-bootstrap-resamples-fail"></a></h2>
+
+
+<p>Percentile limits use the empirical distribution of the retained estimates.
+A bootstrap standard error uses their spread, and a BCa interval adjusts
+the percentile positions. Each calculation uses only the methods offered
+for the statistic. When all resamples yield an estimate, all contribute.
+When a failed fit or undefined estimate is dropped, the calculation
+describes the resampling distribution conditional on obtaining a usable
+estimate. If failures occur preferentially for small or large estimates,
+increasing the number requested can reduce Monte Carlo error while leaving
+that selection in place. The nominal confidence level alone gives no
+coverage guarantee for the unconditional target in this case.</p>
+<p>For a method that drops failed resamples, more than half of the requested
+replications lost for an estimate withholds its interval. At exactly half,
+this rule permits an interval. Other requirements of the selected method
+can still withhold or change it, as described on its help page. Inspect the
+returned counts and warnings along with the limits.</p>
+    </div>
+    <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>DiCiccio, T. J., &amp; Efron, B. (1996). Bootstrap confidence intervals.
   <em>Statistical Science, 11</em>(3), 189–228.</p>
@@ -321,8 +350,8 @@ computes; the design earns the interpretation.</p>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">113</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">200</span></span></span>
 <span class="r-in"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="va">x</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">0</span>, <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fl">0.25</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fl">0.2</span> <span class="op">*</span> <span class="va">x</span> <span class="op">+</span> <span class="fl">0.4</span> <span class="op">*</span> <span class="va">m</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">0</span>, <span class="fl">0.8</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fl">0.5</span><span class="op">*</span><span class="va">x</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">0</span>, <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fl">0.25</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fl">0.2</span><span class="op">*</span><span class="va">x</span> <span class="op">+</span> <span class="fl">0.4</span><span class="op">*</span><span class="va">m</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">0</span>, <span class="fl">0.8</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">x</span>, m <span class="op">=</span> <span class="va">m</span>, y <span class="op">=</span> <span class="va">y</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># The percentile bootstrap is the default and is what a reported</span></span></span>
@@ -331,25 +360,25 @@ computes; the design earns the interpretation.</p>
 <span class="r-in"><span><span class="co"># is reported from and keeps the example quick; a reported interval</span></span></span>
 <span class="r-in"><span><span class="co"># deserves the default B = 2000 or more.</span></span></span>
 <span class="r-in"><span><span class="fu">mediate</span><span class="op">(</span><span class="va">d</span>, x <span class="op">=</span> <span class="st">"x"</span>, m <span class="op">=</span> <span class="st">"m"</span>, y <span class="op">=</span> <span class="st">"y"</span>, B <span class="op">=</span> <span class="fl">400</span>, seed <span class="op">=</span> <span class="fl">113</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  term                     value</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  indirect_effect          0.182</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  indirect_effect_ci_lower 0.116</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  indirect_effect_ci_upper 0.259</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  direct_effect            0.194</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  direct_effect_ci_lower   0.063</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  direct_effect_ci_upper   0.324</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  total_effect             0.375</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  total_effect_ci_lower    0.250</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  total_effect_ci_upper    0.501</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  a                        0.449</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  b                        0.404</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  se_a                     0.062</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  se_b                     0.068</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  se_indirect              0.039</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  proportion_mediated      0.484</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  N                        200  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  B                        400  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  B_used                   400  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  term                     value ci_method      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  indirect_effect          0.182 boot_percentile</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  indirect_effect_ci_lower 0.116 boot_percentile</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  indirect_effect_ci_upper 0.259 boot_percentile</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  direct_effect            0.194 boot_percentile</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  direct_effect_ci_lower   0.063 boot_percentile</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  direct_effect_ci_upper   0.324 boot_percentile</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  total_effect             0.375 boot_percentile</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  total_effect_ci_lower    0.250 boot_percentile</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  total_effect_ci_upper    0.501 boot_percentile</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  a                        0.449 boot_percentile</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  b                        0.404 boot_percentile</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  se_a                     0.062 boot_percentile</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  se_b                     0.068 boot_percentile</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  se_indirect              0.039 boot_percentile</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  proportion_mediated      0.484 boot_percentile</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  N                        200   boot_percentile</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  B                        400   boot_percentile</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  B_used                   400   boot_percentile</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 95%</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
@@ -358,56 +387,58 @@ computes; the design earns the interpretation.</p>
 <span class="r-in"><span><span class="co"># The Monte Carlo interval draws a and b from their joint normal</span></span></span>
 <span class="r-in"><span><span class="co"># approximation instead of refitting, so it stays quick even at a</span></span></span>
 <span class="r-in"><span><span class="co"># large B. Its limits sit close to the bootstrap limits here.</span></span></span>
-<span class="r-in"><span><span class="fu">mediate</span><span class="op">(</span><span class="va">d</span>, x <span class="op">=</span> <span class="st">"x"</span>, m <span class="op">=</span> <span class="st">"m"</span>, y <span class="op">=</span> <span class="st">"y"</span>, ci_method <span class="op">=</span> <span class="st">"monte_carlo"</span>,</span></span>
-<span class="r-in"><span>        B <span class="op">=</span> <span class="fl">10000</span>, seed <span class="op">=</span> <span class="fl">113</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  term                     value</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  indirect_effect          0.182</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  indirect_effect_ci_lower 0.109</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  indirect_effect_ci_upper 0.266</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  direct_effect            0.194</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  direct_effect_ci_lower   0.063</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  direct_effect_ci_upper   0.324</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  total_effect             0.375</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  total_effect_ci_lower    0.250</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  total_effect_ci_upper    0.501</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  a                        0.449</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  b                        0.404</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  se_a                     0.062</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  se_b                     0.068</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  se_indirect              0.039</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  proportion_mediated      0.484</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  N                        200  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  B                        10000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  B_used                   10000</span>
+<span class="r-in"><span><span class="fu">mediate</span><span class="op">(</span><span class="va">d</span>,</span></span>
+<span class="r-in"><span>  x <span class="op">=</span> <span class="st">"x"</span>, m <span class="op">=</span> <span class="st">"m"</span>, y <span class="op">=</span> <span class="st">"y"</span>, ci_method <span class="op">=</span> <span class="st">"monte_carlo"</span>,</span></span>
+<span class="r-in"><span>  D <span class="op">=</span> <span class="fl">10000</span>, seed <span class="op">=</span> <span class="fl">113</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  term                     value ci_method  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  indirect_effect          0.182 monte_carlo</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  indirect_effect_ci_lower 0.109 monte_carlo</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  indirect_effect_ci_upper 0.266 monte_carlo</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  direct_effect            0.194 monte_carlo</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  direct_effect_ci_lower   0.063 monte_carlo</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  direct_effect_ci_upper   0.324 monte_carlo</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  total_effect             0.375 monte_carlo</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  total_effect_ci_lower    0.250 monte_carlo</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  total_effect_ci_upper    0.501 monte_carlo</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  a                        0.449 monte_carlo</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  b                        0.404 monte_carlo</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  se_a                     0.062 monte_carlo</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  se_b                     0.068 monte_carlo</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  se_indirect              0.039 monte_carlo</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  proportion_mediated      0.484 monte_carlo</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  N                        200   monte_carlo</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  D                        10000 monte_carlo</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  D_used                   10000 monte_carlo</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 95%</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Bootstrap: 10000 replications, 10000 used (0 dropped; at least 400 must be requested)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Monte Carlo: 10000 replications, 10000 used (0 dropped; at least 400 must be requested)</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># The Sobel interval is closed form. It assumes the product ab is</span></span></span>
 <span class="r-in"><span><span class="co"># normally distributed, which is why it is reported for comparison</span></span></span>
 <span class="r-in"><span><span class="co"># rather than used for inference; its B and B_used rows are NA</span></span></span>
 <span class="r-in"><span><span class="co"># because no replications are drawn.</span></span></span>
 <span class="r-in"><span><span class="fu">mediate</span><span class="op">(</span><span class="va">d</span>, x <span class="op">=</span> <span class="st">"x"</span>, m <span class="op">=</span> <span class="st">"m"</span>, y <span class="op">=</span> <span class="st">"y"</span>, ci_method <span class="op">=</span> <span class="st">"sobel"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  term                     value</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  indirect_effect          0.182</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  indirect_effect_ci_lower 0.105</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  indirect_effect_ci_upper 0.259</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  direct_effect            0.194</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  direct_effect_ci_lower   0.063</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  direct_effect_ci_upper   0.324</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  total_effect             0.375</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  total_effect_ci_lower    0.250</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  total_effect_ci_upper    0.501</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  a                        0.449</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  b                        0.404</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  se_a                     0.062</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  se_b                     0.068</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  se_indirect              0.039</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  proportion_mediated      0.484</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  N                        200  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  B                        &lt;NA&gt; </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  B_used                   &lt;NA&gt; </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  term                     value ci_method</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  indirect_effect          0.182 sobel    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  indirect_effect_ci_lower 0.105 sobel    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  indirect_effect_ci_upper 0.259 sobel    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  direct_effect            0.194 sobel    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  direct_effect_ci_lower   0.063 sobel    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  direct_effect_ci_upper   0.324 sobel    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  total_effect             0.375 sobel    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  total_effect_ci_lower    0.250 sobel    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  total_effect_ci_upper    0.501 sobel    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  a                        0.449 sobel    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  b                        0.404 sobel    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  se_a                     0.062 sobel    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  se_b                     0.068 sobel    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  se_indirect              0.039 sobel    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  proportion_mediated      0.484 sobel    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  N                        200   sobel    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  B                        &lt;NA&gt;  sobel    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  B_used                   &lt;NA&gt;  sobel    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 95%</span>
 <span class="r-in"><span></span></span>

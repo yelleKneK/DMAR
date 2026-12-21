@@ -24,8 +24,8 @@ ss_aipe_icc_sensitivity(
   specified_N = NULL,
   conf_level = 0.95,
   type = c("ICC(1,1)", "ICC(2,1)", "ICC(3,1)", "ICC(1,k)", "ICC(2,k)", "ICC(3,k)"),
-  G = 1000,
-  print_iter = FALSE,
+  G = 1000L,
+  progress = FALSE,
   filename = NULL,
   seed = NULL
 )
@@ -70,12 +70,12 @@ ss_aipe_icc_sensitivity(
 
 - conf_level:
 
-  Desired confidence level (i.e., 1 minus the Type I error rate);
-  default 0.95.
+  Nominal confidence level; default 0.95. A numeric level must be
+  greater than 0 and less than 1.
 
 - type:
 
-  Which Shrout-Fleiss (1979) ICC form is being planned. One of
+  Which Shrout–Fleiss (1979) ICC form is being planned. One of
   `"ICC(1,1)"` (default; one-way random model), `"ICC(2,1)"` (two-way
   random model, absolute agreement), `"ICC(3,1)"` (two-way mixed model,
   consistency), or the average-of-\\k\\ versions `"ICC(1,k)"`,
@@ -85,10 +85,11 @@ ss_aipe_icc_sensitivity(
 
 - G:
 
-  Number of Monte Carlo replications; defaults to 1000. Increase (e.g.,
-  5000 or 10000) for stable empirical-coverage estimates.
+  The number of data sets generated for the run. The default is 1000.
+  Increase (e.g., 5000 or 10000) for stable empirical-coverage
+  estimates.
 
-- print_iter:
+- progress:
 
   Logical. If `TRUE` the simulation prints the iteration index after
   each replication (helpful for long runs); default `FALSE`.
@@ -126,6 +127,11 @@ planning width `width`); `"pct_ci_miss_low"` and `"pct_ci_miss_high"`
 supplied). The ICC type is not a row; it is stored as the `"icc_type"`
 attribute on the returned object so the `value` column stays numeric.
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
 
 Sample size planning for the intraclass correlation coefficient under
@@ -158,7 +164,7 @@ estimator. Within each cell, the total variance is unity by
 construction. For the single-rater forms `true_icc` therefore maps
 directly to the subject-variance share; for the average-of-\\k\\ forms
 `true_icc` is first mapped to the single-rater scale through the inverse
-Spearman-Brown relation \\\rho = \rho_k / \[k - (k - 1)\rho_k\]\\, so
+Spearman–Brown relation \\\rho = \rho_k / \[k - (k - 1)\rho_k\]\\, so
 that the population ICC at the average-of-\\k\\ level equals `true_icc`.
 Coverage is checked against `true_icc` on its own scale, matching the
 scale on which
@@ -203,7 +209,7 @@ read with `attr(x, "simulation")`:
 
 - `width_target_mc_ci`:
 
-  the exact binomial (Clopper-Pearson) limits for that proportion, at
+  the exact binomial (Clopper–Pearson) limits for that proportion, at
   the confidence level of the table. They describe the error of the
   simulation, which shrinks as `G` grows, and nothing else.
 
@@ -256,6 +262,7 @@ Other AIPE sample size planning:
 [`ss_aipe_composite_sem()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_composite_sem.md),
 [`ss_aipe_crossed()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_crossed.md),
 [`ss_aipe_crossed_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_crossed_sensitivity.md),
+[`ss_aipe_cv_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_cv_sensitivity.md),
 [`ss_aipe_equivalence_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_r.md),
 [`ss_aipe_equivalence_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_r_sensitivity.md),
 [`ss_aipe_equivalence_smd()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_equivalence_smd.md),
@@ -274,6 +281,7 @@ Other AIPE sample size planning:
 [`ss_aipe_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_r.md),
 [`ss_aipe_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_r_sensitivity.md),
 [`ss_aipe_reliability_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_reliability_sensitivity.md),
+[`ss_aipe_rmsea_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_rmsea_sensitivity.md),
 [`ss_aipe_semipartial_r()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_semipartial_r.md),
 [`ss_aipe_semipartial_r_sensitivity()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_semipartial_r_sensitivity.md),
 [`ss_aipe_two_phase()`](https://yelleknek.github.io/DMAR/reference/ss_aipe_two_phase.md),
@@ -293,13 +301,13 @@ Ken Kelley <kkelley@nd.edu>
 # Well-specified case: plan with the true population ICC.
 set.seed(113)
 ss_aipe_icc_sensitivity(
-  true_icc      = 0.70,
-  supposed_icc  = 0.70,
-  n_raters      = 3,
-  width         = 0.40,
-  conf_level    = 0.95,
-  G             = 25,
-  print_iter    = FALSE
+  true_icc = 0.70,
+  supposed_icc = 0.70,
+  n_raters = 3,
+  width = 0.40,
+  conf_level = 0.95,
+  G = 25,
+  progress = FALSE
 )
 #>  term               value
 #>  mean_icc           0.675
@@ -327,13 +335,13 @@ ss_aipe_icc_sensitivity(
 # The realized interval widths will tend to be wider than the target.
 set.seed(113)
 ss_aipe_icc_sensitivity(
-  true_icc      = 0.50,
-  supposed_icc  = 0.70,
-  n_raters      = 3,
-  width         = 0.40,
-  conf_level    = 0.95,
-  G             = 25,
-  print_iter    = FALSE
+  true_icc = 0.50,
+  supposed_icc = 0.70,
+  n_raters = 3,
+  width = 0.40,
+  conf_level = 0.95,
+  G = 25,
+  progress = FALSE
 )
 #>  term               value
 #>  mean_icc           0.472
@@ -360,12 +368,12 @@ ss_aipe_icc_sensitivity(
 # Fixed-n mode: skip the planner and evaluate at a chosen sample size.
 set.seed(113)
 ss_aipe_icc_sensitivity(
-  true_icc    = 0.50,
+  true_icc = 0.50,
   specified_N = 40,
-  n_raters    = 3,
-  width       = 0.40,
-  G           = 25,
-  print_iter  = FALSE
+  n_raters = 3,
+  width = 0.40,
+  G = 25,
+  progress = FALSE
 )
 #>  term               value
 #>  mean_icc           0.512

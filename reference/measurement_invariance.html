@@ -43,7 +43,7 @@ refitting the ladder. Requires lavaan."><meta property="og:image" content="https
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -179,7 +179,7 @@ variance is not a free parameter under either parameterization. When
 every declared item is dichotomous the thresholds rung is folded into
 metric, and the strict rung is dropped as well unless a continuous
 indicator is left to carry a residual variance; when only some declared
-items are dichotomous, both rungs are kept and a message names those
+items are dichotomous, both rungs are kept and the result names those
 items, whose thresholds and residual variances the rungs leave untested.</p></dd>
 
 
@@ -187,7 +187,8 @@ items, whose thresholds and residual variances the rungs leave untested.</p></dd
 <dd><p>Estimator passed to <span class="pkg">lavaan</span>. Defaults to
 <code>"ML"</code>; use <code>"MLR"</code> for robust corrections, in which case the
 likelihood ratio tests use the scaled difference. When <code>ordered</code>
-is supplied, a maximum likelihood or generalized least squares (the <code>"GLS"</code> label; Browne, 1974)
+is supplied, a maximum likelihood or generalized least squares (the
+<code>"GLS"</code> label; Browne, 1974)
 estimator is replaced by <code>"WLSMV"</code>, and <code>"DWLS"</code> and
 <code>"ULS"</code> are replaced by <code>"WLSMV"</code> and <code>"ULSMV"</code>. That
 second substitution changes only the test: in <span class="pkg">lavaan</span>
@@ -195,7 +196,8 @@ second substitution changes only the test: in <span class="pkg">lavaan</span>
 the mean and variance adjusted statistic, which is what makes the
 rung-to-rung difference test asymptotically valid for ordered data. The
 one categorical estimator left alone is <code>"WLS"</code>, the full weight
-matrix estimator of Browne (1984) and Muthén (1984), whose statistic is
+matrix estimator of Browne (1984) and Muthén (1984), whose
+statistic is
 asymptotically chi square already and whose weight matrix a
 substitution would silently change.</p></dd>
 
@@ -222,7 +224,7 @@ would be the corrected ones of Zhang and Savalei, 2023, not the
 complete data ones), and incomplete data by FIML. FIML needs
 continuous items,
 <code>estimator = "ML"</code> or <code>"MLR"</code>, standard errors other than
-<code>se = "robust.sem"</code>, and a test other than the Satorra-Bentler
+<code>se = "robust.sem"</code>, and a test other than the Satorra–Bentler
 kind passed through <code>...</code>; when the default meets incomplete
 items and one of these, the call stops and names the option to choose
 (<code>missing = "listwise"</code>, <code>"pairwise"</code> for ordered items,
@@ -241,7 +243,8 @@ together, is refused before any fit (an error of class
 groups at every rung, passed to <span class="pkg">lavaan</span>'s <code>group.partial</code>.
 Either user-supplied parameter labels or <span class="pkg">lavaan</span> parameter
 specifications such as <code>"visual =~ x2"</code> or <code>"x2 ~1"</code>. This is
-the partial invariance case of Byrne, Shavelson, and Muthén (1989).
+the partial invariance case of Byrne, Shavelson, and Muthén
+(1989).
 <code>NULL</code> (default) constrains everything the rung calls for, as does
 an empty vector (<code>character(0)</code> or <span class="pkg">lavaan</span>'s own default
 <code>""</code>), which frees nothing in <span class="pkg">lavaan</span> either.</p></dd>
@@ -252,7 +255,7 @@ an empty vector (<code>character(0)</code> or <span class="pkg">lavaan</span>'s 
 <span class="pkg">lavaan</span>: <code>"delta"</code> (the default, lavaan's) or <code>"theta"</code>.
 Residual variances are free parameters only under <code>"theta"</code>, so a
 strict rung requested with ordered items switches to <code>"theta"</code>
-with a message. Ignored when no item is ordered.</p></dd>
+and records the switch. Ignored when no item is ordered.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -268,7 +271,7 @@ by rung, is an error here (choose the rungs with <code>levels</code>).</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A tidy wide <code>data.frame</code> (class <code>dmar_tbl</code>) with one
+    <p>A tidy wide <code>data.frame</code> (class <code><a href="dmar_tbl.html">dmar_tbl</a></code>) with one
   row per fitted level and columns <code>level</code> (label),
   <code>chi_square</code>, <code>df</code>, <code>p_chi_square</code> (exact-fit test),
   <code>cfi</code>, <code>rmsea</code>, and, from the second row on, the
@@ -290,7 +293,7 @@ by rung, is an error here (choose the rungs with <code>levels</code>).</p></dd>
   Savalei, 2023, under FIML and two-stage estimation, and
   <code>"scaled"</code> the fallback of a ladder of ordered items, or fit by
   FIML or in two stages, with a scaled statistic whose robust indices
-  <span class="pkg">lavaan</span> did not compute at every rung);
+  are not available at every rung);
   <code>"fit_columns"</code>, the lines printed under the table that name that
   version for a ladder fit by FIML, one that fell back from the robust
   indices, or one whose robust indices DMAR computed, and that say why
@@ -309,6 +312,8 @@ by rung, is an error here (choose the rungs with <code>levels</code>).</p></dd>
   all of them (<code>corrected</code>), and whether the estimates of a rung
   that constrains across groups were too (<code>reestimated</code>); and
   <code>"model"</code>, the <span class="pkg">lavaan</span> syntax that was fitted.</p>
+<p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -346,7 +351,7 @@ restriction, since <span class="pkg">lavaan</span> frees the underlying-response
 by exactly as many parameters as the constraint removes, and the residual
 variances stay fixed at one in every group whichever parameterization is
 in force. So the function counts the observed categories of each declared
-ordered indicator before building the ladder, and a message explains what
+ordered indicator before building the ladder, and a result note explains what
 the count implies. When all of them are dichotomous the thresholds rung is
 folded into metric, which constrains thresholds and loadings together; the
 strict rung goes too when every indicator in the model was declared
@@ -354,14 +359,14 @@ ordered, leaving configural, metric, scalar. A continuous indicator
 alongside dichotomous ones keeps the strict rung, since its residual
 variance is a free parameter. When only some declared items are
 dichotomous the full ordered ladder is kept, since the polytomous items
-still carry testable thresholds and residual variances, and the message
+still carry testable thresholds and residual variances, and the note
 names the dichotomous items so their contribution to those two rungs is
 not overread. Every rung that is dropped is one that would have cost zero
 degrees of freedom.</p>
 <p>When the estimator carries a robust test, the difference between two chi
 square statistics is not itself chi square distributed.
 <code><a href="https://rdrr.io/pkg/lavaan/man/lavTestLRT.html" class="external-link">lavTestLRT</a></code> then returns the scaled difference test
-(the Satorra-Bentler or Satorra correction, chosen by <span class="pkg">lavaan</span> to
+(the Satorra–Bentler or Satorra correction, chosen by <span class="pkg">lavaan</span> to
 match the test in force), and that is what <code>delta_chi_square</code> and
 <code>p_value</code> report; the <code>"test"</code> attribute names the test used. In
 that case the model-level <code>chi_square</code>, <code>p_chi_square</code>,
@@ -372,8 +377,8 @@ difference testing, not an inconsistency.</p>
 <p>One version of the test and one of the indices hold every rung, so that
 <code>delta_cfi</code> and <code>delta_rmsea</code> compare like with like, and the
 <code>"model_test"</code> and <code>"fit_indices"</code> attributes name the
-versions the columns hold. Where <span class="pkg">lavaan</span> does not compute the
-robust indices at every rung, every rung falls back to one other
+versions the columns hold. Where the robust indices are not available
+at every rung, every rung falls back to one other
 version, and a line under the table says which. For a maximum
 likelihood fit of continuous items, whose robust indices estimate the
 population values of the ML indices with their small sample bias
@@ -386,12 +391,12 @@ adjusted statistic (<code>test = "mean.var.adjusted"</code>, passed through
 <code>...</code>) <span class="pkg">lavaan</span> computes no robust indices, and they are
 computed here, as <code><a href="sem_fit_measures.html">sem_fit_measures</a></code> computes them: they do
 not depend on which corrected statistic accompanies them (Savalei,
-2018), so they equal those of the Satorra-Bentler statistic of the same
+2018), so they equal those of the Satorra–Bentler statistic of the same
 fit, and a line under the table says that DMAR computed them. For
 ordered items, whose standard statistic is not the basis of an index, it
-is the scaled indices: <span class="pkg">lavaan</span> leaves the robust indices <code>NA</code>
-at the rungs that constrain the thresholds under the default delta
-parameterization, as in the ordered example below. A ladder of
+is the scaled indices: the robust indices rest on the polychoric
+correlations alone (Savalei, 2021), so a rung that constrains the
+thresholds has none, as in the ordered example below. A ladder of
 continuous items fit by ULS (<code>estimator = "ULS"</code>, <code>"ULSM"</code>, or
 <code>"ULSMV"</code>) withholds the ML-derived robust RMSEA and incremental
 indices (Savalei, 2018). Invariance to a common change of units alone
@@ -468,7 +473,8 @@ a naive chi square difference on ordered data is not asymptotically valid.
 parameter estimates are untouched, and only the statistic changes. The
 remaining case is <code>"WLS"</code>, the full weight matrix estimator, whose
 statistic is asymptotically chi square under the theory of Browne (1984)
-and Muthén (1984) and so needs no correction; the <code>"test"</code> attribute
+and Muthén (1984) and so needs no correction; the <code>"test"</code>
+attribute
 reports the standard difference test there. The sample size that theory
 asks for is large, which limits full weighted least squares to large
 samples, but that is a separate matter from whether the
@@ -481,7 +487,8 @@ that the ladder uses every case with an observed item, as
 likelihood ratio statistic (its scaled version with <code>estimator =
 "MLR"</code>), and the <code>cfi</code> and <code>rmsea</code> columns are <span class="pkg">lavaan</span>'s
 robust versions, the corrected indices of Zhang and Savalei (2023) that
-<code><a href="fa_confirmatory.html">fa_confirmatory</a></code> reports for the same model: the complete data fit
+<code><a href="fa_confirmatory.html">fa_confirmatory</a></code> reports for the same model: the complete data
+fit
 function evaluated at the FIML estimates, with the saturated FIML
 estimates in place of the sample moments, so that they estimate the
 values the indices would have had with complete data (<span class="pkg">lavaan</span> uses
@@ -497,7 +504,7 @@ rung: when <span class="pkg">lavaan</span> cannot compute them at some rung with
 of freedom, every rung reports its scaled indices (for a fit with a
 scaled statistic) or its standard ones, and the line under the table
 says which. <span class="pkg">lavaan</span> cannot combine FIML with
-the Satorra-Bentler or the mean and variance adjusted statistic
+the Satorra–Bentler or the mean and variance adjusted statistic
 (<code>test = "satorra.bentler"</code> or <code>"mean.var.adjusted"</code> passed
 through <code>...</code>), nor with <code>se = "robust.sem"</code>: it fits the
 complete cases instead, with a warning. Under the default of
@@ -564,7 +571,7 @@ intercept of lozenges at the scalar rung is 18.00 (SE .697) rather than
 <span class="pkg">lavaan</span>'s 18.21 (SE .782), and the scalar rung's difference test is
 14.97 on 4 df, against 10.86 from <span class="pkg">lavaan</span>'s own ladder, 16.46
 under FIML with the same auxiliary, and 17.44 after listwise deletion.
-A message says how many such cases there are, and a line under the
+The result records how many such cases there are, and a line under the
 table names the sample size. <span class="pkg">lavaan</span>'s <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> of a fit
 in the <code>"fits"</code> attribute counts them as used, and
 <code><a href="https://rdrr.io/pkg/lavaan/man/lavTestLRT.html" class="external-link">lavTestLRT</a></code> warns that a difference test between
@@ -601,7 +608,8 @@ that says what to do instead.</p>
 <code>delta_chi_square</code> and <code>p_value</code> are <code>NA</code> when
 <code>delta_df</code> is zero rather than reporting a difference in chi square
 that is numerical noise and can come out negative. The situation is
-reported in a message. It arises with dichotomous items (the ladder above
+stored in the fit_columns attribute and printed below the table. It arises
+with dichotomous items (the ladder above
 avoids the two rungs where it is structural) and, for instance, with
 <code>group_partial</code> specifications that free every parameter a rung would
 constrain.</p>
@@ -649,7 +657,8 @@ fit as <code>syntax</code> (the model) and <code>lavaan_call</code> (the call, w
 <p>Browne, M. W. (1984). Asymptotically distribution-free methods for the
   analysis of covariance structures. <em>British Journal of
   Mathematical and Statistical Psychology, 37</em>(1), 62–83.</p>
-<p>Byrne, B. M., Shavelson, R. J., &amp; Muthén, B. (1989). Testing for the
+<p>Byrne, B. M., Shavelson, R. J., &amp; Muthén, B. (1989). Testing
+for the
   equivalence of factor covariance and mean structures: The issue of
   partial measurement invariance. <em>Psychological Bulletin, 105</em>(3),
   456–466.</p>
@@ -667,7 +676,8 @@ fit as <code>syntax</code> (the model) and <code>lavaan_call</code> (the call, w
 <p>Millsap, R. E., &amp; Yun-Tein, J. (2004). Assessing factorial invariance in
   ordered-categorical measures. <em>Multivariate Behavioral Research,
   39</em>(3), 479–515. <a href="https://doi.org/10.1207/s15327906mbr3903_4" class="external-link">doi:10.1207/s15327906mbr3903_4</a></p>
-<p>Muthén, B. (1984). A general structural equation model with dichotomous,
+<p>Muthén, B. (1984). A general structural equation model with
+dichotomous,
   ordered categorical, and continuous latent variable indicators.
   <em>Psychometrika, 49</em>(1), 115–132.</p>
 <p>Satorra, A., &amp; Bentler, P. M. (2001). A scaled difference chi-square test
@@ -677,6 +687,9 @@ fit as <code>syntax</code> (the model) and <code>lavaan_call</code> (the call, w
   mean-and-variance corrected test statistic with nonnormal data in SEM.
   <em>Multivariate Behavioral Research, 53</em>(3), 419–429.
   <a href="https://doi.org/10.1080/00273171.2018.1455142" class="external-link">doi:10.1080/00273171.2018.1455142</a></p>
+<p>Savalei, V. (2021). Improving fit indices in structural equation
+  modeling with categorical data. <em>Multivariate Behavioral
+  Research, 56</em>(3), 390–407. <a href="https://doi.org/10.1080/00273171.2020.1717922" class="external-link">doi:10.1080/00273171.2020.1717922</a></p>
 <p>Savalei, V., &amp; Bentler, P. M. (2009). A two-stage approach to missing
   data: Theory and application to auxiliary variables. <em>Structural
   Equation Modeling, 16</em>, 477–497. <a href="https://doi.org/10.1080/10705510903008238" class="external-link">doi:10.1080/10705510903008238</a></p>
@@ -716,23 +729,30 @@ fit as <code>syntax</code> (the model) and <code>lavaan_call</code> (the call, w
 <code><a href="common_method_marker.html">common_method_marker()</a></code>,
 <code><a href="common_method_single_factor.html">common_method_single_factor()</a></code>,
 <code><a href="compare_sem.html">compare_sem()</a></code>,
+<code><a href="cov_sem.html">cov_sem()</a></code>,
 <code><a href="dmacs.html">dmacs()</a></code>,
 <code><a href="ecvi.html">ecvi()</a></code>,
 <code><a href="equivalence_rmsea.html">equivalence_rmsea()</a></code>,
 <code><a href="fa_bifactor.html">fa_bifactor()</a></code>,
+<code><a href="fa_compare_loadings.html">fa_compare_loadings()</a></code>,
 <code><a href="fa_confirmatory.html">fa_confirmatory()</a></code>,
+<code><a href="fa_exploratory.html">fa_exploratory()</a></code>,
 <code><a href="fa_second_order.html">fa_second_order()</a></code>,
 <code><a href="factor_congruence.html">factor_congruence()</a></code>,
+<code><a href="factor_count.html">factor_count()</a></code>,
 <code><a href="factor_scores.html">factor_scores()</a></code>,
 <code><a href="htmt.html">htmt()</a></code>,
 <code><a href="irt_grm.html">irt_grm()</a></code>,
 <code><a href="irt_information.html">irt_information()</a></code>,
 <code><a href="measurement_alignment.html">measurement_alignment()</a></code>,
+<code><a href="parallel_analysis.html">parallel_analysis()</a></code>,
 <code><a href="procrustes_phi.html">procrustes_phi()</a></code>,
 <code><a href="sem_exact_fit_bootstrap.html">sem_exact_fit_bootstrap()</a></code>,
+<code><a href="sem_fiml_information.html">sem_fiml_information()</a></code>,
 <code><a href="sem_fit_measures.html">sem_fit_measures()</a></code>,
 <code><a href="sem_information_criteria.html">sem_information_criteria()</a></code>,
 <code><a href="sem_residual_fit.html">sem_residual_fit()</a></code>,
+<code><a href="sem_sam.html">sem_sam()</a></code>,
 <code><a href="simple_structure.html">simple_structure()</a></code></p></div>
     </div>
     <div class="section level2">
@@ -749,10 +769,15 @@ fit as <code>syntax</code> (the model) and <code>lavaan_call</code> (the call, w
 <span class="r-in"><span><span class="co"># example does.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">holzinger_swineford</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">hs_factors</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>  verbal    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"t6_paragraph_comprehension"</span>, <span class="st">"t7_sentence"</span>,</span></span>
-<span class="r-in"><span>                <span class="st">"t9_word_meaning"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  deduction <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"t20_deduction"</span>, <span class="st">"t22_problem_reasoning"</span>,</span></span>
-<span class="r-in"><span>                <span class="st">"t23_series_completion"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  verbal <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="st">"t6_paragraph_comprehension"</span>, <span class="st">"t7_sentence"</span>,</span></span>
+<span class="r-in"><span>    <span class="st">"t9_word_meaning"</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span>,</span></span>
+<span class="r-in"><span>  deduction <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="st">"t20_deduction"</span>, <span class="st">"t22_problem_reasoning"</span>,</span></span>
+<span class="r-in"><span>    <span class="st">"t23_series_completion"</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># The whole ladder, configural through metric, scalar, and strict.</span></span></span>
 <span class="r-in"><span><span class="co"># Configural invariance asks whether the same pattern of loadings</span></span></span>
@@ -763,7 +788,8 @@ fit as <code>syntax</code> (the model) and <code>lavaan_call</code> (the call, w
 <span class="r-in"><span><span class="co"># requires; strict equates the residual variances. Each row from the</span></span></span>
 <span class="r-in"><span><span class="co"># second on tests its rung against the one below it.</span></span></span>
 <span class="r-in"><span><span class="va">mi</span> <span class="op">&lt;-</span> <span class="fu">measurement_invariance</span><span class="op">(</span><span class="va">holzinger_swineford</span>, <span class="va">hs_factors</span>,</span></span>
-<span class="r-in"><span>                             group <span class="op">=</span> <span class="st">"school"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  group <span class="op">=</span> <span class="st">"school"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">mi</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  level      chi_square df p_chi_square cfi   rmsea delta_chi_square delta_df</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  configural 22.505     16 0.1276       0.992 0.052 &lt;NA&gt;             &lt;NA&gt;    </span>
@@ -794,6 +820,11 @@ fit as <code>syntax</code> (the model) and <code>lavaan_call</code> (the call, w
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2        4 0.00781944 -0.012726402  0.021718262</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 3        4 0.09640134 -0.005006486  0.001122817</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4        6 0.11945997 -0.005335160 -0.001387562</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                          result_id</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 70f0a4ead3680364174885a2c3aecb38</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 70f0a4ead3680364174885a2c3aecb38</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 70f0a4ead3680364174885a2c3aecb38</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 70f0a4ead3680364174885a2c3aecb38</span>
 <span class="r-in"><span><span class="fu">generics</span><span class="fu">::</span><span class="fu"><a href="https://generics.r-lib.org/reference/glance.html" class="external-link">glance</a></span><span class="op">(</span><span class="va">mi</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   n_levels estimator ordered                                test fit_indices</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1        4        ML   FALSE standard chi square difference test    standard</span>
@@ -805,9 +836,10 @@ fit as <code>syntax</code> (the model) and <code>lavaan_call</code> (the call, w
 <span class="r-in"><span><span class="co"># this and the next two examples quick; a reported analysis climbs</span></span></span>
 <span class="r-in"><span><span class="co"># the whole ladder.</span></span></span>
 <span class="r-in"><span><span class="fu">measurement_invariance</span><span class="op">(</span><span class="va">holzinger_swineford</span>, <span class="va">hs_factors</span>,</span></span>
-<span class="r-in"><span>                       group <span class="op">=</span> <span class="st">"school"</span>,</span></span>
-<span class="r-in"><span>                       group_partial <span class="op">=</span> <span class="st">"verbal =~ t7_sentence"</span>,</span></span>
-<span class="r-in"><span>                       levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"configural"</span>, <span class="st">"metric"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  group <span class="op">=</span> <span class="st">"school"</span>,</span></span>
+<span class="r-in"><span>  group_partial <span class="op">=</span> <span class="st">"verbal =~ t7_sentence"</span>,</span></span>
+<span class="r-in"><span>  levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"configural"</span>, <span class="st">"metric"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  level      chi_square df p_chi_square cfi   rmsea delta_chi_square delta_df</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  configural 22.505     16 0.1276       0.992 0.052 &lt;NA&gt;             &lt;NA&gt;    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  metric     30.789     19 0.0426       0.985 0.064 8.284            3       </span>
@@ -827,15 +859,20 @@ fit as <code>syntax</code> (the model) and <code>lavaan_call</code> (the call, w
 <span class="r-in"><span><span class="kw">for</span> <span class="op">(</span><span class="va">item</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">hs_factors</span>, use.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span>  <span class="va">hs_ordered</span><span class="op">[[</span><span class="va">item</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>    <span class="va">holzinger_swineford</span><span class="op">[[</span><span class="va">item</span><span class="op">]</span><span class="op">]</span>,</span></span>
-<span class="r-in"><span>    breaks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">holzinger_swineford</span><span class="op">[[</span><span class="va">item</span><span class="op">]</span><span class="op">]</span>,</span></span>
-<span class="r-in"><span>                      <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">.25</span>, <span class="fl">.5</span>, <span class="fl">.75</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>    include.lowest <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>    breaks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>      <span class="va">holzinger_swineford</span><span class="op">[[</span><span class="va">item</span><span class="op">]</span><span class="op">]</span>,</span></span>
+<span class="r-in"><span>      <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.25</span>, <span class="fl">0.5</span>, <span class="fl">0.75</span>, <span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span>    <span class="op">)</span>,</span></span>
+<span class="r-in"><span>    include.lowest <span class="op">=</span> <span class="cn">TRUE</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-in"><span><span class="va">mi_ordered</span> <span class="op">&lt;-</span> <span class="fu">measurement_invariance</span><span class="op">(</span><span class="va">hs_ordered</span>, <span class="va">hs_factors</span>,</span></span>
-<span class="r-in"><span>                                     group <span class="op">=</span> <span class="st">"school"</span>, ordered <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
-<span class="r-in"><span>                                     levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"configural"</span>,</span></span>
-<span class="r-in"><span>                                                <span class="st">"thresholds"</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Ordered items declared: switching to estimator = "WLSMV".</span>
+<span class="r-in"><span>  group <span class="op">=</span> <span class="st">"school"</span>, ordered <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
+<span class="r-in"><span>  levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="st">"configural"</span>,</span></span>
+<span class="r-in"><span>    <span class="st">"thresholds"</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">mi_ordered</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  level      chi_square df p_chi_square cfi   rmsea delta_chi_square delta_df</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  configural 18.012     16 0.3232       0.999 0.029 &lt;NA&gt;             &lt;NA&gt;    </span>
@@ -844,7 +881,8 @@ fit as <code>syntax</code> (the model) and <code>lavaan_call</code> (the call, w
 <span class="r-out co"><span class="r-pr">#&gt;</span>  &lt;NA&gt;    &lt;NA&gt;      &lt;NA&gt;       </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  0.1114  -0.002    0.011      </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cfi, rmsea: lavaan did not compute its robust versions at every rung, so these columns hold its scaled versions, which put the scaled statistic into the standard formulas; delta_cfi and delta_rmsea compare them</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cfi, rmsea: the robust versions are not available at every rung, so these columns hold lavaan's scaled versions, which put the scaled statistic into the standard formulas; delta_cfi and delta_rmsea compare them</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Ordered items declared: switching to estimator = "WLSMV".</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">mi_ordered</span>, <span class="st">"test"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "scaled chi square difference test (method = \"satorra.2000\")"</span>
 <span class="r-in"><span></span></span>
@@ -866,7 +904,8 @@ fit as <code>syntax</code> (the model) and <code>lavaan_call</code> (the call, w
 <span class="r-in"><span>  model <span class="op">=</span> <span class="st">"verbal =~ t6_paragraph_comprehension + t7_sentence +</span></span></span>
 <span class="r-in"><span><span class="st">           t9_word_meaning"</span>,</span></span>
 <span class="r-in"><span>  group <span class="op">=</span> <span class="st">"school"</span>, missing <span class="op">=</span> <span class="st">"fiml"</span>,</span></span>
-<span class="r-in"><span>  levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"configural"</span>, <span class="st">"metric"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"configural"</span>, <span class="st">"metric"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  level      chi_square df p_chi_square cfi   rmsea delta_chi_square delta_df</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  configural 0.000      0  &lt;NA&gt;         1.000 0.000 &lt;NA&gt;             &lt;NA&gt;    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  metric     7.671      2  0.0216       0.987 0.140 7.671            2       </span>

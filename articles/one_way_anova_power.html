@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -66,7 +66,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Power and Precision for the One-Way ANOVA: A Model Comparison Perspective</h1>
                         <h4 data-toc-skip class="author">Ken Kelley</h4>
             
-            <h4 data-toc-skip class="date">November 2026</h4>
+            <h4 data-toc-skip class="date">December 2026</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/yelleKneK/DMAR/blob/main/vignettes/one_way_anova_power.Rmd" class="external-link"><code>vignettes/one_way_anova_power.Rmd</code></a></small>
       <div class="d-none name"><code>one_way_anova_power.Rmd</code></div>
@@ -121,16 +121,16 @@ variance is assumed with a common within-group variance of 144 (a
 within-group standard deviation of 12), and the plan calls for 20
 participants per group.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">mu_j</span>          <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">90</span>, <span class="fl">92</span>, <span class="fl">88</span>, <span class="fl">81</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">mu_j</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">90</span>, <span class="fl">92</span>, <span class="fl">88</span>, <span class="fl">81</span><span class="op">)</span></span>
 <span><span class="va">sigma_squared</span> <span class="op">&lt;-</span> <span class="fl">144</span></span>
-<span><span class="va">sigma</span>         <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">sigma_squared</span><span class="op">)</span></span>
-<span><span class="va">n_j</span>           <span class="op">&lt;-</span> <span class="fl">20</span></span>
+<span><span class="va">sigma</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">sigma_squared</span><span class="op">)</span></span>
+<span><span class="va">n_j</span> <span class="op">&lt;-</span> <span class="fl">20</span></span>
 <span></span>
 <span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">mu_j</span><span class="op">)</span></span>
-<span><span class="va">N</span> <span class="op">&lt;-</span> <span class="va">n_j</span> <span class="op">*</span> <span class="va">a</span></span>
+<span><span class="va">N</span> <span class="op">&lt;-</span> <span class="va">n_j</span><span class="op">*</span><span class="va">a</span></span>
 <span></span>
-<span><span class="va">mu</span>      <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">mu_j</span><span class="op">)</span>        <span class="co"># grand mean: the restricted model's one prediction</span></span>
-<span><span class="va">alpha_j</span> <span class="op">&lt;-</span> <span class="va">mu_j</span> <span class="op">-</span> <span class="va">mu</span>         <span class="co"># treatment effects: full minus restricted</span></span>
+<span><span class="va">mu</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">mu_j</span><span class="op">)</span> <span class="co"># grand mean: the restricted model's one prediction</span></span>
+<span><span class="va">alpha_j</span> <span class="op">&lt;-</span> <span class="va">mu_j</span> <span class="op">-</span> <span class="va">mu</span> <span class="co"># treatment effects: full minus restricted</span></span>
 <span><span class="va">alpha_j</span></span>
 <span><span class="co">#&gt; [1]  2.25  4.25  0.25 -6.75</span></span></code></pre></div>
 <p>The reduction in error from the restricted to the full model is the
@@ -140,8 +140,8 @@ predictions. In error-variance units this is the noncentrality parameter
 that drives power:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mfrac><mrow><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>n</mi><mi>j</mi></msub><mspace width="0.167em"></mspace><msubsup><mi>α</mi><mi>j</mi><mn>2</mn></msubsup></mrow><msup><mi>σ</mi><mn>2</mn></msup></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\lambda = \frac{\sum_j n_j\,\alpha_j^2}{\sigma^2}.</annotation></semantics></math></p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">reduction</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">n_j</span> <span class="op">*</span> <span class="va">alpha_j</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span>   <span class="co"># population between-groups sum of squares</span></span>
-<span><span class="va">lambda</span>    <span class="op">&lt;-</span> <span class="va">reduction</span> <span class="op">/</span> <span class="va">sigma_squared</span></span>
+<code class="sourceCode R"><span><span class="va">reduction</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">n_j</span><span class="op">*</span><span class="op">(</span><span class="va">alpha_j</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span> <span class="co"># population between-groups sum of squares</span></span>
+<span><span class="va">lambda</span> <span class="op">&lt;-</span> <span class="va">reduction</span><span class="op">/</span><span class="va">sigma_squared</span></span>
 <span><span class="va">lambda</span></span>
 <span><span class="co">#&gt; [1] 9.548611</span></span></code></pre></div>
 </div>
@@ -160,9 +160,9 @@ parameters, so it divides by <em>a</em>, the number of groups, not by
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>σ</mi><mi>m</mi><mn>2</mn></msubsup><mo>=</mo><mfrac><mrow><munder><mo>∑</mo><mi>j</mi></munder><mo stretchy="false" form="prefix">(</mo><msub><mi>μ</mi><mi>j</mi></msub><mo>−</mo><mi>μ</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><mi>a</mi></mfrac><mo>=</mo><mfrac><mrow><munder><mo>∑</mo><mi>j</mi></munder><msubsup><mi>α</mi><mi>j</mi><mn>2</mn></msubsup></mrow><mi>a</mi></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\sigma_m^2 = \frac{\sum_j (\mu_j - \mu)^2}{a} = \frac{\sum_j \alpha_j^2}{a}.</annotation></semantics></math></p>
 <p>By hand:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">sigma_squared_m</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">alpha_j</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="va">a</span>   <span class="co"># divisor a, not a - 1</span></span>
-<span><span class="va">sigma_m</span>         <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">sigma_squared_m</span><span class="op">)</span></span>
-<span><span class="va">f_by_hand</span>       <span class="op">&lt;-</span> <span class="va">sigma_m</span> <span class="op">/</span> <span class="va">sigma</span></span>
+<code class="sourceCode R"><span><span class="va">sigma_squared_m</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">alpha_j</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">/</span><span class="va">a</span> <span class="co"># divisor a, not a - 1</span></span>
+<span><span class="va">sigma_m</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">sigma_squared_m</span><span class="op">)</span></span>
+<span><span class="va">f_by_hand</span> <span class="op">&lt;-</span> <span class="va">sigma_m</span><span class="op">/</span><span class="va">sigma</span></span>
 <span><span class="va">f_by_hand</span></span>
 <span><span class="co">#&gt; [1] 0.3454817</span></span></code></pre></div>
 <p><code><a href="../reference/cohen_f.html">cohen_f()</a></code> does this directly from the means and the
@@ -191,11 +191,11 @@ are three views of one quantity, and the <code>convert_*</code> family
 moves among them. Here the noncentrality maps to the population PRE and
 back:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">PRE</span> <span class="op">&lt;-</span> <span class="va">f</span><span class="op">^</span><span class="fl">2</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">f</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">PRE</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">f</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">/</span><span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">f</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">PRE</span></span>
 <span><span class="co">#&gt; [1] 0.1066305</span></span>
 <span></span>
-<span><span class="fu"><a href="../reference/convert_R2.html">convert_lambda_R2</a></span><span class="op">(</span>ncp <span class="op">=</span> <span class="va">lambda</span>, N <span class="op">=</span> <span class="va">N</span><span class="op">)</span>      <span class="co"># lambda to population PRE (= R^2)</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/convert_R2.html">convert_lambda_R2</a></span><span class="op">(</span>ncp <span class="op">=</span> <span class="va">lambda</span>, N <span class="op">=</span> <span class="va">N</span><span class="op">)</span> <span class="co"># lambda to population PRE (= R^2)</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">
 <th align="left">term</th>
@@ -207,7 +207,7 @@ back:</p>
 </tr></tbody>
 </table>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/convert_R2.html">convert_R2_lambda</a></span><span class="op">(</span>R2 <span class="op">=</span> <span class="va">PRE</span>,    N <span class="op">=</span> <span class="va">N</span><span class="op">)</span>       <span class="co"># and back to the noncentrality</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/convert_R2.html">convert_R2_lambda</a></span><span class="op">(</span>R2 <span class="op">=</span> <span class="va">PRE</span>, N <span class="op">=</span> <span class="va">N</span><span class="op">)</span> <span class="co"># and back to the noncentrality</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">
 <th align="left">term</th>
@@ -235,12 +235,14 @@ Power is the area of the noncentral <em>F</em> distribution, centered at
 that lies beyond the critical value taken from the central <em>F</em>.
 By hand:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">df_numerator</span>   <span class="op">&lt;-</span> <span class="va">a</span> <span class="op">-</span> <span class="fl">1</span></span>
+<code class="sourceCode R"><span><span class="va">df_numerator</span> <span class="op">&lt;-</span> <span class="va">a</span> <span class="op">-</span> <span class="fl">1</span></span>
 <span><span class="va">df_denominator</span> <span class="op">&lt;-</span> <span class="va">N</span> <span class="op">-</span> <span class="va">a</span></span>
 <span></span>
-<span><span class="va">critical_F</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Fdist.html" class="external-link">qf</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fl">.05</span>, df1 <span class="op">=</span> <span class="va">df_numerator</span>, df2 <span class="op">=</span> <span class="va">df_denominator</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/stats/Fdist.html" class="external-link">pf</a></span><span class="op">(</span><span class="va">critical_F</span>, df1 <span class="op">=</span> <span class="va">df_numerator</span>, df2 <span class="op">=</span> <span class="va">df_denominator</span>,</span>
-<span>   ncp <span class="op">=</span> <span class="va">lambda</span>, lower.tail <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">critical_F</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Fdist.html" class="external-link">qf</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fl">0.05</span>, df1 <span class="op">=</span> <span class="va">df_numerator</span>, df2 <span class="op">=</span> <span class="va">df_denominator</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/Fdist.html" class="external-link">pf</a></span><span class="op">(</span><span class="va">critical_F</span>,</span>
+<span>  df1 <span class="op">=</span> <span class="va">df_numerator</span>, df2 <span class="op">=</span> <span class="va">df_denominator</span>,</span>
+<span>  ncp <span class="op">=</span> <span class="va">lambda</span>, lower.tail <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.7149725</span></span></code></pre></div>
 <p><code><a href="../reference/ss_power_one_way_anova.html">ss_power_one_way_anova()</a></code> returns the same value.
 Supplied with a total sample size <em>N</em> it reports the realized
@@ -249,7 +251,7 @@ power; internally it forms
 sets the two degrees of freedom, and integrates the noncentral
 <em>F</em> beyond the central critical value exactly as above:</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/ss_power_one_way_anova.html">ss_power_one_way_anova</a></span><span class="op">(</span>a <span class="op">=</span> <span class="va">a</span>, true_f <span class="op">=</span> <span class="va">f</span>, specified_N <span class="op">=</span> <span class="va">N</span>, alpha_level <span class="op">=</span> <span class="fl">.05</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/ss_power_one_way_anova.html">ss_power_one_way_anova</a></span><span class="op">(</span>a <span class="op">=</span> <span class="va">a</span>, true_f <span class="op">=</span> <span class="va">f</span>, specified_N <span class="op">=</span> <span class="va">N</span>, alpha_level <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">
 <th align="left">term</th>
@@ -283,7 +285,10 @@ sample size that reaches a target power. The function searches over
 <em>N</em>, reporting the necessary total sample size and the per-group
 <em>n</em>:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/ss_power_one_way_anova.html">ss_power_one_way_anova</a></span><span class="op">(</span>a <span class="op">=</span> <span class="va">a</span>, true_f <span class="op">=</span> <span class="va">f</span>, desired_power <span class="op">=</span> <span class="fl">.80</span>, alpha_level <span class="op">=</span> <span class="fl">.05</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/ss_power_one_way_anova.html">ss_power_one_way_anova</a></span><span class="op">(</span></span>
+<span>  a <span class="op">=</span> <span class="va">a</span>, true_f <span class="op">=</span> <span class="va">f</span>, desired_power <span class="op">=</span> <span class="fl">0.80</span>,</span>
+<span>  alpha_level <span class="op">=</span> <span class="fl">0.05</span></span>
+<span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">
 <th align="left">term</th>
@@ -326,7 +331,10 @@ analog of
 it asks whether freeing the group means improves the fit by more than
 sampling noise would explain.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/simulate_anova_data.html">simulate_anova_data</a></span><span class="op">(</span>true_mean <span class="op">=</span> <span class="va">mu_j</span>, true_sd <span class="op">=</span> <span class="va">sigma</span>, a <span class="op">=</span> <span class="va">a</span>, n_per_group <span class="op">=</span> <span class="va">n_j</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/simulate_anova_data.html">simulate_anova_data</a></span><span class="op">(</span></span>
+<span>  true_mean <span class="op">=</span> <span class="va">mu_j</span>, true_sd <span class="op">=</span> <span class="va">sigma</span>, a <span class="op">=</span> <span class="va">a</span>,</span>
+<span>  n_per_group <span class="op">=</span> <span class="va">n_j</span></span>
+<span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   group         y</span></span>
 <span><span class="co">#&gt; 1     1  91.60025</span></span>
@@ -336,8 +344,8 @@ sampling noise would explain.</p>
 <span><span class="co">#&gt; 5     1  83.29475</span></span>
 <span><span class="co">#&gt; 6     1  69.21061</span></span></code></pre></div>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">restricted</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mlmr.html">mlmr</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="fl">1</span>,     data <span class="op">=</span> <span class="va">d</span>, ci_method <span class="op">=</span> <span class="st">"wald"</span>, effect_sizes <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="va">full</span>       <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mlmr.html">mlmr</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">group</span>, data <span class="op">=</span> <span class="va">d</span>, ci_method <span class="op">=</span> <span class="st">"wald"</span>, effect_sizes <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">restricted</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mlmr.html">mlmr</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="fl">1</span>, data <span class="op">=</span> <span class="va">d</span>, ci_method <span class="op">=</span> <span class="st">"wald"</span>, effect_sizes <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">full</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mlmr.html">mlmr</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">group</span>, data <span class="op">=</span> <span class="va">d</span>, ci_method <span class="op">=</span> <span class="st">"wald"</span>, effect_sizes <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Likelihood ratio test of the nested restricted model against the full model</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">restricted</span>, <span class="va">full</span><span class="op">)</span></span>
@@ -393,8 +401,10 @@ functions determine the partial value, which in a one-way design is also
 the total, so the calls ask for it with
 <code>estimand = "partial"</code>:</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">os_est</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omega_squared.html">omega_squared</a></span><span class="op">(</span>F_value <span class="op">=</span> <span class="fl">11.221</span>, df_effect <span class="op">=</span> <span class="fl">4</span>, df_error <span class="op">=</span> <span class="fl">50</span>,</span>
-<span>                        N <span class="op">=</span> <span class="fl">55</span>, estimand <span class="op">=</span> <span class="st">"partial"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">os_est</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/omega_squared.html">omega_squared</a></span><span class="op">(</span></span>
+<span>  F_value <span class="op">=</span> <span class="fl">11.221</span>, df_effect <span class="op">=</span> <span class="fl">4</span>, df_error <span class="op">=</span> <span class="fl">50</span>,</span>
+<span>  N <span class="op">=</span> <span class="fl">55</span>, estimand <span class="op">=</span> <span class="st">"partial"</span></span>
+<span><span class="op">)</span></span>
 <span><span class="va">os_est</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">
@@ -415,8 +425,10 @@ the total, so the calls ask for it with
 </tr></tbody>
 </table>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">os_ci</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ci_omega_squared.html">ci_omega_squared</a></span><span class="op">(</span>F_value <span class="op">=</span> <span class="fl">11.221</span>, df_effect <span class="op">=</span> <span class="fl">4</span>, df_error <span class="op">=</span> <span class="fl">50</span>,</span>
-<span>                          N <span class="op">=</span> <span class="fl">55</span>, estimand <span class="op">=</span> <span class="st">"partial"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">os_ci</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ci_omega_squared.html">ci_omega_squared</a></span><span class="op">(</span></span>
+<span>  F_value <span class="op">=</span> <span class="fl">11.221</span>, df_effect <span class="op">=</span> <span class="fl">4</span>, df_error <span class="op">=</span> <span class="fl">50</span>,</span>
+<span>  N <span class="op">=</span> <span class="fl">55</span>, estimand <span class="op">=</span> <span class="st">"partial"</span></span>
+<span><span class="op">)</span></span>
 <span><span class="va">os_ci</span></span></code></pre></div>
 <table style="width:100%;" class="table">
 <colgroup>
@@ -463,7 +475,7 @@ signal to noise ratio
 and as the square root of the signal to noise ratio (which is Cohen’s
 <em>f</em>):</p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/ci_pvaf.html">ci_pvaf</a></span><span class="op">(</span>F_value  <span class="op">=</span> <span class="fl">11.221</span>, df_1 <span class="op">=</span> <span class="fl">4</span>, df_2 <span class="op">=</span> <span class="fl">50</span>, N <span class="op">=</span> <span class="fl">55</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/ci_pvaf.html">ci_pvaf</a></span><span class="op">(</span>F_value <span class="op">=</span> <span class="fl">11.221</span>, df_1 <span class="op">=</span> <span class="fl">4</span>, df_2 <span class="op">=</span> <span class="fl">50</span>, N <span class="op">=</span> <span class="fl">55</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">
 <th align="left">term</th>
@@ -500,7 +512,7 @@ and as the square root of the signal to noise ratio (which is Cohen’s
 </table>
 <p>Confidence level: 95%</p>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/ci_snr.html">ci_snr</a></span><span class="op">(</span>F_value   <span class="op">=</span> <span class="fl">11.221</span>, df_1 <span class="op">=</span> <span class="fl">4</span>, df_2 <span class="op">=</span> <span class="fl">50</span>, N <span class="op">=</span> <span class="fl">55</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/ci_snr.html">ci_snr</a></span><span class="op">(</span>F_value <span class="op">=</span> <span class="fl">11.221</span>, df_1 <span class="op">=</span> <span class="fl">4</span>, df_2 <span class="op">=</span> <span class="fl">50</span>, N <span class="op">=</span> <span class="fl">55</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">
 <th align="left">term</th>
@@ -570,7 +582,7 @@ study can expect, because the limits vary from sample to sample:</p>
 <p>Confidence level: 95%</p>
 <div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># The F that these summaries imply</span></span>
-<span><span class="va">F_implied</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">n_j</span> <span class="op">*</span> <span class="op">(</span><span class="va">mu_j</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">mu_j</span><span class="op">)</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">a</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="va">sigma_squared</span></span>
+<span><span class="va">F_implied</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">n_j</span><span class="op">*</span><span class="op">(</span><span class="op">(</span><span class="va">mu_j</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">mu_j</span><span class="op">)</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span><span class="op">/</span><span class="op">(</span><span class="va">a</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">/</span><span class="va">sigma_squared</span></span>
 <span><span class="va">F_implied</span></span>
 <span><span class="co">#&gt; [1] 3.18287</span></span></code></pre></div>
 <p>The implied <em>F</em> is 3.18, below 3.29, the .975 quantile of the
@@ -587,8 +599,10 @@ one-sided 80 percent lower limit for <em>f</em> from the Bargmann
 analysis by putting all of the Type I error in the lower tail, then plan
 the next five-group study to that bound:</p>
 <div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">lower_f</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ci_srsnr.html">ci_srsnr</a></span><span class="op">(</span>F_value <span class="op">=</span> <span class="fl">11.221</span>, df_1 <span class="op">=</span> <span class="fl">4</span>, df_2 <span class="op">=</span> <span class="fl">50</span>, N <span class="op">=</span> <span class="fl">55</span>,</span>
-<span>                    alpha_lower <span class="op">=</span> <span class="fl">.20</span>, alpha_upper <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">lower_f</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ci_srsnr.html">ci_srsnr</a></span><span class="op">(</span></span>
+<span>  F_value <span class="op">=</span> <span class="fl">11.221</span>, df_1 <span class="op">=</span> <span class="fl">4</span>, df_2 <span class="op">=</span> <span class="fl">50</span>, N <span class="op">=</span> <span class="fl">55</span>,</span>
+<span>  alpha_lower <span class="op">=</span> <span class="fl">0.20</span>, alpha_upper <span class="op">=</span> <span class="fl">0</span></span>
+<span><span class="op">)</span></span>
 <span><span class="va">lower_f</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">
@@ -612,7 +626,7 @@ limit)</p>
 <div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
 <span><span class="va">f_lower</span> <span class="op">&lt;-</span> <span class="va">lower_f</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">lower_f</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"ci_lower"</span><span class="op">]</span></span>
-<span><span class="fu"><a href="../reference/ss_power_one_way_anova.html">ss_power_one_way_anova</a></span><span class="op">(</span>a <span class="op">=</span> <span class="fl">5</span>, true_f <span class="op">=</span> <span class="va">f_lower</span>, desired_power <span class="op">=</span> <span class="fl">.80</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/ss_power_one_way_anova.html">ss_power_one_way_anova</a></span><span class="op">(</span>a <span class="op">=</span> <span class="fl">5</span>, true_f <span class="op">=</span> <span class="va">f_lower</span>, desired_power <span class="op">=</span> <span class="fl">0.80</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">
 <th align="left">term</th>
@@ -650,21 +664,24 @@ groups with population means 400, 450, and 500, a within-group standard
 deviation of 100, and 10 participants per group. The same spine applies,
 now stated compactly with DMAR.</p>
 <div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">mu_j_2</span>          <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">400</span>, <span class="fl">450</span>, <span class="fl">500</span><span class="op">)</span></span>
-<span><span class="va">sigma_2</span>         <span class="op">&lt;-</span> <span class="fl">100</span></span>
+<code class="sourceCode R"><span><span class="va">mu_j_2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">400</span>, <span class="fl">450</span>, <span class="fl">500</span><span class="op">)</span></span>
+<span><span class="va">sigma_2</span> <span class="op">&lt;-</span> <span class="fl">100</span></span>
 <span><span class="va">sigma_squared_2</span> <span class="op">&lt;-</span> <span class="va">sigma_2</span><span class="op">^</span><span class="fl">2</span></span>
-<span><span class="va">n_j_2</span>           <span class="op">&lt;-</span> <span class="fl">10</span></span>
-<span><span class="va">a_2</span>             <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">mu_j_2</span><span class="op">)</span></span>
-<span><span class="va">N_2</span>             <span class="op">&lt;-</span> <span class="va">n_j_2</span> <span class="op">*</span> <span class="va">a_2</span></span>
+<span><span class="va">n_j_2</span> <span class="op">&lt;-</span> <span class="fl">10</span></span>
+<span><span class="va">a_2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">mu_j_2</span><span class="op">)</span></span>
+<span><span class="va">N_2</span> <span class="op">&lt;-</span> <span class="va">n_j_2</span><span class="op">*</span><span class="va">a_2</span></span>
 <span></span>
 <span><span class="co"># Noncentrality from the model discrepancy, by hand</span></span>
-<span><span class="va">lambda_2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">n_j_2</span> <span class="op">*</span> <span class="op">(</span><span class="va">mu_j_2</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">mu_j_2</span><span class="op">)</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="va">sigma_squared_2</span></span>
+<span><span class="va">lambda_2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">n_j_2</span><span class="op">*</span><span class="op">(</span><span class="op">(</span><span class="va">mu_j_2</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">mu_j_2</span><span class="op">)</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span><span class="op">/</span><span class="va">sigma_squared_2</span></span>
 <span><span class="va">lambda_2</span></span>
 <span><span class="co">#&gt; [1] 5</span></span>
 <span></span>
 <span><span class="co"># Effect size and realized power at the planned design, from DMAR</span></span>
 <span><span class="va">f_2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cohen_f.html">cohen_f</a></span><span class="op">(</span>means <span class="op">=</span> <span class="va">mu_j_2</span>, var_within <span class="op">=</span> <span class="va">sigma_squared_2</span><span class="op">)</span><span class="op">$</span><span class="va">value</span></span>
-<span><span class="fu"><a href="../reference/ss_power_one_way_anova.html">ss_power_one_way_anova</a></span><span class="op">(</span>a <span class="op">=</span> <span class="va">a_2</span>, true_f <span class="op">=</span> <span class="va">f_2</span>, specified_N <span class="op">=</span> <span class="va">N_2</span>, alpha_level <span class="op">=</span> <span class="fl">.05</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/ss_power_one_way_anova.html">ss_power_one_way_anova</a></span><span class="op">(</span></span>
+<span>  a <span class="op">=</span> <span class="va">a_2</span>, true_f <span class="op">=</span> <span class="va">f_2</span>, specified_N <span class="op">=</span> <span class="va">N_2</span>,</span>
+<span>  alpha_level <span class="op">=</span> <span class="fl">0.05</span></span>
+<span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">
 <th align="left">term</th>
@@ -692,7 +709,10 @@ now stated compactly with DMAR.</p>
 <div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
 <span><span class="co"># Sample size needed for power .80</span></span>
-<span><span class="va">plan2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ss_power_one_way_anova.html">ss_power_one_way_anova</a></span><span class="op">(</span>a <span class="op">=</span> <span class="va">a_2</span>, true_f <span class="op">=</span> <span class="va">f_2</span>, desired_power <span class="op">=</span> <span class="fl">.80</span>, alpha_level <span class="op">=</span> <span class="fl">.05</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">plan2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ss_power_one_way_anova.html">ss_power_one_way_anova</a></span><span class="op">(</span></span>
+<span>  a <span class="op">=</span> <span class="va">a_2</span>, true_f <span class="op">=</span> <span class="va">f_2</span>, desired_power <span class="op">=</span> <span class="fl">0.80</span>,</span>
+<span>  alpha_level <span class="op">=</span> <span class="fl">0.05</span></span>
+<span><span class="op">)</span></span></code></pre></div>
 <p>The realized power at 10 per group is modest. The sample size needed
 for power .80 is about 21 per group, the value the textbook reaches:</p>
 <div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
@@ -749,11 +769,11 @@ weights must sum to 1 and the negative weights must sum to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math>:</p>
 <div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">c_weights</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span><span class="op">/</span><span class="fl">3</span>, <span class="fl">1</span><span class="op">/</span><span class="fl">3</span>, <span class="fl">1</span><span class="op">/</span><span class="fl">3</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">c_weights</span><span class="op">)</span>                  <span class="co"># all weights sum to zero</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">c_weights</span><span class="op">)</span> <span class="co"># all weights sum to zero</span></span>
 <span><span class="co">#&gt; [1] 0</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">c_weights</span><span class="op">[</span><span class="va">c_weights</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">]</span><span class="op">)</span>   <span class="co"># the positive weights sum to 1</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">c_weights</span><span class="op">[</span><span class="va">c_weights</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">]</span><span class="op">)</span> <span class="co"># the positive weights sum to 1</span></span>
 <span><span class="co">#&gt; [1] 1</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">c_weights</span><span class="op">[</span><span class="va">c_weights</span> <span class="op">&lt;</span> <span class="fl">0</span><span class="op">]</span><span class="op">)</span>   <span class="co"># the negative weights sum to -1</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">c_weights</span><span class="op">[</span><span class="va">c_weights</span> <span class="op">&lt;</span> <span class="fl">0</span><span class="op">]</span><span class="op">)</span> <span class="co"># the negative weights sum to -1</span></span>
 <span><span class="co">#&gt; [1] -1</span></span></code></pre></div>
 <p>The population value of the contrast is the discrepancy the
 restriction would erase. The single-degree-of-freedom reduction in error
@@ -761,18 +781,21 @@ is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>ψ</mi><mn>2</mn></msup><mi>/</mi><msub><mo>∑</mo><mi>j</mi></msub><mo stretchy="false" form="prefix">(</mo><msubsup><mi>c</mi><mi>j</mi><mn>2</mn></msubsup><mi>/</mi><msub><mi>n</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\psi^2 / \sum_j (c_j^2 / n_j)</annotation></semantics></math>,
 and dividing by the error variance gives the noncentrality:</p>
 <div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">psi</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">c_weights</span> <span class="op">*</span> <span class="va">mu_j</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">psi</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">c_weights</span><span class="op">*</span><span class="va">mu_j</span><span class="op">)</span></span>
 <span><span class="va">psi</span></span>
 <span><span class="co">#&gt; [1] 9</span></span>
 <span></span>
-<span><span class="va">reduction_contrast</span> <span class="op">&lt;-</span> <span class="va">psi</span><span class="op">^</span><span class="fl">2</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">c_weights</span><span class="op">^</span><span class="fl">2</span> <span class="op">/</span> <span class="va">n_j</span><span class="op">)</span></span>
-<span><span class="va">lambda_contrast</span>    <span class="op">&lt;-</span> <span class="va">reduction_contrast</span> <span class="op">/</span> <span class="va">sigma_squared</span></span>
+<span><span class="va">reduction_contrast</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">psi</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="op">(</span><span class="va">c_weights</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">/</span><span class="va">n_j</span><span class="op">)</span></span>
+<span><span class="va">lambda_contrast</span> <span class="op">&lt;-</span> <span class="va">reduction_contrast</span><span class="op">/</span><span class="va">sigma_squared</span></span>
 <span><span class="va">lambda_contrast</span></span>
 <span><span class="co">#&gt; [1] 8.4375</span></span>
 <span></span>
 <span><span class="co"># Power by hand, from the noncentral F with one numerator degree of freedom</span></span>
-<span><span class="va">critical_F_c</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Fdist.html" class="external-link">qf</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fl">.05</span>, df1 <span class="op">=</span> <span class="fl">1</span>, df2 <span class="op">=</span> <span class="va">N</span> <span class="op">-</span> <span class="va">a</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/stats/Fdist.html" class="external-link">pf</a></span><span class="op">(</span><span class="va">critical_F_c</span>, df1 <span class="op">=</span> <span class="fl">1</span>, df2 <span class="op">=</span> <span class="va">N</span> <span class="op">-</span> <span class="va">a</span>, ncp <span class="op">=</span> <span class="va">lambda_contrast</span>, lower.tail <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">critical_F_c</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Fdist.html" class="external-link">qf</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fl">0.05</span>, df1 <span class="op">=</span> <span class="fl">1</span>, df2 <span class="op">=</span> <span class="va">N</span> <span class="op">-</span> <span class="va">a</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/Fdist.html" class="external-link">pf</a></span><span class="op">(</span><span class="va">critical_F_c</span>,</span>
+<span>  df1 <span class="op">=</span> <span class="fl">1</span>, df2 <span class="op">=</span> <span class="va">N</span> <span class="op">-</span> <span class="va">a</span>, ncp <span class="op">=</span> <span class="va">lambda_contrast</span>,</span>
+<span>  lower.tail <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.8180309</span></span></code></pre></div>
 <p><code><a href="../reference/ss_power_contrast.html">ss_power_contrast()</a></code> returns the same power and will also
 solve for the sample size. One point deserves attention, because the
@@ -784,8 +807,10 @@ size in <code>specified_N</code>, whereas
 80:</p>
 <div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Realized power at 20 per group</span></span>
-<span><span class="fu"><a href="../reference/ss_power_contrast.html">ss_power_contrast</a></span><span class="op">(</span>c_weights <span class="op">=</span> <span class="va">c_weights</span>, true_means <span class="op">=</span> <span class="va">mu_j</span>,</span>
-<span>                  true_var_error <span class="op">=</span> <span class="va">sigma_squared</span>, specified_n_per_group <span class="op">=</span> <span class="va">n_j</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/ss_power_contrast.html">ss_power_contrast</a></span><span class="op">(</span></span>
+<span>  c_weights <span class="op">=</span> <span class="va">c_weights</span>, true_means <span class="op">=</span> <span class="va">mu_j</span>,</span>
+<span>  true_var_error <span class="op">=</span> <span class="va">sigma_squared</span>, specified_n_per_group <span class="op">=</span> <span class="va">n_j</span></span>
+<span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">
 <th align="left">term</th>
@@ -817,8 +842,10 @@ size in <code>specified_N</code>, whereas
 <div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
 <span><span class="co"># Per-group sample size needed for power .90</span></span>
-<span><span class="fu"><a href="../reference/ss_power_contrast.html">ss_power_contrast</a></span><span class="op">(</span>c_weights <span class="op">=</span> <span class="va">c_weights</span>, true_means <span class="op">=</span> <span class="va">mu_j</span>,</span>
-<span>                  true_var_error <span class="op">=</span> <span class="va">sigma_squared</span>, desired_power <span class="op">=</span> <span class="fl">.90</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/ss_power_contrast.html">ss_power_contrast</a></span><span class="op">(</span></span>
+<span>  c_weights <span class="op">=</span> <span class="va">c_weights</span>, true_means <span class="op">=</span> <span class="va">mu_j</span>,</span>
+<span>  true_var_error <span class="op">=</span> <span class="va">sigma_squared</span>, desired_power <span class="op">=</span> <span class="fl">0.90</span></span>
+<span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">
 <th align="left">term</th>
@@ -855,8 +882,10 @@ where the standard error is
 and <em>s</em> is the root mean square error (the ANOVA standard
 deviation, not the variance):</p>
 <div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/ci_c.html">ci_c</a></span><span class="op">(</span>means <span class="op">=</span> <span class="va">mu_j</span>, s_anova <span class="op">=</span> <span class="va">sigma</span>, c_weights <span class="op">=</span> <span class="va">c_weights</span>,</span>
-<span>     n_per_group <span class="op">=</span> <span class="va">n_j</span>, N <span class="op">=</span> <span class="va">N</span>, conf_level <span class="op">=</span> <span class="fl">.95</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/ci_c.html">ci_c</a></span><span class="op">(</span></span>
+<span>  means <span class="op">=</span> <span class="va">mu_j</span>, s_anova <span class="op">=</span> <span class="va">sigma</span>, c_weights <span class="op">=</span> <span class="va">c_weights</span>,</span>
+<span>  n_per_group <span class="op">=</span> <span class="va">n_j</span>, N <span class="op">=</span> <span class="va">N</span>, conf_level <span class="op">=</span> <span class="fl">0.95</span></span>
+<span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">
 <th align="left">term</th>
@@ -884,7 +913,8 @@ freedom, and a confidence interval, with optional multiple-comparison
 adjustments:</p>
 <div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/contrast_test.html">contrast_test</a></span><span class="op">(</span><span class="va">fit_aov</span>,</span>
-<span>              contrasts <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="st">"avg of 1, 2, 3 vs 4"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span><span class="op">/</span><span class="fl">3</span>, <span class="fl">1</span><span class="op">/</span><span class="fl">3</span>, <span class="fl">1</span><span class="op">/</span><span class="fl">3</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span>  contrasts <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="st">"avg of 1, 2, 3 vs 4"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span><span class="op">/</span><span class="fl">3</span>, <span class="fl">1</span><span class="op">/</span><span class="fl">3</span>, <span class="fl">1</span><span class="op">/</span><span class="fl">3</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <colgroup>
 <col width="24%">
@@ -934,8 +964,11 @@ factor by which a significant estimate exaggerates the true effect), and
 the expected width of the confidence interval. Feed it the population
 contrast and its standard error:</p>
 <div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">se_psi</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">sigma_squared</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">c_weights</span><span class="op">^</span><span class="fl">2</span> <span class="op">/</span> <span class="va">n_j</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/design_consequences.html">design_consequences</a></span><span class="op">(</span>true_effect <span class="op">=</span> <span class="va">psi</span>, se <span class="op">=</span> <span class="va">se_psi</span>, df <span class="op">=</span> <span class="va">N</span> <span class="op">-</span> <span class="va">a</span>, alpha_level <span class="op">=</span> <span class="fl">.05</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">se_psi</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">sigma_squared</span><span class="op">*</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="op">(</span><span class="va">c_weights</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">/</span><span class="va">n_j</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/design_consequences.html">design_consequences</a></span><span class="op">(</span></span>
+<span>  true_effect <span class="op">=</span> <span class="va">psi</span>, se <span class="op">=</span> <span class="va">se_psi</span>, df <span class="op">=</span> <span class="va">N</span> <span class="op">-</span> <span class="va">a</span>,</span>
+<span>  alpha_level <span class="op">=</span> <span class="fl">0.05</span></span>
+<span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">
 <th align="left">term</th>
@@ -1012,8 +1045,10 @@ width, and the planner returns the sample size that achieves it. Here
 the goal is an expected 95 percent interval no wider than 6 points, with
 90 percent assurance that the realized interval meets that target:</p>
 <div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/ss_aipe_c.html">ss_aipe_c</a></span><span class="op">(</span>true_var_error <span class="op">=</span> <span class="va">sigma_squared</span>, c_weights <span class="op">=</span> <span class="va">c_weights</span>,</span>
-<span>          width <span class="op">=</span> <span class="fl">6</span>, conf_level <span class="op">=</span> <span class="fl">.95</span>, assurance <span class="op">=</span> <span class="fl">.90</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/ss_aipe_c.html">ss_aipe_c</a></span><span class="op">(</span></span>
+<span>  true_var_error <span class="op">=</span> <span class="va">sigma_squared</span>, c_weights <span class="op">=</span> <span class="va">c_weights</span>,</span>
+<span>  width <span class="op">=</span> <span class="fl">6</span>, conf_level <span class="op">=</span> <span class="fl">0.95</span>, assurance <span class="op">=</span> <span class="fl">0.90</span></span>
+<span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">
 <th align="left">term</th>
@@ -1039,16 +1074,16 @@ Passing the population value understates the effect; the classic fix is
 to pass <code>var(mu_j)</code> instead. DMAR removes the hazard, because
 <code><a href="../reference/cohen_f.html">cohen_f()</a></code> uses the correct divisor internally:</p>
 <div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">sigma_squared_m</span>              <span class="co"># population variance of the means (divisor a)</span></span>
+<code class="sourceCode R"><span><span class="va">sigma_squared_m</span> <span class="co"># population variance of the means (divisor a)</span></span>
 <span><span class="co">#&gt; [1] 17.1875</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">var</a></span><span class="op">(</span><span class="va">mu_j</span><span class="op">)</span>                    <span class="co"># sample version (divisor a - 1)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">var</a></span><span class="op">(</span><span class="va">mu_j</span><span class="op">)</span> <span class="co"># sample version (divisor a - 1)</span></span>
 <span><span class="co">#&gt; [1] 22.91667</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">var</a></span><span class="op">(</span><span class="va">mu_j</span><span class="op">)</span> <span class="op">/</span> <span class="va">sigma_squared_m</span>  <span class="co"># the ratio is a / (a - 1)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">var</a></span><span class="op">(</span><span class="va">mu_j</span><span class="op">)</span><span class="op">/</span><span class="va">sigma_squared_m</span> <span class="co"># the ratio is a / (a - 1)</span></span>
 <span><span class="co">#&gt; [1] 1.333333</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/cohen_f.html">cohen_f</a></span><span class="op">(</span>means <span class="op">=</span> <span class="va">mu_j</span>, var_within <span class="op">=</span> <span class="va">sigma_squared</span><span class="op">)</span><span class="op">$</span><span class="va">value</span></span>
 <span><span class="co">#&gt; [1] 0.3454817</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">sigma_squared_m</span> <span class="op">/</span> <span class="va">sigma_squared</span><span class="op">)</span>   <span class="co"># identical, computed by hand</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">sigma_squared_m</span><span class="op">/</span><span class="va">sigma_squared</span><span class="op">)</span> <span class="co"># identical, computed by hand</span></span>
 <span><span class="co">#&gt; [1] 0.3454817</span></span></code></pre></div>
 <p>The chain <code><a href="../reference/cohen_f.html">cohen_f()</a></code> to
 <code><a href="../reference/ss_power_one_way_anova.html">ss_power_one_way_anova()</a></code> is therefore both correct and
@@ -1085,7 +1120,7 @@ and contrast analysis. <em>Psychological Methods, 9</em>(2),
 <p>Venables, W. (1975). Calculation of confidence intervals for
 noncentrality parameters. <em>Journal of the Royal Statistical Society,
 Series B, 37</em>(3), 406–412. <a href="https://doi.org/10.1111/j.2517-6161.1975.tb01554.x" class="external-link uri">https://doi.org/10.1111/j.2517-6161.1975.tb01554.x</a></p>
-<!-- precomputed by tools/precompute_vignettes.R from one_way_anova_power.Rmd.orig, md5 6f265f1dc7a739234300a98ba54026d4. Edit the .Rmd.orig and re-knit; do not edit this file. -->
+<!-- precomputed by tools/precompute_vignettes.R from one_way_anova_power.Rmd.orig, md5 0f30dbe971d6d7523fe1c2177a1adc12. Edit the .Rmd.orig and re-knit; do not edit this file. -->
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

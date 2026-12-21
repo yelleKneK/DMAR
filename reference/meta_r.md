@@ -24,7 +24,8 @@ meta_r(
   reliability_y = NULL,
   method = c("reml", "pm", "dl", "fe"),
   hartung_knapp = TRUE,
-  conf_level = 0.95
+  conf_level = 0.95,
+  sampling_covariance = NULL
 )
 ```
 
@@ -46,15 +47,14 @@ meta_r(
   supplied, each correlation is disattenuated by \\r_i /
   \sqrt{\rho\_{xx,i}\\ \rho\_{yy,i}}\\ before pooling (a reliability
   left `NULL` is treated as 1), and its sampling variance is that of the
-  corrected correlation (see Details). The reliabilities are treated as
-  known constants: the uncertainty of a reliability that was estimated
-  is not carried into the results.
+  corrected correlation (see Details). By default the reliabilities are
+  treated as known constants.
 
-- method, hartung_knapp, conf_level:
+- method, hartung_knapp:
 
   Passed to
   [`meta_es`](https://yelleknek.github.io/DMAR/reference/meta_es.md).
-  Under the Hartung-Knapp adjustment, identical correlations give a zero
+  Under the Hartung–Knapp adjustment, identical correlations give a zero
   adjusted standard error and a warning of class `dmar_meta_hk_zero_se`;
   see
   [`?meta_es`](https://yelleknek.github.io/DMAR/reference/meta_es.md).
@@ -63,22 +63,40 @@ meta_r(
   the conventional standard error is on the Fisher's *Z* scale, where
   the model is fit, and is labeled so.
 
+- conf_level:
+
+  Nominal confidence level for all intervals. Defaults to 0.95. A
+  numeric level must be greater than 0 and less than 1.
+
+- sampling_covariance:
+
+  Optional list of one sampling covariance matrix per independent study,
+  for its observed correlation and two reliability estimates on their
+  original scales. Give both rows and columns the names `r`,
+  `reliability_x`, and `reliability_y`. Enter a zero row and column for
+  a known reliability. Common reliability estimates shared across
+  studies induce dependence outside this model.
+
 ## Value
 
-A `data.frame` (class `dmar_meta`, a `dmar_tbl`) with the same rows and
-attributes as
+A `data.frame` (class `dmar_meta`, a
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with the same rows and attributes as
 [`meta_es`](https://yelleknek.github.io/DMAR/reference/meta_es.md): the
 `estimate`, `ci_lower` / `ci_upper`, and prediction interval rows in the
 correlation metric; the `se`, `test_statistic`, and heterogeneity rows
 on the Fisher's *Z* scale where the model lives. The reference
 distribution of `test_statistic` is in the `test_distribution` and
 `test_df` attributes (Student's *t* on \\k - 1\\ degrees of freedom
-under the Hartung-Knapp adjustment, the standard normal without it).
+under the Hartung–Knapp adjustment, the standard normal without it).
 With reliabilities supplied, every row describes the corrected
 correlations, with the sampling variances given in Details. When the
-Hartung-Knapp adjustment is applied, the attributes `hartung_knapp_q`
+Hartung–Knapp adjustment is applied, the attributes `hartung_knapp_q`
 and `se_conventional` hold the weighted residual mean square and the
 conventional standard error, both on the Fisher's *Z* scale.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -120,7 +138,14 @@ five studies with \\r = 0.40\\, \\n = 100\\, and both reliabilities
 \\1 / (n_i - 3)\\; the fixed effect interval for the correlation between
 the constructs is 0.401 to 0.588.
 
-The reliabilities are treated as known constants. When they are
+With `sampling_covariance`, the first-order delta method propagates the
+full study covariance through the Fisher transformation of the corrected
+correlation. The covariance includes the sampling variance of the
+observed correlation. Supply the actual covariances among estimates from
+shared observations. The fitted table records the Fisher-scale sampling
+variances in the `sampling_variances` attribute.
+
+The default treats reliabilities as known constants. When they are
 estimates, from the same samples or from other sources, their sampling
 error is a further source of uncertainty in each corrected correlation
 that \\v_i\\ does not include, and the intervals are then narrower than
@@ -141,7 +166,7 @@ of an uncorrected correlation). With heterogeneous effects (a
 between-study standard deviation of 0.15 on the Fisher's *Z* scale of
 the construct correlations), the interval for tau-squared covered at
 0.95 to 0.97 (0.79 to 0.85 with the variance of an uncorrected
-correlation) and the Hartung-Knapp interval at 0.93 to 0.95. The delta
+correlation) and the Hartung–Knapp interval at 0.93 to 0.95. The delta
 method approximation is poorer when \\n_i\\ is small or a corrected
 correlation is near 1 in magnitude: for a correlation of 0.7 between the
 constructs, reliabilities of 0.7, and 60 observations per study, a
@@ -190,7 +215,7 @@ Ken Kelley <kkelley@nd.edu>
 
 ``` r
 # Five validity studies of the same selection instrument.
-r <- c(.28, .35, .22, .40, .31)
+r <- c(0.28, 0.35, 0.22, 0.40, 0.31)
 n <- c(120, 85, 200, 60, 150)
 meta_r(r, n)
 #>  term             value 

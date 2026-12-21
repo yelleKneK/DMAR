@@ -17,7 +17,7 @@ model does. Requires ggplot2."><meta property="og:image" content="https://yellek
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -96,15 +96,16 @@ model does. Requires <span class="pkg">ggplot2</span>.</p>
 <dt id="arg-method-hartung-knapp">method, hartung_knapp<a class="anchor" aria-label="anchor" href="#arg-method-hartung-knapp"></a></dt>
 <dd><p>Passed to <code><a href="meta_es.html">meta_es</a></code> for the
 pooled row (<code>"reml"</code> and <code>TRUE</code> by default). Under the
-Hartung-Knapp adjustment, identical effect sizes give a pooled
+Hartung–Knapp adjustment, identical effect sizes give a pooled
 interval of no width and the warning of class
 <code>dmar_meta_hk_zero_se</code> that <code><a href="meta_es.html">meta_es</a></code> gives, which
 states the conventional interval; see <code><a href="meta_es.html">?meta_es</a></code>.</p></dd>
 
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
-<dd><p>Confidence level for the per-study and pooled
-intervals. Defaults to 0.95.</p></dd>
+<dd><p>Nominal confidence level for the per-study and pooled
+intervals. Defaults to 0.95.
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 
 <dt id="arg-show-prediction">show_prediction<a class="anchor" aria-label="anchor" href="#arg-show-prediction"></a></dt>
@@ -124,7 +125,7 @@ which has none).</p></dd>
 
 <dt id="arg-palette">palette<a class="anchor" aria-label="anchor" href="#arg-palette"></a></dt>
 <dd><p>Palette name. Defaults to <code>"okabe_ito"</code>, base R's
-colorblind-safe Okabe-Ito palette; <code>"tableau"</code> is also available.</p></dd>
+colorblind-safe Okabe–Ito palette; <code>"tableau"</code> is also available.</p></dd>
 
 
 <dt id="arg-colors">colors<a class="anchor" aria-label="anchor" href="#arg-colors"></a></dt>
@@ -181,10 +182,10 @@ color and the pooled-estimate color.</p></dd>
 <span class="r-in"><span><span class="co"># interval for the mean effect.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">113</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">k</span> <span class="op">&lt;-</span> <span class="fl">12</span></span></span>
-<span class="r-in"><span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fl">20</span><span class="op">:</span><span class="fl">100</span>, <span class="va">k</span><span class="op">)</span>                    <span class="co"># per-group sample sizes</span></span></span>
-<span class="r-in"><span><span class="va">theta</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">k</span>, mean <span class="op">=</span> <span class="fl">0.4</span>, sd <span class="op">=</span> <span class="fl">0.35</span><span class="op">)</span>  <span class="co"># true study effects</span></span></span>
-<span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">k</span>, mean <span class="op">=</span> <span class="va">theta</span>, sd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fl">2</span> <span class="op">/</span> <span class="va">n</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">v</span> <span class="op">&lt;-</span> <span class="fl">2</span> <span class="op">/</span> <span class="va">n</span> <span class="op">+</span> <span class="va">d</span><span class="op">^</span><span class="fl">2</span> <span class="op">/</span> <span class="op">(</span><span class="fl">4</span> <span class="op">*</span> <span class="va">n</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fl">20</span><span class="op">:</span><span class="fl">100</span>, <span class="va">k</span><span class="op">)</span> <span class="co"># per-group sample sizes</span></span></span>
+<span class="r-in"><span><span class="va">theta</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">k</span>, mean <span class="op">=</span> <span class="fl">0.4</span>, sd <span class="op">=</span> <span class="fl">0.35</span><span class="op">)</span> <span class="co"># true study effects</span></span></span>
+<span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">k</span>, mean <span class="op">=</span> <span class="va">theta</span>, sd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fl">2</span><span class="op">/</span><span class="va">n</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">v</span> <span class="op">&lt;-</span> <span class="fl">2</span><span class="op">/</span><span class="va">n</span> <span class="op">+</span> <span class="op">(</span><span class="va">d</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">/</span><span class="op">(</span><span class="fl">4</span><span class="op">*</span><span class="va">n</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">plot_forest</span><span class="op">(</span><span class="va">d</span>, <span class="va">v</span>, xlab <span class="op">=</span> <span class="st">"Standardized mean difference (d)"</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="plot_forest-1.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
@@ -195,9 +196,11 @@ color and the pooled-estimate color.</p></dd>
 <span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="va">teacher_expectancy</span><span class="op">$</span><span class="va">d</span></span></span>
 <span class="r-in"><span><span class="va">n_e</span> <span class="op">&lt;-</span> <span class="va">teacher_expectancy</span><span class="op">$</span><span class="va">n_experimental</span></span></span>
 <span class="r-in"><span><span class="va">n_c</span> <span class="op">&lt;-</span> <span class="va">teacher_expectancy</span><span class="op">$</span><span class="va">n_control</span></span></span>
-<span class="r-in"><span><span class="va">v</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">n_e</span> <span class="op">+</span> <span class="va">n_c</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">n_e</span> <span class="op">*</span> <span class="va">n_c</span><span class="op">)</span> <span class="op">+</span> <span class="va">d</span><span class="op">^</span><span class="fl">2</span> <span class="op">/</span> <span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="op">(</span><span class="va">n_e</span> <span class="op">+</span> <span class="va">n_c</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">plot_forest</span><span class="op">(</span><span class="va">d</span>, <span class="va">v</span>, labels <span class="op">=</span> <span class="va">teacher_expectancy</span><span class="op">$</span><span class="va">author</span>,</span></span>
-<span class="r-in"><span>            xlab <span class="op">=</span> <span class="st">"Standardized mean difference (d)"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">v</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">n_e</span> <span class="op">+</span> <span class="va">n_c</span><span class="op">)</span><span class="op">/</span><span class="op">(</span><span class="va">n_e</span><span class="op">*</span><span class="va">n_c</span><span class="op">)</span> <span class="op">+</span> <span class="op">(</span><span class="va">d</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">/</span><span class="op">(</span><span class="fl">2</span><span class="op">*</span><span class="op">(</span><span class="va">n_e</span> <span class="op">+</span> <span class="va">n_c</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">plot_forest</span><span class="op">(</span><span class="va">d</span>, <span class="va">v</span>,</span></span>
+<span class="r-in"><span>  labels <span class="op">=</span> <span class="va">teacher_expectancy</span><span class="op">$</span><span class="va">author</span>,</span></span>
+<span class="r-in"><span>  xlab <span class="op">=</span> <span class="st">"Standardized mean difference (d)"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="plot_forest-2.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>

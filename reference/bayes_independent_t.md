@@ -2,7 +2,7 @@
 
 The Bayesian counterpart of the two-sample (pooled-variance) *t* test.
 It reports the posterior of the standardized mean difference \\\delta =
-(\mu_1 - \mu_2)/\sigma\\ under the default Jeffreys-Zellner-Siow (JZS)
+(\mu_1 - \mu_2)/\sigma\\ under the default Jeffreys–Zellner–Siow (JZS)
 prior, a Cauchy prior on \\\delta\\ with Jeffreys priors on the nuisance
 parameters (the variance), summarized by its median, mean, a credible
 interval, and the probability statement \\P(\delta \> 0 \mid
@@ -28,7 +28,7 @@ bayes_independent_t(
   prior_scale = sqrt(2)/2,
   prior_mean = NULL,
   prior_sd = NULL,
-  conf_level = 0.95
+  credible_level = 0.95
 )
 ```
 
@@ -75,13 +75,16 @@ bayes_independent_t(
   they cannot be combined with the Cauchy arguments. See the prior
   section of Details.
 
-- conf_level:
+- credible_level:
 
-  Probability mass of the credible interval.
+  Probability mass of the credible interval. A numeric level must be
+  greater than 0 and less than 1.
 
 ## Value
 
-A `data.frame` (class `dmar_tbl`) with the same rows as
+A `data.frame` (class
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md))
+with the same rows as
 [`bayes_one_sample_t`](https://yelleknek.github.io/DMAR/reference/bayes_one_sample_t.md),
 plus `n_1` and `n_2`.
 
@@ -112,6 +115,9 @@ A standardized effect size enters through the summary form directly: an
 observed Cohen's *d* with group sizes \\n_1\\ and \\n_2\\ is
 `mean_1 = d, mean_2 = 0, sd_1 = 1, sd_2 = 1`, since *d* is the mean
 difference in pooled standard deviation units.
+
+In the fitted table, the character `result_id` column identifies the
+fitted result for each row.
 
 ## Details
 
@@ -167,26 +173,26 @@ set.seed(113)
 g1 <- rnorm(35, 105, 15)
 g2 <- rnorm(35, 100, 15)
 bayes_independent_t(g1, g2)
-#>  term                   value 
-#>  delta_posterior_median 0.244 
-#>  delta_posterior_mean   0.246 
-#>  delta_lower            -0.189
-#>  delta_upper            0.693 
-#>  p_delta_positive       0.864 
-#>  raw_posterior_median   4.009 
-#>  raw_lower              -3.106
-#>  raw_upper              11.405
-#>  bf_10                  0.454 
-#>  bf_01                  2.201 
-#>  t_value                1.199 
-#>  df                     68    
-#>  prior_location         0     
-#>  prior_scale            0.707 
-#>  n_1                    35    
-#>  n_2                    35    
+#>  term                                  value  credible_level
+#>  standardized_posterior_median         0.244  0.950         
+#>  standardized_posterior_mean           0.246  0.950         
+#>  standardized_credible_lower           -0.189 0.950         
+#>  standardized_credible_upper           0.693  0.950         
+#>  posterior_probability_effect_positive 0.865  0.950         
+#>  unstandardized_posterior_median       4.009  0.950         
+#>  unstandardized_credible_lower         -3.104 0.950         
+#>  unstandardized_credible_upper         11.406 0.950         
+#>  bf_10                                 0.454  0.950         
+#>  bf_01                                 2.201  0.950         
+#>  t_value                               1.199  0.950         
+#>  df                                    68     0.950         
+#>  prior_location                        0      0.950         
+#>  prior_scale                           0.707  0.950         
+#>  n_1                                   35     0.950         
+#>  n_2                                   35     0.950         
 #> 
-#> Confidence level: 95%
+#> Posterior credible level: 95%
 
-# The probability that the effect is positive is read directly off the
-# p_delta_positive row: a probability statement, not a p-value.
+# The row posterior_probability_effect_positive gives the posterior
+# probability that the population effect is above zero.
 ```

@@ -31,7 +31,7 @@ ss_seq_c(
   alpha_level = 0.05,
   quantile = c("t", "normal"),
   pilot = FALSE,
-  m0 = 10
+  m0 = 10L
 )
 ```
 
@@ -108,6 +108,11 @@ criterion is met, stop sampling; 0 = continue), `half_width_current`
 would be met under the current allocation, from the normal
 approximation), and the `allocation_j` rows for the next round of
 sampling.
+
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
 
 ## Details
 
@@ -207,8 +212,10 @@ ss_seq_c(c_weights = c(1, -1), half_width = 2.5, pilot = TRUE)
 # 2. Evaluate the stopping criterion mid-study: pooled s = 15.4 at
 #    n = 60 per group. Too imprecise to stop; the projection says
 #    roughly how much further to go.
-ss_seq_c(c_weights = c(1, -1), half_width = 2.5,
-         s = 15.4, n_per_group = c(60, 60))
+ss_seq_c(
+  c_weights = c(1, -1), half_width = 2.5,
+  s = 15.4, n_per_group = c(60, 60)
+)
 #>  term               value
 #>  stop               0    
 #>  half_width_current 4.661
@@ -222,8 +229,10 @@ ss_seq_c(c_weights = c(1, -1), half_width = 2.5,
 
 # 3. Costs differ: sampling the second group costs four times as
 #    much per observation, so its share of new observations drops.
-ss_seq_c(c_weights = c(1, -1), half_width = 2.5,
-         s = c(15.4, 15.4), n_per_group = c(60, 60), cost = c(1, 4))
+ss_seq_c(
+  c_weights = c(1, -1), half_width = 2.5,
+  s = c(15.4, 15.4), n_per_group = c(60, 60), cost = c(1, 4)
+)
 #>  term               value
 #>  stop               0    
 #>  half_width_current 4.661

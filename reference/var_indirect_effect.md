@@ -51,6 +51,11 @@ var_indirect_effect(
 A `data.frame` with rows for the four variance formulas; columns are
 `term` and `value`.
 
+In the
+[`dmar_tbl`](https://yelleknek.github.io/DMAR/reference/dmar_tbl.md)
+data frame, the character `result_id` column identifies the fitted
+result for each row.
+
 ## Details
 
 In the formulas below \\a\\ and \\b\\ are `reg_coef_a` and `reg_coef_b`,
@@ -91,9 +96,8 @@ matters in models with covariates that simultaneously load on \\M\\ and
 [`ss_aipe_indirect_effect`](https://yelleknek.github.io/DMAR/reference/ss_aipe_indirect_effect.md).**
 The Sobel (delta method) variance is what
 [`ss_aipe_indirect_effect`](https://yelleknek.github.io/DMAR/reference/ss_aipe_indirect_effect.md)
-builds on under `method = "closed_form"` for AIPE planning; this
-function makes the alternative formulas available for explicit
-comparison.
+builds on under `method = "analytic"` for AIPE planning; this function
+makes the alternative formulas available for explicit comparison.
 
 ## References
 
@@ -139,8 +143,11 @@ Other variance utilities:
 [`var_alpha()`](https://yelleknek.github.io/DMAR/reference/var_alpha.md),
 [`var_cv()`](https://yelleknek.github.io/DMAR/reference/var_cv.md),
 [`var_ete()`](https://yelleknek.github.io/DMAR/reference/var_ete.md),
+[`var_icc()`](https://yelleknek.github.io/DMAR/reference/var_icc.md),
 [`var_omega_squared()`](https://yelleknek.github.io/DMAR/reference/var_omega_squared.md),
+[`var_partial_r()`](https://yelleknek.github.io/DMAR/reference/var_partial_r.md),
 [`var_r()`](https://yelleknek.github.io/DMAR/reference/var_r.md),
+[`var_semipartial_r()`](https://yelleknek.github.io/DMAR/reference/var_semipartial_r.md),
 [`var_smd()`](https://yelleknek.github.io/DMAR/reference/var_smd.md),
 [`var_smd_trimmed()`](https://yelleknek.github.io/DMAR/reference/var_smd_trimmed.md)
 
@@ -153,8 +160,10 @@ Ken Kelley <kkelley@nd.edu>
 ``` r
 # 1. Coefficients of 0.40 for both paths, each with a sampling variance
 #    of 0.02, and no covariance:
-var_indirect_effect(reg_coef_a = 0.40, reg_coef_b = 0.40,
-                    var_reg_coef_a = 0.02, var_reg_coef_b = 0.02)
+var_indirect_effect(
+  reg_coef_a = 0.40, reg_coef_b = 0.40,
+  var_reg_coef_a = 0.02, var_reg_coef_b = 0.02
+)
 #>  term                   value
 #>  var_sobel              0.006
 #>  var_aroian             0.007
@@ -162,9 +171,11 @@ var_indirect_effect(reg_coef_a = 0.40, reg_coef_b = 0.40,
 #>  var_delta_second_order 0.006
 
 # 2. With a positive covariance between a-hat and b-hat:
-var_indirect_effect(reg_coef_a = 0.40, reg_coef_b = 0.40,
-                    var_reg_coef_a = 0.02, var_reg_coef_b = 0.02,
-                    cov_reg_coef_a_b = 0.005)
+var_indirect_effect(
+  reg_coef_a = 0.40, reg_coef_b = 0.40,
+  var_reg_coef_a = 0.02, var_reg_coef_b = 0.02,
+  cov_reg_coef_a_b = 0.005
+)
 #>  term                   value
 #>  var_sobel              0.006
 #>  var_aroian             0.007

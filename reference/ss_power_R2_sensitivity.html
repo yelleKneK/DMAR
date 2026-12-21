@@ -29,7 +29,7 @@ actually realizing the other."><meta property="og:image" content="https://yellek
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -90,8 +90,8 @@ actually realizing the other.</p>
 <span>  generate_random_predictors <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  true_cor_YX <span class="op">=</span> <span class="fl">0.3</span>,</span>
 <span>  true_cor_XX <span class="op">=</span> <span class="fl">0.3</span>,</span>
-<span>  G <span class="op">=</span> <span class="fl">10000</span>,</span>
-<span>  print_iter <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  G <span class="op">=</span> <span class="fl">10000L</span>,</span>
+<span>  progress <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  filename <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  seed <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -102,11 +102,14 @@ actually realizing the other.</p>
 
 
 <dl><dt id="arg-true-r-">true_R2<a class="anchor" aria-label="anchor" href="#arg-true-r-"></a></dt>
-<dd><p>Value of the population squared multiple correlation coefficient</p></dd>
+<dd><p>Value of the population squared multiple correlation
+coefficient</p></dd>
 
 
 <dt id="arg-supposed-r-">supposed_R2<a class="anchor" aria-label="anchor" href="#arg-supposed-r-"></a></dt>
-<dd><p>Value of the squared multiple correlation coefficient used for sample size planning. Either <code>supposed_R2</code> or <code>specified_N</code> must be supplied (not both).</p></dd>
+<dd><p>Value of the squared multiple correlation coefficient used
+for sample size planning. Either <code>supposed_R2</code> or <code>specified_N</code>
+must be supplied (not both).</p></dd>
 
 
 <dt id="arg-desired-power">desired_power<a class="anchor" aria-label="anchor" href="#arg-desired-power"></a></dt>
@@ -122,30 +125,42 @@ actually realizing the other.</p>
 
 
 <dt id="arg-random-predictors">random_predictors<a class="anchor" aria-label="anchor" href="#arg-random-predictors"></a></dt>
-<dd><p>Whether the sample size planning step treats predictors as random (<code>TRUE</code>, the default) or fixed (<code>FALSE</code>)</p></dd>
+<dd><p>Whether the sample size planning step treats
+predictors as random (<code>TRUE</code>, the default) or fixed (<code>FALSE</code>)</p></dd>
 
 
 <dt id="arg-specified-n">specified_N<a class="anchor" aria-label="anchor" href="#arg-specified-n"></a></dt>
-<dd><p>Sample size at which the realized power should be computed; alternative to specifying <code>supposed_R2</code></p></dd>
+<dd><p>Sample size at which the realized power should be
+computed; alternative to specifying <code>supposed_R2</code></p></dd>
 
 
 <dt id="arg-generate-random-predictors">generate_random_predictors<a class="anchor" aria-label="anchor" href="#arg-generate-random-predictors"></a></dt>
-<dd><p>Whether the internal simulation should generate predictors as random (<code>TRUE</code>, the default) or fixed (<code>FALSE</code>)</p></dd>
+<dd><p>Whether the internal simulation should
+generate predictors as random (<code>TRUE</code>, the default) or fixed
+(<code>FALSE</code>)</p></dd>
 
 
 <dt id="arg-true-cor-yx">true_cor_YX<a class="anchor" aria-label="anchor" href="#arg-true-cor-yx"></a></dt>
-<dd><p>Correlation between the dependent variable (<em>Y</em>) and each of the <em>X</em> variables</p></dd>
+<dd><p>Finite nonzero starting covariance of the outcome
+with each predictor. The outcome variance is scaled to attain
+<code>true_R2</code>. With \(c\) equal to this starting covariance and
+\(r\) equal to <code>true_cor_XX</code>, the resulting correlation of
+the outcome with each predictor is
+\(\mathrm{sign}(c)\sqrt{\rho^2[1+(p-1)r]/p}\), where
+\(\rho^2\) is <code>true_R2</code>.</p></dd>
 
 
 <dt id="arg-true-cor-xx">true_cor_XX<a class="anchor" aria-label="anchor" href="#arg-true-cor-xx"></a></dt>
-<dd><p>Correlation among the <em>X</em> variables (off-diagonal of the predictor correlation matrix)</p></dd>
+<dd><p>Common correlation between distinct predictors. For
+\(p&gt;1\) it lies strictly between \(-1/(p-1)\) and 1. A single
+predictor has no off-diagonal correlations.</p></dd>
 
 
 <dt id="arg-g">G<a class="anchor" aria-label="anchor" href="#arg-g"></a></dt>
-<dd><p>Number of Monte Carlo replications</p></dd>
+<dd><p>The number of data sets generated for the run.</p></dd>
 
 
-<dt id="arg-print-iter">print_iter<a class="anchor" aria-label="anchor" href="#arg-print-iter"></a></dt>
+<dt id="arg-progress">progress<a class="anchor" aria-label="anchor" href="#arg-progress"></a></dt>
 <dd><p>Whether to print the iteration number during the simulation</p></dd>
 
 
@@ -174,7 +189,8 @@ sample size evaluated), <code>empirical_power</code> (the proportion of
 replications on which \(F\) exceeded the critical value),
 <code>analytic_power</code> (computed from <code><a href="ss_power_R2.html">ss_power_R2</a></code> under
 the same model as planning), <code>mean_R2</code> / <code>median_R2</code> /
-<code>sd_R2</code> and <code>mean_F_value</code> / <code>median_F_value</code> / <code>sd_F_value</code>
+<code>sd_R2</code> and <code>mean_F_value</code> / <code>median_F_value</code> /
+<code>sd_F_value</code>
 (summaries of the realized \(R^2\) and \(F\)), <code>F_crit</code>
 (the critical value), and the input echoes <code>p</code>,
 <code>true_R2</code>, <code>supposed_R2</code> and <code>desired_power</code> (both
@@ -184,6 +200,8 @@ NA when <code>specified_N</code> was supplied instead), and
 reports the planned sample size beside the empirical and analytic power,
 and <code><a href="https://generics.r-lib.org/reference/glance.html" class="external-link">glance</a></code> adds the simulated \(R^2\) and
 \(F\) distribution beside the echoed inputs.</p>
+<p>In the <code><a href="dmar_tbl.html">dmar_tbl</a></code> data frame, the character
+  <code>result_id</code> column identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -194,9 +212,16 @@ a specified sample size; in that case <code>supposed_R2</code> must not be
 supplied. The crossing of <code>random_predictors</code> (used in planning)
 with <code>generate_random_predictors</code> (used in the simulation) lets
 the user inspect the consequences of planning under one regression
-model but realizing the other. See Gatsonis and Sampson (1989) for
-the comparison of fixed and random predictor power for the omnibus
-test.</p>
+model but realizing the other. With <code>random_predictors = TRUE</code>
+the plan uses the exact distribution of the sample \(R^2\) (Gurland,
+1968), as <code><a href="ss_power_R2.html">ss_power_R2</a></code> does. See Gatsonis and Sampson
+(1989) for the comparison of fixed and random predictor power for the
+omnibus test.</p>
+<p>When <code>generate_random_predictors = FALSE</code>, the centered predictor
+cross-product divided by \(N\) equals the specified predictor
+covariance. The fixed design then has noncentrality
+\(N \rho^2/(1 - \rho^2)\) at the supplied population squared
+multiple correlation.</p>
     </div>
     <div class="section level2">
     <h2 id="the-record-of-the-simulation">The record of the simulation<a class="anchor" aria-label="anchor" href="#the-record-of-the-simulation"></a></h2>
@@ -235,7 +260,7 @@ a list read with <code>attr(x, "simulation")</code>:</p><dl><dt><code>attempted<
 
   <dt><code>width_target_mc_ci</code></dt>
 <dd><p>the exact binomial
-    (Clopper-Pearson) limits for that proportion, at the confidence
+    (Clopper–Pearson) limits for that proportion, at the confidence
     level of the table. They describe the error of the simulation, which
     shrinks as <code>G</code> grows, and nothing else.</p></dd>
 
@@ -254,14 +279,15 @@ so <code>failed</code> is to be reported beside them.</p>
 <p>Gatsonis, C., &amp; Sampson, A. R. (1989). Multiple correlation: Exact
   power and sample size calculations. <em>Psychological Bulletin,
   106</em>(3), 516–524.</p>
+<p>Gurland, J. (1968). A relatively simple form of the distribution of the
+  multiple correlation coefficient. <em>Journal of the Royal
+  Statistical Society, Series B, 30</em>(2), 276–283.
+  <a href="https://doi.org/10.1111/j.2517-6161.1968.tb00726.x" class="external-link">doi:10.1111/j.2517-6161.1968.tb00726.x</a></p>
 <p>Kelley, K., &amp; Maxwell, S. E. (2008). Sample size planning with
   applications to multiple regression: Power and accuracy for omnibus
   and targeted effects. In P. Alasuutari, L. Bickman, &amp; J. Brannen
   (Eds.), <em>The Sage handbook of social research methods</em>
   (pp. 166–192). Sage.</p>
-<p>Lee, Y. S. (1971). Some results on the sampling distribution of the
-  multiple correlation coefficient. <em>Journal of the Royal
-  Statistical Society, Series B, 33</em>(1), 117–130.</p>
 <p>Maxwell, S. E., Delaney, H. D., &amp; Kelley, K. (2027). <em>Designing
   experiments and analyzing data: A model comparison perspective</em>
   (4th ed.). Routledge. (See Chapter 3 on \(R^2\) as a model comparison
@@ -317,11 +343,13 @@ so <code>failed</code> is to be reported beside them.</p>
 <span class="r-in"><span><span class="co"># Realized power when planning under the fixed-predictor model but the</span></span></span>
 <span class="r-in"><span><span class="co"># data are actually generated with random predictors. G = 200 keeps the</span></span></span>
 <span class="r-in"><span><span class="co"># example quick; a reported analysis deserves the default G of 10000.</span></span></span>
-<span class="r-in"><span><span class="fu">ss_power_R2_sensitivity</span><span class="op">(</span>true_R2 <span class="op">=</span> <span class="fl">0.30</span>, supposed_R2 <span class="op">=</span> <span class="fl">0.30</span>,</span></span>
-<span class="r-in"><span>                        desired_power <span class="op">=</span> <span class="fl">0.80</span>, p <span class="op">=</span> <span class="fl">5</span>,</span></span>
-<span class="r-in"><span>                        random_predictors <span class="op">=</span> <span class="cn">FALSE</span>,</span></span>
-<span class="r-in"><span>                        generate_random_predictors <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
-<span class="r-in"><span>                        G <span class="op">=</span> <span class="fl">200</span>, print_iter <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ss_power_R2_sensitivity</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  true_R2 <span class="op">=</span> <span class="fl">0.30</span>, supposed_R2 <span class="op">=</span> <span class="fl">0.30</span>,</span></span>
+<span class="r-in"><span>  desired_power <span class="op">=</span> <span class="fl">0.80</span>, p <span class="op">=</span> <span class="fl">5</span>,</span></span>
+<span class="r-in"><span>  random_predictors <span class="op">=</span> <span class="cn">FALSE</span>,</span></span>
+<span class="r-in"><span>  generate_random_predictors <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
+<span class="r-in"><span>  G <span class="op">=</span> <span class="fl">200</span>, progress <span class="op">=</span> <span class="cn">FALSE</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  term            value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  total_N         36   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  empirical_power 0.795</span>

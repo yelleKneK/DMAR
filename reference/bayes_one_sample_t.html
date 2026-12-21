@@ -3,7 +3,7 @@
 posterior distribution of the standardized effect
 \(\delta = (\mu - \mu_0)/\sigma\), where \(\mu_0\) is
 null_mean, under the default
-Jeffreys-Zellner-Siow (JZS) prior, a Cauchy prior on \(\delta\) with
+Jeffreys–Zellner–Siow (JZS) prior, a Cauchy prior on \(\delta\) with
 Jeffreys priors on the nuisance parameters (the variance), summarized by
 its median, mean, a credible interval, and the direct probability
 statement \(P(\delta &amp;gt; 0 \mid \mathrm{data})\). The JZS default Bayes
@@ -11,7 +11,7 @@ factor (Rouder, Speckman, Sun, Morey, &amp;amp; Iverson, 2009) is also reported.
 posterior distribution of the standardized effect
 \(\delta = (\mu - \mu_0)/\sigma\), where \(\mu_0\) is
 null_mean, under the default
-Jeffreys-Zellner-Siow (JZS) prior, a Cauchy prior on \(\delta\) with
+Jeffreys–Zellner–Siow (JZS) prior, a Cauchy prior on \(\delta\) with
 Jeffreys priors on the nuisance parameters (the variance), summarized by
 its median, mean, a credible interval, and the direct probability
 statement \(P(\delta &amp;gt; 0 \mid \mathrm{data})\). The JZS default Bayes
@@ -23,7 +23,7 @@ factor (Rouder, Speckman, Sun, Morey, &amp;amp; Iverson, 2009) is also reported.
 
     <a class="navbar-brand me-2" href="../index.html">DMAR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -61,7 +61,7 @@ factor (Rouder, Speckman, Sun, Morey, &amp;amp; Iverson, 2009) is also reported.
 posterior distribution of the standardized effect
 \(\delta = (\mu - \mu_0)/\sigma\), where \(\mu_0\) is
 <code>null_mean</code>, under the default
-Jeffreys-Zellner-Siow (JZS) prior, a Cauchy prior on \(\delta\) with
+Jeffreys–Zellner–Siow (JZS) prior, a Cauchy prior on \(\delta\) with
 Jeffreys priors on the nuisance parameters (the variance), summarized by
 its median, mean, a credible interval, and the direct probability
 statement \(P(\delta &gt; 0 \mid \mathrm{data})\). The JZS default Bayes
@@ -80,7 +80,7 @@ factor (Rouder, Speckman, Sun, Morey, &amp; Iverson, 2009) is also reported.</p>
 <span>  prior_scale <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span><span class="op">/</span><span class="fl">2</span>,</span>
 <span>  prior_mean <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  prior_sd <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  conf_level <span class="op">=</span> <span class="fl">0.95</span></span>
+<span>  credible_level <span class="op">=</span> <span class="fl">0.95</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -134,21 +134,25 @@ them selects the normal prior; they cannot be combined with the
 Cauchy arguments. See the prior section of Details.</p></dd>
 
 
-<dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
+<dt id="arg-credible-level">credible_level<a class="anchor" aria-label="anchor" href="#arg-credible-level"></a></dt>
 <dd><p>Probability mass of the (central) credible interval.
-Defaults to 0.95.</p></dd>
+Defaults to 0.95.
+A numeric level must be greater than 0 and less than 1.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A <code>data.frame</code> (class <code>dmar_tbl</code>) with the
-  posterior summaries of \(\delta\) (<code>delta_posterior_median</code>,
-  <code>delta_posterior_mean</code>, <code>delta_lower</code>, <code>delta_upper</code>,
-  <code>p_delta_positive</code>), the same summaries mapped to the raw mean
-  difference scale (<code>raw_*</code>), the Bayes factors (<code>bf_10</code>,
-  <code>bf_01</code>), the observed <code>t</code> and <code>df</code>, the
-  <code>prior_scale</code>, and <code>N</code>.</p>
-
+    <p>A <code><a href="dmar_tbl.html">dmar_tbl</a></code> containing the posterior median, mean and
+  central credible limits of the standardized population effect
+  \(\delta\), and the median and limits rescaled by the sample
+  standard deviation. The row <code>posterior_probability_effect_positive</code>
+  gives the posterior probability that the population effect is positive.
+  It integrates the posterior for \(\delta &gt; 0\) under the continuous
+  effect model with the chosen prior. It has the same value on the
+  standardized and original scales. The Bayes factors <code>bf_10</code> and
+  <code>bf_01</code> compare the effect model with the point null separately.
+  The <code>posterior</code> attribute contains <code>delta</code>, possible values
+  of the standardized population effect, and their posterior density.</p>
 <p><strong>Specifying the prior.</strong> The default prior on the standardized
 effect \(\delta\) is the JZS Cauchy centered at zero. Its
 <code>prior_scale</code> \(r\) is not a standard deviation: a Cauchy has
@@ -175,6 +179,8 @@ probability, not only the reported ones, can be computed from it.</p>
 <p>A standardized effect size enters through the summary form directly:
 an observed <em>d</em> relative to <code>null_mean = 0</code> is
 <code>mean = d, sd = 1</code>.</p>
+<p>In the fitted table, the character <code>result_id</code> column
+  identifies the fitted result for each row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -198,7 +204,8 @@ likelihood against the Cauchy prior, the exact JZS form. The noncentral
 accurate, and elsewhere (a noncentrality above 37.62, where it rests on
 a normal approximation, more than 1,000 degrees of freedom, or
 \(|t| &lt; .1\), where it loses accuracy to cancellation) the density is
-integrated over the sampling distribution of the standard deviation. The raw-scale
+integrated over the sampling distribution of the standard deviation. The
+raw-scale
 rows transform the \(\delta\) summaries through the sample standard
 deviation (a plug-in, as is conventional for reporting).</p>
     </div>
@@ -238,45 +245,45 @@ deviation (a plug-in, as is conventional for reporting).</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">113</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">40</span>, mean <span class="op">=</span> <span class="fl">0.4</span>, sd <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">bayes_one_sample_t</span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  term                   value </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  delta_posterior_median 0.503 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  delta_posterior_mean   0.503 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  delta_lower            0.179 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  delta_upper            0.832 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  p_delta_positive       0.999 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  raw_posterior_median   0.519 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  raw_lower              0.185 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  raw_upper              0.859 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  bf_10                  19.998</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  bf_01                  0.050 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  t_value                3.390 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  df                     39    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  prior_location         0     </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  prior_scale            0.707 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  N                      40    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  term                                  value  credible_level</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  standardized_posterior_median         0.503  0.950         </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  standardized_posterior_mean           0.503  0.950         </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  standardized_credible_lower           0.179  0.950         </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  standardized_credible_upper           0.833  0.950         </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  posterior_probability_effect_positive 0.999  0.950         </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  unstandardized_posterior_median       0.519  0.950         </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  unstandardized_credible_lower         0.185  0.950         </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  unstandardized_credible_upper         0.859  0.950         </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  bf_10                                 19.998 0.950         </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  bf_01                                 0.050  0.950         </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  t_value                               3.390  0.950         </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  df                                    39     0.950         </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  prior_location                        0      0.950         </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  prior_scale                           0.707  0.950         </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  N                                     40     0.950         </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 95%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Posterior credible level: 95%</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Against a nonzero comparison value, with a wider prior.</span></span></span>
 <span class="r-in"><span><span class="fu">bayes_one_sample_t</span><span class="op">(</span><span class="va">x</span>, null_mean <span class="op">=</span> <span class="fl">0.1</span>, prior_scale <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  term                   value</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  delta_posterior_median 0.422</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  delta_posterior_mean   0.423</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  delta_lower            0.105</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  delta_upper            0.744</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  p_delta_positive       0.995</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  raw_posterior_median   0.436</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  raw_lower              0.108</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  raw_upper              0.768</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  bf_10                  3.867</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  bf_01                  0.259</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  t_value                2.777</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  df                     39   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  prior_location         0    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  prior_scale            1    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  N                      40   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  term                                  value credible_level</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  standardized_posterior_median         0.423 0.950         </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  standardized_posterior_mean           0.423 0.950         </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  standardized_credible_lower           0.105 0.950         </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  standardized_credible_upper           0.744 0.950         </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  posterior_probability_effect_positive 0.995 0.950         </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  unstandardized_posterior_median       0.436 0.950         </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  unstandardized_credible_lower         0.108 0.950         </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  unstandardized_credible_upper         0.768 0.950         </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  bf_10                                 3.867 0.950         </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  bf_01                                 0.259 0.950         </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  t_value                               2.777 0.950         </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  df                                    39    0.950         </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  prior_location                        0     0.950         </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  prior_scale                           1     0.950         </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  N                                     40    0.950         </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Confidence level: 95%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Posterior credible level: 95%</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>
